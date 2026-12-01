@@ -10,7 +10,7 @@ This repository is generated from the books, so changes made here are overwritte
 
 | Book | Skill | Edition | Examples |
 | --- | --- | --- | --- |
-| [Agent Harnesses](https://rollingedition.com/agent-harnesses) | `agent-harnesses` | 2026.11.10 | 68 of 68 examples pass |
+| [Agent Harnesses](https://rollingedition.com/agent-harnesses) | `agent-harnesses` | 2026.12.1 | 68 of 68 examples pass |
 | [Business Intelligence with Agents](https://rollingedition.com/business-intelligence-with-agents) | `business-intelligence-with-agents` | 2026.11.19 | 86 of 86 examples pass |
 | [Data Governance as Code](https://rollingedition.com/data-governance-as-code) | `data-governance-as-code` | 2026.11.38 | 112 of 112 examples pass |
 | [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications) | `evaluating-llm-applications` | 2026.11.8 | 58 of 58 examples pass |
