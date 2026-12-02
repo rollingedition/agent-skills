@@ -3,13 +3,13 @@ title: "Small Open Models"
 chapter: "Serve the router on a CPU, with the hand-off inside the route"
 chapter_id: serve-the-router-on-a-cpu
 book: small-open-models
-edition: 2026.11.18
+edition: 2026.12.1
 verified: 2026-11-30
-edition_code: M6DJ-M0V0
+edition_code: 6HCE-R8CR
 canonical: https://rollingedition.com/small-open-models/serve-the-router-on-a-cpu
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Serve the router on a CPU, with the hand-off inside the route,” chapter 8 of Small Open Models, Edition 2026.11.18, examples passed Nov 30, 2026. By Rolling Edition, https://rollingedition.com/small-open-models/serve-the-router-on-a-cpu. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Serve the router on a CPU, with the hand-off inside the route,” chapter 8 of Small Open Models, Edition 2026.12.1, examples passed Nov 30, 2026. By Rolling Edition, https://rollingedition.com/small-open-models/serve-the-router-on-a-cpu. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Serve the router on a CPU, with the hand-off inside the route
 
@@ -31,7 +31,7 @@ The route calls the classifier once per request. One forward pass gives the team
 
 Each message of `test_40`, a [fixed sample](measure-the-routing-task#dev-test-and-fixed-samples) of 40 that the book uses for quick checks, goes to the route, and the test counts the flags and the teams. It prints counts and never the text of a message.
 
-Example `serve-route-testclient` (Python 3.12.15 · fastapi 0.165.0 · peft 0.22.0 · pydantic 2.14.4 · torch 2.15.0+cpu · torchao 0.18.0+cpu · transformers 5.24.1), passing in Edition 2026.11.18:
+Example `serve-route-testclient` (Python 3.12.15 · fastapi 0.165.0 · peft 0.22.0 · pydantic 2.14.4 · torch 2.15.0+cpu · torchao 0.18.0+cpu · transformers 5.24.1), passing in Edition 2026.12.1:
 
 ```python
 """Send the test_40 messages to the one POST /route through TestClient, in process, and print counts that tie the
@@ -122,7 +122,7 @@ The second kind of request is a message too long to read in full. The model read
 
 A shorter cut, at 64 tokens, is a common choice, and the count below shows what it would touch on the test sample of 200 messages, the sample that [chapter 5](fine-tune-with-lora) compared models on. The example prints how many of the 200 messages are longer than each cut. Only the tokenizer loads here, and no model runs.
 
-Example `truncation-count` (Python 3.12.15 · torch 2.15.0+cpu · transformers 5.24.1), passing in Edition 2026.11.18:
+Example `truncation-count` (Python 3.12.15 · torch 2.15.0+cpu · transformers 5.24.1), passing in Edition 2026.12.1:
 
 ```python
 """Count the test_200 messages over 64 tokens and over the 128 that classify() cuts at, then show the cut on one long
@@ -199,7 +199,7 @@ Flag and team are checked together, for every answer in the sample: a flagged an
 
 ## What goes wrong in production {#what-goes-wrong-in-production}
 
-A route that passes its test can still fail once it runs under a server, and the test does not show these failures. The test runs once, on a committed sample, with the code as it stands. Production runs for as long as the service does, on messages nobody has sampled, and often under more than one process. Each of the failures below is a way the sample can be right while the service is wrong. The first is the copies of the model. The deployment page for uvicorn, the server this chapter's route is meant to run under, says that "Unlike gunicorn, uvicorn does not use pre-fork, but uses spawn" ([uvicorn 0.54.0 deployment guide](https://raw.githubusercontent.com/encode/uvicorn/0.54.0/docs/deployment/index.md)). A spawned worker is a new Python process. The module below builds the app when uvicorn imports it, so each worker that imports it loads its own copy of the model. We read the spawn quote as meaning that, and the chapter does not measure the memory a copy costs. A reader should count the copies: the number of worker processes, times the model's footprint on their own machine, before choosing how many workers to run.
+A route that passes its test can still fail once it runs under a server, and the test does not show these failures. The test runs once, on a committed sample, with the code as it stands. Production runs for as long as the service does, on messages nobody has sampled, and often under more than one process. Each of the failures below is a way the sample can be right while the service is wrong. The first is the copies of the model. The deployment page for uvicorn, the server this chapter's route is meant to run under, says that "Unlike gunicorn, uvicorn does not use pre-fork, but uses spawn" ([uvicorn 0.55.0 deployment guide](https://raw.githubusercontent.com/encode/uvicorn/0.54.0/docs/deployment/index.md)). A spawned worker is a new Python process. The module below builds the app when uvicorn imports it, so each worker that imports it loads its own copy of the model. We read the spawn quote as meaning that, and the chapter does not measure the memory a copy costs. A reader should count the copies: the number of worker processes, times the model's footprint on their own machine, before choosing how many workers to run.
 
 Run from the examples folder, where `router_lib` and `data` are, the module that uvicorn imports is one line of setup and one line of app:
 
