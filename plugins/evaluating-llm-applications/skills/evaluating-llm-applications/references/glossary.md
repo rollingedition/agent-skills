@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Evaluating LLM Applications"
-edition: "2026.11.8"
+edition: "2026.12.1"
 canonical: "https://rollingedition.com/evaluating-llm-applications/glossary"
 ---
 
 # Glossary of *Evaluating LLM Applications*
 
-The 124 terms this book defines, as Edition 2026.11.8 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/evaluating-llm-applications/glossary
+The 124 terms this book defines, as Edition 2026.12.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/evaluating-llm-applications/glossary
 
 ## agreement
 
@@ -84,8 +84,8 @@ Papineni and colleagues proposed BLEU in 2002 as a quick and inexpensive way to 
 
 The index is built with BM25, which scores each section by the words it shares with the question, giving rarer words more weight and long sections less.
 
-- True for: bm25s 0.3.16
-- Implemented by: bm25s 0.3.16
+- True for: bm25s 0.3.17
+- Implemented by: bm25s 0.3.17
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/bm25
 - Defined in: [Retrieve, then answer](measure-before-you-change.md#retrieve-then-answer)
 - Address: https://rollingedition.com/concepts/retrieval-augmented-generation/bm25
