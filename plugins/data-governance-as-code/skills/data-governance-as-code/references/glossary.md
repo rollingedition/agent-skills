@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Data Governance as Code"
-edition: "2026.12.1"
+edition: "2026.12.2"
 canonical: "https://rollingedition.com/data-governance-as-code/glossary"
 ---
 
 # Glossary of *Data Governance as Code*
 
-The 151 terms this book defines, as Edition 2026.12.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/data-governance-as-code/glossary
+The 151 terms this book defines, as Edition 2026.12.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/data-governance-as-code/glossary
 
 ## access log
 
@@ -233,7 +233,7 @@ Croissant is MLCommons' metadata format for machine-learning datasets
 Audited.check_engine_log matches each query in DuckDB's log, by keyed digest, against the rewritten_digest of the records written since the last check, then empties DuckDB's log, which holds the queries' values.
 
 - Also: cross-check against the query log
-- True for: duckdb 2.0.0
+- True for: duckdb 2.0.1
 - Computed from: rewritten digest
 - Defined in: [Cross-check the log against DuckDB's query log](audit-and-evidence.md#cross-check-the-query-log)
 - Address: https://rollingedition.com/concepts/data-governance/cross-check
@@ -395,7 +395,7 @@ The book's shared module lib.enforce enforces decisions; we call it the enforcem
 its logging framework has a QueryLog type, which records the queries DuckDB executes, turned on with CALL enable_logging('QueryLog') and read from the duckdb_logs view
 
 - Also: query log, DuckDB's query log
-- True for: duckdb 2.0.0
+- True for: duckdb 2.0.1
 - Contrasts with: audit log
 - Defined in: [Cross-check the log against DuckDB's query log](audit-and-evidence.md#cross-check-the-query-log)
 - Address: https://rollingedition.com/concepts/data-governance/engine-query-log
