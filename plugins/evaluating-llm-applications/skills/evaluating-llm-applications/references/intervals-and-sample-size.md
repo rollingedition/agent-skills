@@ -3,13 +3,13 @@ title: "Evaluating LLM Applications"
 chapter: "Decide whether a change is better, and how many questions you need"
 chapter_id: intervals-and-sample-size
 book: evaluating-llm-applications
-edition: 2026.12.1
+edition: 2026.12.2
 verified: 2026-12-02
-edition_code: 6T8S-H8NC
+edition_code: VZVG-NB6Y
 canonical: https://rollingedition.com/evaluating-llm-applications/intervals-and-sample-size
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Decide whether a change is better, and how many questions you need,” chapter 8 of Evaluating LLM Applications, Edition 2026.12.1, examples passed Dec 2, 2026. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/intervals-and-sample-size. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Decide whether a change is better, and how many questions you need,” chapter 8 of Evaluating LLM Applications, Edition 2026.12.2, examples passed Dec 2, 2026. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/intervals-and-sample-size. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Decide whether a change is better, and how many questions you need
 
@@ -25,7 +25,7 @@ Ask the same question twice and a model can answer differently. This chapter's c
 
 The variance set holds five samples of the assistant's reply to each dev item, drawn at temperature 0.7. The judge reads every reply at temperature zero. An item flips when its five verdicts are not all the same. Counting the flips gives a measure of how much the verdicts move from sample to sample, before any change is made.
 
-Example `flip-rate` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.3 · typing-extensions 4.16.0), passing in Edition 2026.12.1:
+Example `flip-rate` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.3 · typing-extensions 4.16.0), passing in Edition 2026.12.2:
 
 ```python
 """The flip rate over the dev variance set: the share of items whose judge verdict differs across their five samples. The
@@ -106,7 +106,7 @@ The flip rate measures only the spread that comes from sampling this assistant's
 
 The method is the [percentile bootstrap](#a-pass-rate-and-its-interval). The items in a set are one sample of the questions a team could have written, so a different set would give a somewhat different rate. To estimate how much, draw items from the set with replacement, as many as the set holds, so that some items come up twice and some not at all. Compute the statistic for that draw, repeat the draw many times, and keep the middle 95% of the results. The bootstrap adds no data. It reuses the items the set already has, and it shows how far the statistic would move if the set had been another draw of the same kind.
 
-The unit of resampling is the item, and that is the rule to keep. For a rate, each item contributes its verdict. For a paired difference, each item contributes one number: the verdict of prompt B minus the verdict of the baseline, which is plus one, zero or minus one. For the variance set, the five samples of an item are kept together, because they answer one question. Drawing them apart would make them look like five independent questions, and the interval would come out too narrow. [Miller (2024)](https://arxiv.org/abs/2411.00640) makes the same point for questions that come in related groups. That paper is a preprint and a practitioner's note, not a reviewed method, so this book uses it for the reason and not as proof.
+The unit of resampling is the item, and that is the rule to keep. For a rate, each item contributes its verdict. For a paired difference, each item contributes one number: the verdict of prompt B minus the verdict of the baseline, which is plus one, zero or minus one. For the variance set, the five samples of an item are kept together, because they answer one question. Drawing them apart would make them look like five independent questions, and the interval would come out too narrow. [Miller (2024)](https://arxiv.org/abs/2411.00640) makes the same point for questions that come in related groups. That paper is a preprint and a practitioner's note, not a reviewed method, so this book uses it for the reason and not as proof. Items written from the same section of the docs are related in the same way, so an interval that treats them as independent comes out too narrow, and survey sampling measures by how much with the design effect, `1 + (V - 1) × ρ`, where `V` is the number of items that share a section and `ρ` is how alike their verdicts are. We give one pointer here and no method: a 2026 preprint, released with code, [Qiu (2026)](https://arxiv.org/abs/2611.33622), reports as a preliminary result that a small pilot can predict the design effect on public benchmarks, and this book has not tested its own set for it.
 
 The book fixes the settings so that a number can be reproduced. The method draws 2,000 resamples with a seed of zero, and it creates a fresh random generator inside each call. The same data therefore gives the same interval, whatever ran before it. The seed is a choice, not a property of the data. A different seed moves the endpoints a little, which is why the settings are written down.
 
@@ -120,7 +120,7 @@ Two prompts answer the same questions, so their results are paired. A paired com
 
 Pairing matters because most items agree. An item that both prompts pass, or both fail, contributes nothing to the difference, whatever the question's difficulty. The comparison's spread comes from the items on which the two prompts split. An unpaired comparison takes two separate pass rates and sets them side by side. It carries the variation between questions on every item, including the ones that agree, and that variation can hide a real difference. The paired version cancels the part the two prompts share. The argument for paired differences in Miller (2024) says the same: the variance of a paired difference falls as long as the two models' scores on each item are positively correlated.
 
-Example `paired-prompt-b` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.3 · typing-extensions 4.16.0), passing in Edition 2026.12.1:
+Example `paired-prompt-b` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.3 · typing-extensions 4.16.0), passing in Edition 2026.12.2:
 
 ```python
 """Compares prompt-b (P2) with the baseline prompt (P1) on the eighty dev items: each pass rate, the paired difference with
@@ -201,7 +201,7 @@ Dev items are for building. A team may tune a prompt on them, read the failures 
 
 This section runs three comparisons on the held-out set, each variant against the baseline. Prompt B is the one from [Paired comparisons](#paired-comparisons). The variant k5 retrieves five sections instead of three. The variant unfiltered retrieves from every version of the docs at once, with three sections, instead of only the asked version.
 
-Example `held-out-variants` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.3 · typing-extensions 4.16.0), passing in Edition 2026.12.1:
+Example `held-out-variants` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.3 · typing-extensions 4.16.0), passing in Edition 2026.12.2:
 
 ```python
 """Compares prompt-b, k5 and unfiltered with the baseline on the held-out items, each variant once, at the level the
@@ -313,7 +313,7 @@ The count is part of the design. Count the comparisons of one metric that the ch
 The question to ask before a comparison is how many items it needs to show a difference of the size the team cares about. The answer depends on one quantity: how much the two variants disagree, item by item. Two prompts that disagree on few items show a small difference with few items.
 The paired formula makes this concrete. Write z-conf for the two-sided normal value at the confidence level and z-power for the one at the power. Then n = (z-conf + z-power)² · var(d) / δ², where var(d) is the variance of one item's paired difference and δ is the difference to detect. The variance is the share of items on which the two variants disagree, minus the square of their average difference. So the estimate is driven by disagreement, not by the pass rates themselves. This section uses 95% confidence and 80% power.
 
-Example `sample-size` (Python 3.12.15 · bm25s 0.3.17 · numpy 2.5.5 · pydantic 2.14.3 · typing-extensions 4.16.0), passing in Edition 2026.12.1:
+Example `sample-size` (Python 3.12.15 · bm25s 0.3.17 · numpy 2.5.5 · pydantic 2.14.3 · typing-extensions 4.16.0), passing in Edition 2026.12.2:
 
 ```python
 """How many items a paired comparison needs to detect a difference of 5 and of 10 points, with 95% confidence and 80% power.
@@ -397,7 +397,7 @@ reading: with 20 items and a change that disagrees with the baseline on 10.1% of
 
 Here the code reads the disagreement between prompt B and the baseline on the dev items. Its assumption is printed, and it is the one to check: the next change disagrees with the baseline on about as many items as prompt B did. Here the share of items that disagree is 10.1% (8 of 79).
 
-Example `sample-size-limits` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.3 · typing-extensions 4.16.0), passing in Edition 2026.12.1:
+Example `sample-size-limits` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.3 · typing-extensions 4.16.0), passing in Edition 2026.12.2:
 
 ```python
 """The arithmetic behind the five-point figure in sample-size, and the limits of its inputs: the interval on the share of
@@ -481,7 +481,7 @@ The same estimate answers the question for Chapter 1's set. With twenty items, t
 
 Chapter 1's set disagreed on 10.0% (2 of 20) of its items.
 
-Its interval was 30.0 points wide. The formula gives 27.8 points at the same disagreement, which is close. The [twenty-item example](https://github.com/rollingedition/book-evaluating-llm-applications/blob/27a6b6ef0393e6170429514171d30549c3b56955/examples/twenty-cannot-tell.py) shows that set. At that disagreement, twenty items would usually miss a difference of ten points, and a team that wants to see a difference of five points needs hundreds of items, not dozens.
+Its interval was 30.0 points wide. The formula gives 27.8 points at the same disagreement, which is close. The [twenty-item example](https://github.com/rollingedition/book-evaluating-llm-applications/blob/f9407bed09b15f1befcffd0cd354799dd4c1daa2/examples/twenty-cannot-tell.py) shows that set. At that disagreement, twenty items would usually miss a difference of ten points, and a team that wants to see a difference of five points needs hundreds of items, not dozens.
 
 The estimate rests on the discordant items alone, so it is an order of magnitude, not a count. Its 95% interval on the share is [3.8%, 17.7%]. Across that interval, a five-point difference needs 118 items at the low end and 555 at the high end. The formula is a normal approximation, while the reading rule uses a bootstrap, and the two agree only roughly when few items disagree. At the held-out level of 98.33%, the same inputs need 422 items for a five-point difference.
 

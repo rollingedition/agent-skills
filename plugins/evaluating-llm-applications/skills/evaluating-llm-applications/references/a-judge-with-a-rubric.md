@@ -3,13 +3,13 @@ title: "Evaluating LLM Applications"
 chapter: "Write a rubric a judge can apply"
 chapter_id: a-judge-with-a-rubric
 book: evaluating-llm-applications
-edition: 2026.12.1
+edition: 2026.12.2
 verified: 2026-12-02
-edition_code: 6T8S-H8NC
+edition_code: VZVG-NB6Y
 canonical: https://rollingedition.com/evaluating-llm-applications/a-judge-with-a-rubric
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Write a rubric a judge can apply,” chapter 5 of Evaluating LLM Applications, Edition 2026.12.1, examples passed Dec 2, 2026. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/a-judge-with-a-rubric. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Write a rubric a judge can apply,” chapter 5 of Evaluating LLM Applications, Edition 2026.12.2, examples passed Dec 2, 2026. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/a-judge-with-a-rubric. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Write a rubric a judge can apply
 
@@ -25,7 +25,7 @@ The judge's reply goes to code, and the code reads the first line of it as the v
 
 The book has five rubrics. The answer judge checks a reply about sablefile against the written reference answer for its question. The calibration rubric checks correctness with no reference, on rows from [HelpSteer2](https://huggingface.co/datasets/nvidia/HelpSteer2), a public dataset of human ratings of other models' replies to general prompts, which [chapter 6](calibrate-the-judge#human-ratings) describes. Its dataset card was read on 20 November 2026. Rubric B is a second wording of the calibration task. The pairwise rubric chooses the better of two replies. The faithfulness rubric checks whether an answer is supported by the sections it was given. Each rubric is written as text and carries a hash, and the first example prints the name and the hash of all five. For an item the docs do not cover, the reference is the word none, and the rubric is what tells the judge that a reply passes only when it is the decline sentence.
 
-Example `rubric-text` (Python 3.12.15 · numpy 2.5.5), passing in Edition 2026.12.1:
+Example `rubric-text` (Python 3.12.15 · numpy 2.5.5), passing in Edition 2026.12.2:
 
 ```python
 """The five rubrics the book's judges use, each with the sha256 its recording's manifest holds, and how many lines its system
@@ -116,7 +116,7 @@ A pairwise judge has no scale points to define, and it only has to say which of 
 
 The pairwise example uses human preference pairs from HelpSteer2. Each pair is judged twice: once with the first response shown as A, and once with the second response shown as A. Each verdict is then mapped back to the response it picked, so the two orders can be compared. A pair is consistent when the same response wins in both orders. It is order-changed when the same letter wins in both orders, which means the position decided the verdict; the example's output calls these flipped. Tie and unreadable are the two other kinds.
 
-Example `pairwise-both-orders` (Python 3.12.15 · numpy 2.5.5), passing in Edition 2026.12.1:
+Example `pairwise-both-orders` (Python 3.12.15 · numpy 2.5.5), passing in Edition 2026.12.2:
 
 ```python
 """How the pairwise judge's verdict on each HelpSteer2 preference pair depends on which response is shown as A. Each pair is
@@ -187,7 +187,7 @@ The rubric asks for the verdict on the first line and one short sentence of reas
 
 Fixed replies go through the parser, one line of output each, which prints the verdict, or the label `refused` for a reply with no readable verdict.
 
-Example `parse-verdicts` (Python 3.12.15 · numpy 2.5.5), passing in Edition 2026.12.1:
+Example `parse-verdicts` (Python 3.12.15 · numpy 2.5.5), passing in Edition 2026.12.2:
 
 ```python
 """What lib.contract.parse_verdict accepts and refuses: the verdict on a reply's first non-empty line, PASS or FAIL in capitals,
@@ -258,7 +258,7 @@ The sentence to keep from this example is that a reply the parser cannot read is
 
 The wording of a rubric is a setting, and a team will want to tune it until the judge agrees better with its labels. The risk is tuning on the numbers the team then reports. The book divides its items into two splits. [Dev](#read-the-outputs) is where wording is tuned. Held-out is run once, for each comparison a chapter reports, after the wording is fixed. A held-out split that has been used to choose the wording no longer tests it. Tuning a rubric on held-out items turns the reported agreement into a measure of the tuning, and then the agreement says nothing about the judge.
 
-Before any tuning, the team writes the rule for each kind of item the set holds, in the rubric's own words: what passes, what fails, and what a decline is worth. Then it reads the dev replies the rubric gets wrong, one at a time, and changes the wording only when a reply shows a gap the rule does not cover. A change made to fit one reply is a change to the rubric, and it needs a recording of its own.
+Before any tuning, the team writes the rule for each kind of item the set holds, in the rubric's own words: what passes, what fails, and what a decline is worth. Then it reads the dev replies the rubric gets wrong, one at a time, and changes the wording only when a reply shows a gap the rule does not cover. A change made to fit one reply is a change to the rubric, and it needs a recording of its own. The name a rubric gives its criterion belongs to that wording too: one 2026 preprint, released with code, [arXiv:2612.00597](https://arxiv.org/abs/2612.00597), finds that swapping only a criterion's name for another word with the same meaning moved its judges' rankings, while rewording the rest of the prompt did not. So renaming "faithful" to "supported by the docs" is a change like any other, tried on dev and recorded again like a reworded rule, and this book has not tested whether the effect holds for its own judge.
 
 The answer rubric from [chapter 1](measure-before-you-change) is frozen. Its recording holds the hash of the wording that made it. Changing one word changes the hash, and the replay refuses the recording. A change therefore means the whole answer judge run is recorded again, for every reply, under the changed wording. This book does not tune that rubric, and a reader who wants to tune it should expect to re-record all of its replies.
 
