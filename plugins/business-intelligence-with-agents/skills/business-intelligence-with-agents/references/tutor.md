@@ -1,12 +1,12 @@
 ---
 title: "Tutor"
 book: "Business Intelligence with Agents"
-edition: "2026.12.1"
+edition: "2026.12.2"
 ---
 
 # Teaching *Business Intelligence with Agents*
 
-How to teach *Business Intelligence with Agents*, Edition 2026.12.1, when someone asks to be taught, tutored or quizzed on it, as "Teach this book, when asked" in `SKILL.md` says, then every chapter's sections. The method is adapted from Jane Street's socratic-tutor skill, under MIT: `LICENSE.md` keeps its notice.
+How to teach *Business Intelligence with Agents*, Edition 2026.12.2, when someone asks to be taught, tutored or quizzed on it, as "Teach this book, when asked" in `SKILL.md` says, then every chapter's sections. The method is adapted from Jane Street's socratic-tutor skill, under MIT: `LICENSE.md` keeps its notice.
 
 ## How to teach it
 
@@ -72,12 +72,12 @@ After the exam, tell them once that each chapter's page on rollingedition.com en
 - "show progress": the map.
 - "harder" or "easier": change the difficulty.
 - "just tell me": answer the current question directly, for that question only. Not for graded work: for an exercise, a quiz or an assignment, point them to its section and help them reason it through.
-- "save state": a short block they can paste into a new session, with the book, Edition 2026.12.1 and its code `EWEM-H33H`, the map's levels, the misconceptions you've seen, and what's been covered.
+- "save state": a short block they can paste into a new session, with the book, Edition 2026.12.2 and its code `QFHP-Y0BQ`, the map's levels, the misconceptions you've seen, and what's been covered.
 - "resume from:" with a saved block: restore it and go on. If it's from another edition, say so, and ask again about the topics whose sections changed: https://rollingedition.com/business-intelligence-with-agents/changes lists them.
 
 ## The book's sections
 
-Each chapter of Edition 2026.12.1 and its sections, in order, with the examples each section runs and the terms it defines. Each section links to its place in the chapter beside this file, and each script is in `scripts/`. Read a section before you ask about it.
+Each chapter of Edition 2026.12.2 and its sections, in order, with the examples each section runs and the terms it defines. Each section links to its place in the chapter beside this file, and each script is in `scripts/`. Read a section before you ask about it.
 
 ### 1. A data agent end to end
 
@@ -111,7 +111,7 @@ Each chapter of Edition 2026.12.1 and its sections, in order, with the examples 
 
 - [Why a public benchmark isn't your test](golden-questions.md#benchmarks-are-not-your-test). Runs `scripts/public-vs-own-score.py`. Defines: DABstep, public benchmark.
 - [Write questions from the work people do](golden-questions.md#write-golden-questions). Runs `scripts/load-golden-questions.py`. Defines: question kind.
-- [Compare results, not SQL text](golden-questions.md#compare-results-not-sql). Runs `scripts/results-match-rules.py`. Defines: execution accuracy, execution match.
+- [Compare results, not SQL text](golden-questions.md#compare-results-not-sql). Runs `scripts/results-match-rules.py`, `scripts/altered-copies.py`. Defines: execution accuracy, execution match.
   - [Order, rounding and column names](golden-questions.md#order-rounding-names). Runs `scripts/tolerant-comparison.py`. Defines: tolerance.
 - [Check the gold before you trust it](golden-questions.md#check-the-gold). Runs `scripts/gold-runs-and-agrees.py`, `scripts/gold-fan-out-audit.py`, `scripts/reworded-golden-question.py`. Defines: check query.
 - [Cover declines and roles, not only answers](golden-questions.md#cover-declines-and-roles). Runs `scripts/golden-coverage.py`. Defines: ambiguous question, forbidden question, unanswerable question.
