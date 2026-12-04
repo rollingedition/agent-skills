@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Business Intelligence with Agents"
-edition: "2026.12.2"
+edition: "2026.12.3"
 canonical: "https://rollingedition.com/business-intelligence-with-agents/glossary"
 ---
 
 # Glossary of *Business Intelligence with Agents*
 
-The 144 terms this book defines, as Edition 2026.12.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/business-intelligence-with-agents/glossary
+The 144 terms this book defines, as Edition 2026.12.3 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/business-intelligence-with-agents/glossary
 
 ## ablation
 
@@ -221,7 +221,7 @@ DABstep asks questions about a payments processor's transactions, scores only th
 What no setting hides is DuckDB's catalog, such as information_schema and duckdb_settings(), which describes the database itself.
 
 - Also: DuckDB's catalog
-- True for: duckdb 2.0.0
+- True for: duckdb 2.0.1
 - Defined in: [Give the agent a database with only what it may read](guarded-sql.md#least-privilege-database)
 - Address: https://rollingedition.com/concepts/data-warehousing/database-catalog
 
@@ -368,8 +368,8 @@ An execution match means the agent's result equals the golden result under the q
 For cost, the guard asks DuckDB's EXPLAIN for the plan, which plans the query without running it and gives each step an estimated number of rows
 
 - Also: query plan
-- True for: duckdb 2.0.0
-- Implemented by: duckdb 2.0.0
+- True for: duckdb 2.0.1
+- Implemented by: duckdb 2.0.1
 - Defined in: [Bound the rows and the cost](guarded-sql.md#bound-rows-and-cost)
 - Address: https://rollingedition.com/concepts/data-warehousing/explain
 
@@ -804,8 +804,8 @@ A public benchmark for text-to-SQL or data agents gives you questions, a databas
 check() qualifies every column against the columns of the tables the query may read, with sqlglot's qualify, which raises an error for a column it can't place.
 
 - Also: qualification, qualifies
-- True for: sqlglot 30.31.0
-- Implemented by: sqlglot 30.31.0
+- True for: sqlglot 30.36.0
+- Implemented by: sqlglot 30.36.0
 - The same as: https://rollingedition.com/concepts/data-engineering/qualify
 - Defined in: [Parse the SQL before it runs](guarded-sql.md#parse-before-running)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/column-qualification
