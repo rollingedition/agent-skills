@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Evaluating LLM Applications"
-edition: "2026.12.2"
+edition: "2026.12.3"
 canonical: "https://rollingedition.com/evaluating-llm-applications/glossary"
 ---
 
 # Glossary of *Evaluating LLM Applications*
 
-The 124 terms this book defines, as Edition 2026.12.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/evaluating-llm-applications/glossary
+The 124 terms this book defines, as Edition 2026.12.3 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/evaluating-llm-applications/glossary
 
 ## agreement
 
@@ -268,8 +268,8 @@ the book keeps one example environment: one set of files that every chapter's ex
 
 The loader sets extra="forbid", so an unknown field is an error and not a field that is quietly ignored.
 
-- True for: pydantic 2.14.3
-- Implemented by: pydantic 2.14.3
+- True for: pydantic 2.14.4
+- Implemented by: pydantic 2.14.4
 - Defined in: [The item schema](build-the-test-set.md#the-item-schema)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/extra-forbid
 
