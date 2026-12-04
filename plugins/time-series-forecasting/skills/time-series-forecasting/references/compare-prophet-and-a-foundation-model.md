@@ -3,13 +3,13 @@ title: "Time Series Forecasting"
 chapter: "Compare Prophet and a foundation model"
 chapter_id: compare-prophet-and-a-foundation-model
 book: time-series-forecasting
-edition: 2026.12.4
+edition: 2026.12.5
 verified: 2026-11-29
-edition_code: VVXY-QYZ5
+edition_code: 4YB5-8PJT
 canonical: https://rollingedition.com/time-series-forecasting/compare-prophet-and-a-foundation-model
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Compare Prophet and a foundation model,” chapter 9 of Time Series Forecasting, Edition 2026.12.4, examples passed Nov 29, 2026. By Rolling Edition, https://rollingedition.com/time-series-forecasting/compare-prophet-and-a-foundation-model. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Compare Prophet and a foundation model,” chapter 9 of Time Series Forecasting, Edition 2026.12.5, examples passed Nov 29, 2026. By Rolling Edition, https://rollingedition.com/time-series-forecasting/compare-prophet-and-a-foundation-model. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Compare Prophet and a foundation model
 
@@ -37,7 +37,7 @@ The comparison uses the three standard cutoffs, at 00:00 on Dec 29, Dec 30 and D
 
 We chose the holiday table on decision windows, not on the standard cutoffs. The ordinary decision windows hold no holiday in their scored hours, so they cannot test a holiday table at all, while the holiday decision windows can. So the choice uses both kinds. A run with the table and one without it shows what the table does on those windows for `SUBSET8`: the [four ordinary days](#choose-on-decision-windows) and seven holidays, Apr 18, Apr 20, Apr 25, May 1, Jun 10, Aug 15 and Dec 8, 2014. All of them come before the held-out week, and none has Christmas Day in its history.
 
-Example `prophet-holiday-decision` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.4:
+Example `prophet-holiday-decision` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.5:
 
 ```python
 """Prophet with and without the Portuguese holiday table, on the eleven decision windows for SUBSET8 (B-9, B-10),
@@ -111,7 +111,7 @@ Daily and weekly seasonality are on, and yearly is off. These are the choices Pr
 
 Every model is scored on [the book's one MASE scale](#take-the-mase-scale-from-history): the seasonal naive error in sample, over every reading before Dec 29, 2014, with the clock-change hours masked. A [MASE](#scale-errors-with-mase) below 1 means the model's error on the scored hours is smaller than seasonal naive's in-sample error. Each client has its own scale, so a large client does not outweigh a small one. The next run fits Prophet for all thirty clients and scores it beside seasonal naive and the global model on this scale, which is the comparison every later result in the chapter uses.
 
-Example `prophet-thirty-clients-backtest` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.4:
+Example `prophet-thirty-clients-backtest` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.5:
 
 ```python
 """Prophet for each of the thirty clients on the three standard cutoffs, with a 95% interval, scored on the book's MASE
@@ -211,7 +211,7 @@ Not every requested quantile is trained. The package is trained on 21 levels, fr
 
 Before any score reads the recording, run the check. It hashes each output and compares it with `manifest.json`, counts the rows, clients and cutoffs in the forecast file, and looks for quantiles that run out of order.
 
-Example `recorded-chronos2-check` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.4:
+Example `recorded-chronos2-check` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.5:
 
 ```python
 """Checks the recorded Chronos-2 outputs before any score reads them: each file's SHA-256 against manifest.json, the
@@ -254,7 +254,7 @@ A forecast with five quantiles can be scored in two ways. The median, the 0.5 qu
 
 Two examples score the recordings, one for each model, on the same thirty clients, cutoffs and MASE scale as [the Prophet run](#run-prophet-on-the-same-cutoffs). Each rebuilds the global model and seasonal naive instead of copying them from [Chapter 6](#score-thirty-clients-on-the-same-cutoffs), so every model goes through one scoring path.
 
-Example `recorded-chronos2-score` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.4:
+Example `recorded-chronos2-score` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.5:
 
 ```python
 """Scores the recorded Chronos-2 forecasts on the three standard cutoffs and the MASE scale of the other models: the
@@ -322,7 +322,7 @@ coverage 95 Chronos: 0.944
 interval score 95 Chronos: 958.19
 ```
 
-Example `recorded-nhits-score` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.4:
+Example `recorded-nhits-score` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.5:
 
 ```python
 """Scores the recorded NHITS forecasts on the same three cutoffs and MASE scale as Chronos-2 and the other models: the
@@ -402,6 +402,76 @@ Chronos-2 has the lowest mean per-client MASE of the five models on both sets of
 
 NHITS is third on the thirty clients and fourth on `SUBSET8`, where it is narrowly behind seasonal naive, 1.17 against 1.16. Prophet has the highest mean on both sets.
 
+A ranking on thirty clients can only separate gaps above a certain size, and the idea of a board's resolution, the smallest gap it can tell apart from chance, comes from a 2026 workshop preprint by Sikder and Pillutla, ["What a Forecasting Leaderboard Can Establish"](https://arxiv.org/abs/2611.31619). The test that follows is the book's own computation on these thirty clients. It takes each client's Chronos-2 MASE minus its MASE under the other model, and flips the signs of the thirty differences in every combination, more than a billion of them, which gives an exact p-value for the mean difference without assuming how the differences are spread. It also prints the smallest mean difference the test would detect at 80% power and a 5% two-sided level, taken from a normal approximation around the exact test's critical value.
+
+Example `chronos2-paired-mase-test` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.5:
+
+```python
+"""Tests whether the thirty clients can tell Chronos-2's mean MASE from the global model's and from seasonal naive's:
+the exact sign-flip p-value of each mean difference, and the smallest mean difference the test detects at 80% power.
+The point rests on the p-value and detectable-difference lines, read beside each mean difference."""
+from lib.compare import global_forecasts, recorded_forecasts, score, seasonal_naive
+from lib.electricity import load
+from lib.panel import ALL30
+from lib.quirks import mask_clock_changes
+from lib.settings import EVAL_CUTOFFS, show
+
+from statistics import NormalDist
+
+import numpy as np
+import pandas as pd
+
+raw = load(ALL30)
+df = mask_clock_changes(raw)[["unique_id", "ds", "y"]]
+cutoffs = pd.DatetimeIndex(EVAL_CUTOFFS)
+forecasts = recorded_forecasts().merge(seasonal_naive(df, cutoffs), on=["unique_id", "ds"], validate="one_to_one")
+forecasts = forecasts.merge(global_forecasts(df, cutoffs), on=["unique_id", "ds"], validate="one_to_one")
+per_client, _ = score(raw, forecasts, ["Chronos", "SeasonalNaive", "Global"], ALL30)
+
+
+def flip_sums(values):
+    """Every sum of the values with each sign flipped or kept: 2**len(values) sums, sorted."""
+    signs = 1 - 2 * ((np.arange(2 ** len(values))[:, None] >> np.arange(len(values))) & 1)
+    return np.sort(signs @ values)
+
+
+def share_at_least(halves, total):
+    """Share of all 2**30 sign flips whose sum is at least `total` from zero; the halves meet in the middle."""
+    low, high = halves
+    above = len(high) - np.searchsorted(high, total - low - 1e-9)      # 1e-9: a tie counts as at least as far
+    below = np.searchsorted(high, -total - low + 1e-9)
+    return (above + below).sum() / (len(low) * len(high))
+
+
+z_power = NormalDist().inv_cdf(0.80)                                   # 80% power, under a normal approximation
+for other in ["Global", "SeasonalNaive"]:
+    difference = (per_client["Chronos"] - per_client[other]).to_numpy()  # below zero: Chronos-2 scores lower
+    assert len(difference) == 30
+    halves = flip_sums(difference[:15]), flip_sums(difference[15:])
+    show(f"mean MASE difference Chronos minus {other}", difference.mean(), 3)
+    p_value = share_at_least(halves, abs(difference.sum()))
+    show(f"sign-flip p-value Chronos vs {other}", f"{p_value:.4f}" if p_value >= 1e-4 else "below 0.0001")
+    low, high = 0.0, np.abs(difference).sum()                         # the 5% two-sided critical sum, by bisection
+    for _ in range(60):
+        middle = (low + high) / 2
+        low, high = (low, middle) if share_at_least(halves, middle) <= 0.05 else (middle, high)
+    detectable = high / 30 + z_power * difference.std(ddof=1) / np.sqrt(30)
+    show(f"smallest detectable mean difference Chronos vs {other}", detectable, 3)
+```
+
+Output:
+
+```text
+mean MASE difference Chronos minus Global: -0.108
+sign-flip p-value Chronos vs Global: 0.0038
+smallest detectable mean difference Chronos vs Global: 0.105
+mean MASE difference Chronos minus SeasonalNaive: -0.378
+sign-flip p-value Chronos vs SeasonalNaive: below 0.0001
+smallest detectable mean difference Chronos vs SeasonalNaive: 0.227
+```
+
+The thirty clients separate Chronos-2 from seasonal naive with room to spare, but from the global model only narrowly. Chronos-2's mean MASE is -0.108 against the global model, with a p-value of 0.0038, and the smallest gap this test detects reliably is 0.105, so a lead much smaller than this one would not show on these clients. Against seasonal naive, the gap in the table is well past the 0.227 that test can resolve.
+
 The lead needs its caveat. Chronos-2's pretraining corpus includes this dataset ([the recording section](#load-a-recorded-foundation-model)), so these readings may have been part of its training, and its score here is an upper bound on what to expect on readings it has not seen. NHITS has no such advantage, because each of its cutoffs was trained only on that cutoff's own context. NHITS trails Chronos-2 on the same hours, but the two are not on equal footing, and this chapter does not rank them on this comparison.
 
 The median is also a check on the quantile arithmetic. The pinball loss at 0.5 is half the absolute error, so the median's loss should be half its MAE. For Chronos-2 the loss at 0.5 is 50.07, against the MAE of 100.13 kWh divided by two. For NHITS the loss at 0.5 is 68.31, against half its MAE of 136.61 kWh.
@@ -410,9 +480,9 @@ Chronos-2's 95% range covers 0.944 of the readings, close to its level, and its 
 
 *Figure 9.1. The lead client's load, its Chronos-2 median and ranges.*
 
-![The lead client's actual load stays inside the shaded 95% range on almost every hour](https://rollingedition.ai/books/time-series-forecasting/2026.12.4/figures/chronos-ranges.svg)
+![The lead client's actual load stays inside the shaded 95% range on almost every hour](https://rollingedition.ai/books/time-series-forecasting/2026.12.5/figures/chronos-ranges.svg)
 
-Example `figure-chronos-ranges` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.4:
+Example `figure-chronos-ranges` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.5:
 
 ```python
 """Draw the lead client's three scored days: the recorded Chronos-2 median, its 80% and 95% ranges, and the actual load,
@@ -494,7 +564,7 @@ NHITS is a neural forecaster from the neuralforecast library, which packages neu
 
 NHITS gets the same check, against the hashes in its own manifest.
 
-Example `recorded-nhits-check` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.4:
+Example `recorded-nhits-check` (Python 3.13.16 · holidays 0.110.dev20261201033755 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.5.5 · pandas 2.3.3 · prophet 1.5.0 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.5:
 
 ```python
 """Checks the recorded NHITS outputs before any score reads them: each file's SHA-256 against manifest.json, the shape

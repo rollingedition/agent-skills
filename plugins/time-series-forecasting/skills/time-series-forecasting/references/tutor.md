@@ -1,12 +1,12 @@
 ---
 title: "Tutor"
 book: "Time Series Forecasting"
-edition: "2026.12.4"
+edition: "2026.12.5"
 ---
 
 # Teaching *Time Series Forecasting*
 
-How to teach *Time Series Forecasting*, Edition 2026.12.4, when someone asks to be taught, tutored or quizzed on it, as "Teach this book, when asked" in `SKILL.md` says, then every chapter's sections. The method is adapted from Jane Street's socratic-tutor skill, under MIT: `LICENSE.md` keeps its notice.
+How to teach *Time Series Forecasting*, Edition 2026.12.5, when someone asks to be taught, tutored or quizzed on it, as "Teach this book, when asked" in `SKILL.md` says, then every chapter's sections. The method is adapted from Jane Street's socratic-tutor skill, under MIT: `LICENSE.md` keeps its notice.
 
 ## How to teach it
 
@@ -71,12 +71,12 @@ After the exam, tell them once that each chapter's page on rollingedition.com en
 - "show progress": the map.
 - "harder" or "easier": change the difficulty.
 - "just tell me": answer the current question directly, for that question only. Not for graded work: for an exercise, a quiz or an assignment, point them to its section and help them reason it through.
-- "save state": a short block they can paste into a new session, with the book, Edition 2026.12.4 and its code `VVXY-QYZ5`, the map's levels, the misconceptions you've seen, and what's been covered.
+- "save state": a short block they can paste into a new session, with the book, Edition 2026.12.5 and its code `4YB5-8PJT`, the map's levels, the misconceptions you've seen, and what's been covered.
 - "resume from:" with a saved block: restore it and go on. If it's from another edition, say so, and ask again about the topics whose sections changed: https://rollingedition.com/time-series-forecasting/changes lists them.
 
 ## The book's sections
 
-Each chapter of Edition 2026.12.4 and its sections, in order, with the examples each section runs and the terms it defines. Each section links to its place in the chapter beside this file, and each script is in `scripts/`. Read a section before you ask about it.
+Each chapter of Edition 2026.12.5 and its sections, in order, with the examples each section runs and the terms it defines. Each section links to its place in the chapter beside this file, and each script is in `scripts/`. Read a section before you ask about it.
 
 ### 1. Forecast tomorrow's demand
 
@@ -188,7 +188,7 @@ Each chapter of Edition 2026.12.4 and its sections, in order, with the examples 
 - [Where Prophet fits](compare-prophet-and-a-foundation-model.md#where-prophet-fits). Defines: holiday table, maximum a posteriori estimate, Prophet.
 - [Run Prophet on the same cutoffs](compare-prophet-and-a-foundation-model.md#run-prophet-on-the-same-cutoffs). Runs `scripts/prophet-holiday-decision.py`, `scripts/prophet-thirty-clients-backtest.py`.
 - [Load a recorded foundation model's forecasts](compare-prophet-and-a-foundation-model.md#load-a-recorded-foundation-model). Runs `scripts/recorded-chronos2-check.py`. Defines: Chronos-2, cross-learning, foundation model.
-- [Score the recordings on the same cutoffs](compare-prophet-and-a-foundation-model.md#score-the-recording-on-the-same-cutoffs). Runs `scripts/recorded-chronos2-score.py`, `scripts/recorded-nhits-score.py`, `scripts/figure-chronos-ranges.py`.
+- [Score the recordings on the same cutoffs](compare-prophet-and-a-foundation-model.md#score-the-recording-on-the-same-cutoffs). Runs `scripts/recorded-chronos2-score.py`, `scripts/recorded-nhits-score.py`, `scripts/chronos2-paired-mase-test.py`, `scripts/figure-chronos-ranges.py`.
 - [Why the neural model is recorded](compare-prophet-and-a-foundation-model.md#why-this-edition-has-no-neural-model). Runs `scripts/recorded-nhits-check.py`. Defines: NHITS.
 - [What goes wrong in production](compare-prophet-and-a-foundation-model.md#what-goes-wrong-ch9).
 - [Decisions this chapter made](compare-prophet-and-a-foundation-model.md#decisions-ch9).
