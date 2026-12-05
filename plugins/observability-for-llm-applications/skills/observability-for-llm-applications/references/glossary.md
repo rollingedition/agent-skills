@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Observability for LLM Applications"
-edition: "2026.12.4"
+edition: "2026.12.5"
 canonical: "https://rollingedition.com/observability-for-llm-applications/glossary"
 ---
 
 # Glossary of *Observability for LLM Applications*
 
-The 78 terms this book defines, as Edition 2026.12.4 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/observability-for-llm-applications/glossary
+The 78 terms this book defines, as Edition 2026.12.5 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/observability-for-llm-applications/glossary
 
 ## agent-invocation span
 
@@ -42,7 +42,7 @@ A backend stores spans and answers queries over them.
 
 Baggage is a set of key-value pairs that travels with the context into every later process when every process along the way propagates it.
 
-- True for: opentelemetry-api 1.45.2
+- True for: opentelemetry-api 1.45.3
 - Defined in: [What goes in baggage](across-processes.md#what-goes-in-baggage)
 - Address: https://rollingedition.com/concepts/llm-observability/baggage
 
@@ -177,7 +177,7 @@ Scaling a head sample's total by the inverse of its ratio estimates the whole, b
 
 A span processor is called when each span starts and when it ends, and on end it hands the span to an exporter, which sends it somewhere: to memory, a file or an OTLP endpoint.
 
-- True for: opentelemetry-sdk 1.45.2
+- True for: opentelemetry-sdk 1.45.3
 - Defined in: [Spans by hand](trace-a-request.md#spans-by-hand)
 - Address: https://rollingedition.com/concepts/llm-observability/exporter
 
@@ -227,7 +227,7 @@ generation is it writing the reply, one token at a time
 
 Head sampling decides whether to keep a trace when it starts, before any span has run.
 
-- True for: opentelemetry-sdk 1.45.2
+- True for: opentelemetry-sdk 1.45.3
 - Contrasts with: tail sampling
 - Defined in: [Head sampling decides before the trace runs](choose-what-to-keep.md#head-sampling)
 - Address: https://rollingedition.com/concepts/llm-observability/head-sampling
@@ -317,7 +317,7 @@ once an utterance is in the traffic it is a message
 A metric is a measurement the SDK aggregates over many operations and exports without each one's detail
 
 - Also: metrics
-- True for: opentelemetry-sdk 1.45.2
+- True for: opentelemetry-sdk 1.45.3
 - Defined in: [Summing spans double counts](tokens-and-cost.md#totals-from-metrics-not-spans)
 - Address: https://rollingedition.com/concepts/llm-observability/metric
 
@@ -370,7 +370,7 @@ A span's parent is the span whose work it is part of
 
 Parent-based sampling makes each span follow its parent's decision.
 
-- True for: opentelemetry-sdk 1.45.2
+- True for: opentelemetry-sdk 1.45.3
 - Defined in: [Children follow the root's decision](choose-what-to-keep.md#parent-based-sampling)
 - Address: https://rollingedition.com/concepts/llm-observability/parent-based-sampling
 
@@ -456,7 +456,7 @@ A requirement level says when an attribute must appear: required, conditionally 
 
 The resource describes what made the telemetry and is the same on every span one tracer provider makes: service.name, service.version, service.instance.id.
 
-- True for: opentelemetry-sdk 1.45.2
+- True for: opentelemetry-sdk 1.45.3
 - Defined in: [Spans by hand](trace-a-request.md#spans-by-hand)
 - Address: https://rollingedition.com/concepts/llm-observability/resource
 
@@ -511,7 +511,7 @@ A semantic convention is a published name, type and meaning for a span, attribut
 
 A span is a named, timed operation with attributes and a parent, except the root, which has none.
 
-- True for: opentelemetry-sdk 1.45.2
+- True for: opentelemetry-sdk 1.45.3
 - Part of: trace
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/span
 - Defined in: [One message, one trace](trace-a-request.md#one-message-one-trace)
@@ -544,8 +544,8 @@ A span's kind says where its work ran: CLIENT for a call out of the process, SER
 
 A span processor is called when each span starts and when it ends, and on end it hands the span to an exporter
 
-- True for: opentelemetry-sdk 1.45.2
-- Implemented by: opentelemetry-sdk 1.45.2
+- True for: opentelemetry-sdk 1.45.3
+- Implemented by: opentelemetry-sdk 1.45.3
 - Defined in: [Spans by hand](trace-a-request.md#spans-by-hand)
 - Address: https://rollingedition.com/concepts/llm-observability/span-processor
 
@@ -600,7 +600,7 @@ A tool-execution span is the span of one run of a tool, named for the tool.
 
 A trace is the record of one user message's work: every span made for it, sharing one trace ID. Their parent links join them into a tree, and a span whose parent is missing still belongs to the trace.
 
-- True for: opentelemetry-sdk 1.45.2
+- True for: opentelemetry-sdk 1.45.3
 - Close to: https://rollingedition.com/concepts/ai-agents/trace
 - Defined in: [One message, one trace](trace-a-request.md#one-message-one-trace)
 - Address: https://rollingedition.com/concepts/llm-observability/trace
