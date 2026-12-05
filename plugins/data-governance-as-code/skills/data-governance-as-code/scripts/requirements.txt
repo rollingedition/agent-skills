@@ -22,7 +22,7 @@ datasketch==2.0.0
 decorator==5.3.1
 duckdb==2.0.1
 etils==1.15.0
-filelock==4.2.10
+filelock==4.3.0
 fonttools==4.68.0
 fsspec==2026.9.0
 h11==0.16.0
@@ -79,7 +79,7 @@ spacy==3.8.18
 spacy-legacy==3.0.12
 spacy-loggers==1.0.5
 sqlalchemy==2.1.8
-sqlglot==30.36.0
+sqlglot==30.37.0
 srsly==2.5.6
 strictyaml==1.7.3
 tenacity==9.2.1
