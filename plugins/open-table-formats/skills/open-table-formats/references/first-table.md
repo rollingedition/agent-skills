@@ -3,13 +3,13 @@ title: "Open Table Formats"
 chapter: "Build a first table, end to end"
 chapter_id: first-table
 book: open-table-formats
-edition: 2026.12.1
-verified: 2026-12-03
-edition_code: SR04-4N2V
+edition: 2026.12.2
+verified: 2026-12-05
+edition_code: SQRP-CEFJ
 canonical: https://rollingedition.com/open-table-formats/first-table
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build a first table, end to end,” chapter 1 of Open Table Formats, Edition 2026.12.1, examples passed Dec 3, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/first-table. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build a first table, end to end,” chapter 1 of Open Table Formats, Edition 2026.12.2, examples passed Dec 5, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/first-table. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build a first table, end to end
 
@@ -31,9 +31,9 @@ This chapter builds a rough version of that table. It writes the table in three 
 
 You know SQL, Python and Parquet, and you know what a partition is. This chapter does not explain them.
 
-The pageviews table's rows cover six hours of 3 June 2024, from 00:00 to 05:59 UTC. They come from the [Wikimedia pageviews dumps](https://dumps.wikimedia.org/other/pageviews/2024/2024-06/), which the Wikimedia project releases under CC0. The book keeps the 500 most-viewed titles in each hour, across the English, German, French and Japanese editions, after special pages are removed. The day is fixed and in the past, so the dumps for it will not change, and the data in the repository will not go stale. [The data folder's README](https://github.com/rollingedition/book-open-table-formats/blob/1992255e0015c98e2a69cb4ed99ce1a895f6c0e0/examples/data/README.md) gives the source, the licence and the exact cut.
+The pageviews table's rows cover six hours of 3 June 2024, from 00:00 to 05:59 UTC. They come from the [Wikimedia pageviews dumps](https://dumps.wikimedia.org/other/pageviews/2024/2024-06/), which the Wikimedia project releases under CC0. The book keeps the 500 most-viewed titles in each hour, across the English, German, French and Japanese editions, after special pages are removed. The day is fixed and in the past, so the dumps for it will not change, and the data in the repository will not go stale. [The data folder's README](https://github.com/rollingedition/book-open-table-formats/blob/7525f06cdced91b3b575fe973be756ba6561bd90/examples/data/README.md) gives the source, the licence and the exact cut.
 
-The data is messy on purpose. Titles carry underscores and non-Latin scripts, and the counts are skewed: the top title in hour 00 has far more views than the title at position 500. Every row in the cut has a `response_bytes` of 0, as the [data folder's README](https://github.com/rollingedition/book-open-table-formats/blob/1992255e0015c98e2a69cb4ed99ce1a895f6c0e0/examples/data/README.md) records. The book keeps the column as the cut gives it, so it is 0 throughout. These values stay in the data, because a table format has to store them as they are.
+The data is messy on purpose. Titles carry underscores and non-Latin scripts, and the counts are skewed: the top title in hour 00 has far more views than the title at position 500. Every row in the cut has a `response_bytes` of 0, as the [data folder's README](https://github.com/rollingedition/book-open-table-formats/blob/7525f06cdced91b3b575fe973be756ba6561bd90/examples/data/README.md) records. The book keeps the column as the cut gives it, so it is 0 throughout. These values stay in the data, because a table format has to store them as they are.
 
 ## What a table format adds to files {#what-a-table-format-adds}
 
@@ -45,7 +45,7 @@ Where the metadata sits differs too. An Iceberg table keeps a metadata file that
 
 Six hours go in one at a time, into all three formats, and then each table is read back and its totals compared.
 
-Example `rough-lakehouse` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `rough-lakehouse` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Load six hours into Iceberg, Delta Lake and DuckLake, then read each table back.
@@ -156,13 +156,13 @@ The table's count of data files comes from its snapshot, not from its folder. [r
 
 ## Why each format is taught through a Python library {#why-python-libraries}
 
-The [rough-lakehouse](#what-a-table-format-adds) example wrote each format through a different library, and this section says why. The book writes Apache Iceberg and Delta Lake with the Python libraries that a reader will use to run them: pyiceberg, at version 0.12.0, and deltalake, at version 1.6.6. DuckDB, at version 2.0.0, reads what those libraries write. It reads an Iceberg table as an Arrow table from a [scan](#query-with-duckdb), and it reads a Delta table as an Arrow table from a query that deltalake runs. DuckLake is the exception. DuckDB runs DuckLake itself, through its `ducklake` extension, and attaches the table's catalog file. The book does not use DuckDB's `iceberg` or `delta` extensions, and no example runs them.
+The [rough-lakehouse](#what-a-table-format-adds) example wrote each format through a different library, and this section says why. The book writes Apache Iceberg and Delta Lake with the Python libraries that a reader will use to run them: pyiceberg, at version 0.12.0, and deltalake, at version 1.7.0. DuckDB, at version 2.0.1, reads what those libraries write. It reads an Iceberg table as an Arrow table from a [scan](#query-with-duckdb), and it reads a Delta table as an Arrow table from a query that deltalake runs. DuckLake is the exception. DuckDB runs DuckLake itself, through its `ducklake` extension, and attaches the table's catalog file. The book does not use DuckDB's `iceberg` or `delta` extensions, and no example runs them.
 
 | Format | Written by | Read by DuckDB through |
 | --- | --- | --- |
 | Apache Iceberg | pyiceberg, 0.12.0 | Arrow table from a scan |
-| Delta Lake | deltalake, 1.6.6 | Arrow table from deltalake's `QueryBuilder` |
-| DuckLake | DuckDB's `ducklake` extension, on DuckDB 2.0.0 | `ATTACH` to a catalog file |
+| Delta Lake | deltalake, 1.7.0 | Arrow table from deltalake's `QueryBuilder` |
+| DuckLake | DuckDB's `ducklake` extension, on DuckDB 2.0.1 | `ATTACH` to a catalog file |
 
 The choice has a cost. A reader who runs Iceberg through Spark or Trino meets more of the format there, with features this book does not cover. The book names those places and does not teach those engines. The gain is fewer moving parts: each format's own library writes it, and DuckDB reads the output. Each library's version is pinned, and the chapters name the pinned library version, not the version of the format's specification. The pins live in `examples/requirements.txt`, which lists every package with one exact version per line. A reader who installs from that file gets the libraries this chapter ran against. Use the Python version that `examples/.python-version` names, because pip does not select one.
 
@@ -196,7 +196,7 @@ The `hour_utc` column holds a timestamp without a time zone, in UTC, and the two
 
 An append is one commit. Below, pyiceberg creates the table, appends hours 00, 01 and 02 in order, and then lists the snapshots in commit order with their operation and the rows each commit added:
 
-Example `append-hours` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `append-hours` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Create the Iceberg table, append hours 00 to 02 as three commits, then repeat hour 00.
@@ -281,7 +281,7 @@ With the table in place, you want to ask it questions. DuckDB runs SQL, but an I
 
 The next example appends hours 00 to 02 to a fresh table and asks it two questions: which five titles drew the most views in hour 00, and how many views the three hours hold in all. It checks that total against the sum the scan itself gives.
 
-Example `scan-into-duckdb` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `scan-into-duckdb` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Read the current Iceberg snapshot into DuckDB and check the totals.
@@ -381,6 +381,6 @@ The first chapter's path is short, and it hides four problems that you will meet
 - **Unpartitioned tables.** Chapter 1 creates tables without a partition spec. Chapter 4 changes the partitioning. The pyiceberg-core package is pinned beside pyiceberg, because the day and hour transforms in chapter 4 need it.
 - **Inlining off in the examples.** DuckLake examples set `DATA_INLINING_ROW_LIMIT` to 0, so each insert writes a Parquet file and the file counts mean the same thing wherever the book prints them. Chapter 10's `ducklake-inlined-delete` keeps the default, because its point is that a small delete then writes no delete file.
 - **Delta tables are read through deltalake's `QueryBuilder` only.** The reading helper in `examples/lib/lakehouse.py` takes that path, and each later chapter that reads a Delta table uses the same helper.
-- **Real data, not a stand-in.** Each example in this chapter reads the cut of the six public dumps that [the data README](https://github.com/rollingedition/book-open-table-formats/blob/1992255e0015c98e2a69cb4ed99ce1a895f6c0e0/examples/data/README.md) describes. The book ships no generated data for this chapter.
+- **Real data, not a stand-in.** Each example in this chapter reads the cut of the six public dumps that [the data README](https://github.com/rollingedition/book-open-table-formats/blob/7525f06cdced91b3b575fe973be756ba6561bd90/examples/data/README.md) describes. The book ships no generated data for this chapter.
 - **SQLite for the Iceberg catalog.** A SQLite file needs no server, so the Iceberg examples run on a laptop with the network off. Those runs also turn off DuckDB's automatic extension download, so a run that needs the network fails instead of fetching.
 - **Labels stand in for IDs.** Printed `snapshot 1`, `snapshot 2` and so on stand in for snapshot IDs, so the output does not change from run to run.

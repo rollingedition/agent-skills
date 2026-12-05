@@ -3,13 +3,13 @@ title: "Open Table Formats"
 chapter: "Read a table as it was at an earlier snapshot"
 chapter_id: snapshots-and-time-travel
 book: open-table-formats
-edition: 2026.12.1
-verified: 2026-12-03
-edition_code: SR04-4N2V
+edition: 2026.12.2
+verified: 2026-12-05
+edition_code: SQRP-CEFJ
 canonical: https://rollingedition.com/open-table-formats/snapshots-and-time-travel
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Read a table as it was at an earlier snapshot,” chapter 2 of Open Table Formats, Edition 2026.12.1, examples passed Dec 3, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/snapshots-and-time-travel. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Read a table as it was at an earlier snapshot,” chapter 2 of Open Table Formats, Edition 2026.12.2, examples passed Dec 5, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/snapshots-and-time-travel. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Read a table as it was at an earlier snapshot
 
@@ -25,7 +25,7 @@ A commit changes the table's metadata in one atomic step, so a reader sees the t
 
 Before any scan, read the history: the example lists the three commits in order, each with its operation and the rows it added, first for Iceberg and then for Delta Lake.
 
-Example `snapshot-history` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `snapshot-history` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Commit three hours to an Iceberg table and a Delta Lake table, then list each commit with its operation and rows added.
@@ -84,7 +84,7 @@ version 2 operation: WRITE
 version 2 rows added: 500
 ```
 
-All three commits used `append`, so none of them rewrote or removed a file. Hour 00 added 499 rows, one fewer than the others because the data cut dropped one row from it, as the [data README](https://github.com/rollingedition/book-open-table-formats/blob/1992255e0015c98e2a69cb4ed99ce1a895f6c0e0/examples/data/README.md) explains. Hours 01 and 02 each added 500. The history names the table's three states, and the owner's question starts there.
+All three commits used `append`, so none of them rewrote or removed a file. Hour 00 added 499 rows, one fewer than the others because the data cut dropped one row from it, as the [data README](https://github.com/rollingedition/book-open-table-formats/blob/7525f06cdced91b3b575fe973be756ba6561bd90/examples/data/README.md) explains. Hours 01 and 02 each added 500. The history names the table's three states, and the owner's question starts there.
 
 pyiceberg gives each snapshot a long integer ID, which the output never prints: `snapshot_labels` maps the IDs, in commit order, to the labels "snapshot 1", "snapshot 2" and "snapshot 3".
 
@@ -116,7 +116,7 @@ The owner's first question is what the total was before the third hour landed. T
 
 In pyiceberg 0.12.0, `scan(snapshot_id=...)` reads the table as of that snapshot, and a scan with no snapshot ID reads the current snapshot. Two scans by ID answer the owner's first question from the table's own history, and the example also reads the current table and compares it with snapshot 3.
 
-Example `read-as-of-snapshot` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `read-as-of-snapshot` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Read an Iceberg table as of snapshot 2 and snapshot 3, by ID, then compare the current table with snapshot 3.
@@ -191,7 +191,7 @@ DuckLake keeps a snapshot for each change to the catalog, and the change include
 
 The three-version example makes the numbers diverge while the row counts agree: it writes the same three hours to a Delta table and a DuckLake table, one commit per hour in each format. It reads each commit back by its number, prints both row counts, counts the DuckLake snapshots before the first insert, and shows one failure.
 
-Example `three-version-numbers` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `three-version-numbers` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Commit the same three hours to Delta Lake and DuckLake, then read each commit back by its own number.
@@ -239,9 +239,11 @@ def main():
             print(f"after hour {hour:02d}, DuckLake {lake_labels[snapshot]} rows: {lake}")
 
         try:
-            wh.con.execute(TIME_COLUMN).fetchall()
+            first_time = wh.con.execute(TIME_COLUMN).fetchall()[0][0]
+            # the type and its time zone class, never the time itself, which changes with every run
+            print(f"snapshot time type: {type(first_time).__name__} in {type(first_time.tzinfo).__name__}")
         except Exception as exc:
-            print(f"select time: {safe_error(exc, wh)}")
+            print(f"snapshot time type: {safe_error(exc, wh)}")
 
 
 if __name__ == "__main__":
@@ -258,8 +260,7 @@ after hour 01, Delta version 1 rows: 999
 after hour 01, DuckLake snapshot 5 rows: 999
 after hour 02, Delta version 2 rows: 1499
 after hour 02, DuckLake snapshot 6 rows: 1499
-select time: InvalidInputException: Invalid Input Error: Required module 'pytz' failed to import, due to the following Python exception:
-ModuleNotFoundError: No module named 'pytz'
+snapshot time type: datetime in ZoneInfo
 ```
 
 The first insert is "snapshot 4", not "snapshot 1", because the DuckLake catalog already holds 3 snapshots before it: the default schema that DuckLake creates on attach, the `wiki` schema and the table. This book labels DuckLake's snapshots from 1, setup included, so "snapshot 4" is DuckLake's own number 3 plus one. A reader who counts inserts from 1 gets the wrong label.
@@ -280,11 +281,11 @@ The table below sets the three numbers side by side.
 
 The failures in this chapter are the ones a reader is likely to meet first. The first two appear in this chapter's examples. The third and fourth are argued from the documentation and the book's rules, and the fifth and sixth lean on [chapter 1](#what-a-table-format-adds) and [chapter 7](#snapshots-keep-files-alive). The first is the number that is not an ID. A failed scan is a safe failure, because the error says what was wrong. Worse failures come from reading a number that is valid in one format and means something else in another, or from a query that runs and returns something unexpected. The [read-as-of-snapshot example](#snapshots-in-pyiceberg) shows the first kind: the ID guess fails loudly, and the error text names the value that was passed.
 
-Fetching a time column fails for a different reason, a missing module. The three-version example includes a select of `snapshot_time` from `ducklake_snapshots`, and the call fails:
+A time column fails differently: what you get back depends on DuckDB's Python client, not on the catalog. The three-version example selects `snapshot_time` from `ducklake_snapshots` and prints the type of the first value:
 
-`InvalidInputException: Invalid Input Error: Required module 'pytz' failed to import, due to the following Python exception:`
+`datetime in ZoneInfo`
 
-The message says the pytz module is missing. The pinned environment does not install it. DuckDB's Python client needs pytz to turn a `TIMESTAMPTZ` column such as `snapshot_time` into Python values. The three-version example avoids the problem by selecting only `snapshot_id` and filtering on `changes`, so it never fetches `snapshot_time`. To read the time anyway, cast it with `snapshot_time::VARCHAR`. Leave out the column or cast it; we would rather not add a package the book does not pin.
+At the pinned DuckDB, the client turns a `TIMESTAMPTZ` column such as `snapshot_time` into a `datetime` whose time zone is a `ZoneInfo`, from Python's standard library. The [duckdb-python release notes](https://github.com/duckdb/duckdb-python/releases/tag/v2.0.1) record the switch from pytz to `zoneinfo` (duckdb-python#710). At the book's previous pin the client needed pytz for the same conversion, and the fetch failed, because the pins don't install it. Code that fetches a time column depends on how the client converts it, so check the type it receives after every DuckDB update.
 
 Reading by timestamp is the third trap. DuckLake accepts a timestamp in `AT (TIMESTAMP => ...)`, and Iceberg snapshots have a creation time. A timestamp picks a state by the clock, and the clock is the time when each commit ran. In production that is a good way to ask for "the table as it was at nine in the morning". An example would have to take a clock time from the run, which changes on every run, so the book uses IDs and version numbers instead. Choose the timestamp form when you need a point in wall-clock time and you have a record of when each commit ran. Choose the number form when you need the same answer every time.
 
@@ -302,7 +303,7 @@ The failure this chapter warns about most comes later, at a read after a cleanup
 - **IDs and version numbers, not timestamps.** A timestamp read depends on the clock and on when each commit ran. We read by ID or number, so that a reader gets the same rows from the same commit whenever the example runs. A production reader who needs wall-clock time should use the timestamp form and keep a record of when each commit ran.
 - **Delta reads through `read_delta` only.** The helper reads through deltalake's `QueryBuilder`. At these pins, the `to_pyarrow_table()` path aborts at exit in some runs, as [chapter 8](#catalog-decisions) measures. We fix the read path rather than work around the abort, so no example calls `os._exit` or hides the exit status.
 - **DuckLake through the helpers only.** Every DuckLake run loads DuckLake with `connect_ducklake` and attaches it with `attach_ducklake`. We never set `allow_unsigned_extensions`. The book's runs load DuckDB's official, signed DuckLake extension from the vendored file in the repository, after the helper checks both hashes against `SOURCE.toml`, so an offline run needs no download. Only on a reader's own machine, when that vendored file is absent, does `connect_ducklake` run `INSTALL ducklake`.
-- **Narrow queries on the catalog.** Queries on `ducklake_snapshots` name their columns and leave out `snapshot_time`, because that column needs a module the pins do not install. We would rather name the columns we need than add a dependency that the pins do not record.
+- **Narrow queries on the catalog.** Queries on `ducklake_snapshots` name their columns, and the reads by number leave out `snapshot_time`, because its value changes with every run. Only the type of a time value is printed, never the time itself.
 - **Delta keeps its own numbers.** Delta prints its real version, counted from 0. Each label says only which commit it is in its own table, and never that two formats hold the same state. Comparing the row counts for each label is what checks that.
 - **Failures printed, not raised.** Two examples end with a call that fails on purpose, and each one catches the error and prints it. The failure is shown because a reader will meet it, and the error text is printed in full so the reader can match it against their own output.
 - **Read the history before the state.** The code lists each format's commits, and only then reads a commit by its number. A chapter reader gets the operation and the row count for each commit before any scan, so a count that looks wrong can be checked against the commit that produced it.

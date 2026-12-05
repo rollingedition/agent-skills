@@ -3,13 +3,13 @@ title: "Open Table Formats"
 chapter: "Add and rename columns without rewriting files"
 chapter_id: evolving-schema
 book: open-table-formats
-edition: 2026.12.1
-verified: 2026-12-03
-edition_code: SR04-4N2V
+edition: 2026.12.2
+verified: 2026-12-05
+edition_code: SQRP-CEFJ
 canonical: https://rollingedition.com/open-table-formats/evolving-schema
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Add and rename columns without rewriting files,” chapter 3 of Open Table Formats, Edition 2026.12.1, examples passed Dec 3, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/evolving-schema. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Add and rename columns without rewriting files,” chapter 3 of Open Table Formats, Edition 2026.12.2, examples passed Dec 5, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/evolving-schema. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Add and rename columns without rewriting files
 
@@ -46,7 +46,7 @@ with table.update_schema() as update:
 
 To see what the add does to rows already on disk, commit hours 00 to 02, add the column, and append hours 03 to 05, each stamped with its hour number in `load_batch`. Counting rows by hour of the day splits the table at the add: hours 00 to 02 were written before it, and hours 03 to 05 after. Each hour is one write, so the split is also the split by load.
 
-Example `add-column-to-existing-files` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `add-column-to-existing-files` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Adds load_batch to a table that already holds three hours, in Iceberg and then in Delta Lake, and counts the nulls on each side of the add.
@@ -128,7 +128,7 @@ The add changes the metadata and no data file. The snapshot count stays at 3 acr
 
 The 1499 rows written before the add all read null for `load_batch`, and 0 of the 1500 rows written after it are null. The table holds 2999 rows in all.
 
-Delta Lake, at deltalake 1.6.6, adds a column through its `alter` object. The call takes a field, and the table's version goes up by one:
+Delta Lake, at deltalake 1.7.0, adds a column through its `alter` object. The call takes a field, and the table's version goes up by one:
 
 ```python
 DeltaTable(path).alter.add_columns([Field("load_batch", PrimitiveType("integer"))])
@@ -163,7 +163,7 @@ with table.update_schema() as update:
 
 To check that the ID survives, write three hours, read the field ID of `page_title`, rename the column and read the ID again. The example also counts data files on both sides and queries DuckDB under the new name.
 
-Example `rename-by-id` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `rename-by-id` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Renames a column in an Iceberg table and reads the old files back under the new name.
@@ -230,7 +230,7 @@ The cost comparison is what makes this the right call for Iceberg. A rename that
 
 ### Delta Lake has no rename at this pin {#rename-in-delta-lake}
 
-The same rename in Delta Lake has no call at this pin. The Delta Lake table alteration object has no rename method at deltalake 1.6.6, and its methods are listed in the package [3]. The one that looks like a rename is `set_column_metadata`, because it takes a dictionary of field metadata, and nothing stops you from passing a `name` key. The call returns without error when you pass a `name`. It renames nothing on any table, with or without column mapping, and that is the trap this section shows.
+The same rename in Delta Lake has no call at this pin. The Delta Lake table alteration object has no rename method at deltalake 1.7.0, and its methods are listed in the package [3]. The one that looks like a rename is `set_column_metadata`, because it takes a dictionary of field metadata, and nothing stops you from passing a `name` key. The call returns without error when you pass a `name`. It renames nothing on any table, with or without column mapping, and that is the trap this section shows.
 
 The trap creates a table with column mapping on, which is the protocol's route to a rename, and then sends the call:
 
@@ -238,7 +238,7 @@ The trap creates a table with column mapping on, which is the protocol's route t
 DeltaTable(path).alter.set_column_metadata("page_title", {"name": "article_title"})
 ```
 
-Example `delta-rename-trap` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `delta-rename-trap` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Calls set_column_metadata with a name key on a Delta Lake table with column mapping on, then reads the names back and queries
@@ -289,9 +289,9 @@ The call returns, and the table's version moves from 0 to 1, so the library wrot
 
 The trap is that the call looks like a rename and succeeds as one. Nothing in the return value says the name is unchanged, so only a read of the names shows the truth.
 
-Column mapping gives no rename at this pin. The trap's table has `delta.columnMapping.mode` set to `name`, and the call still changes no name. The protocol's column mapping section describes a rename [2], but deltalake 1.6.6 has no call that performs one.
+Column mapping gives no rename at this pin. The trap's table has `delta.columnMapping.mode` set to `name`, and the call still changes no name. The protocol's column mapping section describes a rename [2], but deltalake 1.7.0 has no call that performs one.
 
-Example `delta-rename-by-rewrite` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `delta-rename-by-rewrite` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Renames a Delta Lake column by overwriting the table with renamed data and schema, then reads the version before the rewrite back.
@@ -378,4 +378,4 @@ The table in this section sets the two formats side by side for the changes in t
 
 1. Apache Iceberg Table Spec, Schema Evolution (Column Projection), https://iceberg.apache.org/spec/, read Nov 6, 2026. Quoted: "Renaming an existing field must change the name, but not the field ID." The null rule, which the text paraphrases, is in the same section.
 2. Delta Transaction Log Protocol, Column Mapping section, tag v4.4.1, https://raw.githubusercontent.com/delta-io/delta/v4.4.1/PROTOCOL.md, read Nov 6, 2026. Quoted: "the renaming and dropping of columns without having to rewrite all the data."
-3. deltalake 1.6.6, the methods of `DeltaTable.alter` in the installed package: `add_columns`, `add_constraint`, `add_feature`, `drop_column_not_null`, `drop_constraint`, `set_column_metadata`, `set_table_description`, `set_table_name` and `set_table_properties`. None renames a column. To list them, run `dir(DeltaTable(path).alter)`.
+3. deltalake 1.7.0, the methods of `DeltaTable.alter` in the installed package: `add_columns`, `add_constraint`, `add_feature`, `drop_column_not_null`, `drop_constraint`, `set_column_metadata`, `set_table_description`, `set_table_name` and `set_table_properties`. None renames a column. To list them, run `dir(DeltaTable(path).alter)`.

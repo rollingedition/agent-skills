@@ -3,13 +3,13 @@ title: "Open Table Formats"
 chapter: "Correct rows with deletes, updates and merges"
 chapter_id: corrections-and-merges
 book: open-table-formats
-edition: 2026.12.1
-verified: 2026-12-03
-edition_code: SR04-4N2V
+edition: 2026.12.2
+verified: 2026-12-05
+edition_code: SQRP-CEFJ
 canonical: https://rollingedition.com/open-table-formats/corrections-and-merges
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Correct rows with deletes, updates and merges,” chapter 5 of Open Table Formats, Edition 2026.12.1, examples passed Dec 3, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/corrections-and-merges. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Correct rows with deletes, updates and merges,” chapter 5 of Open Table Formats, Edition 2026.12.2, examples passed Dec 5, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/corrections-and-merges. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Correct rows with deletes, updates and merges
 
@@ -27,7 +27,7 @@ A correction usually arrives as the whole hour, re-delivered, and not as a few r
 
 Corrections here are built in code, from the real cut of [chapter 1](#land-three-hours). The helper `hour_corrections` halves the counts of 20 page titles in hour 02, rounding down. The late row is a copy of the hour's first row, with a page title that the first delivery never had. Only the correction batch is generated; the pageviews rows are the ones chapter 1 cut.
 
-**Working rule:** Before you write a correction, check that its batch holds each key once. pyiceberg and DuckLake refuse a batch with a repeated key, each in its own way, and a retry does not fix the data. The [production section](#corrections-production-failures) shows the failures.
+**Working rule:** Before you write a correction, check that its batch holds each key once. pyiceberg refuses a batch with a repeated key, but DuckLake at the pinned DuckDB writes it without an error, so the check is yours to run. The [production section](#corrections-production-failures) shows the failures.
 
 ## Delete rows, and what each format writes {#delete-rows-iceberg-and-delta}
 
@@ -37,7 +37,7 @@ The two libraries take the predicate in different forms. pyiceberg takes an expr
 
 The delete removes the hour 02 rows with fewer than 180 views, a threshold this chapter chose. The cut in [chapter 1](#land-three-hours) keeps only the most-viewed rows in each hour, so a predicate for fewer than two views matches nothing. pyiceberg then warns with `UserWarning: Delete operation did not match any records` and writes no snapshot, as its [source](https://raw.githubusercontent.com/apache/iceberg-python/pyiceberg-0.12.0/pyiceberg/table/__init__.py) shows. A threshold of 180 catches a few of the least-viewed rows in hour 02, which is enough to show what a delete writes.
 
-Example `delete-low-views` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `delete-low-views` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Runs one delete through Iceberg, Delta Lake and DuckLake and prints what each format removed and rewrote. The data-file lines carry the point; the deleted-row lines beside them are for comparison."""
@@ -130,9 +130,9 @@ Figure 5.1 counts what each format writes to delete 4 rows: copy-on-write pays f
 
 *Figure 5.1. Rows of data, or positions in a delete file, written by the same delete.*
 
-![Copy-on-write rewrites the rest of a file, and merge-on-read writes only the deleted rows' positions](https://rollingedition.ai/books/open-table-formats/2026.12.1/figures/rows-written-to-delete.svg)
+![Copy-on-write rewrites the rest of a file, and merge-on-read writes only the deleted rows' positions](https://rollingedition.ai/books/open-table-formats/2026.12.2/figures/rows-written-to-delete.svg)
 
-Example `figure-rows-written-to-delete` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · matplotlib 3.11.2 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `figure-rows-written-to-delete` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · matplotlib 3.11.2 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Runs the delete of delete-low-views through Iceberg, Delta Lake and DuckLake and draws the rows each format wrote to remove the same rows. The point rests on the rows-written lines: copy-on-write rewrites the rest of the hour 02 file, and DuckLake's delete file lists only the positions of the removed rows."""
@@ -217,12 +217,12 @@ The three formats in this chapter differ as follows.
 | Format | Library at the pins | How the library writes a delete at the pins | Shown in this chapter |
 | --- | --- | --- | --- |
 | Iceberg | pyiceberg 0.12.0 | Copy-on-write. `delete` rewrites the data files that contain matching rows and writes no delete files. With `write.delete.mode` set to merge-on-read, pyiceberg warns "Merge on read is not yet supported, falling back to copy-on-write" ([source](https://raw.githubusercontent.com/apache/iceberg-python/pyiceberg-0.12.0/pyiceberg/table/__init__.py)). | Yes, in the delete example |
-| Delta Lake | deltalake 1.6.6 | Copy-on-write. The file with matching rows is rewritten, and the log records the old file as removed. | Yes, in the delete example |
-| DuckLake | DuckDB 2.0.0 | Merge-on-read. `DELETE` writes a delete file and leaves the data file in place. | Yes, in the delete example |
+| Delta Lake | deltalake 1.7.0 | Copy-on-write. The file with matching rows is rewritten, and the log records the old file as removed. | Yes, in the delete example |
+| DuckLake | DuckDB 2.0.1 | Merge-on-read. `DELETE` writes a delete file and leaves the data file in place. | Yes, in the delete example |
 
 The DuckLake row is shown by the delete example, which counts the delete file and the data files that stay in place. The [DuckLake documentation on deletion vectors](https://ducklake.select/docs/stable/duckdb/advanced_features/deletion_vectors) describes an experimental option that records deleted row positions in `.puffin` files. That option is off by default, and this chapter does not turn it on. The cost of reading through delete files is not measured here. A reader of a merge-on-read table pays that cost on every scan until the data files are rewritten, so measure it on the reader's own table.
 
-Delta Lake also has deletion vectors, which, like DuckLake's experimental ones, record deleted row positions. That makes them Delta's merge-on-read option, not a third write style, and this book does not use them. At the pins, deltalake 1.6.6 does not write a deletion vector: `delete` on a table with the feature enabled still rewrites the file. The [Delta protocol](https://raw.githubusercontent.com/delta-io/delta/v4.4.1/PROTOCOL.md) requires the deletion-vectors feature in a table's reader and writer features when the table uses deletion vectors, and enabling the feature adds it to both. `QueryBuilder`, which this book uses for every Delta read, reads such a table. `to_pyarrow_table` and `to_pyarrow_dataset` refuse it, because the table declares the feature. So this book keeps the feature off, and its Delta deletes are copy-on-write.
+Delta Lake also has deletion vectors, which, like DuckLake's experimental ones, record deleted row positions. That makes them Delta's merge-on-read option, not a third write style, and this book does not use them. At the pins, deltalake 1.7.0 does not write a deletion vector: `delete` on a table with the feature enabled still rewrites the file. The [Delta protocol](https://raw.githubusercontent.com/delta-io/delta/v4.4.1/PROTOCOL.md) requires the deletion-vectors feature in a table's reader and writer features when the table uses deletion vectors, and enabling the feature adds it to both. `QueryBuilder`, which this book uses for every Delta read, reads such a table. `to_pyarrow_table` and `to_pyarrow_dataset` refuse it, because the table declares the feature. So this book keeps the feature off, and its Delta deletes are copy-on-write.
 
 **Working rule:** Expect copy-on-write deletes to cost a file rewrite for each file that holds a match. Prefer predicates whose matches sit in few files, such as one hour, and batch the deletes that you know about into one write. Merge-on-read suits a table where writes are frequent and reads can pay for the delete files until something rewrites them.
 
@@ -240,7 +240,7 @@ pyiceberg's `upsert` takes an Arrow table of rows and the columns that form the 
 
 Send the corrected hour and the late row through one `upsert`, and count what the call leaves in the table's history.
 
-Example `redeliver-hour-upsert` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `redeliver-hour-upsert` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Upserts the corrected hour 02, with its late row, into the Iceberg table, then upserts the same batch again. The snapshot lines carry the point, in the order the commits were made."""
@@ -339,7 +339,7 @@ The `WHEN NOT MATCHED` branch also inserts `response_bytes`, which is 0 in every
 
 The `AND t.views <> s.views` condition matters. Without it, the `MERGE` would update and count every matched row, so a rerun would count them all again. With it, a matched row whose counts already agree is left alone and not counted. No example runs the statement without the condition, so the claim about a rerun without it is a reading of the statement, not a measured count.
 
-Example `merge-correction-ducklake` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `merge-correction-ducklake` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Merges the corrected hour 02 and its late row into the DuckLake copy with a SQL MERGE, then runs the same MERGE again. The matched-row line splits the changed count into inserts and updates; the second changed-row line is the rerun."""
@@ -407,7 +407,7 @@ The changed count adds the two kinds of change together, so the split needs the 
 
 DuckLake is attached with inlining off in these examples, as [chapter 1](#files-metadata-and-commit) explains, so each load writes data files rather than rows in the catalog. The merge's counts are of rows.
 
-**Working rule:** Write a `MERGE` with a `WHEN MATCHED AND` condition that compares the columns you update, so that a rerun changes nothing. Make sure the source holds each key once before you run it. DuckLake refuses a merge that matches one target row to two source rows, and the [production section](#corrections-production-failures) shows the error.
+**Working rule:** Write a `MERGE` with a `WHEN MATCHED AND` condition that compares the columns you update, so that a rerun changes nothing. Count the source's repeated keys before you run it, and stop when the count is above zero. At the pinned DuckDB, DuckLake no longer refuses a merge that matches one target row to two source rows, as the [production section](#corrections-production-failures) shows.
 
 ## Merge a changed label into the domains table {#merge-domains-table}
 
@@ -415,7 +415,7 @@ The second table in this book, `wiki.domains`, maps each domain code to a langua
 
 An `UPDATE` would change the label. The `MERGE` shape also has a `WHEN NOT MATCHED` clause, which inserts a domain code the table does not hold yet, so a feed that adds a domain can use the same statement. This table lives only in DuckLake, so the merge runs there. The pageviews table is merged in DuckLake in [MERGE in DuckLake](#merge-in-ducklake). In a pipeline, the label you merge here is the label that [chapter 8's join](#join-tables-from-two-catalogs) returns.
 
-Example `merge-domains-label` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `merge-domains-label` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
 """Merges one changed language label into the DuckLake copy of the domains table, then runs the same MERGE again. Read the second changed-row line against the sorted table, which shows the label that merged in."""
@@ -476,16 +476,17 @@ Merging one label, `fr` from `French` to `French (France)`, changes 1 row, and a
 
 Corrections go wrong in practice through a repeated key, a loop of single-row deletes and a snapshot count that surprises whoever reads the history. Each one is cheap to check before the write and expensive to find afterwards, so the checks belong in the job that writes the batch.
 
-**A repeated key in the batch.** A correction sent twice, or two rows with the same key from a bad join, makes the batch invalid. This example sends one corrected row twice, and pyiceberg refuses the upsert before it writes anything.
+**A repeated key in the batch.** A correction sent twice, or two rows with the same key from a bad join, makes the batch invalid. This example sends one corrected row twice. Before any write, it counts the keys that appear more than once in the batch, the check a pipeline should run, and asserts the count. Then it sends the batch to both formats.
 
-Example `duplicate-source-keys` (Python 3.12.15 · deltalake 1.6.6 · duckdb 2.0.0 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.1:
+Example `duplicate-source-keys` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 26.0.1 · pyiceberg 0.12.0), passing in Edition 2026.12.2:
 
 ```python
-"""Sends a batch with one key twice to an Iceberg upsert and to a DuckLake MERGE, and prints each refusal with the row count after it. The two error lines carry the point: each names the cause of its refusal."""
+"""Sends a batch with one key twice to an Iceberg upsert and to a DuckLake MERGE, and prints what each does with it. The point rests on the first line, the count of repeated keys a check finds before any write, and on the DuckLake lines: the merge accepts the batch without an error."""
 
 import pyarrow as pa
+import pyarrow.compute as pc
 
-from lib.lakehouse import KEY, hour_corrections, load_three_formats, new_warehouse, read_cut_hour, safe_error, scan_arrow
+from lib.lakehouse import KEY, hour_corrections, load_three_formats, new_warehouse, read_cut_hour, safe_error, scan_arrow, sql_rows
 
 MERGE = """
 MERGE INTO lake.wiki.pageviews_hourly AS t
@@ -506,6 +507,12 @@ def main():
         changed = [i for i, after in enumerate(corrected["views"].to_pylist()) if after != before[i]]
         doubled = pa.concat_tables([corrected, corrected.slice(changed[0], 1)])
 
+        # The check a pipeline runs before any write: count the keys that appear more than once in the batch.
+        repeated = pc.sum(pc.greater(doubled.group_by(list(KEY)).aggregate([([], "count_all")])["count_all"], 1)).as_py()
+        assert repeated == 1, repeated  # the one corrected row sent twice; a pipeline stops the write here when it is above 0
+        print("repeated keys in the batch:", repeated)
+        print("corrected keys in the batch:", len(changed))
+
         try:
             iceberg.upsert(doubled, join_cols=list(KEY))
             print("Iceberg upsert: no error")
@@ -513,14 +520,14 @@ def main():
             print("Iceberg upsert:", safe_error(exc, wh))  # safe_error replaces the warehouse path, so no local path is printed
         print("Iceberg rows after the failed upsert:", scan_arrow(iceberg).num_rows)
 
-        lake.register("batch", doubled)
-        try:
-            lake.execute(MERGE)
-            print("DuckLake merge: no error")
-        except Exception as exc:
-            print("DuckLake merge:", safe_error(exc, wh))
-        print("DuckLake rows after the failed merge:", lake.execute("SELECT count(*) FROM lake.wiki.pageviews_hourly").fetchall()[0][0])
-
+        # MERGE returns the number of target rows it changed, counted once per source row; a refusal would end the run here
+        print("rows the DuckLake merge changed:", sql_rows(lake, MERGE, batch=doubled)[0][0])
+        print("DuckLake rows after the merge:", lake.execute("SELECT count(*) FROM lake.wiki.pageviews_hourly").fetchall()[0][0])
+        # both copies carry the corrected count, so either one winning leaves one row with that count
+        views = sql_rows(lake, "SELECT t.views, r.views FROM lake.wiki.pageviews_hourly t JOIN repeat r USING (hour_utc, domain_code, page_title)",
+                         repeat=doubled.slice(doubled.num_rows - 1, 1))  # the last row is the copy the example appended
+        assert len(views) == 1 and views[0][0] == views[0][1], views
+        print("repeated key holds the correction: yes")
 
 if __name__ == "__main__":
     try:
@@ -533,13 +540,20 @@ if __name__ == "__main__":
 Output:
 
 ```text
+repeated keys in the batch: 1
+corrected keys in the batch: 20
 Iceberg upsert: ValueError: Duplicate rows found in source dataset based on the key columns. No upsert executed
 Iceberg rows after the failed upsert: 2999
-DuckLake merge: InvalidInputException: Invalid Input Error: MERGE INTO command cannot affect the same target row more than once. A target row matched more than one source row; ensure the source rows are deduplicated or the ON condition is unique.
-DuckLake rows after the failed merge: 2999
+rows the DuckLake merge changed: 21
+DuckLake rows after the merge: 2999
+repeated key holds the correction: yes
 ```
 
-Both refusals leave the table with as many rows as it held before the write. The Iceberg upsert raises a `ValueError`, and the table still holds 2999 rows. The DuckLake merge raises an `InvalidInputException` that names the cause, a target row that matched more than one source row, and the table still holds 2999 rows. A pipeline that catches the error and retries the same batch fails again, because the batch is the problem. Deduplicate the source by key before the write. Delta Lake's merge with a repeated key is not tested here ([see the first section](#late-data-as-correction)).
+The check finds 1 repeated key, the row the example doubled. pyiceberg finds it too and refuses the upsert before it writes anything: the Iceberg upsert raises a `ValueError`, and the table still holds 2999 rows.
+
+The DuckLake merge at the pinned DuckDB raises no error. It reports 21 changed rows for 20 corrected keys, so it applied the repeated key twice. The table still holds 2999 rows, and the repeated key holds the corrected value, in one row, on every run. Both copies in this batch carry the same value, so the result doesn't depend on which copy the merge applied last, and the book doesn't test two copies that differ. At the book's previous DuckDB pin, the same merge refused the batch with an `InvalidInputException` that named the cause, a target row that matched more than one source row. The [DuckDB release notes](https://github.com/duckdb/duckdb/releases/tag/v2.0.1) for the pinned version don't mention the change.
+
+The lesson outlasts either behaviour: don't rely on the engine to refuse a repeated key, because this one did and then stopped. Count the batch's repeated keys before the merge, as the example does, and stop the write when the count is above zero. A job that only catches a refusal now writes the batch. Delta Lake's merge with a repeated key is not tested here ([see the first section](#late-data-as-correction)).
 
 **A loop of single-row deletes.** Copy-on-write makes each delete a commit that rewrites the files that hold its matches. Ten deletes in a loop rewrite the file that holds their matches ten times and leave ten snapshots or versions behind. The cost model, not a measurement here, is what suggests it. Collect the rows to delete, then write one delete with a predicate that covers them.
 
@@ -554,11 +568,11 @@ Both refusals leave the table with as many rows as it held before the write. The
 - Corrections are matched on the key `hour_utc`, `domain_code` and `page_title`, and a batch must hold each key once before it is written.
 - The delete example uses a threshold of 180 views, because the cut keeps only the most-viewed rows in each hour, so a threshold of two matches nothing.
 - Iceberg and Delta Lake deletes are copy-on-write, and their examples show the files they rewrite. DuckLake `DELETE` writes a delete file and leaves the data files in place, and the same example shows that.
-- Deletion vectors are not used. At the pins, deltalake 1.6.6 does not write them, and enabling the feature makes `to_pyarrow_table` and `to_pyarrow_dataset` refuse the table.
+- Deletion vectors are not used. At the pins, deltalake 1.7.0 does not write them, and enabling the feature makes `to_pyarrow_table` and `to_pyarrow_dataset` refuse the table.
 - Upserts and merges are checked by running them twice: the second run changes no rows.
 - Snapshot counts are read from the snapshot list. The chapter does not treat one call as one commit.
 - The DuckLake examples turn inlining off, as [chapter 1](#what-a-table-format-adds) explains, so the counts describe data files.
 - The corrections are built in code, and the late row is generated, so what these examples show is the write path, not the history of a real correction.
-- The duplicate-key example shows the refusal itself, not a description of it, so the failure is in the output a reader sees.
+- The duplicate-key example counts the batch's repeated keys and asserts the count before any write, so the check is part of its run, and it prints what each format then does with the batch.
 - The chapter has no Delta Lake upsert or merge example, so it makes no claim about deltalake's merge beyond the delete.
 - The late row and the correction share one batch, so one call shows both an update and an insert.

@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Open Table Formats"
-edition: "2026.12.1"
+edition: "2026.12.2"
 canonical: "https://rollingedition.com/open-table-formats/glossary"
 ---
 
 # Glossary of *Open Table Formats*
 
-The 50 terms this book defines, as Edition 2026.12.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/open-table-formats/glossary
+The 50 terms this book defines, as Edition 2026.12.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/open-table-formats/glossary
 
 ## append
 
@@ -70,7 +70,7 @@ In copy-on-write, the writer rewrites each data file that held a matching row, l
 - Contrasts with: merge-on-read
 - The same as: https://rollingedition.com/concepts/data-warehousing/copy-on-write
 - Implemented by: pyiceberg 0.12.0
-- Implemented by: deltalake 1.6.6
+- Implemented by: deltalake 1.7.0
 - Defined in: [Delete rows, and what each format writes](corrections-and-merges.md#delete-rows-iceberg-and-delta)
 - Address: https://rollingedition.com/concepts/data-engineering/copy-on-write
 
@@ -101,7 +101,7 @@ A data file is a file, Parquet in this book, that holds rows of a table.
 
 The data path, the folder where DuckLake writes Parquet files, is stored in the catalog.
 
-- True for: duckdb 2.0.0
+- True for: duckdb 2.0.1
 - Part of: catalog
 - Defined in: [Attach a DuckLake catalog](catalogs.md#attach-ducklake-catalog)
 - Address: https://rollingedition.com/concepts/data-engineering/data-path
@@ -168,7 +168,7 @@ with it on, every column gets a physical name stored in the files, and the name 
 
 A dry run lists what a real call, such as a vacuum, would delete and deletes none of it.
 
-- True for: deltalake 1.6.6, duckdb 2.0.0
+- True for: deltalake 1.7.0, duckdb 2.0.1
 - Defined in: [Dry run first](expiry-and-cleanup.md#vacuum-dry-run-first)
 - Address: https://rollingedition.com/concepts/data-engineering/dry-run
 
@@ -176,9 +176,9 @@ A dry run lists what a real call, such as a vacuum, would delete and deletes non
 
 DuckLake keeps a snapshot for each change to the catalog, and the change includes creating a schema and creating a table.
 
-- True for: duckdb 2.0.0
+- True for: duckdb 2.0.1
 - A kind of: snapshot
-- Implemented by: duckdb 2.0.0
+- Implemented by: duckdb 2.0.1
 - Defined in: [Read a commit by its number in each format](snapshots-and-time-travel.md#versions-in-ducklake-and-delta)
 - Address: https://rollingedition.com/concepts/data-engineering/ducklake-snapshot
 
@@ -190,7 +190,7 @@ expiry removes snapshots from the metadata, so time travel can't reach them
 - Comes before: cleanup
 - The same as: https://rollingedition.com/concepts/data-warehousing/snapshot-expiry
 - Implemented by: pyiceberg 0.12.0
-- Implemented by: duckdb 2.0.0
+- Implemented by: duckdb 2.0.1
 - Defined in: [Snapshots keep files alive](expiry-and-cleanup.md#snapshots-keep-files-alive)
 - Address: https://rollingedition.com/concepts/data-engineering/expiry
 
@@ -252,7 +252,7 @@ the manifest list names manifests
 
 A MERGE statement names the target table, the source batch and the key in its ON clause, and each WHEN clause says what to do with a matched or an unmatched row.
 
-- Implemented by: duckdb 2.0.0
+- Implemented by: duckdb 2.0.1
 - Defined in: [MERGE in DuckLake](corrections-and-merges.md#merge-in-ducklake)
 - Address: https://rollingedition.com/concepts/data-pipelines/merge-statement
 
@@ -260,7 +260,7 @@ A MERGE statement names the target table, the source batch and the key in its ON
 
 In merge-on-read, the writer leaves the data file alone and writes a delete file that records which rows are gone.
 
-- Implemented by: duckdb 2.0.0
+- Implemented by: duckdb 2.0.1
 - The same as: https://rollingedition.com/concepts/data-warehousing/merge-on-read
 - Defined in: [Delete rows, and what each format writes](corrections-and-merges.md#delete-rows-iceberg-and-delta)
 - Address: https://rollingedition.com/concepts/data-engineering/merge-on-read
@@ -417,9 +417,9 @@ An upsert updates the row whose key matches and inserts the row whose key does n
 
 Vacuum deletes the files whose tombstones are older than the retention, and the files older than it that the log never mentions.
 
-- True for: deltalake 1.6.6
+- True for: deltalake 1.7.0
 - A kind of: cleanup
-- Implemented by: deltalake 1.6.6
+- Implemented by: deltalake 1.7.0
 - Defined in: [Vacuum a table with deltalake](expiry-and-cleanup.md#vacuum-in-delta-lake)
 - Address: https://rollingedition.com/concepts/table-formats/vacuum
 
