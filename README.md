@@ -10,8 +10,8 @@ This repository is generated from the books, so changes made here are overwritte
 
 | Book | Skill | Edition | Examples |
 | --- | --- | --- | --- |
-| [Agent Harnesses](https://rollingedition.com/agent-harnesses) | `agent-harnesses` | 2026.12.3 | 68 of 68 examples pass |
-| [Business Intelligence with Agents](https://rollingedition.com/business-intelligence-with-agents) | `business-intelligence-with-agents` | 2026.12.4 | 87 of 87 examples pass |
+| [Agent Harnesses](https://rollingedition.com/agent-harnesses) | `agent-harnesses` | 2026.12.4 | 68 of 68 examples pass |
+| [Business Intelligence with Agents](https://rollingedition.com/business-intelligence-with-agents) | `business-intelligence-with-agents` | 2026.12.5 | 87 of 87 examples pass |
 | [Data Governance as Code](https://rollingedition.com/data-governance-as-code) | `data-governance-as-code` | 2026.12.3 | 112 of 112 examples pass |
 | [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications) | `evaluating-llm-applications` | 2026.12.4 | 58 of 58 examples pass |
 | [Language Models from the Ground Up](https://rollingedition.com/language-models-from-the-ground-up) | `language-models-from-the-ground-up` | 2026.12.2 | 100 of 100 examples pass |
@@ -20,7 +20,7 @@ This repository is generated from the books, so changes made here are overwritte
 | [Open Table Formats](https://rollingedition.com/open-table-formats) | `open-table-formats` | 2026.12.3 | 45 of 45 examples pass |
 | [A Primer on Search Relevance](https://rollingedition.com/primer-on-search-relevance) | `primer-on-search-relevance` | 2026.12.3 | 141 of 141 examples pass |
 | [Securing LLM Applications and Agents](https://rollingedition.com/securing-llm-applications-and-agents) | `securing-llm-applications-and-agents` | 2026.12.3 | 60 of 60 examples pass |
-| [Small Open Models](https://rollingedition.com/small-open-models) | `small-open-models` | 2026.12.2 | 42 of 42 examples pass |
+| [Small Open Models](https://rollingedition.com/small-open-models) | `small-open-models` | 2026.12.3 | 42 of 42 examples pass |
 | [Time Series Forecasting](https://rollingedition.com/time-series-forecasting) | `time-series-forecasting` | 2026.12.6 | 57 of 57 examples pass |
 
 ## Install

@@ -3,13 +3,13 @@ title: "Business Intelligence with Agents"
 chapter: "Define metrics once in a semantic layer"
 chapter_id: semantic-layer
 book: business-intelligence-with-agents
-edition: 2026.12.4
+edition: 2026.12.5
 verified: 2026-12-05
-edition_code: 622E-2V1K
+edition_code: N1G0-7GX4
 canonical: https://rollingedition.com/business-intelligence-with-agents/semantic-layer
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Define metrics once in a semantic layer,” chapter 5 of Business Intelligence with Agents, Edition 2026.12.4, examples passed Dec 5, 2026. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/semantic-layer. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Define metrics once in a semantic layer,” chapter 5 of Business Intelligence with Agents, Edition 2026.12.5, examples passed Dec 5, 2026. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/semantic-layer. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Define metrics once in a semantic layer
 
@@ -66,7 +66,7 @@ The orders model's time dimension is `order_date_local`, the order's local busin
 
 Parsing won't reveal a wrong declaration, so the code loads the layer and checks its definitions against the warehouse: every expression must run, and every primary entity must be unique in its table. It repeats the check on a copy with one mistake, in which the order lines declare `order` as their primary entity.
 
-Example `load-semantic-models` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.4 · sqlglot 30.36.0), passing in Edition 2026.12.4:
+Example `load-semantic-models` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.4 · sqlglot 30.37.0), passing in Edition 2026.12.5:
 
 ```python
 """Load the shop's semantic layer from YAML, list what each semantic model declares, and check it against the warehouse."""
@@ -132,7 +132,7 @@ Dimension names follow MetricFlow's convention, so a request reads the same in e
 
 Chapter 1's question is the first test: golden question `gq-002` asks, "What was net revenue in each region in March 2026?" As a request, it is `net_revenue` grouped by `order__region` and filtered to March 2026. The code prints the request and its SQL, runs it, and checks the answer against the golden result. Then it sends a filter value holding SQL of its own, and asks for a dimension the layer doesn't define.
 
-Example `compile-net-revenue` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.4 · sqlglot 30.36.0), passing in Edition 2026.12.4:
+Example `compile-net-revenue` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.4 · sqlglot 30.37.0), passing in Edition 2026.12.5:
 
 ```python
 """Compile one metric request to SQL with the book's semantic layer, run it, and check it against the golden answer. The printed `matches golden: yes` line is the fact the prose states."""
@@ -208,7 +208,7 @@ The [compiled request](#compile-a-metric-request) read one table. Many questions
 
 The shop's case is a category manager's question: net revenue by product category in 2025. Net revenue is summed per order, in `analytics.fct_orders`, and a product's category is reached through the order lines, several per order. The layer refuses `net_revenue` by `product__category`. A hand-written join runs beside that refusal, since it returns a number without error, and the line-level metric is asked for instead.
 
-Example `entity-join-no-fanout` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.4 · sqlglot 30.36.0), passing in Edition 2026.12.4:
+Example `entity-join-no-fanout` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.4 · sqlglot 30.37.0), passing in Edition 2026.12.5:
 
 ```python
 """Ask for net revenue by product category: the layer refuses the fan-out join and points to a line-level metric. The printed `inflated by` and `difference from net revenue` lines are the facts the prose states."""
@@ -287,9 +287,9 @@ The hop from refunds is not one of those: refunds come to 0.07 per order, and no
 
 *Figure 5.1. The five semantic models, with an arrow from each foreign entity to the model where it is primary.*
 
-![Each accented arrow points from a model with many rows to the model where they share one primary row, so a sum on the primary side repeats if it is joined back against the arrow](https://rollingedition.ai/books/business-intelligence-with-agents/2026.12.4/figures/entity-graph.svg)
+![Each accented arrow points from a model with many rows to the model where they share one primary row, so a sum on the primary side repeats if it is joined back against the arrow](https://rollingedition.ai/books/business-intelligence-with-agents/2026.12.5/figures/entity-graph.svg)
 
-Example `figure-entity-graph` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · pyyaml 6.0.4 · sqlglot 30.36.0), passing in Edition 2026.12.4:
+Example `figure-entity-graph` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · pyyaml 6.0.4 · sqlglot 30.37.0), passing in Edition 2026.12.5:
 
 ```python
 """Draw the shop's five semantic models as boxes, with an arrow from each model with a foreign entity to the model
@@ -364,7 +364,7 @@ The shop's finance team defines the refund rate in golden question `gq-028`: ref
 
 The tempting version is why this example matters: averaging each order's refund rate per region looks right and isn't. Beside it sits the layer's rate for fiscal 2026, which the example compiles.
 
-Example `refund-rate-metric` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.4 · sqlglot 30.36.0), passing in Edition 2026.12.4:
+Example `refund-rate-metric` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.4 · sqlglot 30.37.0), passing in Edition 2026.12.5:
 
 ```python
 """A ratio metric divides two separately aggregated sums, and averaging per-order ratios gives a different number. The printed `matches golden: yes` lines are the facts the prose states."""
@@ -472,7 +472,7 @@ The shop's [fiscal year](#meet-the-shop) starts on February 1 and is named for t
 
 Grouping net revenue by fiscal and calendar quarter shows how far apart the two calendars sit when a year starts in February. Two golden questions about first fiscal quarters close the check.
 
-Example `fiscal-quarter-grain` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.4 · sqlglot 30.36.0), passing in Edition 2026.12.4:
+Example `fiscal-quarter-grain` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.4 · sqlglot 30.37.0), passing in Edition 2026.12.5:
 
 ```python
 """Group net revenue by fiscal quarter, a custom grain from the time spine, and by calendar quarter, a standard one. The printed `matches golden: yes` lines are the facts the prose states."""
@@ -552,7 +552,7 @@ The [shop's YAML](#entities-measures-dimensions) is portable only if a productio
 
 The two compilers should return the same rows, so the example checks 8 requests: simple, ratio and derived metrics, a two-hop join, the fiscal grains and two time dimensions on one table. Each pair runs on the shop's warehouse and its rows are compared. The run also prints MetricFlow's SQL for chapter 1's question, and its refusal of the [join section's](#join-through-entities) request.
 
-Example `metricflow-agrees` (Python 3.12.15 · duckdb 2.0.1 · metricflow 0.214.0 · pydantic 2.14.4 · pyyaml 6.0.4 · sqlglot 30.36.0), passing in Edition 2026.12.4:
+Example `metricflow-agrees` (Python 3.12.15 · duckdb 2.0.1 · metricflow 0.214.0 · pydantic 2.14.4 · pyyaml 6.0.4 · sqlglot 30.37.0), passing in Edition 2026.12.5:
 
 ```python
 """Compile the same requests with MetricFlow and with the book's compiler, run both, and compare the results. The printed `requests that agree` line is the fact the prose states."""
@@ -652,7 +652,7 @@ MetricFlow's SQL is longer, with a comment naming each step, and reaches the sam
 
 MetricFlow also asks more of the YAML than the book's compiler does: every semantic model that a simple metric counts on needs a time dimension of its own. The next code builds the engine twice. The copy points `order_lines` at `analytics.fct_order_lines`, the analytics table, which has no order day, and drops the model's time dimension.
 
-Example `metricflow-needs-a-date` (Python 3.12.15 · duckdb 2.0.1 · metricflow 0.214.0 · pydantic 2.14.4 · pyyaml 6.0.4 · sqlglot 30.36.0), passing in Edition 2026.12.4:
+Example `metricflow-needs-a-date` (Python 3.12.15 · duckdb 2.0.1 · metricflow 0.214.0 · pydantic 2.14.4 · pyyaml 6.0.4 · sqlglot 30.37.0), passing in Edition 2026.12.5:
 
 ```python
 """Show that MetricFlow won't build its engine when a fact's semantic model has no date of its own."""
@@ -701,9 +701,9 @@ The shop's YAML builds a `MetricFlowEngine`. The copy doesn't: MetricFlow raises
 
 ### One definition, any warehouse's dialect {#any-dialect}
 
-A layer that compiles to an expression tree, as [the book's compiler does](#compile-a-metric-request), can write that tree for another warehouse. sqlglot 30.36.0 calls itself "a transpiler, not a validator", warns that some queries can't be translated between some dialects, and by default makes a best-effort translation unless `unsupported_level` is set to raise ([PyPI](https://pypi.org/project/sqlglot/30.27.0/)). Each dialect's refund rate by calendar quarter differs in two lines, the quarter and the division, so the example prints those two for each dialect. It also prints BigQuery's quarter as sqlglot writes it from an uncast column.
+A layer that compiles to an expression tree, as [the book's compiler does](#compile-a-metric-request), can write that tree for another warehouse. sqlglot 30.37.0 calls itself "a transpiler, not a validator", warns that some queries can't be translated between some dialects, and by default makes a best-effort translation unless `unsupported_level` is set to raise ([PyPI](https://pypi.org/project/sqlglot/30.27.0/)). Each dialect's refund rate by calendar quarter differs in two lines, the quarter and the division, so the example prints those two for each dialect. It also prints BigQuery's quarter as sqlglot writes it from an uncast column.
 
-Example `transpile-metric-sql` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.4 · sqlglot 30.36.0), passing in Edition 2026.12.4:
+Example `transpile-metric-sql` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.4 · sqlglot 30.37.0), passing in Edition 2026.12.5:
 
 ```python
 """Write one compiled metric request in six warehouses' dialects, and show what transpiling doesn't check. The printed quarter and ratio lines per dialect, and the `bigquery without the cast` line, are the facts the prose states."""
@@ -753,7 +753,7 @@ ILIKE in T-SQL: SELECT * FROM customers WHERE country ILIKE 'g%'
 
 The compiler casts the time column to a date before it truncates, and that cast decides BigQuery's line. Without it, sqlglot writes `SELECT TIMESTAMP_TRUNC(order_date_local, QUARTER)`, and BigQuery documents `TIMESTAMP_TRUNC`'s argument as a timestamp or a datetime, not a date ([Google Cloud](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/timestamp_functions)). With it, BigQuery gets `DATE_TRUNC`, which takes a date and a `QUARTER` granularity ([Google Cloud](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/date_functions)), and Databricks gets `TRUNC`. The division gains a cast to a floating-point type for Postgres and T-SQL, so a ratio of integers stays fractional there; DuckDB's division operator is already float division ([DuckDB](https://duckdb.org/docs/2.0/sql/functions/numeric.html)).
 
-The last line shows what transpiling doesn't check. `ILIKE` passes through to T-SQL unchanged, though T-SQL's pattern match is `LIKE`, with no `ILIKE` ([Microsoft](https://learn.microsoft.com/en-us/sql/t-sql/language-elements/like-transact-sql)), and sqlglot raised nothing, even with `unsupported_level=ErrorLevel.RAISE`. A translation can also change between releases. At sqlglot 30.36.0, T-SQL's quarter line reads `DATETRUNC`, the name Microsoft documents ([Microsoft](https://learn.microsoft.com/en-us/sql/t-sql/functions/datetrunc-transact-sql)), while the sqlglot release the book pinned before it wrote `DATE_TRUNC` on the same line, a function T-SQL doesn't have. We couldn't run BigQuery or SQL Server here. A query that transpiled is a query you still have to run on each warehouse you serve, at the sqlglot version you pin, and again whenever that pin moves.
+The last line shows what transpiling doesn't check. `ILIKE` passes through to T-SQL unchanged, though T-SQL's pattern match is `LIKE`, with no `ILIKE` ([Microsoft](https://learn.microsoft.com/en-us/sql/t-sql/language-elements/like-transact-sql)), and sqlglot raised nothing, even with `unsupported_level=ErrorLevel.RAISE`. A translation can also change between releases. At sqlglot 30.37.0, T-SQL's quarter line reads `DATETRUNC`, the name Microsoft documents ([Microsoft](https://learn.microsoft.com/en-us/sql/t-sql/functions/datetrunc-transact-sql)), while the sqlglot release the book pinned before it wrote `DATE_TRUNC` on the same line, a function T-SQL doesn't have. We couldn't run BigQuery or SQL Server here. A query that transpiled is a query you still have to run on each warehouse you serve, at the sqlglot version you pin, and again whenever that pin moves.
 
 **Working rule:** Keep one definition and transpile it, but treat each dialect's SQL as untested until it runs on that warehouse against a known answer, and test it again whenever you change the transpiler's version. Cast dates and divisions explicitly in the compiler, so the translation has less to guess.
 
