@@ -14,10 +14,10 @@ This repository is generated from the books, so changes made here are overwritte
 | [Business Intelligence with Agents](https://rollingedition.com/business-intelligence-with-agents) | `business-intelligence-with-agents` | 2026.12.5 | 87 of 87 examples pass |
 | [Data Governance as Code](https://rollingedition.com/data-governance-as-code) | `data-governance-as-code` | 2026.12.3 | 112 of 112 examples pass |
 | [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications) | `evaluating-llm-applications` | 2026.12.5 | 58 of 58 examples pass |
-| [Language Models from the Ground Up](https://rollingedition.com/language-models-from-the-ground-up) | `language-models-from-the-ground-up` | 2026.12.2 | 100 of 100 examples pass |
+| [Language Models from the Ground Up](https://rollingedition.com/language-models-from-the-ground-up) | `language-models-from-the-ground-up` | 2026.12.3 | 100 of 100 examples pass |
 | [Model Context Protocol in Practice](https://rollingedition.com/model-context-protocol-in-practice) | `model-context-protocol-in-practice` | 2026.12.4 | 72 of 72 examples pass |
 | [Observability for LLM Applications](https://rollingedition.com/observability-for-llm-applications) | `observability-for-llm-applications` | 2026.12.7 | 80 of 80 examples pass |
-| [Open Table Formats](https://rollingedition.com/open-table-formats) | `open-table-formats` | 2026.12.3 | 45 of 45 examples pass |
+| [Open Table Formats](https://rollingedition.com/open-table-formats) | `open-table-formats` | 2026.12.4 | 45 of 45 examples pass |
 | [A Primer on Search Relevance](https://rollingedition.com/primer-on-search-relevance) | `primer-on-search-relevance` | 2026.12.3 | 141 of 141 examples pass |
 | [Securing LLM Applications and Agents](https://rollingedition.com/securing-llm-applications-and-agents) | `securing-llm-applications-and-agents` | 2026.12.4 | 60 of 60 examples pass |
 | [Small Open Models](https://rollingedition.com/small-open-models) | `small-open-models` | 2026.12.3 | 42 of 42 examples pass |
