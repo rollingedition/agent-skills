@@ -1,0 +1,25 @@
+{
+  "name": "document-parsing-and-extraction",
+  "displayName": "Document Parsing and Extraction",
+  "version": "2026.12.1",
+  "description": "How to turn PDFs, scans and receipt photos into fields you can check and pages you can retrieve: field-level scoring, schema-constrained output, text layers, OCR, layout and small vision-language models, checks against the page, routing by document, and page-image retrieval, on a nonprofit's receipts and invoices, and on public reports and decks.",
+  "author": {
+    "name": "Rolling Edition",
+    "url": "https://rollingedition.com/"
+  },
+  "homepage": "https://rollingedition.com/document-parsing-and-extraction",
+  "repository": "https://github.com/rollingedition/agent-skills",
+  "license": "CC-BY-NC-4.0 AND MIT",
+  "keywords": [
+    "document-parsing",
+    "retrieval-augmented-generation",
+    "semantic-search",
+    "natural-language-processing",
+    "llm-evaluation"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://rollingedition.com/assistants#agent-skills",
+  "supportUrl": "https://rollingedition.com/assistants#trouble",
+  "privacyPolicyUrl": "https://rollingedition.com/policies/privacy#mcp",
+  "termsOfServiceUrl": "https://rollingedition.com/policies/terms"
+}
