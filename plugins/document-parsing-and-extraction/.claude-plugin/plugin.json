@@ -1,7 +1,7 @@
 {
   "name": "document-parsing-and-extraction",
   "displayName": "Document Parsing and Extraction",
-  "version": "2026.12.1",
+  "version": "2026.12.2",
   "description": "How to turn PDFs, scans and receipt photos into fields you can check and pages you can retrieve: field-level scoring, schema-constrained output, text layers, OCR, layout and small vision-language models, checks against the page, routing by document, and page-image retrieval, on a nonprofit's receipts and invoices, and on public reports and decks.",
   "author": {
     "name": "Rolling Edition",

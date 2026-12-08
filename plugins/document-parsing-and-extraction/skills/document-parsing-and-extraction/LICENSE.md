@@ -1,12 +1,12 @@
 # Licence
 
-This agent skill is *Document Parsing and Extraction*, Edition 2026.12.1, from Rolling Edition, under the Creative Commons Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/
+This agent skill is *Document Parsing and Extraction*, Edition 2026.12.2, from Rolling Edition, under the Creative Commons Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/
 
 Rolling Edition and the book's authors also give you permissions beyond that licence, such as using it at work and in teaching: Reuse our books, https://rollingedition.com/policies/reuse
 
 Give this credit when you share or adapt it, and say what you changed:
 
-> Document Parsing and Extraction, Edition 2026.12.1, examples passed Dec 7, 2026. By Rolling Edition, https://rollingedition.com/document-parsing-and-extraction. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people.
+> Document Parsing and Extraction, Edition 2026.12.2, examples passed Dec 7, 2026. By Rolling Edition, https://rollingedition.com/document-parsing-and-extraction. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people.
 
 The scripts in `scripts/` are the book's code examples, under the MIT License:
 

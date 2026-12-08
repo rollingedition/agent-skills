@@ -3,13 +3,13 @@ title: "Document Parsing and Extraction"
 chapter: "Turn a receipt into checked fields"
 chapter_id: receipt-to-checked-fields
 book: document-parsing-and-extraction
-edition: 2026.12.1
+edition: 2026.12.2
 verified: 2026-12-07
-edition_code: SXDM-P2RG
+edition_code: 63WS-4Q4H
 canonical: https://rollingedition.com/document-parsing-and-extraction/receipt-to-checked-fields
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Turn a receipt into checked fields,” chapter 1 of Document Parsing and Extraction, Edition 2026.12.1, examples passed Dec 7, 2026. By Rolling Edition, https://rollingedition.com/document-parsing-and-extraction/receipt-to-checked-fields. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Turn a receipt into checked fields,” chapter 1 of Document Parsing and Extraction, Edition 2026.12.2, examples passed Dec 7, 2026. By Rolling Edition, https://rollingedition.com/document-parsing-and-extraction/receipt-to-checked-fields. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Turn a receipt into checked fields
 
@@ -43,7 +43,7 @@ Both readers end with plain text; the next step turns it into fields.
 
 The first dev receipt, `rcp-dev-0000`, shows what the OCR engine hands the model. Run it and you see the receipt as the model gets it: how many lines the pipeline built from RapidOCR's boxes, how confident the engine was, and the line that carries the truth's total.
 
-Example `ocr-one-receipt` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · rapidocr 3.10.0), passing in Edition 2026.12.1:
+Example `ocr-one-receipt` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · rapidocr 3.10.0), passing in Edition 2026.12.2:
 
 ```python
 """RapidOCR reads one dev receipt: its text boxes, the lines the pipeline joins them into, and the line that carries the
@@ -124,7 +124,7 @@ Only the lines that the engine returns reach the model. A line it misreads is a 
 
 The first born-digital dev invoice, `inv-dev-0003`, has a text layer, so the pipeline reads it without OCR. pypdf reads page 1, and the example looks for the invoice number in what comes back.
 
-Example `text-layer-one-invoice` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · pypdf 7.2.0), passing in Edition 2026.12.1:
+Example `text-layer-one-invoice` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · pypdf 7.2.0), passing in Edition 2026.12.2:
 
 ```python
 """pypdf reads the text layer of one born-digital dev invoice, page 1, with no OCR. The point rests on the invoice
@@ -178,7 +178,7 @@ The reply is parsed into that model. If the reply does not parse, or it breaks t
 
 Replaying the first receipt's recorded reply shows the parse and the score on a document the model got right.
 
-Example `replay-extraction` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · pydantic 2.14.4 · rapidocr 3.10.0 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `replay-extraction` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · pydantic 2.14.4 · rapidocr 3.10.0 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """One recorded reply from the 4B model, replayed against its receipt: the reply is parsed into the Receipt model and
@@ -227,7 +227,7 @@ One receipt that comes out right says almost nothing about the rest.
 
 The chapter's worked failure is an invoice, and a reader should see one. `inv-dev-0003` is the invoice the text-layer section reads, and its reply is one of the 5 of 10 invoice replies that ran out of tokens. The example replays that reply against its truth.
 
-Example `replay-a-failure` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · pydantic 2.14.4 · pypdf 7.2.0 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `replay-a-failure` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · pydantic 2.14.4 · pypdf 7.2.0 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """One recorded reply that failed: the invoice inv-dev-0003's reply, replayed against its truth. The reply ran out of
@@ -280,7 +280,7 @@ Once the model's replies are in, we score them field by field against the truth.
 
 Scoring all 30 documents counts the right answers on each field.
 
-Example `score-rough-set` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · pydantic 2.14.4 · pypdf 7.2.0 · pypdfium2 5.15.2 · rapidocr 3.10.0 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `score-rough-set` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · pydantic 2.14.4 · pypdf 7.2.0 · pypdfium2 5.15.2 · rapidocr 3.10.0 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """The rough pipeline's replies for all 30 chapter 1 documents, scored on the five fields, and the invalid replies broken
@@ -395,7 +395,7 @@ The cut-off is the cause that matters most for invoices. Every one of the 5 of 1
 
 Split by class, the counts show where the rough pipeline fails: invoices.
 
-Example `rough-field-accuracy` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pillow 13.0.0 · pydantic 2.14.4 · pypdf 7.2.0 · pypdfium2 5.15.2 · rapidocr 3.10.0 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `rough-field-accuracy` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pillow 13.0.0 · pydantic 2.14.4 · pypdf 7.2.0 · pypdfium2 5.15.2 · rapidocr 3.10.0 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """Per-field accuracy of the rough pipeline on the 30 chapter 1 documents, receipts against invoices, drawn as a
@@ -463,11 +463,11 @@ figure: figures/rough-field-accuracy.svg
 
 A reader who wants to check any claim in this chapter can start from the counts in the tables and work back to the example that prints them.
 
-Read the table as counts, not rates with an [interval](#intervals-over-documents). With 20 receipts, one document moves a rate by 5 points. With 10 invoices, one document moves it by 10. Chapter 2's section [intervals over documents](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/a56a76bb808a8d098c2e33b8ccf5b0a0761e6f63/02-score-extraction-by-field.md#intervals-over-documents) says how wide an interval is on 30 documents, and it is wide.
+Read the table as counts, not rates with an [interval](#intervals-over-documents). With 20 receipts, one document moves a rate by 5 points. With 10 invoices, one document moves it by 10. Chapter 2's section [intervals over documents](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/02-score-extraction-by-field.md#intervals-over-documents) says how wide an interval is on 30 documents, and it is wide.
 
 *Figure 1.1. Right answers per field, receipts and invoices, with each count on its bar.*
 
-![Invoice bars are lower than receipt bars on every field](https://rollingedition.ai/books/document-parsing-and-extraction/2026.12.1/figures/rough-field-accuracy.svg)
+![Invoice bars are lower than receipt bars on every field](https://rollingedition.ai/books/document-parsing-and-extraction/2026.12.2/figures/rough-field-accuracy.svg)
 
 Figure 1.1 draws each class's share of right answers as a bar, with its count on the bar, so the two classes compare on one scale. Receipts score 10/20 to 13/20 of 20 on every field, and invoices 1/10 to 4/10 of 10. The widest gap is `currency`.
 
@@ -477,13 +477,13 @@ Cut-off replies are one cause of the invoice gap. 5 of 10 of the 10 invoice repl
 
 The rough pipeline has seven weaknesses. Each line gives the evidence this chapter has, or says the point is not measured here, and names the section that addresses it.
 
-- **The intervals are too wide to choose on.** On 30 documents, a difference of one or two documents is noise, so no comparison this small can be trusted. Chapter 2's section [intervals over documents](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/a56a76bb808a8d098c2e33b8ccf5b0a0761e6f63/02-score-extraction-by-field.md#intervals-over-documents) sets out the intervals, and shows which comparisons are paired and so tighter.
-- **Some replies are not valid.** 13 of 30 of 30 replies failed the schema. 5 of 10 invoice replies ran out at the 1024-token limit before the JSON closed. The rest broke a field's rule, most often with a percentage in `discount`. Chapter 3, `force-a-valid-schema`, counts those failures by kind, adds a grammar that stops replies that do not parse at decoding and leaves rule breaks to the validators, and shows that a grammar cannot stop the cut-off replies, which need a token budget and a check on `finish_reason`. See [count free output failures](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/a56a76bb808a8d098c2e33b8ccf5b0a0761e6f63/03-force-a-valid-schema.md#count-free-output-failures) and [constrain decoding with a grammar](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/a56a76bb808a8d098c2e33b8ccf5b0a0761e6f63/03-force-a-valid-schema.md#constrain-decoding-with-a-grammar).
-- **The text layer is trusted unseen.** `inv-dev-0003`'s layer matched its page, but the pipeline never checked. The pipeline reads a born-digital PDF's layer without checking that it matches the page. Chapter 4's section [what a PDF holds](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/a56a76bb808a8d098c2e33b8ccf5b0a0761e6f63/04-read-born-digital-pdf.md#what-a-pdf-holds) looks at what a PDF holds, and sorts the inbox into classes before a reader is picked.
-- **OCR keeps rows, not columns, so line items can be wrong.** The pipeline joins the engine's boxes into rows by their height on the page and gives the model plain text, so the model has to read a table without its columns. Valid replies for `rcp-dev-0007` and `rcp-dev-0017` list more line items than the receipt has. Chapter 5's section [boxes into lines](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/a56a76bb808a8d098c2e33b8ccf5b0a0761e6f63/05-read-scans-with-ocr.md#boxes-into-lines) measures how boxes become lines, and chapter 6's section [where layout helps](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/a56a76bb808a8d098c2e33b8ccf5b0a0761e6f63/06-recover-layout-and-tables.md#where-layout-helps) asks where layout helps.
-- **Nothing checks that the lines add up.** The rough pipeline never tests whether the items sum to the subtotal, or the subtotal and tax to the total. That is not measured here. Chapter 8's section [check the arithmetic](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/a56a76bb808a8d098c2e33b8ccf5b0a0761e6f63/08-check-values-against-the-page.md#check-the-arithmetic) adds those checks.
-- **Only one route was tried.** The rough pipeline runs one reader and one model, and this chapter runs the only route it has. Chapter 9's section [routes side by side](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/a56a76bb808a8d098c2e33b8ccf5b0a0761e6f63/09-choose-a-route.md#routes-side-by-side) sets the routes side by side on dev.
-- **The research desk is not served.** Nothing here measures it, because its questions come from public documents, not receipts or invoices. Chapter 10's section [units from parsing](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/a56a76bb808a8d098c2e33b8ccf5b0a0761e6f63/10-chunk-parsed-documents.md#units-from-parsing) and chapter 11, `retrieve-page-images`, serve them.
+- **The intervals are too wide to choose on.** On 30 documents, a difference of one or two documents is noise, so no comparison this small can be trusted. Chapter 2's section [intervals over documents](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/02-score-extraction-by-field.md#intervals-over-documents) sets out the intervals, and shows which comparisons are paired and so tighter.
+- **Some replies are not valid.** 13 of 30 of 30 replies failed the schema. 5 of 10 invoice replies ran out at the 1024-token limit before the JSON closed. The rest broke a field's rule, most often with a percentage in `discount`. Chapter 3, `force-a-valid-schema`, counts those failures by kind, adds a grammar that stops replies that do not parse at decoding and leaves rule breaks to the validators, and shows that a grammar cannot stop the cut-off replies, which need a token budget and a check on `finish_reason`. See [count free output failures](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/03-force-a-valid-schema.md#count-free-output-failures) and [constrain decoding with a grammar](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/03-force-a-valid-schema.md#constrain-decoding-with-a-grammar).
+- **The text layer is trusted unseen.** `inv-dev-0003`'s layer matched its page, but the pipeline never checked. The pipeline reads a born-digital PDF's layer without checking that it matches the page. Chapter 4's section [what a PDF holds](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/04-read-born-digital-pdf.md#what-a-pdf-holds) looks at what a PDF holds, and sorts the inbox into classes before a reader is picked.
+- **OCR keeps rows, not columns, so line items can be wrong.** The pipeline joins the engine's boxes into rows by their height on the page and gives the model plain text, so the model has to read a table without its columns. Valid replies for `rcp-dev-0007` and `rcp-dev-0017` list more line items than the receipt has. Chapter 5's section [boxes into lines](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/05-read-scans-with-ocr.md#boxes-into-lines) measures how boxes become lines, and chapter 6's section [where layout helps](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/06-recover-layout-and-tables.md#where-layout-helps) asks where layout helps.
+- **Nothing checks that the lines add up.** The rough pipeline never tests whether the items sum to the subtotal, or the subtotal and tax to the total. That is not measured here. Chapter 8's section [check the arithmetic](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/08-check-values-against-the-page.md#check-the-arithmetic) adds those checks.
+- **Only one route was tried.** The rough pipeline runs one reader and one model, and this chapter runs the only route it has. Chapter 9's section [routes side by side](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/09-choose-a-route.md#routes-side-by-side) sets the routes side by side on dev.
+- **The research desk is not served.** Nothing here measures it, because its questions come from public documents, not receipts or invoices. Chapter 10's section [units from parsing](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/10-chunk-parsed-documents.md#units-from-parsing) and chapter 11, `retrieve-page-images`, serve them.
 
 Each line above is a claim that the following chapters test. Chapter 2 starts with the first: the intervals, and what they say about the counts in this chapter.
 
