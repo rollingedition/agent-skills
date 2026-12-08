@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Business Intelligence with Agents"
-edition: "2026.12.6"
+edition: "2026.12.7"
 canonical: "https://rollingedition.com/business-intelligence-with-agents/glossary"
 ---
 
 # Glossary of *Business Intelligence with Agents*
 
-The 144 terms this book defines, as Edition 2026.12.6 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/business-intelligence-with-agents/glossary
+The 144 terms this book defines, as Edition 2026.12.7 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/business-intelligence-with-agents/glossary
 
 ## ablation
 
@@ -804,8 +804,8 @@ A public benchmark for text-to-SQL or data agents gives you questions, a databas
 check() qualifies every column against the columns of the tables the query may read, with sqlglot's qualify, which raises an error for a column it can't place.
 
 - Also: qualification, qualifies
-- True for: sqlglot 30.37.0
-- Implemented by: sqlglot 30.37.0
+- True for: sqlglot 30.38.0
+- Implemented by: sqlglot 30.38.0
 - The same as: https://rollingedition.com/concepts/data-engineering/qualify
 - Defined in: [Parse the SQL before it runs](guarded-sql.md#parse-before-running)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/column-qualification
