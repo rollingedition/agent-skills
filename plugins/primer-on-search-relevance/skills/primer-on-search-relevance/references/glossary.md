@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "A Primer on Search Relevance"
-edition: "2026.12.3"
+edition: "2026.12.4"
 canonical: "https://rollingedition.com/primer-on-search-relevance/glossary"
 ---
 
 # Glossary of *A Primer on Search Relevance*
 
-The 184 terms this book defines, as Edition 2026.12.3 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/primer-on-search-relevance/glossary
+The 184 terms this book defines, as Edition 2026.12.4 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/primer-on-search-relevance/glossary
 
 ## A/A test
 
@@ -452,7 +452,7 @@ Exact search compares the query with every product and keeps the best k, so it n
 
 - A kind of: nearest-neighbour search
 - Implemented by: numpy 2.5.5
-- Implemented by: faiss-cpu 1.16.0
+- Implemented by: faiss-cpu 1.16.1
 - Defined in: [Find the exact nearest neighbours with NumPy](semantic-retrieval.md#exact-nearest-neighbours-numpy)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/exact-search
 
@@ -562,7 +562,7 @@ HNSW, short for hierarchical navigable small world, is a graph index.
 
 - Also: hierarchical navigable small world
 - A kind of: approximate nearest-neighbour index
-- Implemented by: faiss-cpu 1.16.0
+- Implemented by: faiss-cpu 1.16.1
 - Defined in: [Trade recall for speed with HNSW](semantic-retrieval.md#hnsw-recall-for-speed)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/hnsw
 

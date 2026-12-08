@@ -26,9 +26,9 @@ h11==0.16.0
     # via
     #   httpcore2
     #   uvicorn
-httpcore2==2.17.1
+httpcore2==2.18.0
     # via httpx2
-httpx2==2.17.1
+httpx2==2.18.0
     # via mcp
 idna==3.21
     # via
@@ -52,7 +52,7 @@ numpy==2.5.5
     # via
     #   contourpy
     #   matplotlib
-opentelemetry-api==1.45.3
+opentelemetry-api==1.46.1
     # via mcp
 packaging==26.4
     # via pytest
