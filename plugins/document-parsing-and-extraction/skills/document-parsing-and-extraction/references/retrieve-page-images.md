@@ -3,21 +3,21 @@ title: "Document Parsing and Extraction"
 chapter: "Retrieve page images instead of text"
 chapter_id: retrieve-page-images
 book: document-parsing-and-extraction
-edition: 2026.12.2
+edition: 2026.12.3
 verified: 2026-12-07
-edition_code: 63WS-4Q4H
+edition_code: 1XJQ-ZX91
 canonical: https://rollingedition.com/document-parsing-and-extraction/retrieve-page-images
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Retrieve page images instead of text,” chapter 11 of Document Parsing and Extraction, Edition 2026.12.2, examples passed Dec 7, 2026. By Rolling Edition, https://rollingedition.com/document-parsing-and-extraction/retrieve-page-images. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Retrieve page images instead of text,” chapter 11 of Document Parsing and Extraction, Edition 2026.12.3, examples passed Dec 7, 2026. By Rolling Edition, https://rollingedition.com/document-parsing-and-extraction/retrieve-page-images. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Retrieve page images instead of text
 
 A parser turns a page into text, and whatever the text leaves out is gone before retrieval starts: the axis of a chart, the values in a chart that never became text, the picture that carries a figure's point. This chapter measures what a retriever gains by reading the page image instead, and what that costs. You'll score one model on a page's image and on the Markdown that OCR reads from the same page, measure the gap with an interval over queries, and finish with a rule for when the image earns its place in the index.
 
-The research desk's questions are often answered by a chart or a table in a deck, and parsed text flattens that into words. The pipeline in this book reads PDFs, scans and receipts into fields, and its retrieval index holds the Markdown that parsing wrote for each document. This chapter tests whether the page image can find what that Markdown loses. The sample is the one that [chapter 10](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/10-chunk-parsed-documents.md#units-from-parsing) introduces, from ViDoRe V3 ([Loison et al., arXiv:2601.08620](https://arxiv.org/abs/2601.08620)), and its counts and licences are set out there.
+The research desk's questions are often answered by a chart or a table in a deck, and parsed text flattens that into words. The pipeline in this book reads PDFs, scans and receipts into fields, and its retrieval index holds the Markdown that parsing wrote for each document. This chapter tests whether the page image can find what that Markdown loses. The sample is the one that [chapter 10](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/10-chunk-parsed-documents.md#units-from-parsing) introduces, from ViDoRe V3 ([Loison et al., arXiv:2601.08620](https://arxiv.org/abs/2601.08620)), and its counts and licences are set out there.
 
-Pages whose redistribution couldn't be cleared were left out; [chapter 10](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/10-chunk-parsed-documents.md#units-from-parsing) gives the counts and says how a reader downloads the full set. The book ships text and vectors for the 244 pages in the sample, and none for the pages left out. It ships 60 page images, 30 from the reports and 30 from the decks, to stay small, and no image for the other 184 pages.
+Pages whose redistribution couldn't be cleared were left out; [chapter 10](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/10-chunk-parsed-documents.md#units-from-parsing) gives the counts and says how a reader downloads the full set. The book ships text and vectors for the 244 pages in the sample, and none for the pages left out. It ships 60 page images, 30 from the reports and 30 from the decks, to stay small, and no image for the other 184 pages.
 
 ## Late interaction on page images {#late-interaction-on-page-images}
 
@@ -27,7 +27,7 @@ ColPali applies the same matching to page images. Its authors train a vision-lan
 
 The recording encoded the pages and the queries with sentence-transformers 6.3.0 and its multi-vector encoder, and stored the vectors as float16. The same weights encoded both the page images and the Markdown. The examples read the recorded vectors. pplx is not in the book's offline model list, so the examples read recorded query vectors. To encode your own, load pplx at the pinned revision with sentence-transformers and call `encode_query`, which adds the model's prompt `[Q] `; pages go through `encode_document`, with `[D] `.
 
-Example `page-vectors` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2026.12.2:
+Example `page-vectors` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2026.12.3:
 
 ```python
 """What one page's vectors are: the page-image vectors of pplx-embed-v2-late-0.6b at pool factor 1, as recorded.
@@ -124,9 +124,9 @@ A page is not one vector. It is a block of several hundred, and the block is wha
 
 ## One model, two inputs {#one-model-two-inputs}
 
-The same model reads each page twice: as its image, and as the Markdown that the Docling conversion wrote out for it. Both inputs start from one reduced page, at most 1,000 pixels on its long side, JPEG quality 85. The Markdown is Docling's OCR of that image, not the PDF's text layer. [Chapter 6](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/06-recover-layout-and-tables.md#the-docling-document) covers the document that conversion builds. The query vectors are the same on both sides, so any difference in the scores comes from the page side. [Chapter 10](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/10-chunk-parsed-documents.md#what-text-loses) covers what the text side loses, and this section measures how much of that loss shows up in retrieval.
+The same model reads each page twice: as its image, and as the Markdown that the Docling conversion wrote out for it. Both inputs start from one reduced page, at most 1,000 pixels on its long side, JPEG quality 85. The Markdown is Docling's OCR of that image, not the PDF's text layer. [Chapter 6](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/06-recover-layout-and-tables.md#the-docling-document) covers the document that conversion builds. The query vectors are the same on both sides, so any difference in the scores comes from the page side. [Chapter 10](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/10-chunk-parsed-documents.md#what-text-loses) covers what the text side loses, and this section measures how much of that loss shows up in retrieval.
 
-Example `image-against-text` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2026.12.2:
+Example `image-against-text` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2026.12.3:
 
 ```python
 """The same model, pplx-embed-v2-late-0.6b, scores each query against the page images and against the pages' Markdown,
@@ -230,13 +230,13 @@ Recall at five averages 0.671 for the images and 0.642 for the OCR'd Markdown. T
 
 On nDCG at ten the sample does show a gap. The images average 0.683 and the Markdown 0.643, and the paired difference is 0.041. Its interval runs from 0.009 to 0.074, which excludes zero, so this sample establishes that the images rank relevant pages higher near the top. The gap is small, and its lower end lies close to zero.
 
-Per query, the images score higher on 44 queries, the Markdown on 30, and 59 tie. The intervals are 95% percentile bootstraps over queries, with 2,000 resamples seeded at 0, the method [chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/02-score-extraction-by-field.md#intervals-over-documents) uses for its scores.
+Per query, the images score higher on 44 queries, the Markdown on 30, and 59 tie. The intervals are 95% percentile bootstraps over queries, with 2,000 resamples seeded at 0, the method [chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/02-score-extraction-by-field.md#intervals-over-documents) uses for its scores.
 
 A sample of 133 queries is small, and the two measures disagree about how far it reaches. The sentence-transformers documentation says "NanoViDoRe is a small benchmark which shouldn't replace evaluation on your own data" ([Sentence Transformers](https://www.sbert.net/docs/multi_vector_encoder/pretrained_models.html)). This sample is small in the same way.
 
 The nDCG@10 gap shows in generated queries, 0.07, with an interval from 0.02 to 0.123, and in the FDA decks, 0.081, with an interval from 0.025 to 0.142. People-written queries show no detectable difference, 0.005, with an interval from -0.029 to 0.036, and the report pages show none either, 0.016, with an interval from -0.02 to 0.048. The groups overlap, and this sample doesn't test whether they differ from each other, so it can't say whether the generated queries or the decks account for the gap. The content types split the queries another way.
 
-Example `by-content-type` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pillow 13.0.0), passing in Edition 2026.12.2:
+Example `by-content-type` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pillow 13.0.0), passing in Edition 2026.12.3:
 
 ```python
 """Scores by content type: each query carries the content types its answer shows, and counts in every type it carries.
@@ -320,7 +320,7 @@ The infographic gap lies above zero: 0.118 nDCG@10, with an interval from 0.034 
 
 *Figure 11.1. nDCG@10 by content type, page images against Markdown, with the number of queries in each type.*
 
-![Page images have a higher mean nDCG@10 than OCR'd Markdown on infographic queries, a smaller lead on text and chart queries, and the same on table queries](https://rollingedition.ai/books/document-parsing-and-extraction/2026.12.2/figures/ndcg-by-content-type.svg)
+![Page images have a higher mean nDCG@10 than OCR'd Markdown on infographic queries, a smaller lead on text and chart queries, and the same on table queries](https://rollingedition.ai/books/document-parsing-and-extraction/2026.12.3/figures/ndcg-by-content-type.svg)
 
 ## Image, text and fused {#image-text-and-fused}
 
@@ -328,7 +328,7 @@ Each input won queries that the other lost ([One model, two inputs](#one-model-t
 
 Fusion takes two rankings and merges them without reading their scores. Reciprocal rank fusion gives each page 1 / (k + its rank) in each ranking, and sums the two ([the Primer's reciprocal rank fusion](https://rollingedition.com/concepts/search-and-recommendation/reciprocal-rank-fusion)). Ranks share one scale, so the fusion needs no normalization of the scores. The constant k is 60, the value the Primer takes from Cormack and colleagues' 2009 paper, whose authors found in a pilot study that the exact choice mattered little. It is fixed before any query is scored, and the book never tunes it.
 
-Example `fuse-image-and-text` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2026.12.2:
+Example `fuse-image-and-text` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2026.12.3:
 
 ```python
 """Reciprocal rank fusion of the two rankings from one model: its page-image ranking and its Markdown ranking, each
@@ -411,7 +411,7 @@ The page images take 42.7 MB against 24.1 MB for the Markdown, and pooling shrin
 
 Pooling trades vectors for storage. The pool factor says how many page vectors are merged into each stored vector: factor 2 keeps about half of them, and factor 4 about a quarter. The recording stored pool factor 1 only, so the factor 2 and factor 4 vectors come from the book's own pooling of the pool-1 vectors. `pages.pool` calls the `HierarchicalTokenPooling` module of sentence-transformers 6.3.0: Ward-linkage clusters on cosine distance, first vector kept apart, each cluster averaged and normalized. pplx ships no pooler. The pooled vectors are computed when the examples run, and the book doesn't ship them. Pooling also shrinks the matrix that MaxSim multiplies, since each query is compared with fewer vectors per page. This chapter doesn't time that work.
 
-Example `token-pooling` (Python 3.13.16 · huggingface-hub 2.6.0 · numpy 2.5.5 · pillow 13.0.0 · scipy 1.18.1 · sentence-transformers 6.3.0 · torch 2.15.0+cpu), passing in Edition 2026.12.2:
+Example `token-pooling` (Python 3.13.16 · huggingface-hub 2.6.0 · numpy 2.5.5 · pillow 13.0.0 · scipy 1.18.1 · sentence-transformers 6.3.0 · torch 2.15.0+cpu), passing in Edition 2026.12.3:
 
 ```python
 """Pool factors 1, 2 and 4 for the page-image vectors of pplx-embed-v2-late-0.6b, each computed from the recorded pool-1
@@ -510,7 +510,7 @@ Every interval in the table includes zero, so this sample detects no loss at eit
 
 Retrieval is only the first step. Once a page is retrieved, a model has to read it and answer, and the page image may give the reader something the Markdown lost. This section puts one question to two routes: the vision model reads the retrieved page image, and the 4B model reads that page's Markdown. Both routes read the same page and get the same question.
 
-Example `answer-from-page` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2026.12.2:
+Example `answer-from-page` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2026.12.3:
 
 ```python
 """Chapter 11's answers from the page: the vision model on the retrieved page image against the 4B model on that page's
@@ -593,7 +593,7 @@ vlm-page-image, matches=True: The inflow of third-country nationals from non-EU 
 4b-page-markdown, matches=False: the Russian aggression against Ukraine
 ```
 
-The example takes the 20 queries whose reference answers carry a number. An answer matches when every number in its reference appears in the answer, with grouping commas dropped and words and units ignored. The rule was set before any reply was scored, and this section keeps it. The [money normalizer in chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/02-score-extraction-by-field.md) doesn't apply, because none of these references holds a currency amount, so the example reads the numbers itself.
+The example takes the 20 queries whose reference answers carry a number. An answer matches when every number in its reference appears in the answer, with grouping commas dropped and words and units ignored. The rule was set before any reply was scored, and this section keeps it. The [money normalizer in chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/02-score-extraction-by-field.md) doesn't apply, because none of these references holds a currency amount, so the example reads the numbers itself.
 
 Retrieval came first, and it was the weak step. Only 10 of the 20 retrieved pages were judged relevant to their query. Half of the pages the answer models were given didn't hold the answer, so a reader could only guess, or report that the page had nothing.
 
@@ -612,7 +612,7 @@ A better reader wouldn't fix this. Before you compare the answer models, measure
 
 ## When to skip extraction {#when-to-skip-extraction}
 
-Skipping extraction means indexing the page image instead of the text that parsing writes out. The measurements in this chapter cover retrieval only. They don't show whether an answer built from the page is right, and they don't show what each route costs to run. [Chapter 9](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/09-choose-a-route.md#cost-per-page) measures cost per page for the routes that extract fields, and [its winners by field and class](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/198d54c69be7b5490aea600fe2eb5c2413a4ebab/09-choose-a-route.md#winners-by-field-and-class) say which route read each field best. The rule below covers retrieval; weighing it against what extraction costs waits for those sections.
+Skipping extraction means indexing the page image instead of the text that parsing writes out. The measurements in this chapter cover retrieval only. They don't show whether an answer built from the page is right, and they don't show what each route costs to run. [Chapter 9](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/09-choose-a-route.md#cost-per-page) measures cost per page for the routes that extract fields, and [its winners by field and class](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/09-choose-a-route.md#winners-by-field-and-class) say which route read each field best. The rule below covers retrieval; weighing it against what extraction costs waits for those sections.
 
 Three things go wrong in production, and the numbers above show the first two. The index grows: the page images cost 42.7 MB for 244 pages, and a fused search keeps the Markdown index as well. The license of each page sets what you may index: this book left out 142 pages because their figures credit outside sources, and your corpus needs the same check on each page before its images ship. And keep the page image attached to each result, so that a reader can check an answer against the page.
 
