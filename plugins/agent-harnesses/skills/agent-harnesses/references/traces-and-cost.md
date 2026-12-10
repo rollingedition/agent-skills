@@ -3,13 +3,13 @@ title: "Agent Harnesses"
 chapter: "Trace each run and count what it cost"
 chapter_id: traces-and-cost
 book: agent-harnesses
-edition: 2026.12.6
+edition: 2026.12.7
 verified: 2026-12-08
-edition_code: 3WX9-W5X6
+edition_code: 613Q-JBD7
 canonical: https://rollingedition.com/agent-harnesses/traces-and-cost
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Trace each run and count what it cost,” chapter 11 of Agent Harnesses, Edition 2026.12.6, examples passed Dec 8, 2026. By Rolling Edition, https://rollingedition.com/agent-harnesses/traces-and-cost. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Trace each run and count what it cost,” chapter 11 of Agent Harnesses, Edition 2026.12.7, examples passed Dec 8, 2026. By Rolling Edition, https://rollingedition.com/agent-harnesses/traces-and-cost. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Trace each run and count what it cost
 
@@ -25,7 +25,7 @@ A trace is a file with one JSON object per line. The format has a name, JSON Lin
 
 Replaying the [chapter 1](#tools-and-a-loop) run on T-01 writes its steps in this form. The replay reads the recorded reply for each step, so the trace is the same on every run.
 
-Example `trace-one-run` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.4), passing in Edition 2026.12.6:
+Example `trace-one-run` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.4), passing in Edition 2026.12.7:
 
 ```python
 """The chapter 1 recorded run of T-01 as JSON lines: one record per step, with run-scoped IDs and the recorded token
@@ -114,7 +114,7 @@ Each record in the [trace](#one-line-per-event) carries two token counts, in the
 
 Summing the stored step counts per task, and for the set, is the job of the next example. It checks each task's sums against the totals the manifest stores for that task, and it checks the set's prompt sum against the sum of those task totals.
 
-Example `token-counts-from-recording` (Python 3.12.15 · numpy 2.5.5), passing in Edition 2026.12.6:
+Example `token-counts-from-recording` (Python 3.12.15 · numpy 2.5.5), passing in Edition 2026.12.7:
 
 ```python
 """The token counts of the task-set recording, summed per task and for the set, read from the stored counts. Replay
@@ -191,7 +191,7 @@ The recording's manifest stores the model file and its SHA-256, but not the sett
 
 Here a parent starts a child on T-04, a task that asks for an inch unit. The child's recorded run ends with a finish that changes files. A scripted person says no to that change, so the gate holds the finish, and the child hands back with a question.
 
-Example `child-trace-under-parent` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.4), passing in Edition 2026.12.6:
+Example `child-trace-under-parent` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.4), passing in Edition 2026.12.7:
 
 ```python
 """A parent starts a child on T-04, whose recorded run ends with a finish that changes files. The gate holds that finish
@@ -279,7 +279,7 @@ With the stored counts [summed per task](#token-counts), a run's cost is three n
 
 Grouping the stored counts by how each run ended puts the step-capped runs beside the others, so the cost of each stop reason shows in the same output.
 
-Example `cost-as-counts` (Python 3.12.15 · numpy 2.5.5), passing in Edition 2026.12.6:
+Example `cost-as-counts` (Python 3.12.15 · numpy 2.5.5), passing in Edition 2026.12.7:
 
 ```python
 """The cost of the task-set runs as counts only: steps, tool calls and tokens, summed per way a run ended. The cost is
@@ -341,9 +341,9 @@ Figure 11.1 draws each recorded run as one point, with its steps along the botto
 
 *Figure 11.1. Each run's steps against its prompt tokens, marked by how it ended.*
 
-![The step-capped runs stand in one column at the cap, above every run that ended another way](https://rollingedition.ai/books/agent-harnesses/2026.12.6/figures/tokens-against-steps.svg)
+![The step-capped runs stand in one column at the cap, above every run that ended another way](https://rollingedition.ai/books/agent-harnesses/2026.12.7/figures/tokens-against-steps.svg)
 
-Example `figure-tokens-against-steps` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.5.5), passing in Edition 2026.12.6:
+Example `figure-tokens-against-steps` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.5.5), passing in Edition 2026.12.7:
 
 ```python
 """Each recorded run as one point: its steps against its prompt tokens, summed over the run, marked by how it ended.
@@ -423,6 +423,10 @@ So the step-capped runs carry more of the cost than their steps suggest: 50.9% o
 [Chapter 12](#when-an-agent-is-the-wrong-design) compares an agent with a [fixed pipeline](#fixed-pipeline-first) in these same units, and the units are only useful if every run reports them the same way.
 
 **Working rule:** Report a cost as the steps, tool calls and tokens of each run, grouped by how it ended, with the groups printed beside each other. Quote no money. Read a step-capped group as tokens spent without a finish, and not as evidence about the task until a second measure says otherwise.
+
+### A caution about cached input {#cached-input-count}
+
+One caution about the token count comes from a single 2026 preprint with open code, which this book did not reproduce. Reischl and Feurer report that "pricing tokens without cache accounting", which sums cached input together with fresh input, changed which of two approaches looked cheaper for three of six models ([Reischl and Feurer, arXiv:2612.15434v1, preprint, read Dec 10, 2026](https://arxiv.org/abs/2612.15434)). Keep cached input as its own count when your provider reports it; this book's recorded runs carry no cache split, so its counts cannot show that effect.
 
 ## Keep your own field names, and map them at the edge {#own-fields}
 

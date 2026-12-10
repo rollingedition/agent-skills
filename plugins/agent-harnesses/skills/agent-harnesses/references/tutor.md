@@ -1,12 +1,12 @@
 ---
 title: "Tutor"
 book: "Agent Harnesses"
-edition: "2026.12.6"
+edition: "2026.12.7"
 ---
 
 # Teaching *Agent Harnesses*
 
-How to teach *Agent Harnesses*, Edition 2026.12.6, when someone asks to be taught, tutored or quizzed on it, as "Teach this book, when asked" in `SKILL.md` says, then every chapter's sections. The method is adapted from Jane Street's socratic-tutor skill, under MIT: `LICENSE.md` keeps its notice.
+How to teach *Agent Harnesses*, Edition 2026.12.7, when someone asks to be taught, tutored or quizzed on it, as "Teach this book, when asked" in `SKILL.md` says, then every chapter's sections. The method is adapted from Jane Street's socratic-tutor skill, under MIT: `LICENSE.md` keeps its notice.
 
 ## How to teach it
 
@@ -73,12 +73,12 @@ After the exam, tell them once that each chapter's page on rollingedition.com en
 - "show progress": the map.
 - "harder" or "easier": change the difficulty.
 - "just tell me": answer the current question directly, for that question only. Not for graded work: for an exercise, a quiz or an assignment, point them to its section and help them reason it through.
-- "save state": a short block they can paste into a new session, with the book, Edition 2026.12.6 and its code `3WX9-W5X6`, the map's levels, the misconceptions you've seen, and what's been covered.
+- "save state": a short block they can paste into a new session, with the book, Edition 2026.12.7 and its code `613Q-JBD7`, the map's levels, the misconceptions you've seen, and what's been covered.
 - "resume from:" with a saved block: restore it and go on. If it's from another edition, say so, and ask again about the topics whose sections changed: https://rollingedition.com/agent-harnesses/changes lists them.
 
 ## The book's sections
 
-Each chapter of Edition 2026.12.6 and its sections, in order, with the examples each section runs and the terms it defines. Each section links to its place in the chapter beside this file, and each script is in `scripts/`. Read a section before you ask about it.
+Each chapter of Edition 2026.12.7 and its sections, in order, with the examples each section runs and the terms it defines. Each section links to its place in the chapter beside this file, and each script is in `scripts/`. Read a section before you ask about it.
 
 ### 1. Give a model tools and a loop
 
@@ -135,6 +135,7 @@ Each chapter of Edition 2026.12.6 and its sections, in order, with the examples 
 - [Put the last result at the end](context-budgets.md#last-result).
 - [Compact the older steps, and keep the last pair](context-budgets.md#compaction). Runs `scripts/compact-keeps-last-result.py`. Defines: fixed part, local compaction.
 - [Keep notes outside the context](context-budgets.md#notes). Runs `scripts/notes-survive.py`. Defines: notes.
+  - [A caution about what a note can carry](context-budgets.md#note-text-is-data).
 - [What the recorded model did with the budget](context-budgets.md#recorded-runs). Runs `scripts/recorded-context-use.py`.
 - [Measure the effect instead of quoting it](context-budgets.md#measure).
 - [How a budget goes wrong, and how to notice](context-budgets.md#production).
@@ -212,6 +213,7 @@ Each chapter of Edition 2026.12.6 and its sections, in order, with the examples 
 - [Tokens as counts](traces-and-cost.md#token-counts). Runs `scripts/token-counts-from-recording.py`. Defines: completion count, prompt count, token.
 - [A child's records sit under its parent's call](traces-and-cost.md#child-records). Runs `scripts/child-trace-under-parent.py`.
 - [Cost as counts, not money](traces-and-cost.md#cost-not-money). Runs `scripts/cost-as-counts.py`, `scripts/figure-tokens-against-steps.py`. Defines: cost.
+  - [A caution about cached input](traces-and-cost.md#cached-input-count).
 - [Keep your own field names, and map them at the edge](traces-and-cost.md#own-fields).
 - [What goes wrong, and how you would notice](traces-and-cost.md#trace-pitfalls).
 - [What this chapter decided](traces-and-cost.md#trace-decisions).
