@@ -16,7 +16,7 @@ This repository is generated from the books, so changes made here are overwritte
 | [Document Parsing and Extraction](https://rollingedition.com/document-parsing-and-extraction) | `document-parsing-and-extraction` | 2026.12.4 | 58 of 58 examples pass |
 | [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications) | `evaluating-llm-applications` | 2026.12.7 | 58 of 58 examples pass |
 | [Language Models from the Ground Up](https://rollingedition.com/language-models-from-the-ground-up) | `language-models-from-the-ground-up` | 2026.12.3 | 100 of 100 examples pass |
-| [Model Context Protocol in Practice](https://rollingedition.com/model-context-protocol-in-practice) | `model-context-protocol-in-practice` | 2026.12.8 | 72 of 72 examples pass |
+| [Model Context Protocol in Practice](https://rollingedition.com/model-context-protocol-in-practice) | `model-context-protocol-in-practice` | 2026.12.9 | 72 of 72 examples pass |
 | [Observability for LLM Applications](https://rollingedition.com/observability-for-llm-applications) | `observability-for-llm-applications` | 2026.12.11 | 80 of 80 examples pass |
 | [Open Table Formats](https://rollingedition.com/open-table-formats) | `open-table-formats` | 2026.12.4 | 45 of 45 examples pass |
 | [A Primer on Search Relevance](https://rollingedition.com/primer-on-search-relevance) | `primer-on-search-relevance` | 2026.12.4 | 141 of 141 examples pass |
