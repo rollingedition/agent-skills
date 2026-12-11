@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Document Parsing and Extraction"
-edition: "2026.12.3"
+edition: "2026.12.4"
 canonical: "https://rollingedition.com/document-parsing-and-extraction/glossary"
 ---
 
 # Glossary of *Document Parsing and Extraction*
 
-The 42 terms this book defines, as Edition 2026.12.3 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/document-parsing-and-extraction/glossary
+The 42 terms this book defines, as Edition 2026.12.4 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/document-parsing-and-extraction/glossary
 
 ## bootstrap
 
@@ -68,7 +68,7 @@ A detector finds the regions of the page that hold text and draws a box around e
 
 The DoclingDocument is a tree of elements.
 
-- True for: docling-core 2.109.0
+- True for: docling-core 2.110.0
 - Comes before: DocTags
 - Defined in: [The DoclingDocument](recover-layout-and-tables.md#the-docling-document)
 - Address: https://rollingedition.com/concepts/document-parsing/docling-document
@@ -244,7 +244,7 @@ The pool factor says how many page vectors are merged into each stored vector: f
 
 An element's page number and box are its provenance.
 
-- True for: docling-core 2.109.0
+- True for: docling-core 2.110.0
 - Close to: https://rollingedition.com/concepts/data-governance/provenance
 - Defined in: [The DoclingDocument](recover-layout-and-tables.md#the-docling-document)
 - Address: https://rollingedition.com/concepts/document-parsing/provenance

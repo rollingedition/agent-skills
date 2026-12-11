@@ -3,25 +3,25 @@ title: "Document Parsing and Extraction"
 chapter: "Choose a route for each document and field"
 chapter_id: choose-a-route
 book: document-parsing-and-extraction
-edition: 2026.12.3
+edition: 2026.12.4
 verified: 2026-12-07
-edition_code: 1XJQ-ZX91
+edition_code: BD2X-HTWG
 canonical: https://rollingedition.com/document-parsing-and-extraction/choose-a-route
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Choose a route for each document and field,” chapter 9 of Document Parsing and Extraction, Edition 2026.12.3, examples passed Dec 7, 2026. By Rolling Edition, https://rollingedition.com/document-parsing-and-extraction/choose-a-route. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Choose a route for each document and field,” chapter 9 of Document Parsing and Extraction, Edition 2026.12.4, examples passed Dec 7, 2026. By Rolling Edition, https://rollingedition.com/document-parsing-and-extraction/choose-a-route. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Choose a route for each document and field
 
 Receipts, born-digital invoices and scanned invoices each suit a different reader, and no single route can be trusted for all three until it has been measured on each. This chapter compares several routes on the same documents, says which differences between them are real, and builds a router that sends each kind of document to the route that reads it best on the dev set. Then it runs that router once on the held-out set and reports what that run did, including where it could not test the router at all.
 
-The finance desk, which we call the desk, reads an inbox that holds more than one kind of document. Receipts are photographs taken at a register. Born-digital invoices arrive with a text layer. Scanned and photographed invoices are page images with no text layer, and [chapter 4](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/04-read-born-digital-pdf.md#triage-the-inbox) sorts both as image-only, so this chapter calls the two groups together invoice images. Chapters 1 to 8 built the readers, the schema, the checks and the review queue, and each was measured on one route at a time. A route that reads receipts well can read scans badly, so the question for the desk is which route should read each kind of document, and whether that choice holds on documents it was not picked on.
+The finance desk, which we call the desk, reads an inbox that holds more than one kind of document. Receipts are photographs taken at a register. Born-digital invoices arrive with a text layer. Scanned and photographed invoices are page images with no text layer, and [chapter 4](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/04-read-born-digital-pdf.md#triage-the-inbox) sorts both as image-only, so this chapter calls the two groups together invoice images. Chapters 1 to 8 built the readers, the schema, the checks and the review queue, and each was measured on one route at a time. A route that reads receipts well can read scans badly, so the question for the desk is which route should read each kind of document, and whether that choice holds on documents it was not picked on.
 
 ## Routes side by side {#routes-side-by-side}
 
-The routes here are the [routes](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/01-receipt-to-checked-fields.md#the-rough-pipeline) chapter 1 first set up: a reader turns the file into text or into a picture, a model answers, and a decoding sets how it writes. Four routes run on the dev set of 100 documents, which are 40 receipts and 60 invoices. The 4B route is the chapter 1 route with Qwen3-4B-Instruct-2507 under the grammar from [chapter 3](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/03-force-a-valid-schema.md#constrain-decoding-with-a-grammar). It reads every dev document, with RapidOCR 3.10.0 on receipts and scans, and the text layer through pypdf 7.3.0 on born-digital invoices. The 0.6B route is the same chapter 1 route with the smaller Qwen3-0.6B model. Docling, pinned as docling-slim 2.156.0, reads the invoices, and the 4B model answers from its text. The vision model route is [chapter 7's picture route](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/07-read-pages-with-a-vision-model.md#what-the-picture-route-decided): Qwen3.5-2B reads a photo of the receipt directly, with no text reader before it. When Docling finds no table on an invoice, the fallback to text lines that [chapter 6](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/06-recover-layout-and-tables.md#table-structure) sets out applies to that invoice. Tesseract is not one of the routes; [chapter 5](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/05-read-scans-with-ocr.md#character-error-rate) measured it alone. Pins and licenses for the libraries are in [chapter 6](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/06-recover-layout-and-tables.md#pin-and-run-offline). In the code the routes carry the names `chapter-1-4b`, `chapter-1-06b`, `docling-4b` and `vlm-2b`, and the prose uses the reader's names for them.
+The routes here are the [routes](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/01-receipt-to-checked-fields.md#the-rough-pipeline) chapter 1 first set up: a reader turns the file into text or into a picture, a model answers, and a decoding sets how it writes. Four routes run on the dev set of 100 documents, which are 40 receipts and 60 invoices. The 4B route is the chapter 1 route with Qwen3-4B-Instruct-2507 under the grammar from [chapter 3](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/03-force-a-valid-schema.md#constrain-decoding-with-a-grammar). It reads every dev document, with RapidOCR 3.10.0 on receipts and scans, and the text layer through pypdf 7.3.0 on born-digital invoices. The 0.6B route is the same chapter 1 route with the smaller Qwen3-0.6B model. Docling, pinned as docling-slim 2.156.0, reads the invoices, and the 4B model answers from its text. The vision model route is [chapter 7's picture route](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/07-read-pages-with-a-vision-model.md#what-the-picture-route-decided): Qwen3.5-2B reads a photo of the receipt directly, with no text reader before it. When Docling finds no table on an invoice, the fallback to text lines that [chapter 6](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/06-recover-layout-and-tables.md#table-structure) sets out applies to that invoice. Tesseract is not one of the routes; [chapter 5](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/05-read-scans-with-ocr.md#character-error-rate) measured it alone. Pins and licenses for the libraries are in [chapter 6](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/06-recover-layout-and-tables.md#pin-and-run-offline). In the code the routes carry the names `chapter-1-4b`, `chapter-1-06b`, `docling-4b` and `vlm-2b`, and the prose uses the reader's names for them.
 
-Example `route-scoreboard` (Python 3.13.16 · numpy 2.5.5 · pydantic 2.14.4 · scipy 1.18.1), passing in Edition 2026.12.3:
+Example `route-scoreboard` (Python 3.13.16 · numpy 2.5.5 · pydantic 2.14.4 · scipy 1.18.1), passing in Edition 2026.12.4:
 
 ```python
 """Every route on the 100 dev documents, each paired against the best single route on the documents both cover. Validity
@@ -139,7 +139,7 @@ scan, docling-4b minus chapter-1-4b, document accuracy difference, 95% interval 
 scan, chapter-1-4b, document accuracy: 0.585
 ```
 
-The scoreboard scores every route with the rules of [chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/02-score-extraction-by-field.md#intervals-over-documents). A reply is valid or not, as [chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/01-receipt-to-checked-fields.md#score-the-rough-set) set out, and an invalid reply counts wrong on every field. Document accuracy here is the measure [chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/02-score-extraction-by-field.md#intervals-over-documents) defines. The table holds each route's counts, which the example prints in full. The replies are recordings made on our machine, not live calls, as [chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/01-receipt-to-checked-fields.md#ask-a-model-for-fields) says.
+The scoreboard scores every route with the rules of [chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/02-score-extraction-by-field.md#intervals-over-documents). A reply is valid or not, as [chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/01-receipt-to-checked-fields.md#score-the-rough-set) set out, and an invalid reply counts wrong on every field. Document accuracy here is the measure [chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/02-score-extraction-by-field.md#intervals-over-documents) defines. The table holds each route's counts, which the example prints in full. The replies are recordings made on our machine, not live calls, as [chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/01-receipt-to-checked-fields.md#ask-a-model-for-fields) says.
 
 | Route | Documents | Valid replies | Cut off at the 1024-token limit |
 | --- | --- | --- | --- |
@@ -148,9 +148,9 @@ The scoreboard scores every route with the rules of [chapter 2](https://github.c
 | Docling | 60 | 39 of 60 | 18 of 60 |
 | Vision model | 40 | 37 of 40 | 0 of 40 |
 
-The 4B route is the best single route. It covers every dev document, and of the two routes that cover them all it has the higher document accuracy, at 0.601. Every cut-off reply is invalid, so each one counts wrong on every field. The 4B route and Docling were cut off on the same 18 invoices, and the 0.6B route had 18 cut-off replies. The vision model had none. [Chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/01-receipt-to-checked-fields.md#replay-the-cut-off-reply) explains how a cut-off reply is handled in the pipeline.
+The 4B route is the best single route. It covers every dev document, and of the two routes that cover them all it has the higher document accuracy, at 0.601. Every cut-off reply is invalid, so each one counts wrong on every field. The 4B route and Docling were cut off on the same 18 invoices, and the 0.6B route had 18 cut-off replies. The vision model had none. [Chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/01-receipt-to-checked-fields.md#replay-the-cut-off-reply) explains how a cut-off reply is handled in the pipeline.
 
-The 0.6B route is there to test a narrower question: whether a smaller model on the same reader is enough. On these dev documents it is not, and the rest of the chapter keeps the 4B route as the reference. The difference in document accuracy, 0.6B minus 4B, is -0.271, and it gives fewer valid replies, by -0.180. A difference counts as established only where its interval excludes zero, the rule [chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/02-score-extraction-by-field.md#intervals-over-documents) sets out, and both of these do. The table below gives each paired difference with its interval.
+The 0.6B route is there to test a narrower question: whether a smaller model on the same reader is enough. On these dev documents it is not, and the rest of the chapter keeps the 4B route as the reference. The difference in document accuracy, 0.6B minus 4B, is -0.271, and it gives fewer valid replies, by -0.180. A difference counts as established only where its interval excludes zero, the rule [chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/02-score-extraction-by-field.md#intervals-over-documents) sets out, and both of these do. The table below gives each paired difference with its interval.
 
 Docling is a different case. On all 60 invoices, Docling minus the 4B route is -0.037 in document accuracy, and the two routes are not established as different on it. Restrict the comparison to the 37 documents where both routes give a valid reply, and the field difference is -0.037. On the documents that both routes parse, the 4B route gets more of the fields right. On the whole set, the scoreboard shows no established difference.
 
@@ -165,7 +165,7 @@ Docling is a different case. On all 60 invoices, Docling minus the 4B route is -
 
 Pairing by document is what lets a class be judged on its own: both routes score the same documents, and each difference is taken over those documents. Each class gets its own lines, with the count of documents beside them. The paired intervals in the scoreboard name a winner where they exclude zero, for validity, for document accuracy, and for fields on the documents both routes parse validly. The per-field counts in the class example are descriptive: each field's right count sits beside the number of documents, and no field gets a winner from them.
 
-Example `route-by-class` (Python 3.13.16 · numpy 2.5.5 · pydantic 2.14.4 · scipy 1.18.1), passing in Edition 2026.12.3:
+Example `route-by-class` (Python 3.13.16 · numpy 2.5.5 · pydantic 2.14.4 · scipy 1.18.1), passing in Edition 2026.12.4:
 
 ```python
 """Each field's right count per class and route on the dev documents: descriptive, with the count of documents beside every
@@ -339,7 +339,7 @@ On receipts, the vision model beats the 4B route on document accuracy, by 0.206,
 
 The lead is in valid replies, not in reading fields. The validity difference is 0.275, and the field difference on the 24 documents that both routes read validly is -0.019. The class table gives both intervals.
 
-The vision route changes the model as well as the input, so this compares route and model together, as [chapter 7](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/07-read-pages-with-a-vision-model.md#what-the-picture-route-decided) found. The 0.6B route is behind the 4B route on receipts too, by -0.164.
+The vision route changes the model as well as the input, so this compares route and model together, as [chapter 7](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/07-read-pages-with-a-vision-model.md#what-the-picture-route-decided) found. The 0.6B route is behind the 4B route on receipts too, by -0.164.
 
 On born-digital invoices, the 4B route leads Docling. Docling minus the 4B route is -0.019. That lead is established, but it is a small difference that a larger set could move.
 
@@ -366,9 +366,9 @@ On the dev set, then, the 4B route has the higher mean on invoice images, though
 
 ## Cost per page {#cost-per-page}
 
-This section prices each route in seconds per page, and counts the vision route's image tokens, which [chapter 7](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/07-read-pages-with-a-vision-model.md#what-the-picture-route-decided) left for this chapter. The seconds come from a timing pass recorded after the other recordings, on a machine with 4 vCPUs, 4 threads. They count model calls only, per page. Reading the file, by OCR or by Docling, is not in the timing pass, so each number is the model's share of a page and not the whole route's cost. The vision route and the 0.6B route were each timed on 39 of the 40 receipts.
+This section prices each route in seconds per page, and counts the vision route's image tokens, which [chapter 7](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/07-read-pages-with-a-vision-model.md#what-the-picture-route-decided) left for this chapter. The seconds come from a timing pass recorded after the other recordings, on a machine with 4 vCPUs, 4 threads. They count model calls only, per page. Reading the file, by OCR or by Docling, is not in the timing pass, so each number is the model's share of a page and not the whole route's cost. The vision route and the 0.6B route were each timed on 39 of the 40 receipts.
 
-Example `seconds-per-page` (Python 3.13.16 · numpy 2.5.5 · pydantic 2.14.4 · scipy 1.18.1), passing in Edition 2026.12.3:
+Example `seconds-per-page` (Python 3.13.16 · numpy 2.5.5 · pydantic 2.14.4 · scipy 1.18.1), passing in Edition 2026.12.4:
 
 ```python
 """What each route costs per page, from the timing pass: the median seconds, prompt tokens and completion tokens per page
@@ -445,7 +445,7 @@ router, scan, route chapter-1-4b, median seconds per page: 93.72
 router, dev-weighted mean seconds per page, over 100 documents: 73.87
 ```
 
-The recordings from earlier chapters hold tokens but no timing pass, and [chapter 7](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/07-read-pages-with-a-vision-model.md#what-the-picture-route-decided) notes that their stored seconds were taken while other jobs ran on the same machine. This section therefore uses only the timing pass. Seconds from a loaded machine would overstate the routes by different amounts, and no comparison between them could be trusted.
+The recordings from earlier chapters hold tokens but no timing pass, and [chapter 7](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/07-read-pages-with-a-vision-model.md#what-the-picture-route-decided) notes that their stored seconds were taken while other jobs ran on the same machine. This section therefore uses only the timing pass. Seconds from a loaded machine would overstate the routes by different amounts, and no comparison between them could be trusted.
 
 On receipts, the vision route takes 45.92 seconds per page at the median, against 22.33 for the 4B route. The 0.6B route is faster still, at 10.63 seconds, and it is the weakest reader on receipts.
 
@@ -457,7 +457,7 @@ The vision route's prompt is the picture plus text. Its receipts send a median o
 
 The router sends receipts to the vision route and invoices to the 4B route. Its dev-weighted mean is 73.87 seconds per page over the dev documents.
 
-Example `route-accuracy-by-seconds` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pillow 13.0.0 · pydantic 2.14.4 · scipy 1.18.1), passing in Edition 2026.12.3:
+Example `route-accuracy-by-seconds` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pillow 13.0.0 · pydantic 2.14.4 · scipy 1.18.1), passing in Edition 2026.12.4:
 
 ```python
 """Dev document accuracy against median seconds per page, one point per route and class, from the timing recording without
@@ -523,11 +523,11 @@ figure: figures/route-accuracy-by-seconds.svg
 
 *Figure 9.1. Document accuracy against median seconds per page, one point per route and class, with the documents timed beside each median.*
 
-![Dots of dev document accuracy against median seconds per page, one per route and class](https://rollingedition.ai/books/document-parsing-and-extraction/2026.12.3/figures/route-accuracy-by-seconds.svg)
+![Dots of dev document accuracy against median seconds per page, one per route and class](https://rollingedition.ai/books/document-parsing-and-extraction/2026.12.4/figures/route-accuracy-by-seconds.svg)
 
 Figure 9.1 places each route and class at its dev document accuracy and its median seconds per page, with the documents timed beside each median. The router's routes are in the accent color, so the choices can be read off the figure.
 
-The receipt gain costs the vision route 45.92 seconds per page against 22.33 for the 4B route. That is the price of the receipt choice. On held-out, the [held-out run](#report-held-out-once) shows that the router's lead is in validity, not in fields, so the extra seconds buy validity and no measured gain in fields. For [chapter 11](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/11-retrieve-page-images.md) to weigh, extraction's cost per page on the dev set is the router's dev-weighted mean of 73.87 seconds per page of model time; reading the file comes on top.
+The receipt gain costs the vision route 45.92 seconds per page against 22.33 for the 4B route. That is the price of the receipt choice. On held-out, the [held-out run](#report-held-out-once) shows that the router's lead is in validity, not in fields, so the extra seconds buy validity and no measured gain in fields. For [chapter 11](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/11-retrieve-page-images.md) to weigh, extraction's cost per page on the dev set is the router's dev-weighted mean of 73.87 seconds per page of model time; reading the file comes on top.
 
 ## Route with triage {#route-with-triage}
 
@@ -535,15 +535,15 @@ A router is a rule that reads a document's class and sends it to one route. For 
 
 The rule takes the mean, not the paired interval, because a router has to name one route for each class, and a class with no established winner still needs one. Where the interval does not separate the routes, the rule takes the higher mean and says so. The held-out run is the only test of that choice in this chapter, and the router's result there is reported with the same care as any other.
 
-The examples take each document's class from the labels in the example data, not from a detector. A production router needs a detector for the class, and that detector is the part this chapter does not build. [Chapter 4](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/04-read-born-digital-pdf.md#triage-the-inbox) is the place to start, because a born-digital invoice carries a text layer that a reader can check before any model runs. Receipts and invoice images are all page images, and telling them apart is a separate job.
+The examples take each document's class from the labels in the example data, not from a detector. A production router needs a detector for the class, and that detector is the part this chapter does not build. [Chapter 4](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/04-read-born-digital-pdf.md#triage-the-inbox) is the place to start, because a born-digital invoice carries a text layer that a reader can check before any model runs. Receipts and invoice images are all page images, and telling them apart is a separate job.
 
-The router's review step is the queue from [chapter 8](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/08-check-values-against-the-page.md#a-review-queue). The queue combines the search of the page with the model's token probabilities, and it sends a document to a person when a field's signal passes a cut, or when a sum rule flags it. The queue reads the logprobs of the 4B route's receipt replies, so it covers receipts only. The held-out run below applies the queue at a cut read from dev.
+The router's review step is the queue from [chapter 8](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/08-check-values-against-the-page.md#a-review-queue). The queue combines the search of the page with the model's token probabilities, and it sends a document to a person when a field's signal passes a cut, or when a sum rule flags it. The queue reads the logprobs of the 4B route's receipt replies, so it covers receipts only. The held-out run below applies the queue at a cut read from dev.
 
 ## Report the held-out set once {#report-held-out-once}
 
 The held-out set is the share of documents kept out of every choice: no rule or cut is set on it, and it is read only for the book's final check. The held-out set holds 100 documents in the same proportions as dev: 40 receipts, 20 born-digital invoices and 40 scans. It is read once. The rule and the cut are read from dev and were not changed after held-out was seen.
 
-Example `held-out-once` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · pydantic 2.14.4 · pypdf 7.3.0 · rapidocr 3.10.0 · scipy 1.18.1), passing in Edition 2026.12.3:
+Example `held-out-once` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · pydantic 2.14.4 · pypdf 7.3.0 · rapidocr 3.10.0 · scipy 1.18.1), passing in Edition 2026.12.4:
 
 ```python
 """The router and the best single route on the 100 held-out documents, paired as route-scoreboard pairs them, and the review

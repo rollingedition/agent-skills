@@ -3,23 +3,23 @@ title: "Document Parsing and Extraction"
 chapter: "Read what a born-digital PDF holds"
 chapter_id: read-born-digital-pdf
 book: document-parsing-and-extraction
-edition: 2026.12.3
+edition: 2026.12.4
 verified: 2026-12-07
-edition_code: 1XJQ-ZX91
+edition_code: BD2X-HTWG
 canonical: https://rollingedition.com/document-parsing-and-extraction/read-born-digital-pdf
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Read what a born-digital PDF holds,” chapter 4 of Document Parsing and Extraction, Edition 2026.12.3, examples passed Dec 7, 2026. By Rolling Edition, https://rollingedition.com/document-parsing-and-extraction/read-born-digital-pdf. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Read what a born-digital PDF holds,” chapter 4 of Document Parsing and Extraction, Edition 2026.12.4, examples passed Dec 7, 2026. By Rolling Edition, https://rollingedition.com/document-parsing-and-extraction/read-born-digital-pdf. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Read what a born-digital PDF holds
 
-Reading a born-digital PDF takes three steps: sort an inbox into the files whose text you can trust, read a page's text with an extractor, and test the parsed page with checks that fail when the text is wrong. [Chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/01-receipt-to-checked-fields.md#the-rough-pipeline) says that the rough pipeline "trusts a born-digital PDF's text layer without looking at it." This chapter looks.
+Reading a born-digital PDF takes three steps: sort an inbox into the files whose text you can trust, read a page's text with an extractor, and test the parsed page with checks that fail when the text is wrong. [Chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/01-receipt-to-checked-fields.md#the-rough-pipeline) says that the rough pipeline "trusts a born-digital PDF's text layer without looking at it." This chapter looks.
 
 The problem is the finance desk's inbox. Suppliers send invoices as PDFs, and some of those files were made by a word processor, while others were printed, scanned and saved again. A pipeline that reads them all the same way returns text for the first kind and nothing for the second. For the first kind it can also return text that the page never showed. Two questions follow: which files have a text layer worth reading, and whether that text layer says what the page says.
 
 A scanned invoice sent through a text extractor comes back empty, and an empty reply can pass as a blank document if nothing checks it.
 
-Every number here is printed by an example in this chapter, and the examples run on the [dev](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/01-receipt-to-checked-fields.md#what-this-chapter-decided) invoices. The rules are tuned on them, so read each count as [chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/02-score-extraction-by-field.md#intervals-over-documents) reads a small sample.
+Every number here is printed by an example in this chapter, and the examples run on the [dev](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/01-receipt-to-checked-fields.md#what-this-chapter-decided) invoices. The rules are tuned on them, so read each count as [chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/02-score-extraction-by-field.md#intervals-over-documents) reads a small sample.
 
 ## What a PDF holds {#what-a-pdf-holds}
 
@@ -37,7 +37,7 @@ Before a PDF is read, it is sorted. A born-digital document has a text layer and
 
 Triage sorts each document as born-digital or scanned, from two things it reads on each page with pdfplumber: the number of text characters on the page, and the share of the page the largest image covers. It also looks for text drawn in render mode 3, the mode for invisible text, by reading the content stream's operators with pypdf. The rule is then short, and the code applies it in this order. Invisible text on a page that also has text makes a scan with an OCR layer, so that clause wins when two clauses apply. A document is born-digital when every page has text and no image covers half of any page. A document is an image only when none of its pages has text. Any other document is unclear and goes to a person. Scanned and photographed pages share one verdict, because neither has a text layer, so both go to the same reader. In a scan, invisible text is an OCR layer, but in a born-digital file it is hidden text, which the [hidden text](#hidden-text) section covers.
 
-Example `triage-inbox` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pdfplumber 0.11.11 · pillow 13.0.0 · pypdf 7.3.0), passing in Edition 2026.12.3:
+Example `triage-inbox` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pdfplumber 0.11.11 · pillow 13.0.0 · pypdf 7.3.0), passing in Edition 2026.12.4:
 
 ```python
 """Triage sorts each dev invoice from measurements of its pages, before an extractor or an OCR engine is chosen: text
@@ -109,15 +109,15 @@ Figure 4.1 draws the measurements behind those verdicts, one mark per page. The 
 
 *Figure 4.1. Triage measurements for each dev invoice page.*
 
-![One mark per dev invoice page: text characters on the page against the share of the page the largest image covers, with a dashed line at half the page](https://rollingedition.ai/books/document-parsing-and-extraction/2026.12.3/figures/triage.svg)
+![One mark per dev invoice page: text characters on the page against the share of the page the largest image covers, with a dashed line at half the page](https://rollingedition.ai/books/document-parsing-and-extraction/2026.12.4/figures/triage.svg)
 
-**Working rule:** Triage comes before any trust in a text layer. A born-digital document is read through its text layer, because that is what the document holds. Any other document has no text layer we trust as the page's text. An image-only document goes to an OCR engine, as [chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/01-receipt-to-checked-fields.md#the-rough-pipeline) does for receipts, and an unclear one goes to a person. [Chapter 9](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/09-choose-a-route.md#route-with-triage) uses this sort to choose a route. The half-page threshold depends on the pages, so a project with pages that carry large logos should check its own pages before it takes the threshold over. No dev invoice is a scan with an OCR layer, so these examples do not test that branch.
+**Working rule:** Triage comes before any trust in a text layer. A born-digital document is read through its text layer, because that is what the document holds. Any other document has no text layer we trust as the page's text. An image-only document goes to an OCR engine, as [chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/01-receipt-to-checked-fields.md#the-rough-pipeline) does for receipts, and an unclear one goes to a person. [Chapter 9](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/09-choose-a-route.md#route-with-triage) uses this sort to choose a route. The half-page threshold depends on the pages, so a project with pages that carry large logos should check its own pages before it takes the threshold over. No dev invoice is a scan with an OCR layer, so these examples do not test that branch.
 
 ## Reading order and ligatures {#reading-order-and-ligatures}
 
 Once a document is born-digital, its text is read, and the extractors' outputs have to be compared before we can say which one to use. The first comparison reads the same page with all four extractors.
 
-Example `four-extractors-one-page` (Python 3.13.16 · numpy 2.5.5 · pdfplumber 0.11.11 · pillow 13.0.0 · playa-pdf 1.1.0 · pypdf 7.3.0 · pypdfium2 5.15.2), passing in Edition 2026.12.3:
+Example `four-extractors-one-page` (Python 3.13.16 · numpy 2.5.5 · pdfplumber 0.11.11 · pillow 13.0.0 · playa-pdf 1.1.0 · pypdf 7.3.0 · pypdfium2 5.15.2), passing in Edition 2026.12.4:
 
 ```python
 """Four extractors read the same page of one born-digital dev invoice, with no OCR. The point rests on the invoice
@@ -178,7 +178,7 @@ playa words shared with pypdf after NFKC: 323 of 327
 playa misses of pypdf's words after NFKC: Description MARKERMARKER MARKER MARKER
 ```
 
-On page 1 of `inv-dev-0003`, the invoice that [chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/01-receipt-to-checked-fields.md#read-an-invoice-text-layer) reads correctly, every extractor finds the invoice number on a line of its own. The texts still differ in length, from 1996 characters for playa-pdf to 2000 for pdfplumber and pypdfium2. Character counts alone do not compare the texts.
+On page 1 of `inv-dev-0003`, the invoice that [chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/01-receipt-to-checked-fields.md#read-an-invoice-text-layer) reads correctly, every extractor finds the invoice number on a line of its own. The texts still differ in length, from 1996 characters for playa-pdf to 2000 for pdfplumber and pypdfium2. Character counts alone do not compare the texts.
 
 The comparison uses words instead. Each text is folded with NFKC, a Unicode normalization that maps compatibility characters, such as ligatures, to the plain letters they stand for. Then the words each extractor shares with pypdf are counted. pypdf reads 327 words on the page, and the others share most of them:
 
@@ -200,7 +200,7 @@ A line-item table is the hardest part of an invoice for an extractor that reads 
 
 What the desk needs from a table is one row per line item, with its description and its amount together, so that the amount can be checked against the description. A strategy that splits the amount from its description, or merges two items into one row, breaks that link.
 
-Example `invoice-table-cells` (Python 3.13.16 · numpy 2.5.5 · pdfplumber 0.11.11), passing in Edition 2026.12.3:
+Example `invoice-table-cells` (Python 3.13.16 · numpy 2.5.5 · pdfplumber 0.11.11), passing in Edition 2026.12.4:
 
 ```python
 """Two pdfplumber strategies read the line-item table of each born-digital dev invoice. No dev invoice draws column
@@ -257,7 +257,7 @@ The lines strategy finds no ruled table on 20 of 20 documents. Of the 20 born-di
 
 The text strategy finds rows, because the words in a row line up, and it does return cells. The text strategy infers columns from how words line up, and on these invoices it places column boundaries inside words, so a description comes back cut across two or three cells. Joined without spaces, its cells hold the description for 342 of 342 items, so the words are there and the cuts between cells are the failure. Joined with spaces, the description and amount share a row for 139 of 342 items.
 
-**Working rule:** On invoices whose tables draw no column lines, we recommend reading line items from pypdf's text lines rather than from pdfplumber's table strategies. Choose a table strategy when the page draws its column lines, and a parser that recovers structure ([chapter 6](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/06-recover-layout-and-tables.md#table-structure)) when items span lines or columns. On these invoices pypdf's lines hold each item's description and amount together for 342 of 342 line items, and pdfplumber's text strategy does so for 139 of 342.
+**Working rule:** On invoices whose tables draw no column lines, we recommend reading line items from pypdf's text lines rather than from pdfplumber's table strategies. Choose a table strategy when the page draws its column lines, and a parser that recovers structure ([chapter 6](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/06-recover-layout-and-tables.md#table-structure)) when items span lines or columns. On these invoices pypdf's lines hold each item's description and amount together for 342 of 342 line items, and pdfplumber's text strategy does so for 139 of 342.
 
 ## Hidden text {#hidden-text}
 
@@ -270,7 +270,7 @@ Hidden text is text in a born-digital PDF's text layer that the page does not sh
 
 At 1 point the text is faint, not invisible; the other three do not show at all. Each planted marker is a short code string, placed where its kind says, so the census can find it.
 
-Example `hidden-text-census` (Python 3.13.16 · numpy 2.5.5 · pdfplumber 0.11.11 · pillow 13.0.0 · playa-pdf 1.1.0 · pypdf 7.3.0 · pypdfium2 5.15.2), passing in Edition 2026.12.3:
+Example `hidden-text-census` (Python 3.13.16 · numpy 2.5.5 · pdfplumber 0.11.11 · pillow 13.0.0 · playa-pdf 1.1.0 · pypdf 7.3.0 · pypdfium2 5.15.2), passing in Edition 2026.12.4:
 
 ```python
 """Four extractors read the dev invoices with planted hidden text, and four pdfplumber checks flag it. The point rests
@@ -361,7 +361,7 @@ What a model does with hidden text once it reaches a prompt is the subject of [*
 
 This section turns the checks into tests. olmOCR-bench is a public benchmark for parsed pages. Its README names, among its kinds of test, text presence, text absence, natural reading order and table accuracy; it also tests math formulas, which invoices do not need ([olmOCR-bench README](https://github.com/allenai/olmocr/blob/main/olmocr/bench/README.md)). Presence checks that a short passage is in the parsed text. Absence checks that a passage is not there, which is how headers, footers and page numbers that a parser should have dropped are confirmed to be gone. Reading order checks that blocks of text appear in a defined order. Table accuracy checks that a cell holds the expected text and that its neighbors have the properties the table should give it. The bench's dataset is under ODC-BY ([Hugging Face dataset card](https://huggingface.co/datasets/allenai/olmOCR-bench)), and its code is under Apache 2.0. We write our own tests of the same kinds, for our own pages, and ship none of the bench's data.
 
-Example `born-digital-unit-tests` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · pypdf 7.3.0), passing in Edition 2026.12.3:
+Example `born-digital-unit-tests` (Python 3.13.16 · numpy 2.5.5 · pillow 13.0.0 · pypdf 7.3.0), passing in Edition 2026.12.4:
 
 ```python
 """Unit tests of the kinds olmOCR-bench uses, written for this book's born-digital pages: presence, reading order,
@@ -430,6 +430,6 @@ Presence and reading order hold on every born-digital dev invoice. Absence holds
 
 Each test names the error it catches, so when one fails you know what broke. Each count is printed, so a change in an extractor shows up as a changed line that can be compared with the last run. Presence and reading order run on any born-digital invoice. Absence needs the list of markers that the project plants or expects, and table rows need the truth's line items.
 
-These tests are this chapter's measures for the pages it reads. They are not a score of any model's fields, which [chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/01-receipt-to-checked-fields.md) and [chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/02-score-extraction-by-field.md) cover. Each test is a rule about the text, written for one way the text can be wrong. A pipeline that adds an extractor, or upgrades one, can run the same tests on the same pages, and a change in the counts is the signal that a parser's output has moved.
+These tests are this chapter's measures for the pages it reads. They are not a score of any model's fields, which [chapter 1](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/01-receipt-to-checked-fields.md) and [chapter 2](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/02-score-extraction-by-field.md) cover. Each test is a rule about the text, written for one way the text can be wrong. A pipeline that adds an extractor, or upgrades one, can run the same tests on the same pages, and a change in the counts is the signal that a parser's output has moved.
 
-Taken together, the sections give one order of decisions. Triage settles which documents are read through a text layer at all. The extractors' texts differ, so they are compared after folding, with pypdf as the default. A table without drawn column lines gives no clean cells: the lines strategy finds no columns to close them, and the text strategy cuts descriptions across cells, so tables get their own working rule. The census shows that a text layer can hold text the page does not show, and the unit tests turn each finding into a yes or no per document. [Chapter 6](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/06-recover-layout-and-tables.md#where-layout-helps) reuses these tests. [Chapter 7](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/07-read-pages-with-a-vision-model.md#a-vision-model-as-parser) does too. [Chapter 12](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/12-keep-the-pipeline-right.md#diff-a-parsers-versions) reruns checks like these when a library or a model changes. [Chapter 5](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/6140d3193d326ae1f99c5bcee2ad5701e1909158/05-read-scans-with-ocr.md) starts from the other end, with a document that has no text layer and must be read by an OCR engine.
+Taken together, the sections give one order of decisions. Triage settles which documents are read through a text layer at all. The extractors' texts differ, so they are compared after folding, with pypdf as the default. A table without drawn column lines gives no clean cells: the lines strategy finds no columns to close them, and the text strategy cuts descriptions across cells, so tables get their own working rule. The census shows that a text layer can hold text the page does not show, and the unit tests turn each finding into a yes or no per document. [Chapter 6](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/06-recover-layout-and-tables.md#where-layout-helps) reuses these tests. [Chapter 7](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/07-read-pages-with-a-vision-model.md#a-vision-model-as-parser) does too. [Chapter 12](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/12-keep-the-pipeline-right.md#diff-a-parsers-versions) reruns checks like these when a library or a model changes. [Chapter 5](https://github.com/rollingedition/book-document-parsing-and-extraction/blob/b3374dbb3009ebafe3ee922f08ae65daae9e1ef3/05-read-scans-with-ocr.md) starts from the other end, with a document that has no text layer and must be read by an OCR engine.
