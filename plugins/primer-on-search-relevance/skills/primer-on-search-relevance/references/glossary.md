@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "A Primer on Search Relevance"
-edition: "2026.12.5"
+edition: "2026.12.6"
 canonical: "https://rollingedition.com/primer-on-search-relevance/glossary"
 ---
 
 # Glossary of *A Primer on Search Relevance*
 
-The 184 terms this book defines, as Edition 2026.12.5 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/primer-on-search-relevance/glossary
+The 184 terms this book defines, as Edition 2026.12.6 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/primer-on-search-relevance/glossary
 
 ## A/A test
 
@@ -207,7 +207,7 @@ Cohen's kappa corrects the observed agreement for chance by comparing it with th
 - Also: kappa
 - Formula: `kappa = (observed - expected) / (1 - expected)`
 - Computed from: observed agreement
-- Implemented by: scikit-learn 1.9.1
+- Implemented by: scikit-learn 1.10.0
 - The same as: https://rollingedition.com/concepts/llm-evaluation/cohens-kappa
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/kappa
 - Defined in: [Measure agreement beyond chance with kappa](judgments-from-people-and-llms.md#agreement-beyond-chance)
@@ -319,7 +319,7 @@ Cosine similarity is the cosine of the angle between two vectors: 1 when they po
 - Also: cosine
 - Formula: `cosine(q, d) = dot(q, d) / (length(q) × length(d))`
 - Computed from: dot product
-- Implemented by: scikit-learn 1.9.1
+- Implemented by: scikit-learn 1.10.0
 - The same as: https://rollingedition.com/concepts/artificial-intelligence/cosine-similarity
 - Defined in: [Compare embeddings with cosine similarity](semantic-retrieval.md#compare-with-cosine-similarity)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/cosine-similarity
@@ -805,7 +805,7 @@ the query's modifiers are the attributes the shopper asked for.
 In words, naive Bayes finds a class likely for a query when the class is common among products, and when the query's words are common in that class's product text.
 
 - Formula: `predicted class = argmax over classes c of log P(c) + sum over the query's words w of log P(w | c)`
-- Implemented by: scikit-learn 1.9.1
+- Implemented by: scikit-learn 1.10.0
 - Defined in: [Train a query classifier on product text](understanding-queries.md#classify-queries-from-products)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/naive-bayes
 
@@ -840,7 +840,7 @@ Normalized DCG (nDCG) divides a ranking's DCG by the DCG of the ideal ranking.
 - Also: nDCG, nDCG@k, nDCG@10
 - Formula: `nDCG@k = DCG@k / DCG@k of the ideal ranking`
 - Computed from: Discounted cumulative gain
-- Implemented by: scikit-learn 1.9.1
+- Implemented by: scikit-learn 1.10.0
 - Defined in: [Build nDCG from discounted gains](measuring-search.md#build-ndcg-from-dcg)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/ndcg
 
@@ -1352,7 +1352,7 @@ the forms of a word share one term, its stem
 Stemming cuts common endings off words, so that the forms of a word share one term
 
 - Comes before: stem
-- Implemented by: pystemmer 3.1.0
+- Implemented by: pystemmer 3.2.1
 - Defined in: [Stem terms so word forms match](lexical-retrieval.md#stem-word-forms)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/stemming
 
@@ -1525,7 +1525,7 @@ Weighted kappa gives each disagreement a weight by its distance and compares the
 
 - Formula: `weighted kappa = 1 - (sum of weight × observed count) / (sum of weight × count expected by chance)`
 - Contrasts with: Cohen's kappa
-- Implemented by: scikit-learn 1.9.1
+- Implemented by: scikit-learn 1.10.0
 - Defined in: [Give near misses partial credit with weighted kappa](judgments-from-people-and-llms.md#weighted-kappa-for-grades)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/weighted-kappa
 
