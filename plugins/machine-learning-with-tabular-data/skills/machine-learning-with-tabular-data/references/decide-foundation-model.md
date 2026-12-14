@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Decide whether a foundation model is worth it"
 chapter_id: decide-foundation-model
 book: machine-learning-with-tabular-data
-edition: 2026.12.1
+edition: 2026.12.2
 verified: 2026-12-14
-edition_code: 9J91-4CEY
+edition_code: EX4F-08XZ
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/decide-foundation-model
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Decide whether a foundation model is worth it,” chapter 10 of Machine Learning with Tabular Data, Edition 2026.12.1, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/decide-foundation-model. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Decide whether a foundation model is worth it,” chapter 10 of Machine Learning with Tabular Data, Edition 2026.12.2, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/decide-foundation-model. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Decide whether a foundation model is worth it
 
@@ -27,7 +27,7 @@ The **context size** is the number of labelled rows that the model reads with ea
 
 A nearest-neighbour rule is a hand-written way to see what predicting from a context means, and this chapter uses it as an analogy. For a new call, take the five labelled calls in the context that lie closest to it, and count how many of them subscribed. The share is the prediction. Nothing is fitted, so the context is the whole model. Written out by hand, the rule runs on 200 calls from the 2008 period, with three numeric columns standardised on the context, and its answers are set against scikit-learn's nearest-neighbour classifier.
 
-Example `in-context-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `in-context-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """Predict five calls from a 200-call context of 2008 calls, with nothing fitted, and check the answer against scikit-learn.
@@ -93,7 +93,7 @@ The licence rules a checkpoint in or out before its score is read, so it comes f
 
 The book runs a checkpoint only when its weights carry one of these licences: Apache-2.0, MIT, BSD, CC0, CC BY 4.0 or CDLA-Permissive-2.0. The pinned weights must also be fetched without credentials. Under that rule the book's checkpoint is TabICLv2, and the example reads its pin and the names of the checkpoints that are not run.
 
-Example `checkpoint-licences` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `checkpoint-licences` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """Show the pinned TabICLv2 checkpoint, the recorded run's seconds and threads, and each named checkpoint not run.
@@ -174,7 +174,7 @@ The recording ran for 52.8 seconds on 2 threads, on a CPU reported as Intel(R) X
 
 The context is 3,000 development calls, drawn with a fixed seed. The queries are the first 1,000 later calls in file order, and they fall in July, August and September 2009. Every context call comes from the development period, and every query call comes after it, so the model sees nothing from the future of the calls it predicts. The boosting model is `make_hgb()` on native categories, as [chapter 6's library table](#four-libraries-same-folds) scores it, and the logistic regression is the carried model. Each is fitted on the same context calls, and each is fitted again on all development calls. TabICLv2 reads numbers only, so each category enters it as its whole-number code in the category list's sorted order, an order the categories do not have; the book has not tested another coding. The logistic regression takes the columns as chapter 5 built them, and boosting reads the category columns as categories. Every score is a within-month ROC AUC, computed inside each month and weighted by that month's calls.
 
-Example `tabicl-same-rows` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `tabicl-same-rows` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """Score TabICLv2's recorded predictions on the first 1,000 later calls, beside boosting and the logistic regression fitted
@@ -267,7 +267,7 @@ Two limits are our judgement, not measurements. The intervals resample the calls
 
 TabICLv2 also runs live, on the reader's own CPU, with a smaller context: 1,000 development calls from before June 2009, scored on the first 500 calls of June 2009.
 
-Example `tabicl-live-small` (Python 3.13.16 · huggingface-hub 2.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · tabicl 2.2.1 · threadpoolctl 3.8.0 · torch 2.15.0+cpu), passing in Edition 2026.12.1:
+Example `tabicl-live-small` (Python 3.13.16 · huggingface-hub 2.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · tabicl 2.2.1 · threadpoolctl 3.8.0 · torch 2.15.0+cpu), passing in Edition 2026.12.2:
 
 ```python
 """Run TabICLv2 live on 1,000 development calls and score the first 500 calls of June 2009, beside the two earlier models.
