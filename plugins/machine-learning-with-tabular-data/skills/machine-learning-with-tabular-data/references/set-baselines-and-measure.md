@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Set baselines and measure them"
 chapter_id: set-baselines-and-measure
 book: machine-learning-with-tabular-data
-edition: 2026.12.2
+edition: 2026.12.3
 verified: 2026-12-14
-edition_code: EX4F-08XZ
+edition_code: KF0C-HNBV
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/set-baselines-and-measure
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Set baselines and measure them,” chapter 2 of Machine Learning with Tabular Data, Edition 2026.12.2, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/set-baselines-and-measure. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Set baselines and measure them,” chapter 2 of Machine Learning with Tabular Data, Edition 2026.12.3, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/set-baselines-and-measure. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Set baselines and measure them
 
@@ -48,7 +48,7 @@ Chapter 1's model is the fourth row. It is still a black box in this chapter, as
 
 Of the three cheap rules, which do you expect to come closest to chapter 1's model in [ROC AUC](#rank-with-roc-auc), and will any pass it?
 
-Example `baselines-scoreboard` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `baselines-scoreboard` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """Score a constant, a one-column rule, a logistic baseline and chapter 1's model on the next-months test.
@@ -114,7 +114,7 @@ A **confusion matrix** counts the calls in each pairing of what the model decide
 
 Start with a threshold of 0.5, the first value a reader would try, applied to the [logistic baseline](#start-from-baselines). The example also counts at a threshold of 0.05. That lower value is there only so that the table has calls in it.
 
-Example `confusion-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `confusion-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """Count the calls the logistic baseline makes at two thresholds, and the precision and recall they give.
@@ -206,7 +206,7 @@ The count does not need every pair. Number the calls from 1 to n, from the lowes
 
 The hand versions are functions in `lib/metrics.py`, the book's shared module for scores, and `roc_auc_by_hand` is the count above in a few lines.
 
-Example `auc-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `auc-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """Check the hand-built ROC AUC against scikit-learn's `roc_auc_score` on the four scores of the scoreboard.
@@ -277,7 +277,7 @@ The **Brier score** is the mean squared difference between the predicted probabi
 
 At scikit-learn 1.10.0, the probabilities are passed as `y_proba`. The older name, `y_pred`, was deprecated in version 1.9 and will be removed in version 1.11, so this book passes `y_proba` in every call.
 
-Example `loss-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `loss-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """Check the hand-built average precision, log loss and Brier score against scikit-learn, for two models.
@@ -349,7 +349,7 @@ The team can make only so many calls, so it needs the subscriptions that the top
 
 A **call budget** is the share of calls the team will make, taken from the top of the ranking. [Chapter 1](#call-the-top-tenth) used the top tenth as an informal budget. **Lift** at a budget is the precision of the calls made divided by the base rate of the same set, so a lift of 2 means that the calls find twice the share of subscribers that a random pick would find.
 
-Example `budget-curve` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `budget-curve` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """Count the subscriptions found, the precision and the lift in the top calls of three scores, at three budgets.
@@ -491,7 +491,7 @@ Think of the test calls as a sample of calls like the ones in these four months.
 
 Each call is drawn as one unit, so the resampling treats the calls as independent. That is a limit, and [chapter 3](#validate-what-goes-wrong) takes it up.
 
-Example `score-with-interval` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `score-with-interval` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """Put a 95 per cent bootstrap interval beside the ROC AUC of chapter 1's model and of the logistic baseline.
@@ -540,7 +540,7 @@ Two separate intervals that meet, like the two in [the last section](#a-score-wi
 
 A **paired comparison** scores two models on the same resampled calls and takes their difference within each resample, so the interval is for the difference itself. The calls that are hard for both cancel only as far as the two models' scores rise and fall together across resamples. ROC AUC has no value for a single call, so the pairing happens per resample: each resample scores both models on the same resampled calls, and the difference is taken inside that resample. [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications/intervals-and-sample-size#paired-comparisons) sets out the same comparison for its scores over items, and this book uses it for model scores.
 
-Example `paired-against-baseline` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `paired-against-baseline` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """Compare chapter 1's model with the logistic baseline on the same resampled calls, in ROC AUC.
