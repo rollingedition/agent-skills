@@ -1,0 +1,23 @@
+{
+  "name": "experimentation-and-ab-testing",
+  "displayName": "Experimentation and A/B Testing",
+  "version": "2026.12.1",
+  "description": "Teaches how to design, run and read controlled experiments: randomisation you can check, tests sized before they start, metrics and variance reduction, early looks, many metrics and variants, novelty, interference and features that reach only some users. Follows one simulated grocery-delivery app, whose true effects are known, from a rough first test to the call.",
+  "author": {
+    "name": "Rolling Edition",
+    "url": "https://rollingedition.com/"
+  },
+  "homepage": "https://rollingedition.com/experimentation-and-ab-testing",
+  "repository": "https://github.com/rollingedition/agent-skills",
+  "license": "CC-BY-NC-4.0 AND MIT",
+  "keywords": [
+    "experimentation",
+    "causal-inference",
+    "model-evaluation"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://rollingedition.com/assistants#agent-skills",
+  "supportUrl": "https://rollingedition.com/assistants#trouble",
+  "privacyPolicyUrl": "https://rollingedition.com/policies/privacy#mcp",
+  "termsOfServiceUrl": "https://rollingedition.com/policies/terms"
+}
