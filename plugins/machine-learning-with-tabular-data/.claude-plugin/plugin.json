@@ -1,0 +1,23 @@
+{
+  "name": "machine-learning-with-tabular-data",
+  "displayName": "Machine Learning with Tabular Data",
+  "version": "2026.12.1",
+  "description": "How to turn a table of past outcomes into predictions that hold on the next batch: baselines and intervals, validation by month, leaks, a readable linear model, trees and boosting, honest tuning, calibration and call budgets, explanations, and a tabular foundation model, on one telephone campaign's calls.",
+  "author": {
+    "name": "Rolling Edition",
+    "url": "https://rollingedition.com/"
+  },
+  "homepage": "https://rollingedition.com/machine-learning-with-tabular-data",
+  "repository": "https://github.com/rollingedition/agent-skills",
+  "license": "CC-BY-NC-4.0 AND MIT",
+  "keywords": [
+    "supervised-learning",
+    "feature-engineering",
+    "model-evaluation"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://rollingedition.com/assistants#agent-skills",
+  "supportUrl": "https://rollingedition.com/assistants#trouble",
+  "privacyPolicyUrl": "https://rollingedition.com/policies/privacy#mcp",
+  "termsOfServiceUrl": "https://rollingedition.com/policies/terms"
+}

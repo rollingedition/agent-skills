@@ -8,6 +8,7 @@
     "./plugins/evaluating-llm-applications/skills",
     "./plugins/experimentation-and-ab-testing/skills",
     "./plugins/language-models-from-the-ground-up/skills",
+    "./plugins/machine-learning-with-tabular-data/skills",
     "./plugins/model-context-protocol-in-practice/skills",
     "./plugins/observability-for-llm-applications/skills",
     "./plugins/open-table-formats/skills",
