@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Time Series Forecasting"
-edition: "2026.12.9"
+edition: "2026.12.10"
 canonical: "https://rollingedition.com/time-series-forecasting/glossary"
 ---
 
 # Glossary of *Time Series Forecasting*
 
-The 97 terms this book defines, as Edition 2026.12.9 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/time-series-forecasting/glossary
+The 97 terms this book defines, as Edition 2026.12.10 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/time-series-forecasting/glossary
 
 ## AICc
 
@@ -359,7 +359,7 @@ The history half compares each feature on the rows of the eight weeks before eac
 
 Prophet takes holidays as a table of names and dates and fits an effect for each
 
-- True for: prophet 1.5.0
+- True for: prophet 1.6.0
 - Part of: Prophet
 - Defined in: [Where Prophet fits](compare-prophet-and-a-foundation-model.md#where-prophet-fits)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/holiday-table
@@ -456,7 +456,7 @@ A masked reading is neither zero nor a copy; it is missing.
 
 By default Prophet's fit is a maximum a posteriori estimate, an optimisation rather than a set of sampled draws.
 
-- True for: prophet 1.5.0
+- True for: prophet 1.6.0
 - Defined in: [Where Prophet fits](compare-prophet-and-a-foundation-model.md#where-prophet-fits)
 - Address: https://rollingedition.com/concepts/data-science/maximum-a-posteriori-estimate
 
@@ -584,8 +584,8 @@ A prediction interval gives a lower and an upper bound for each hour.
 
 Prophet writes a series as a trend, plus Fourier seasonal terms, plus holiday effects, plus an error term.
 
-- True for: prophet 1.5.0
-- Implemented by: prophet 1.5.0
+- True for: prophet 1.6.0
+- Implemented by: prophet 1.6.0
 - Defined in: [Where Prophet fits](compare-prophet-and-a-foundation-model.md#where-prophet-fits)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/prophet
 
