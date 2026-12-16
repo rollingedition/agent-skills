@@ -20,7 +20,7 @@ This repository is generated from the books, so changes made here are overwritte
 | [Machine Learning with Tabular Data](https://rollingedition.com/machine-learning-with-tabular-data) | `machine-learning-with-tabular-data` | 2026.12.3 | 65 of 65 examples pass |
 | [Model Context Protocol in Practice](https://rollingedition.com/model-context-protocol-in-practice) | `model-context-protocol-in-practice` | 2026.12.11 | 72 of 72 examples pass |
 | [Observability for LLM Applications](https://rollingedition.com/observability-for-llm-applications) | `observability-for-llm-applications` | 2026.12.16 | 80 of 80 examples pass |
-| [Open Table Formats](https://rollingedition.com/open-table-formats) | `open-table-formats` | 2026.12.4 | 45 of 45 examples pass |
+| [Open Table Formats](https://rollingedition.com/open-table-formats) | `open-table-formats` | 2026.12.5 | 45 of 45 examples pass |
 | [A Primer on Search Relevance](https://rollingedition.com/primer-on-search-relevance) | `primer-on-search-relevance` | 2026.12.7 | 141 of 141 examples pass |
 | [Securing LLM Applications and Agents](https://rollingedition.com/securing-llm-applications-and-agents) | `securing-llm-applications-and-agents` | 2026.12.10 | 60 of 60 examples pass |
 | [Small Open Models](https://rollingedition.com/small-open-models) | `small-open-models` | 2026.12.11 | 42 of 42 examples pass |
