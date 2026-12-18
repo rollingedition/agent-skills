@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Assign users and check the split"
 chapter_id: assign-users-and-check-the-split
 book: experimentation-and-ab-testing
-edition: 2026.12.1
+edition: 2026.12.2
 verified: 2026-12-14
-edition_code: SEZW-50Y9
+edition_code: S1RJ-4ZR0
 canonical: https://rollingedition.com/experimentation-and-ab-testing/assign-users-and-check-the-split
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Assign users and check the split,” chapter 3 of Experimentation and A/B Testing, Edition 2026.12.1, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/assign-users-and-check-the-split. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Assign users and check the split,” chapter 3 of Experimentation and A/B Testing, Edition 2026.12.2, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/assign-users-and-check-the-split. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Assign users and check the split
 
@@ -31,7 +31,7 @@ Assignment by hash has one property that a coin tossed on each visit lacks: the 
 
 A salt is a string hashed with each ID, one per experiment, or one per layer when experiments share a layer ([below](#who-counts-as-in-the-test)), so that experiments with different salts split users independently; a bucket is the hash reduced to one of 10,000 numbers. The bucket is the first eight bytes of the SHA-256 of the salt, a colon and the user ID, read as a whole number and taken modulo 10,000. Each arm then takes a run of buckets. Control takes the lower half and treatment the upper half, so the arm is the bucket's range, and the bucket is never the arm's name.
 
-Example `hash-buckets` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `hash-buckets` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """Hash the 40,000 reorder-button users into arms with three salts, then change the salt mid-test: about half the users
@@ -120,7 +120,7 @@ The third term is the layer. A layer is a set of experiments that share one [sal
 
 The layer rule is the book's own. Tang and colleagues describe overlapping experiments in layers, where each request is in at most one experiment per layer and each layer changes only its own parameters, and they assign each experiment its own cookie ranges, 'cookie mods', which keep two experiments apart in their system ([Tang and colleagues, 2010](https://doi.org/10.1145/1835804.1835810)). This book's version is simpler. The experiments of one layer share one salt and take disjoint ranges of its buckets, so no user is in two of them. Experiments in different layers use different salts, so they split the same users independently and a user can be in one experiment from each layer at once.
 
-[Example: hash-buckets](https://github.com/rollingedition/book-experimentation-and-ab-testing/blob/fcd9d90476434c2d084356646556bb64995dec6c/examples/hash-buckets.py) checks both points. Two experiments in the checkout layer, each given a quarter of the layer's buckets, have 9,993 and 9,927 users, and none is in both (0). Two layers, each split 50/50 on its own salt, overlap at the chance rate: 50.2% (10,087 of 20,080) of the checkout layer's treatment users are in the ranking layer's treatment.
+[Example: hash-buckets](https://github.com/rollingedition/book-experimentation-and-ab-testing/blob/5fe025c0bbe6e66dfcbfabed02e5904597cd91b5/examples/hash-buckets.py) checks both points. Two experiments in the checkout layer, each given a quarter of the layer's buckets, have 9,993 and 9,927 users, and none is in both (0). Two layers, each split 50/50 on its own salt, overlap at the chance rate: 50.2% (10,087 of 20,080) of the checkout layer's treatment users are in the ranking layer's treatment.
 
 **Working rule:** Give each layer one salt, and give each experiment in the layer its own range of the layer's buckets. Never give two layers the same salt, or their experiments will split users the same way instead of independently.
 
@@ -130,7 +130,7 @@ A split that is not exactly even is not a broken split. A fair coin tossed for 4
 
 The check is a chi-square test. Multiply the total count by each arm's planned share to get that arm's expected count. For each arm, subtract the expected count from the observed count, square the difference, and divide by the expected count. The chi-square statistic is the sum over the arms. With two arms the p-value comes from the chi-square distribution with one degree of freedom, which is the number of arms minus one ([NIST's handbook](https://itl.nist.gov/div898/handbook/eda/section3/eda35f.htm) gives the degrees-of-freedom rule). The book's line is p below 0.001: the check runs before every read of every test, so a strict line keeps false alarms on sound splits to about one in a thousand, and the price is that a small loss can pass, as the sizing paragraph and the [ramp](#ramp-up-in-steps)'s small steps show. A p-value under that line is a sign of a broken split, not a finding about the product, and the read waits until the cause is known.
 
-Example `srm-check` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `srm-check` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """A chi-square test of each arm's count against the planned split: first by hand on reorder-button's assigned split
@@ -218,7 +218,7 @@ The `new-checkout` split on its exposed users does not pass. The arms hold contr
 
 An exposed split that is off means some treatment users have lost their exposure, and the next question is where. The crash here is the one written into the simulator, so its cause is known by construction. A real team would have to find it from the counts, and this section does the same.
 
-Example `find-the-crash` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `find-the-crash` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """Count new-checkout's assigned and exposed users by platform, app version and arm, to find where the missing exposures
@@ -279,11 +279,11 @@ The missing exposures sit in one cell. Count the assigned and exposed users of `
 
 The mechanism is what makes this a crash rather than a fault in the assignment. Exposure is logged at the first session in the test. A user whose app crashes before that session never logs one, and so drops out of the exposed count without an error. The split of assigned users is untouched, because the crashing users were assigned and are still counted as assigned. The loss shows only in the exposed split, which is the split that the [check section](#check-the-split) reads.
 
-The crash removes the exposure of 1,940 of treatment's 50,091 assigned users, a small share of that arm. The team first ran `new-checkout` on 40,000 users, and at that size the exposed split did not reach the book's line, in part because chance had given treatment more assigned users than control. So the test runs on 100,000 users, so that the split check catches a loss of that size, a choice made after the 40,000-user run missed it. [The plan](https://github.com/rollingedition/book-experimentation-and-ab-testing/blob/fcd9d90476434c2d084356646556bb64995dec6c/examples/experiments/new-checkout/plan.toml) states the size, and [chapter 4](#size-a-test-before-it-starts) covers how size sets what a check can detect.
+The crash removes the exposure of 1,940 of treatment's 50,091 assigned users, a small share of that arm. The team first ran `new-checkout` on 40,000 users, and at that size the exposed split did not reach the book's line, in part because chance had given treatment more assigned users than control. So the test runs on 100,000 users, so that the split check catches a loss of that size, a choice made after the 40,000-user run missed it. [The plan](https://github.com/rollingedition/book-experimentation-and-ab-testing/blob/5fe025c0bbe6e66dfcbfabed02e5904597cd91b5/examples/experiments/new-checkout/plan.toml) states the size, and [chapter 4](#size-a-test-before-it-starts) covers how size sets what a check can detect.
 
 The crash also changes the estimate, and the way to see how much is to compare three estimates of the same change. Before running it, decide which of the three estimates you expect to land nearest the simulator's effect on users who can open the checkout, and whether the exposed-only one will land above or below the one on all assigned users.
 
-Example `crash-bias` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `crash-bias` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """Three estimates of new-checkout's effect on orders per user: exposed users only, all assigned users, and the users who
@@ -368,7 +368,7 @@ The prediction is answered in one sentence: the exposed-only estimate landed abo
 
 A test can assign an arm to each session rather than to each user, and then the same user can meet both arms. The `session-split` experiment does this on purpose, so it shows how many users are affected.
 
-Example `both-arms-per-user` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `both-arms-per-user` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """In session-split the arm is chosen per session, so most users see both arms: this counts the users whose sessions fall
@@ -424,7 +424,7 @@ A change that might crash for some users is safer when it goes to a small share 
 
 Each step is a threshold on the same buckets, and the [split check](#check-the-split) reads each step's split. The 1% step takes the users whose bucket is at or above 9,900, the 5% step those at or above 9,500, and the 50% step those at or above 5,000, which are the test's treatment buckets. Because the thresholds are nested, a user treated at 1% is still treated at 5%, and each step adds users without moving anyone out. A new salt at each step would break that, and the [production section](#when-the-split-breaks-in-production) says how.
 
-Example `ramp-catches-crash` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `ramp-catches-crash` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """Ramp new-checkout to 1%, 5% and 50% of users and check each step's exposed split against its share. The steps are
@@ -525,7 +525,7 @@ The simulator's crash was built in, so its cause is known. A real archive of tes
 
 The archive doesn't record what split each test planned, so the book assumes equal shares, and every flag in this section depends on that. The paper says each session was assigned to a package at random, but no source the book read states equal shares.
 
-Example `upworthy-srm-by-month` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `upworthy-srm-by-month` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """Count the Upworthy archive's tests whose impressions split unevenly across arms, by the month each was first seen, at
@@ -610,7 +610,7 @@ Figure 3.1 shows the share of tests flagged in each month of first sight. The ei
 
 *Figure 3.1. Share of tests flagged at p below 0.001, by month first seen; June 2013 to January 2014 in accent.*
 
-![Bars of the share of tests flagged in each month first seen, from 2013 to 2015: the eight months from June 2013 to January 2014 are in accent; the months from July to December 2013 stand far above the rest, and the window's first and last months stand above every month outside it](https://rollingedition.ai/books/experimentation-and-ab-testing/2026.12.1/figures/flagged-tests-by-month.svg)
+![Bars of the share of tests flagged in each month first seen, from 2013 to 2015: the eight months from June 2013 to January 2014 are in accent; the months from July to December 2013 stand far above the rest, and the window's first and last months stand above every month outside it](https://rollingedition.ai/books/experimentation-and-ab-testing/2026.12.2/figures/flagged-tests-by-month.svg)
 
 The flagged test with the smallest p-value is 5348bd88fe9c5a1bf500001b. Its impressions are uneven across its arms: arm 2 received 25,314 impressions, and arm 3 received 1,902 impressions. The archive records no cause for this test, and the book does not supply one.
 

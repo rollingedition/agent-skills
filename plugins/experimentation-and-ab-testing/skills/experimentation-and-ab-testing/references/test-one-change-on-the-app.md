@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Test one change on the app"
 chapter_id: test-one-change-on-the-app
 book: experimentation-and-ab-testing
-edition: 2026.12.1
+edition: 2026.12.2
 verified: 2026-12-14
-edition_code: SEZW-50Y9
+edition_code: S1RJ-4ZR0
 canonical: https://rollingedition.com/experimentation-and-ab-testing/test-one-change-on-the-app
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Test one change on the app,” chapter 1 of Experimentation and A/B Testing, Edition 2026.12.1, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/test-one-change-on-the-app. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Test one change on the app,” chapter 1 of Experimentation and A/B Testing, Edition 2026.12.2, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/test-one-change-on-the-app. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Test one change on the app
 
@@ -58,7 +58,7 @@ The rule itself is simple. The assignment turns each user's ID into one of 10,00
 
 Keeping a user in one arm across visits is the reason to hash the ID rather than toss a coin on each visit. A coin tossed once per user would keep the arm too, but every visit would then need the stored table, and the hash gives the same arm from the ID alone. Tang and colleagues made the same argument in their 2010 paper on experiment infrastructure, where a user should get a consistent experience over successive queries. Their method keyed the assignment on a cookie. This book keys it on the user's ID, which is the book's own choice ([Tang et al., 2010](https://doi.org/10.1145/1835804.1835810)).
 
-Example `assign-by-hash` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `assign-by-hash` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """Split the reorder-button users into arms by hashing their IDs, and check that a second run gives the same arms.
@@ -110,7 +110,7 @@ With every user in an arm, the test can run. Its window is 14 days, days 0 to 13
 
 The simulator gives each user one set of random numbers and uses it under both arms. Each user therefore has both potential outcomes, and the difference between them is the planted change and nothing else. A real test has no such thing. It sees one arm for each user, and the other arm's outcome is missing for good.
 
-Example `simulate-two-weeks` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `simulate-two-weeks` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """Simulate two weeks of the reorder-button test and count users, sessions and orders in each arm.
@@ -162,7 +162,7 @@ Give each user one number: the orders that user completed in the test. Each arm 
 
 This chapter gets the interval the quick way, with the normal approximation. Each arm's standard error is its sample standard deviation divided by the square root of its number of users. The two standard errors combine into one for the difference, as the square root of the sum of their squares. The interval is the difference plus or minus 1.96 of those standard errors, because 1.96 standard errors on either side of its centre hold 95% of a normal distribution. The p-value uses the same pieces: divide the difference by its standard error, and take the share of the normal distribution that lies further from zero than that, on both sides. The book's shared function, `lib.stats.difference`, does this, and the example calls it. It is in `examples/lib/stats.py`.
 
-Example `compare-orders` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `compare-orders` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """Compare orders per user between the two arms of the reorder-button test: the difference, its 95% interval and p-value.
@@ -244,7 +244,7 @@ Here the lines of `compare-orders` run on the `aa-split` experiment. The check m
 
 Before the example, predict its result. The interval for the difference in [the comparison](#compare-the-two-arms) above has some width, and this split runs the same steps on users who get the same app. Do you expect this split's interval to include zero, and how far from zero do you expect its estimate to land?
 
-Example `aa-split` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `aa-split` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """An A/A test: the two arms get the same app, so the planted difference is zero and any estimate is noise.
@@ -320,7 +320,7 @@ One split is one draw. If an interval is built this way, about 95 in 100 A/A spl
 
 A test ends in a readout, the record that the team decides from. The readout holds the plan, the estimates with their intervals, and the decision, and the team reads it once, when the planned two weeks are over. A decision rule is the line in the plan that says what the team does for each outcome: ship, iterate or stop. It was written before the data arrived. The primary metric is the one that the decision rests on. A guardrail metric is one that must not get worse by more than its margin, and [chapter 5](#choose-and-compute-the-metrics) says how a margin is fixed before the data. The `decision_rule` line of the `reorder-button` plan gives the rule.
 
-Example `first-readout` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.1:
+Example `first-readout` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
 
 ```python
 """Read the reorder-button test once, after two weeks: each arm's orders per user with its 95% interval, and the figure.
@@ -395,7 +395,7 @@ Figure 1.1 shows the two arms' means from [the comparison](#compare-the-two-arms
 
 *Figure 1.1. Orders per user in each arm, with each arm's 95% interval; the dashed line is the control mean.*
 
-![Two dots with bars: the treatment's mean sits above the control's, and a dashed line marks the control mean](https://rollingedition.ai/books/experimentation-and-ab-testing/2026.12.1/figures/orders-per-user-by-arm.svg)
+![Two dots with bars: the treatment's mean sits above the control's, and a dashed line marks the control mean](https://rollingedition.ai/books/experimentation-and-ab-testing/2026.12.2/figures/orders-per-user-by-arm.svg)
 
 The treatment's mean sits above the control's, and the decision rests on the difference's interval, which [the comparison](#compare-the-two-arms) reports. Control's 95% interval is [0.576, 0.608] on 19,912 users, and treatment's is [0.609, 0.642] on 20,088 users. The two arms' intervals show how precisely each arm's mean is known, and whether they overlap is not the test. The difference has a smaller standard error than the two arms' standard errors added together, so two arm intervals can overlap while the interval for the difference excludes zero. The interval for the difference does not include zero, which the example asserts.
 

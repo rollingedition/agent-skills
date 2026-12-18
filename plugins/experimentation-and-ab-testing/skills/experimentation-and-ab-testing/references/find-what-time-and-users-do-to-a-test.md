@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Find what time and other users do to a test"
 chapter_id: find-what-time-and-users-do-to-a-test
 book: experimentation-and-ab-testing
-edition: 2026.12.1
+edition: 2026.12.2
 verified: 2026-12-14
-edition_code: SEZW-50Y9
+edition_code: S1RJ-4ZR0
 canonical: https://rollingedition.com/experimentation-and-ab-testing/find-what-time-and-users-do-to-a-test
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Find what time and other users do to a test,” chapter 9 of Experimentation and A/B Testing, Edition 2026.12.1, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/find-what-time-and-users-do-to-a-test. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Find what time and other users do to a test,” chapter 9 of Experimentation and A/B Testing, Edition 2026.12.2, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/find-what-time-and-users-do-to-a-test. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Find what time and other users do to a test
 
@@ -23,7 +23,7 @@ A change's effect isn't fixed on the day that users first meet it. A novelty eff
 
 The home feed's test gives established users their first look on day 0, and lapsed users come back over the first week. Each user's days since first exposure run from their own first look, so the same calendar day can be an early day for one user and a late day for another.
 
-Example `effect-by-exposure-day` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.1:
+Example `effect-by-exposure-day` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
 
 ```python
 """Home-feed's effect on orders per user, by day since each user's first exposure and by calendar day, against the truth.
@@ -145,7 +145,7 @@ Figure 9.1 draws each day's estimate as a dot with its interval, with the truth 
 
 *Figure 9.1. Each day's relative effect in percent, with its interval, against the expected effect (dashed), by days since exposure (left) and calendar day (right).*
 
-![Two panels of dots with intervals: each day's estimate of the home feed's effect lies with its interval, and a dashed line for the true effect starts higher on the left and falls more smoothly than the dots](https://rollingedition.ai/books/experimentation-and-ab-testing/2026.12.1/figures/effect-by-days-since-exposure.svg)
+![Two panels of dots with intervals: each day's estimate of the home feed's effect lies with its interval, and a dashed line for the true effect starts higher on the left and falls more smoothly than the dots](https://rollingedition.ai/books/experimentation-and-ab-testing/2026.12.2/figures/effect-by-days-since-exposure.svg)
 
 The simulator plants a novelty effect, which the decaying truth shows, and no primacy effect. The run's single days are too noisy to show either. What the run shows is that single days are too noisy to read the shape. The next section pools the days into a window, the one that the team would have read.
 
@@ -155,7 +155,7 @@ The simulator plants a novelty effect, which the decaying truth shows, and no pr
 
 Whole weeks are the convention [chapter 4](#whole-weeks-and-the-plan) gives for a test's length, and the two-week window in this section keeps to it.
 
-Example `two-week-vs-long-run` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.1:
+Example `two-week-vs-long-run` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
 
 ```python
 """Home-feed's two-week estimate against the 8-week estimate and the planted long-run effect, in relative orders per user.
@@ -243,7 +243,7 @@ The user-level estimate randomises users and reads each user's orders. It answer
 
 Before you read the output, decide whether a test that gives the discount to some users should find the same effect as shipping it to everyone.
 
-Example `user-level-vs-global` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.1:
+Example `user-level-vs-global` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
 
 ```python
 """A user-level test of delivery-discount against the global effect of shipping it to everyone.
@@ -323,13 +323,13 @@ Delivery time, hour by hour, is where the courier load shows, but not between th
 
 *Figure 9.2. Delivery minutes per order at each hour of the user-day, in the all-control and all-treated worlds (simulator, dashed) and in the test's two arms (solid).*
 
-![Delivery minutes per order for each hour of the day: the all-treated world's dashed line lies on or above the all-control world's, and the test's control and treatment lines lie on top of each other](https://rollingedition.ai/books/experimentation-and-ab-testing/2026.12.1/figures/delivery-time-by-hour.svg)
+![Delivery minutes per order for each hour of the day: the all-treated world's dashed line lies on or above the all-control world's, and the test's control and treatment lines lie on top of each other](https://rollingedition.ai/books/experimentation-and-ab-testing/2026.12.2/figures/delivery-time-by-hour.svg)
 
 **Working rule:** A user-level test of a change that shares a resource reports its user-level effect, labelled as that. A decision to ship to everyone needs the global effect, and a design that randomises whole groups estimates something closer to it, at a price in units.
 
 ## Cities as clusters {#cities-as-clusters}
 
-The [user-level estimate](#the-user-level-estimate) can't reach the global effect, so the design has to move to a larger unit. Cluster randomisation assigns whole groups, such as cities; a switchback assigns each city's time blocks, alternating arms. When a change reaches a whole market at once, the market is the unit. [Chapter 3](#pick-the-unit-of-randomisation) said that this chapter works with cities for that reason, at the price of far fewer units than users.
+The [user-level estimate](#the-user-level-estimate) can't reach the global effect, so the design has to move to a larger unit. Cluster randomisation assigns whole groups, such as cities; a switchback assigns each city's time blocks, alternating arms. When a change reaches a whole market at once, the market is the unit. This book covers cities that can be randomised. When they can't, and a change reaches them in waves, the analysis compares the cities that got it with the cities that waited: [Causal Inference for Data Scientists](https://rollingedition.com/causal-inference-for-data-scientists/s/two-groups-and-two-periods) covers that comparison, and [its chapter on waves](https://rollingedition.com/causal-inference-for-data-scientists/s/staggered-adoption-and-two-way-fixed-effects) covers a rollout that arrives in waves. [Chapter 3](#pick-the-unit-of-randomisation) said that this chapter works with cities for that reason, at the price of far fewer units than users.
 
 The price is the design effect. A city's users share the city's conditions, so their orders are correlated within the city, even when the correlation is small. Hemming and colleagues give the variance inflation factor for clusters of fixed size as one plus the cluster size minus one, times the intracluster correlation ([Hemming et al., 2011](https://doi.org/10.1186/1471-2288-11-102)). The design effect is that factor, and the users that a user-randomised test needs are multiplied by it:
 
@@ -339,7 +339,7 @@ design effect = 1 + (users per city - 1) × ICC
 
 The ICC is the share of variance in a user's orders that lies between cities. A small ICC still matters when a city holds many users, because the product of the two is what counts.
 
-Example `cluster-power` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.1:
+Example `cluster-power` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
 
 ```python
 """Users a 5% orders-per-user effect needs when users are randomised, and when whole cities are (3 cities).
@@ -416,7 +416,7 @@ A switchback treats each city on some of its days and not others, so every city 
 
 Bojinov and colleagues propose an exact test for the sharp null, which says that the change has no effect at any time point. Their test resamples the assignment paths from the schedule's known mechanism, and their intervals come from a separate asymptotic result ([Bojinov et al., 2023](https://doi.org/10.1287/mnsc.2022.4583)). The book's test does the same. It re-draws the schedule many times from the mechanism that drew it, with half of each city's days treated, and counts how often a re-drawn schedule gives an estimate at least as far from zero as the real one. The simulator carries nothing from one day into the next, so no block needs dropping. The estimate compares blocks within the same city and the same day: a fit with one level for each city and one for each day (city and day fixed effects), so that the cities' levels and the days' shared swings drop out of the comparison. Its interval is a t interval from that fit.
 
-Example `switchback` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.1:
+Example `switchback` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
 
 ```python
 """A switchback of delivery-discount, analysed as it was drawn: within city and day, with its p-value from re-drawing the schedule.
@@ -473,7 +473,7 @@ The [switchback](#switchbacks) design assumed that each block stands alone. Carr
 
 The app's simulator starts its couriers fresh each day, so it has no backlog to carry from one block to the next. To see carryover, this example uses a small queue model that is separate from the simulator. It runs eight cities over four weeks in four-hour blocks, and a share of the unserved courier work carries into the next hour. In this model the change acts only through the backlog that it leaves, so every effect arrives an hour or more late. The model's own truth is the effect of treating every hour against no hour, on the same orders.
 
-Example `carryover` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.1:
+Example `carryover` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
 
 ```python
 """A switchback of a courier change with and without a one-hour wash-out, on a small queue model.
