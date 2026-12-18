@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Turn probabilities into decisions"
 chapter_id: probabilities-into-decisions
 book: machine-learning-with-tabular-data
-edition: 2026.12.3
+edition: 2026.12.4
 verified: 2026-12-14
-edition_code: KF0C-HNBV
+edition_code: 2FNZ-WHC1
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/probabilities-into-decisions
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Turn probabilities into decisions,” chapter 8 of Machine Learning with Tabular Data, Edition 2026.12.3, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/probabilities-into-decisions. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Turn probabilities into decisions,” chapter 8 of Machine Learning with Tabular Data, Edition 2026.12.4, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/probabilities-into-decisions. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Turn probabilities into decisions
 
@@ -29,7 +29,7 @@ The model this chapter checks is the one that [chapter 7's rule](#tune-what-goes
 
 The check uses the [forward folds](#forward-folds-by-month): each month from March to June 2009 is predicted by a model fitted only on the months before it. Pooled, those predictions cover the forward calls, and the check compares them with what happened.
 
-Example `calibration-by-hand` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `calibration-by-hand` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Bin the carried model's forward probabilities and compare each bin's mean prediction with the rate that subscribed.
@@ -116,7 +116,7 @@ The choice rule is fixed before the numbers. The candidate with the lowest Brier
 
 The output gives each candidate's scores on May, where the choice is made, and on June, where it is reported, with each calibrator's paired difference from the uncalibrated model.
 
-Example `calibrators-compared` (Python 3.13.16 · imbalanced-learn 0.14.2 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `calibrators-compared` (Python 3.13.16 · imbalanced-learn 0.14.2 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Choose a calibrator on May 2009 and report it on June 2009, a month the choice never saw.
@@ -200,7 +200,7 @@ On June all three calibrators beat the uncalibrated model, each by an establishe
 
 *Figure 8.1. Reliability on June 2009's calls: uncalibrated on the left, and three calibrators, each fitted on March to May 2009, on the right.*
 
-![Two reliability panels on June 2009's calls: on the left the uncalibrated model's bins, and on the right the bins of three calibrators, sigmoid, isotonic and temperature, each fitted on March to May 2009, each bin's mean prediction set against its observed rate.](https://rollingedition.ai/books/machine-learning-with-tabular-data/2026.12.3/figures/reliability-before-after.svg)
+![Two reliability panels on June 2009's calls: on the left the uncalibrated model's bins, and on the right the bins of three calibrators, sigmoid, isotonic and temperature, each fitted on March to May 2009, each bin's mean prediction set against its observed rate.](https://rollingedition.ai/books/machine-learning-with-tabular-data/2026.12.4/figures/reliability-before-after.svg)
 
 Figure 8.1 sets the uncalibrated model's bins beside its bins after each of three calibrations fitted on March to May. Each bin is a range of predicted probability. Look at how far each bin sits from the diagonal, where the mean prediction equals the observed rate; the mean predictions in the next paragraph give the size of that gap on June's calls.
 
@@ -216,7 +216,7 @@ Here the model is fitted on the 2008 calls, 27,690 of them. It fits isotonic reg
 
 The output follows the later calls through the calibrator: the rate, the mean prediction and the ranking before and after, then where those calls fall against the range that the calibrator was fitted on.
 
-Example `base-rate-shift` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `base-rate-shift` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Fit the model on the 2008 calls, calibrate it on March to June 2009, and score the later calls, before and after.
@@ -313,7 +313,7 @@ The **expected value** of a call is the value of a subscription times its probab
 
 A threshold has to be set before the month it is used on, so May's probabilities come from the forward fold for May: the carried model fitted on the 30,430 calls before May and scored on May's 5,794 calls. The example sets the value rule's cut-off against three others: the best on a grid from 0.05 to 0.50 in steps of 0.01, found on May with May's outcomes in hand; the threshold that scikit-learn's `TunedThresholdClassifierCV` picks when it is fitted on the calls before May, as a team could fit it; and, for comparison only, the same tuner fitted on May's own calls by shuffled folds.
 
-Example `threshold-for-value` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `threshold-for-value` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Compare the threshold the value rule implies with the thresholds the calibration month's value supports.
@@ -401,7 +401,7 @@ Does reweighting or resampling the rare label change the probabilities, the rank
 
 Run it to compare the plain logistic regression with class weights and with SMOTENC, on the same forward folds.
 
-Example `resampling-and-probabilities` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `resampling-and-probabilities` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Compare three ways of meeting a rare label on the forward folds: plain, class weights, and synthetic subscribers.

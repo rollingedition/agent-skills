@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Prepare mixed columns for a model you can read"
 chapter_id: prepare-mixed-columns
 book: machine-learning-with-tabular-data
-edition: 2026.12.3
+edition: 2026.12.4
 verified: 2026-12-14
-edition_code: KF0C-HNBV
+edition_code: 2FNZ-WHC1
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/prepare-mixed-columns
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Prepare mixed columns for a model you can read,” chapter 5 of Machine Learning with Tabular Data, Edition 2026.12.3, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/prepare-mixed-columns. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Prepare mixed columns for a model you can read,” chapter 5 of Machine Learning with Tabular Data, Edition 2026.12.4, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/prepare-mixed-columns. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Prepare mixed columns for a model you can read
 
@@ -23,7 +23,7 @@ Before a column can be prepared, the team has to know what kind of column it is,
 
 The example first writes skrub's `TableReport`, a single HTML file that describes every column of a table, with its type, its missing values and its distribution. It writes the report to a temporary folder that is removed when the example ends, and it prints no part of the HTML.
 
-Example `table-report-summary` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · skrub 0.12.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `table-report-summary` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · skrub 0.12.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Write skrub's table report for the development calls, then print a few facts about the table itself.
@@ -81,7 +81,7 @@ The development calls have 25 columns. By dtype, the columns are 12 categories, 
 
 The dtype is the type pandas stores each column with, and a check on it can mislead. In pandas 3.1.2, a column of text gets the `str` dtype by default, not the older `object` dtype ([pandas release notes](https://pandas.pydata.org/docs/whatsnew/v3.0.0.html)). A check that looks for `object` still finds such columns, but it warns, because that behaviour changes in pandas 4; the example shows both. A second check runs the test for `str` and compares the categorical columns with the list that the book's code uses.
 
-Example `string-columns` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `string-columns` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """List the honest columns by the dtype they load with, and check the text columns the way pandas 3 reports them.
@@ -152,7 +152,7 @@ A logistic regression is the simplest model in this book that reads the columns 
 
 The model learns its weights by gradient descent. **Gradient descent** improves the weights in small steps against the slope of the loss. Each step moves every weight a little in the direction that lowers the loss, so the process needs a size for the steps and a count of them. Here 100 steps run by hand on the three columns of [chapter 2's baseline](#start-from-baselines): `age`, `campaign` and `previous`. It scales each column first, subtracting its mean and dividing by its spread, and it takes both numbers from the 2008 calls alone. That is the rule from [chapter 4](#fit-on-training-rows-only): anything a preparation learns comes from the training rows.
 
-Example `logistic-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `logistic-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Fit chapter 2's three-column logistic regression by gradient descent in numpy, and match scikit-learn's coefficients.
@@ -228,7 +228,7 @@ Once a model has many columns, its weights can grow large to fit noise in the tr
 
 How strong should the penalty be on the model this chapter builds? That model scales its numbers, gives each categorical column one 0-or-1 column per level (the section on [encodings for each model](#encodings-for-each-model)), and reads `age` as a spline (the section on [age without a straight line](#age-without-a-straight-line)). The grid starts at 1.0 and goes up by factors of ten, and it stops at the first value whose score falls.
 
-Example `alpha-path` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `alpha-path` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Choose the penalty `alpha` on the forward folds, for the model the book carries: one-hot categories, scaled numbers and the age spline.
@@ -324,7 +324,7 @@ A categorical column such as `job` has no order and no size, so a model needs it
 
 The boosting model is different. `make_hgb()`, the book's histogram [gradient boosting](#boosting-from-scratch) model, can read a `category` column directly, so a third choice is to give it the category itself. The comparison therefore has two models and two encodings for each. The logistic regression gets one-hot or ordinal codes. The boosting model gets native categories or ordinal codes. Each row of the table is one score on the forward calls, within-month, with its interval.
 
-Example `encoders-compared` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `encoders-compared` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Compare two ways of coding the categorical columns, for a logistic regression and for boosting, on the forward folds.
@@ -400,7 +400,7 @@ Two values in the file need a decision before any model reads them. A **missing 
 
 The file has both. Its `unknown` labels mark an answer that a client did not give, which a team may want to keep as a level of its own. Its `pdays` column uses 999 for a client who was never contacted before. The counts below are on the development calls.
 
-Example `unknown-counts` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `unknown-counts` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Count the two codes in the development calls that stand for something other than a value: `unknown` and 999.
@@ -465,7 +465,7 @@ The sentinel dominates its column. Most calls, 36,597 of them, have `pdays` equa
 
 The `unknown` label can be kept as a level of its column, so that a client with no answer counts as one more kind of answer. Or it can be replaced by a missing value, so that the model handles it as a gap. The first is the natural reading of the data. The second is what many pipelines do by default. This section checks what the choice does for `make_hgb()`, the book's boosting model, on the forward calls.
 
-Example `unknown-as-category-or-missing` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `unknown-as-category-or-missing` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Compare boosting with `unknown` kept as a level against boosting with `unknown` replaced by a missing value.
@@ -518,7 +518,7 @@ Keeping 999 as a number is the easiest preparation, and it is also the one a lin
 
 This run compares the same one-hot logistic regression as in the [encodings section](#encodings-for-each-model), once with `pdays` as a number and once with `pdays` as missing plus the indicator, on the forward calls. The median and the scaling are fitted inside each training fold, as in [the pipeline of chapter 4](#fit-on-training-rows-only).
 
-Example `sentinel-as-missing` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `sentinel-as-missing` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Compare two ways of reading `pdays`, in the same logistic regression, on the forward folds.
@@ -576,7 +576,7 @@ A linear model gives `age` one weight, so each extra year adds the same amount t
 
 A spline makes more than one column from `age`, and the count is worth reading. With `include_bias=False`, the spline gives `n_knots + degree - 2` columns ([the `SplineTransformer` page](https://scikit-learn.org/1.10/modules/generated/sklearn.preprocessing.SplineTransformer.html)). At five knots and degree 3, that is six columns, and the example prints the same six.
 
-Example `age-spline` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `age-spline` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Compare the logistic regression with `age` as one scaled column against `age` as a cubic spline, on the forward folds.
@@ -636,7 +636,7 @@ An odds ratio is the factor by which the odds of subscribing change when one col
 
 At the chosen `alpha`, which is 10000.0, the penalty shrinks the weights as a group, so the odds ratios sit near 1. What the section can still read is the direction of each, above or below 1, and which columns the model leaned on. It cannot say how large each effect is.
 
-Example `odds-ratios` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `odds-ratios` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Read the logistic regression: the five numeric columns with the largest coefficients, as odds ratios per raw unit.
@@ -736,7 +736,7 @@ The cross-fitting is the important part. Each row's code comes from the other fo
 
 This example combines `job` and `education` into one column, `job|education`, with a level for each pair that occurs in the 2008 calls, and encodes it by hand and by the library.
 
-Example `target-encode-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `target-encode-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Encode the combined column `job|education` as a target encoding by hand, and match scikit-learn's TargetEncoder.
@@ -802,7 +802,7 @@ By now the chapter has chosen a preparation for each column by hand. skrub's `Ta
 
 The vectorizer was fitted on the training rows of the fourth forward fold, which are the calls before June 2009. The run prints the transformer that the vectorizer selects for each column, sorted by name.
 
-Example `table-vectorizer-choices` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · skrub 0.12.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `table-vectorizer-choices` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · skrub 0.12.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Fit skrub's TableVectorizer on the 19 honest columns, print the encoding it chooses for each, and score boosting on it.
@@ -883,7 +883,7 @@ That score covers one month and one fold, so it is not the forward score. The po
 
 The question for a team is whether a model it can read gives up anything on the score. This section answers it on these calls, with three models on the forward calls: a one-column rule, the chapter's final logistic regression, and boosting. The one-column rule uses `poutcome` alone. Each level of `poutcome` gets the subscribed rate of the training calls with that level, counted, not fitted. The final logistic regression uses one-hot codes, `pdays` as a number, the age spline and the chosen `alpha` of 10000.0. Its `pdays` and age choices are the ones the paired intervals of the sentinel and age sections supported, and its one-hot codes are the readability choice of the [encodings section](#encodings-for-each-model). Boosting is `make_hgb()`, which this chapter does not tune. It is run twice: on native categories, and on ordinal codes, the encoding that the encodings section found better for it.
 
-Example `linear-or-boosting` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `linear-or-boosting` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Score the one-column rule, the final logistic regression and boosting on the same forward folds, and compare them.

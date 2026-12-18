@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Rank next month's calls"
 chapter_id: rank-next-months-calls
 book: machine-learning-with-tabular-data
-edition: 2026.12.3
+edition: 2026.12.4
 verified: 2026-12-14
-edition_code: KF0C-HNBV
+edition_code: 2FNZ-WHC1
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/rank-next-months-calls
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Rank next month's calls,” chapter 1 of Machine Learning with Tabular Data, Edition 2026.12.3, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/rank-next-months-calls. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Rank next month's calls,” chapter 1 of Machine Learning with Tabular Data, Edition 2026.12.4, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/rank-next-months-calls. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Rank next month's calls
 
@@ -31,7 +31,7 @@ Can a model trained on the 2008 calls rank the calls of the following months wel
 
 Start with the file, before any model. Each row is one call, and each column is a fact the team holds about that call: the client's age and job, the channel and the calendar month, the history of earlier campaigns, the economic indicators for the period, and the outcome. The shipped file has 41,188 rows and 25 columns. Those columns are the 20 inputs and the label, a month column the book adds for splitting, `call_month`, and three synthetic columns that the book planted for [chapter 4's leak checks](#planted-leaks), which are not in the source file.
 
-Example `load-calls` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `load-calls` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Load the campaign's calls and count them by split, to show what the file holds.
@@ -124,7 +124,7 @@ The rule is short. Start at 2008. Walk the rows in file order. Whenever a row's 
 
 A rule like this always produces months, even when it is wrong, so the chapter checks it. Four of the five economic indicators change only once a quarter or once a month, so each month should carry one combination of their values, and no two months should share one. The fifth, the daily three-month rate, is left out, because it moves from day to day.
 
-Example `rebuild-months` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `rebuild-months` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Rebuild each call's year from the row order, then check the rebuilt months against the economic columns.
@@ -192,7 +192,7 @@ The team ranks its clients before it calls them, so the length of a call is not 
 
 To learn whether a ranking is any good, score it on calls that the model never saw while it was being fitted. The book's first look is a single split. The model trains on the 2008 calls, which number 27,690, and it is scored on the test calls, from March to June 2009, which number 9,249. The split runs in time order on purpose. The team never has next month's calls when it picks this month's, so the test calls come after the training calls rather than being drawn at random from all of them. A shuffled split would let the model train on calls from the same months it is tested on. The test calls are a **held-out set**. A held-out set is kept out of every choice and scored only to report a result, a use of the term that [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications/intervals-and-sample-size#held-out-once) also makes. Of the test calls, 1,356 subscribed, and that gives the **base rate** on the test calls, 0.147.
 
-Example `first-model-next-months` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `first-model-next-months` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Train one model on the 2008 calls and score it on the calls of March to June 2009, beside a constant score.
@@ -268,7 +268,7 @@ A team can make only so many calls, so a list is judged by its top. The list her
 
 In this section, **precision** is the share of the calls made whose client subscribed. It depends on the budget: a different budget gives a different precision from the same ranking.
 
-Example `top-tenth-calls` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `top-tenth-calls` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Rank the next-months test calls by the model's probability and count what the top tenth finds.
@@ -327,7 +327,7 @@ Several calls can share a score, and the ranking breaks each tie by row order, s
 
 A gains curve plots, against the share of the list called from the top, the share of all subscriptions found by that point, and it shows [the top tenth](#call-the-top-tenth) as one point on a whole curve. Random calling gives a diagonal line, because a tenth of the calls picked at random finds about a tenth of the subscriptions. A ranking that works bends above that line, and the more it bends, the more the team gains by calling from the top.
 
-Example `rough-gains-curve` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `rough-gains-curve` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Draw the cumulative gains curve of the next-months model against random calling, and print the top-tenth point.
@@ -388,7 +388,7 @@ Figure 1.1 draws the model's curve as a solid line and random calling as a dashe
 
 *Figure 1.1. Cumulative gains on the test calls: the model against random calling, with the top tenth marked.*
 
-![The model's cumulative gains curve sits above the diagonal for random calling, and the top tenth of the calls holds more than a tenth of the subscriptions.](https://rollingedition.ai/books/machine-learning-with-tabular-data/2026.12.3/figures/rough-gains.svg)
+![The model's cumulative gains curve sits above the diagonal for random calling, and the top tenth of the calls holds more than a tenth of the subscriptions.](https://rollingedition.ai/books/machine-learning-with-tabular-data/2026.12.4/figures/rough-gains.svg)
 
 To read the chart, find the point a tenth of the way along the horizontal axis, and measure how far the curve stands above the diagonal there. That gap is what the ranking adds. The ranking finds more than its share of the subscriptions, but on these calls the margin is modest. The curve is drawn on one split, so it does not show that the margin would hold on a later month.
 
@@ -396,7 +396,7 @@ To read the chart, find the point a tenth of the way along the horizontal axis, 
 
 A ranking says which client comes first, and a probability says how likely that client is to subscribe. The team's decision needs the second as well as the first. This example puts the average predicted probability of [the model](#score-the-next-months) on the test calls beside the rate observed on those calls. Before you run it, guess whether the model's average probability will land near the 0.147 that subscribed.
 
-Example `predicted-against-observed` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `predicted-against-observed` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Compare the mean predicted probability of the next-months model with the rate observed on the same calls.

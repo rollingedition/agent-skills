@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Explain what the model learned"
 chapter_id: explain-what-the-model-learned
 book: machine-learning-with-tabular-data
-edition: 2026.12.3
+edition: 2026.12.4
 verified: 2026-12-14
-edition_code: KF0C-HNBV
+edition_code: 2FNZ-WHC1
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/explain-what-the-model-learned
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Explain what the model learned,” chapter 9 of Machine Learning with Tabular Data, Edition 2026.12.3, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/explain-what-the-model-learned. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Explain what the model learned,” chapter 9 of Machine Learning with Tabular Data, Edition 2026.12.4, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/explain-what-the-model-learned. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Explain what the model learned
 
@@ -27,7 +27,7 @@ Take a fitted model and a set of calls it has not learned from. Shuffle one colu
 
 **Permutation importance is the drop in a score when one column's values are shuffled across the scored calls.** Here the drop is averaged over five shuffles. [Breiman's 2001 paper on random forests](https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf) describes the idea for the held-out rows of each tree. This chapter uses it on a model that is already fitted, and the held-out calls must be ones the fit never saw. [scikit-learn's guide to permutation importance](https://scikit-learn.org/1.10/modules/permutation_importance.html) makes the same point: a column that matters on the training rows and not on held-out rows may mean the model has overfitted. The same guide explains why the importance that tree libraries compute from their own splits on the training rows can mislead, and this book does not use it.
 
-Example `permutation-by-hand` (Python 3.13.16 · interpret-core 0.7.8 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `permutation-by-hand` (Python 3.13.16 · interpret-core 0.7.8 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Shuffle each column of two fitted models and measure the drop in ROC AUC on June 2009, and check the drops against scikit-learn.
@@ -112,7 +112,7 @@ The hand-written drops match the library's. The code also runs scikit-learn's `p
 
 On June 2009 every shuffle stayed inside one month because the calls were one month. The later calls span many months, so the code keeps each shuffle inside its month. A shuffle across months would hand a call another month's economic values, a combination that no single month of the team's calls contains. Each model is fitted on all the development calls, and the score is within month because the team ranks calls inside a month. scikit-learn's permutation importance shuffles across all rows, so this chapter writes the within-month variant of the definition by hand.
 
-Example `importance-later-months` (Python 3.13.16 · interpret-core 0.7.8 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `importance-later-months` (Python 3.13.16 · interpret-core 0.7.8 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Compare the permutation ranking on June 2009 with the ranking on the later calls, for both models.
@@ -246,7 +246,7 @@ A drop says how much a ranking leans on a column, but not in which direction, an
 
 Both models use scikit-learn's `brute` method here, which averages the model's predictions directly. The default, `auto`, picks a faster method, `recursion`, for the boosting model, and this chapter prints no curve from that run; the `brute` averages below are not flat.
 
-Example `partial-dependence` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `partial-dependence` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Average and individual partial dependence of age and campaign for both models, fitted on all development calls.
@@ -334,7 +334,7 @@ For the logistic regression the split needs no search. With the columns treated 
 
 The boosting model from [chapter 6](#four-libraries-same-folds) is not explained as it stands. That model splits on categories. The tree explainer cannot read its category columns, and the same model fitted with category splits on ordinal codes failed the additivity check in our tests. So the code fits a numeric-only version: the same settings, the 19 columns as ordinal codes, and no category splits, all on the 2008 calls. The additive check runs on this version, and the statement that the sum adds up applies to this model alone.
 
-Example `shap-one-call` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · shap 0.54.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.4.1), passing in Edition 2026.12.3:
+Example `shap-one-call` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · shap 0.54.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.4.1), passing in Edition 2026.12.4:
 
 ```python
 """Explain one call's log-odds with SHAP values from TreeExplainer, on a boosting model that uses only numeric codes.
@@ -418,7 +418,7 @@ A logistic regression reads as a sum of weights, so its explanation is the model
 
 **A glass-box model is one that a person can read directly, from the model itself.** The two in this chapter are additive: each prediction is a sum of parts, one per column or pair of columns. The logistic regression is one. The EBM is another, and it differs in a way that matters here: each of its curves is fitted to its own column, so it can bend where the data bends. The logistic regression's numeric columns enter as straight lines on the log-odds scale, apart from the spline on `age`, and its categories as one step per level.
 
-Example `ebm-against-boosting` (Python 3.13.16 · interpret-core 0.7.8 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `ebm-against-boosting` (Python 3.13.16 · interpret-core 0.7.8 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Compare a glass-box model (an explainable boosting machine) with the logistic regression and HistGradientBoosting on the
@@ -499,7 +499,7 @@ This comparison is not an argument that readability costs accuracy. It shows one
 
 Every number in this chapter is a statement about a model. A drop, a contribution and a term each say how the score moves when the model's inputs move. None of them says what moves the subscriptions. A column with a large drop is one the model uses, and a column with a large contribution is one the model used for that call. Neither is a cause, and an explanation of a model cannot show which change in the world would change an outcome.
 
-That is why changing `age` in a call's record and watching the score move is not a lever the team has. The model shows how it scores a call. A change to a record is a change that the model was not built to test, and the calls it learned from hold no record of what would have happened after such a change. A question about cause needs a different design.
+That is why changing `age` in a call's record and watching the score move is not a lever the team has. The model shows how it scores a call. A change to a record is a change that the model was not built to test, and the calls it learned from hold no record of what would have happened after such a change. A question about cause needs a different design. Estimating what a change would do, from data that a team logged rather than a test that it ran, is the subject of another book: [Causal Inference for Data Scientists](https://rollingedition.com/causal-inference-for-data-scientists/draw-the-graph-before-the-data#what-the-potential-outcomes-are).
 
 Which columns a team may use to make a call is a question for its own law and policy. This book does not give legal advice on it.
 

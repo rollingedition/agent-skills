@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Tune without fooling yourself"
 chapter_id: tune-without-fooling-yourself
 book: machine-learning-with-tabular-data
-edition: 2026.12.3
+edition: 2026.12.4
 verified: 2026-12-14
-edition_code: KF0C-HNBV
+edition_code: 2FNZ-WHC1
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/tune-without-fooling-yourself
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Tune without fooling yourself,” chapter 7 of Machine Learning with Tabular Data, Edition 2026.12.3, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/tune-without-fooling-yourself. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Tune without fooling yourself,” chapter 7 of Machine Learning with Tabular Data, Edition 2026.12.4, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/tune-without-fooling-yourself. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Tune without fooling yourself
 
@@ -49,7 +49,7 @@ A grid tries a fixed list of settings, one after another. This grid crosses thre
 
 Each setting costs two fits on the search folds, so the grid's thirty settings cost sixty fits. The best score is reported as the search goes, after ten, twenty and thirty settings.
 
-Example `grid-budgets` (Python 3.13.16 · numpy 2.5.5 · optuna 5.1.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `grid-budgets` (Python 3.13.16 · numpy 2.5.5 · optuna 5.1.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Score the thirty settings of the grid in sorted order, and print the best score after 10, 20 and 30 of them.
@@ -89,7 +89,7 @@ A **random search** draws each setting at random from the search space, so each 
 
 The random search draws thirty settings from the space in the previous section, with a generator seeded the same way every run, and scores them in the order it drew them. It spends the same sixty fits as the grid.
 
-Example `random-budgets` (Python 3.13.16 · numpy 2.5.5 · optuna 5.1.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `random-budgets` (Python 3.13.16 · numpy 2.5.5 · optuna 5.1.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Score thirty settings drawn at random from the search space, and print the best score after 10, 20 and 30 of them.
@@ -129,7 +129,7 @@ The third searcher uses **Bayesian optimisation (TPE)**. TPE, a kind of Bayesian
 
 The study is set to ten startup trials and is seeded, so its trial values repeat from run to run in one process. Optuna's [FAQ on reproducible results](https://optuna.readthedocs.io/en/stable/faq.html) says that a fixed seed makes the suggested parameters reproducible, and it recommends running a study sequentially if you want to reproduce its results. The search here runs sequentially, one trial at a time, in one process. The objective must be deterministic too, as the FAQ also warns, and here it is: `make_hgb()` fixes its random state and turns early stopping off, so the same setting always gets the same score. With a fixed seed, a sequential run and a deterministic objective, the trial values repeat.
 
-Example `tpe-budgets` (Python 3.13.16 · numpy 2.5.5 · optuna 5.1.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `tpe-budgets` (Python 3.13.16 · numpy 2.5.5 · optuna 5.1.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Run thirty Optuna trials with TPE, one at a time, and print the best score after 10, 20 and 30 of them.
@@ -179,7 +179,7 @@ The code repeats the TPE search from the [previous section](#bayesian-search-wit
 
 Every interval in the comparison examples comes from 2000 bootstrap resamples, the count printed on each example's first line. The intervals are [bootstrap intervals as chapter 2 defines them](#a-score-with-an-interval), and the differences are [paired comparisons on the same calls](#compare-on-the-same-calls).
 
-Example `winners-curse` (Python 3.13.16 · numpy 2.5.5 · optuna 5.1.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `winners-curse` (Python 3.13.16 · numpy 2.5.5 · optuna 5.1.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Check a TPE search's best setting on two forward months that no search scored, against the defaults and the logistic regression.
@@ -288,7 +288,7 @@ On the later calls, the winner minus the final logistic regression is -0.010 (95
 
 The [previous section](#the-best-score-is-optimistic) measured the gap between a setting's search-fold score and its unused-month score. This section measures what the search bought in the first place, on the search folds. It compares `make_hgb()` with its default settings, the winner of the TPE search, and the final logistic regression, all scored on the search months. The code reruns the TPE search for the winner, so it spends 60 fits there, plus 2 each for the defaults, the final logistic regression and the `alpha` 1.0 model, 66 in all.
 
-Example `defaults-against-tuned` (Python 3.13.16 · numpy 2.5.5 · optuna 5.1.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
+Example `defaults-against-tuned` (Python 3.13.16 · numpy 2.5.5 · optuna 5.1.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.4:
 
 ```python
 """Score make_hgb() with its default settings, the best TPE setting and the final logistic regression on the two search months.
