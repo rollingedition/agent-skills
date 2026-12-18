@@ -3,6 +3,7 @@
   "paths": [
     "./plugins/agent-harnesses/skills",
     "./plugins/business-intelligence-with-agents/skills",
+    "./plugins/causal-inference-for-data-scientists/skills",
     "./plugins/data-governance-as-code/skills",
     "./plugins/document-parsing-and-extraction/skills",
     "./plugins/evaluating-llm-applications/skills",

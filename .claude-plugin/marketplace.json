@@ -21,6 +21,13 @@
       "homepage": "https://rollingedition.com/business-intelligence-with-agents"
     },
     {
+      "name": "causal-inference-for-data-scientists",
+      "source": "./plugins/causal-inference-for-data-scientists",
+      "description": "How to estimate what a change caused when nobody randomised it: causal graphs, matching and weighting, doubly robust and double machine learning estimates, effects that differ between users, sensitivity to an unlogged confounder, instruments, difference in differences for rollouts, synthetic controls and thresholds, on a simulated app with known truths.",
+      "category": "learning",
+      "homepage": "https://rollingedition.com/causal-inference-for-data-scientists"
+    },
+    {
       "name": "data-governance-as-code",
       "source": "./plugins/data-governance-as-code",
       "description": "Governing a data platform with code that runs in CI: a tested catalog, finding personal data, lineage from pipelines, access policies enforced as row filters and column masks, erasure that removes data, an audit trail, and rules for data used by AI, on an online learning platform's Iceberg tables.",

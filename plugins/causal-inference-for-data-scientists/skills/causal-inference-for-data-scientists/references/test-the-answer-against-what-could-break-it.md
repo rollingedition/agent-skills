@@ -1,0 +1,511 @@
+---
+title: "Causal Inference for Data Scientists"
+chapter: "Test the answer against what could break it"
+chapter_id: test-the-answer-against-what-could-break-it
+book: causal-inference-for-data-scientists
+edition: 2026.12.1
+verified: 2026-12-18
+edition_code: 2DKH-JRK9
+canonical: https://rollingedition.com/causal-inference-for-data-scientists/test-the-answer-against-what-could-break-it
+license: CC BY-NC 4.0
+more_permissions: https://rollingedition.com/policies/reuse
+attribution: "“Test the answer against what could break it,” chapter 6 of Causal Inference for Data Scientists, Edition 2026.12.1, examples passed Dec 18, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/test-the-answer-against-what-could-break-it. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+---
+# Test the answer against what could break it
+
+By the end of this chapter you can test an estimate against what the logs could not record: say how far each estimator from chapters 1 to 4 moves when a household nobody logged is switched on, read a refuter and a sensitivity bound for what each one tests, and write the causal readout for the pass. With a household nobody logged switched on (the hidden-household world), every adjusted estimator from chapters 1 to 4 lands above the true ATT of 0.341, AIPW at 0.864, and every refuter in this chapter still passes.
+
+## A household nobody logged {#a-household-nobody-logged}
+
+Every estimator in chapters 1 to 4 needs an assumption that no data can check: that the logged variables hold every common cause of buying the pass and ordering afterwards. [Chapter 2](#the-assumptions-behind-an-estimate) named it, and [its test of the data](#the-data-can-reject-a-graph) showed that no test on the logs can find a confounder that is not in them. The clean world meets the assumption by construction, since its simulator has no household to leave out. The hidden-household world breaks it. The household is a term that raises the chance of buying, and it raises each user's orders after week 0 in proportion, so it also raises what the pass adds for that user. No logged column records it. Pre-period orders do not carry it either, because the household acts only on the choice and on the orders after week 0. The household's strength was set high on purpose, so that its bias is large enough to see; a weaker one would move these estimates very little.
+
+Before running anything, predict. The clean world meets the assumption, so its adjusted estimators should land near its truth. The hidden-household world does not, so they should all land above its truth. The run gives a partial yes. Four clean-world estimators land below the truth, with biases (estimate minus truth) from -0.038 to -0.108. The matching estimate is further off, with a bias (estimate minus truth) of -0.240, and [chapter 3](#matching-for-the-att) explained why one sample cannot separate that miss from chance. The hidden-world half holds: every adjusted estimator lands above the truth.
+
+Each estimate below names its estimand. The ATT is [chapter 1's](#the-naive-difference): what the pass added, on average, for the users who bought it. The row labelled G-computation, linear arms, ATT fits a straight line to the orders of buyers and another to the orders of the others, then averages the predicted difference over the buyers. That is [g-computation](#g-computation-by-hand) with linear arms. It estimates the ATT only if those lines are right, and here they are not, because orders bend multiplicatively, as chapter 4 showed. The cross-fitted rows use chapter 4's folds and learners ([decisions on the outcome model](#decisions-on-the-outcome-model)), so their splits match chapter 4's. Only point estimates are printed, so the table has no intervals.
+
+| Estimator | Clean world | Hidden-household world |
+| --- | --- | --- |
+| Naive difference in means | 0.715 | 1.370 |
+| G-computation, linear arms, ATT | 0.195 | 0.795 |
+| Inverse propensity weighting, ATT | 0.137 | 0.814 |
+| Matching on the propensity score, ATT | 0.005 | 0.689 |
+| G-computation, cross-fitted learners, ATT | 0.207 | 0.841 |
+| AIPW, cross-fitted learners | 0.187 | 0.864 |
+| True ATT (simulator) | 0.245 | 0.341 |
+
+The truth moves between the worlds too, and the reason is the scaling. The household lifts each user's orders after week 0 in proportion, and the pass's lift is a proportion too, so a bigger household gains more from the pass. That raises the hidden world's true ATT by 0.096 over the clean world's. The ATE, its counterpart over every user, moves from 0.237 to 0.305. Each world is judged against its own truth.
+
+Example `hidden-confounder` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+
+```python
+"""Every estimator from chapters 1 to 4 on the same users, in the clean world and in the hidden-household world, each
+printed beside the simulator's true ATT. The point the prose draws from it: adjusting for what was logged leaves a bias
+in both worlds, and the hidden household changes each estimator's bias by a different amount. In the hidden world every
+bias is positive. The truths are read from the scenario only to print beside the estimates; no estimator sees them."""
+import lib  # first, so threads and seeds are fixed before any numeric import
+import lib.settings  # noqa: F401  (thread limits for numba and joblib)
+
+import numpy as np
+
+from lib import report
+from lib.choice import fitted_pass_choice
+from lib.doubly_robust import book_folds
+from lib.figures import ACCENT, INK, MUTED, new_figure, save
+from lib.sensitivity import att_estimates, bias_share
+
+WORLDS = [("clean world", "delivery-pass"), ("hidden-household world", "delivery-pass-hidden")]
+
+
+results = {}
+for label, name in WORLDS:
+    pc = fitted_pass_choice(name)
+    truth = pc.scenario.truth["ATT"]
+    rows = att_estimates(pc, book_folds(len(pc.outcome)))
+    results[label] = (truth, rows)
+    report.show(f"{label}, true effect (simulator), ATT over the buyers, orders per user", report.fixed(truth, 3))
+    for estimator, value in rows:
+        report.show(f"{label}, {estimator}, estimate, orders per user", report.fixed(value, 3))
+        report.show(f"{label}, {estimator}, bias (estimate minus truth), orders per user",
+                    report.fixed(value - truth, 3))
+
+# the share of the hidden world's doubly robust estimate that is bias, from the printed lines above
+hidden_truth, hidden_rows = results["hidden-household world"]
+aipw_hidden = dict(hidden_rows)["AIPW, cross-fitted learners, ATT"]
+report.show("hidden-household world, AIPW, ATT, share of its estimate that is bias",
+            report.percent(bias_share(aipw_hidden, hidden_truth)))
+
+# the household changes the true effect as well as the choice: the two truths differ, so each world is read against its own
+clean_truth, clean_rows = results["clean world"]
+report.show("hidden world truth minus clean world truth, ATT, orders per user",
+            report.fixed(hidden_truth - clean_truth, 3))
+
+# the figure: each estimator's estimate in both worlds, against that world's true ATT (a dashed line)
+fig, axes = new_figure(columns=2, sharex=False)
+names = [name for name, _ in hidden_rows]
+for ax, (label, _) in zip(axes, WORLDS):
+    truth, rows = results[label]
+    ys = np.arange(len(rows))[::-1]
+    ax.axvline(truth, color=INK, linestyle="--", linewidth=1)
+    ax.scatter([value for _, value in rows], ys, color=ACCENT if label.startswith("hidden") else MUTED, zorder=3)
+    ax.set_title(f"{label.replace('hidden-household', 'hidden')}, true ATT {truth:.3f}", color=INK, fontsize=9)
+    ax.set_yticks(ys, names, fontsize=9)
+    ax.tick_params(labelleft=ax is axes[0])                      # the same rows: the names are read once, on the left
+    ax.set_xlabel("orders per user, ATT", color=INK, fontsize=9)
+save(fig, "bias-from-the-household")
+```
+
+Output:
+
+```text
+clean world, true effect (simulator), ATT over the buyers, orders per user: 0.245
+clean world, naive difference in means, estimate, orders per user: 0.715
+clean world, naive difference in means, bias (estimate minus truth), orders per user: 0.470
+clean world, g-computation, linear arms, ATT, estimate, orders per user: 0.195
+clean world, g-computation, linear arms, ATT, bias (estimate minus truth), orders per user: -0.049
+clean world, inverse propensity weighting, ATT, estimate, orders per user: 0.137
+clean world, inverse propensity weighting, ATT, bias (estimate minus truth), orders per user: -0.108
+clean world, matching on the propensity score, ATT, estimate, orders per user: 0.005
+clean world, matching on the propensity score, ATT, bias (estimate minus truth), orders per user: -0.240
+clean world, g-computation, cross-fitted learners, ATT, estimate, orders per user: 0.207
+clean world, g-computation, cross-fitted learners, ATT, bias (estimate minus truth), orders per user: -0.038
+clean world, AIPW, cross-fitted learners, ATT, estimate, orders per user: 0.187
+clean world, AIPW, cross-fitted learners, ATT, bias (estimate minus truth), orders per user: -0.058
+hidden-household world, true effect (simulator), ATT over the buyers, orders per user: 0.341
+hidden-household world, naive difference in means, estimate, orders per user: 1.370
+hidden-household world, naive difference in means, bias (estimate minus truth), orders per user: 1.029
+hidden-household world, g-computation, linear arms, ATT, estimate, orders per user: 0.795
+hidden-household world, g-computation, linear arms, ATT, bias (estimate minus truth), orders per user: 0.454
+hidden-household world, inverse propensity weighting, ATT, estimate, orders per user: 0.814
+hidden-household world, inverse propensity weighting, ATT, bias (estimate minus truth), orders per user: 0.473
+hidden-household world, matching on the propensity score, ATT, estimate, orders per user: 0.689
+hidden-household world, matching on the propensity score, ATT, bias (estimate minus truth), orders per user: 0.348
+hidden-household world, g-computation, cross-fitted learners, ATT, estimate, orders per user: 0.841
+hidden-household world, g-computation, cross-fitted learners, ATT, bias (estimate minus truth), orders per user: 0.499
+hidden-household world, AIPW, cross-fitted learners, ATT, estimate, orders per user: 0.864
+hidden-household world, AIPW, cross-fitted learners, ATT, bias (estimate minus truth), orders per user: 0.522
+hidden-household world, AIPW, ATT, share of its estimate that is bias: 60.5%
+hidden world truth minus clean world truth, ATT, orders per user: 0.096
+figure: figures/bias-from-the-household.svg
+```
+
+Figure 6.1 puts each estimate beside its own world's truth. In the hidden world every dot sits above the line, and the clean world's matching dot is the one far below it.
+
+*Figure 6.1. Each estimator's estimate in both worlds, against that world's true ATT (simulator).*
+
+![Two panels, one for the clean world and one for the hidden-household world. Each has one row per estimator: the naive difference, g-computation with linear arms, inverse propensity weighting, matching, g-computation with cross-fitted learners and AIPW. Each row has a dot at its estimate, on a horizontal axis of orders per user. A dashed vertical line marks that world's true ATT.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.1/figures/bias-from-the-household.svg)
+
+The adjusted estimators in the hidden world sit above the truth, with biases (estimate minus truth) from 0.348 for matching to 0.522 for AIPW. The AIPW estimate's bias is 60.5% of the estimate, the largest share of any adjusted estimator here. The naive difference is higher again, and no adjustment in this set moves far enough to remove the gap.
+
+The household is a case no adjustment on the logged columns reaches. The rest of this chapter shows what the checks can and cannot see.
+
+## Refuters, and what they miss {#refuters-and-what-they-miss}
+
+A **refuter** reruns an estimate with one thing changed and reports the new value. DoWhy 0.14 ships several refuters, and the example runs three. The refuter aimed at this chapter's gap, `add_unobserved_common_cause`, is not among them: it is a sensitivity analysis that needs a confounder strength the analyst supplies, like DoubleML's bound below, and not a detector. The example runs all three on the linear regression's pass coefficient, which is a weighted average of the users' effects. It is the ATE only if every user's effect is the same, as [chapter 1](#one-adjustment-for-history) warned of its own coefficient. The placebo treatment swaps the pass for a permuted copy, so no real pass remains and the new coefficient should sit near zero. The random common cause adds a random covariate that should not move the answer. The data subset refits on 80 percent of users, and the answer should barely change.
+
+Example `refuters` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+
+```python
+"""DoWhy's three refuters on one cheap estimate, in the clean world and the hidden-household world, with the simulator's
+true ATE printed beside. The point the prose draws from it: the refuters look at the estimate's stability, not at the
+households nobody logged, so in the hidden world they can leave the estimate's bias untouched. The estimate is a linear
+regression's coefficient on the pass, one least-squares fit per refit, not DML, because each refuter refits it many
+times. That coefficient is a weighted average of the users' effects, not the ATE."""
+import lib  # first, so threads and seeds are fixed before any numeric import
+import lib.settings  # noqa: F401  (thread limits for numba and joblib)
+
+from lib import report
+from lib.choice import dowhy_model, fitted_pass_choice
+from lib.sensitivity import refuter_options
+
+NUM_SIMULATIONS = 20   # refits per refuter; cheap refits keep each refuter well under the time limit
+
+for label, name in (("clean world", "delivery-pass"), ("hidden-household world", "delivery-pass-hidden")):
+    pc = fitted_pass_choice(name)
+    model, estimand = dowhy_model(pc)       # the chapter 3 adjustment set; zones enter as codes in the linear fit
+    estimate = model.estimate_effect(estimand, method_name="backdoor.linear_regression", target_units="ate")
+    report.show(f"{label}, linear regression, pass coefficient, estimate", report.fixed(estimate.value, 3))
+    report.show(f"{label}, true ATE (simulator), for reference, not this coefficient's target",
+                report.fixed(pc.scenario.truth["ATE"], 3))
+
+    # each refuter is seeded with random_state, a new RandomState per call (refuter_options), not random_seed
+    placebo = model.refute_estimate(estimand, estimate, method_name="placebo_treatment_refuter",
+                                    **refuter_options(0, placebo_type="permute", num_simulations=NUM_SIMULATIONS))
+    common = model.refute_estimate(estimand, estimate, method_name="random_common_cause",
+                                   **refuter_options(0, num_simulations=NUM_SIMULATIONS))
+    subset = model.refute_estimate(estimand, estimate, method_name="data_subset_refuter",
+                                   **refuter_options(0, subset_fraction=0.8, num_simulations=NUM_SIMULATIONS))
+    report.show(f"{label}, placebo treatment (permuted), new coefficient", report.fixed(placebo.new_effect, 3))
+    report.show(f"{label}, random common cause, new coefficient", report.fixed(common.new_effect, 3))
+    report.show(f"{label}, data subset (80 percent), new coefficient", report.fixed(subset.new_effect, 3))
+
+    # the repeatability the prose states, checked on this data in this process: the same seed gives the same refit
+    again = model.refute_estimate(estimand, estimate, method_name="placebo_treatment_refuter",
+                                  **refuter_options(0, placebo_type="permute", num_simulations=NUM_SIMULATIONS))
+    assert again.new_effect == placebo.new_effect, "the placebo refuter is not repeatable under random_state"
+    report.show(f"{label}, placebo refuter repeated with the same seed, same result", "yes")
+```
+
+Output:
+
+```text
+clean world, linear regression, pass coefficient, estimate: 0.211
+clean world, true ATE (simulator), for reference, not this coefficient's target: 0.237
+clean world, placebo treatment (permuted), new coefficient: -0.006
+clean world, random common cause, new coefficient: 0.211
+clean world, data subset (80 percent), new coefficient: 0.214
+clean world, placebo refuter repeated with the same seed, same result: yes
+hidden-household world, linear regression, pass coefficient, estimate: 0.788
+hidden-household world, true ATE (simulator), for reference, not this coefficient's target: 0.305
+hidden-household world, placebo treatment (permuted), new coefficient: -0.004
+hidden-household world, random common cause, new coefficient: 0.787
+hidden-household world, data subset (80 percent), new coefficient: 0.797
+hidden-household world, placebo refuter repeated with the same seed, same result: yes
+```
+
+The results are below. The true ATE is shown as a reference, because the coefficient targets a different estimand: in the clean world the coefficient lands close to the clean world's true ATE, and in the hidden-household world it lands well above that ATE, far more than the gap between the two estimands could explain.
+
+| Check | Clean world | Hidden-household world |
+| --- | --- | --- |
+| Linear regression, pass coefficient | 0.211 | 0.788 |
+| True ATE (reference only) | 0.237 | 0.305 |
+| Placebo treatment (permuted), new coefficient | -0.006 | -0.004 |
+| Random common cause, new coefficient | 0.211 | 0.787 |
+| Data subset (80 percent), new coefficient | 0.214 | 0.797 |
+
+All three refuters pass in both worlds: the placebo goes to about zero, and the other two stay near the coefficient, which is what passing means for each. In the hidden-household world, where [a household nobody logged](#a-household-nobody-logged) is switched on, the coefficient sits far above the ATE, and the refuters do not register that. A passed refuter shows that the estimator is stable under this change, and nothing more. These three refuters test the estimator's stability, not a confounder missing from the data, so an unlogged household passes every one of them.
+
+Each refuter call passes a new generator, `np.random.RandomState(0)`, as `random_state`, and DoWhy 0.14 draws the refuter's permutations, covariates and subsets from it. Given a plain integer, the data-subset refuter reuses that integer in every simulation, so every one of its refits would be the same subset fitted again. A generator gives a new subset each time. The other keyword, `random_seed`, reseeds NumPy's global generator, which changes every draw that runs after it, so the book doesn't use it. The placebo refuter run again from the same seed gives the same value, which the example prints as "yes" in both worlds.
+
+The regression fit is the cheap one from [chapter 1](#one-adjustment-for-history), not the cross-fitted learners of [chapter 4](#double-machine-learning). Each refuter refits the estimate, so a learner would multiply the cost. [Chapter 10](#placebo-zones-and-rank) uses placebo zones for one treated zone, and they share this limit.
+
+## Negative controls {#negative-controls}
+
+A **negative control outcome** is an outcome that the treatment cannot cause, but that shares, as nearly as possible, the main outcome's common causes with the treatment. [Lipsitch, Tchetgen Tchetgen and Cohen (2010)](https://doi.org/10.1097/EDE.0b013e3181d61eeb), in *Epidemiology*, use it this way: an association between the exposure and the negative control that should not exist points to confounding. Their paper adds that such an association "does not prove unequivocally" that the exposure's association with the main outcome is biased. A negative control gives a warning, not a measurement.
+
+These logs hold no such outcome, and the book shows none. The obvious candidate is pre-period orders, the gap that [chapter 1](#the-gap-before-the-pass) started from. The pass cannot cause them, since they were placed before week 0, and they are a logged cause of buying, already in the adjustment set. The household ([a household nobody logged](#a-household-nobody-logged), switched on only in the hidden-household world) does not touch them, because it acts only on the choice and on the orders after week 0. So pre-period orders are the same in both worlds and cannot signal the household. Every logged outcome that the pass can move is a post-week-0 order, and the household moves those too, so no logged outcome is both one the pass cannot cause and one that shares the household's causes.
+
+## Bound the bias from what was not logged {#bound-the-bias-from-what-was-not-logged}
+
+The **robustness value** comes from [Cinelli and Hazlett (2020)](https://doi.org/10.1111/rssb.12348), in the *Journal of the Royal Statistical Society Series B*. Their abstract describes it as the minimum strength of association that unobserved confounding would need to have, with both the treatment and the outcome, to change the research conclusions. It is a measure of how strong a missed confounder would have to be, which is the question the earlier checks could not answer.
+
+The book does not compute Cinelli and Hazlett's value. It runs DoubleML's sensitivity analysis on the partially linear estimate instead.
+
+Example `robustness-value` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+
+```python
+"""DoubleML's sensitivity bound and its robustness values (RV and RVa) for the partially linear estimate, in the clean
+world and the hidden-household world, under DoubleML's own names, with the partially linear coefficient's weighted target
+printed beside them. The point the prose draws from it: DoubleML's RV is the confounding at which its bound reaches the
+null, with rho fixed at 1; it is not Cinelli and Hazlett's robustness value, so this example prints no such value. Their
+formula is not yet quoted from a source in the book's notes."""
+import lib  # first, so threads and seeds are fixed before any numeric import
+import lib.settings  # noqa: F401  (thread limits for numba and joblib)
+
+from lib import report
+from lib.choice import fitted_pass_choice
+from lib.dml import variance_weighted_effect
+from lib.doubly_robust import book_folds, ml_design
+from lib.sensitivity import doubleml_bound, fit_plr_on_folds
+
+for label, name in (("clean world", "delivery-pass"), ("hidden-household world", "delivery-pass-hidden")):
+    pc = fitted_pass_choice(name)
+    X = ml_design(pc.logs)
+    plr = fit_plr_on_folds(pc.outcome, pc.treated.astype(float), X, book_folds(len(pc.outcome)))
+    # cf_y and cf_d at DoubleML's default 0.03 (the bounds below depend on them; the RVs do not); rho at 1.0
+    bound = doubleml_bound(plr, cf_y=0.03, cf_d=0.03, rho=1.0, level=0.95)
+
+    report.show(f"{label}, partially linear estimate, orders per user", report.fixed(bound["theta"], 3))
+    report.show(f"{label}, true ATE (simulator), for reference, a different estimand",
+                report.fixed(pc.scenario.truth["ATE"], 3))
+    report.show(f"{label}, true effect (simulator), variance-weighted average of effects, orders per user",
+                report.fixed(variance_weighted_effect(pc.scenario.planted), 3))
+    report.show(f"{label}, DoubleML bound on the estimate at cf_y and cf_d 0.03, rho 1, lower",
+                report.fixed(bound["bound_lower"], 3))
+    report.show(f"{label}, DoubleML bound on the estimate at cf_y and cf_d 0.03, rho 1, upper",
+                report.fixed(bound["bound_upper"], 3))
+    report.show(f"{label}, DoubleML bound confidence interval, lower", report.fixed(bound["ci_lower"], 3))
+    report.show(f"{label}, DoubleML bound confidence interval, upper", report.fixed(bound["ci_upper"], 3))
+    report.show(f"{label}, DoubleML robustness value RV, percent, its own rule at rho 1",
+                report.fixed(bound["rv_percent"], 2))
+    report.show(f"{label}, DoubleML robustness value RVa, percent, its own rule at rho 1",
+                report.fixed(bound["rva_percent"], 2))
+```
+
+Output:
+
+```text
+clean world, partially linear estimate, orders per user: 0.203
+clean world, true ATE (simulator), for reference, a different estimand: 0.237
+clean world, true effect (simulator), variance-weighted average of effects, orders per user: 0.244
+clean world, DoubleML bound on the estimate at cf_y and cf_d 0.03, rho 1, lower: 0.031
+clean world, DoubleML bound on the estimate at cf_y and cf_d 0.03, rho 1, upper: 0.375
+clean world, DoubleML bound confidence interval, lower: -0.039
+clean world, DoubleML bound confidence interval, upper: 0.445
+clean world, DoubleML robustness value RV, percent, its own rule at rho 1: 3.54
+clean world, DoubleML robustness value RVa, percent, its own rule at rho 1: 2.33
+hidden-household world, partially linear estimate, orders per user: 0.886
+hidden-household world, true ATE (simulator), for reference, a different estimand: 0.305
+hidden-household world, true effect (simulator), variance-weighted average of effects, orders per user: 0.317
+hidden-household world, DoubleML bound on the estimate at cf_y and cf_d 0.03, rho 1, lower: 0.640
+hidden-household world, DoubleML bound on the estimate at cf_y and cf_d 0.03, rho 1, upper: 1.132
+hidden-household world, DoubleML bound confidence interval, lower: 0.530
+hidden-household world, DoubleML bound confidence interval, upper: 1.237
+hidden-household world, DoubleML robustness value RV, percent, its own rule at rho 1: 10.38
+hidden-household world, DoubleML robustness value RVa, percent, its own rule at rho 1: 9.07
+```
+
+The example's output gives the bound and DoubleML's value for each world, the clean world and the hidden-household world, where [a household nobody logged](#a-household-nobody-logged) is switched on. The **bound** is the interval the partially linear estimate could move across if a confounder of the stated strength were present, with a confidence interval around that. [Chapter 4](#double-machine-learning) explained that this estimate is a weighted average of the users' effects, not the ATE, so its bound is a bound on that average. The bound takes three inputs: the confounder's share of the outcome's residual variation (`cf_y`), the percentage gain in the variation of the Riesz representer that the confounder generates (`cf_d`), and a correlation `rho` between the confounding in the outcome regression and in the Riesz representer, whose size sets how adversarial the confounding is. DoubleML's defaults for the first two, 0.03 each, are kept. `rho` is set to 1, which is DoubleML's default and its worst case, not a value the book changed. Those inputs are a choice, and the bound moves with them.
+
+DoubleML reports its own robustness value: the value of `cf_y` and `cf_d`, set equal, at which the bound reaches zero, with `rho` at 1. The output labels it "its own rule", because it is not Cinelli and Hazlett's value. Only DoubleML's value is printed:
+
+- clean world: a robustness value of 3.54 percent, and a bound from 0.031 to 0.375;
+- hidden-household world: a robustness value of 10.38 percent, and a bound from 0.640 to 1.132.
+
+The confidence intervals on those bounds say what each result means:
+
+- clean world: from -0.039 to 0.445, which includes zero. A confounder as weak as `cf_y = cf_d = 0.03` could make the estimate indistinguishable from zero, and that strength, the robustness value (RVa), is 2.33 percent;
+- hidden-household world: from 0.530 to 1.237, which excludes zero. A confounder that weak could not, and its RVa is 9.07 percent.
+
+The bound covers the truth only if the analyst's `cf_y` and `cf_d` are at least the real confounder's strengths. Here the household was set stronger than the defaults, on purpose, so that its bias is large enough to see. Read against its own weighted target, the clean bound covers 0.244, and the hidden bound lies wholly above its target of 0.317.
+
+The hidden world's robustness value is larger, and that does not make its answer sturdier. Its partially linear estimate sits further from zero, at 0.886 against 0.203, and the rule needs more confounding to push that bound to zero. The value reflects the bound's inputs and the estimate, not the size of the household.
+
+The **E-value** is defined in the EValue R package's manual, which cites [VanderWeele and Ding (2017)](https://doi.org/10.7326/M16-2607). It is the minimum strength of association, on the risk ratio scale, that unmeasured confounders would need with both the treatment and the outcome to fully explain away a treatment-outcome association, conditional on the measured covariates. The book does not compute it, because the source the book could open gives the definition and no formula. So no E-value appears in the examples under that name.
+
+## The causal readout {#the-causal-readout}
+
+The readout puts the pass's main estimate, its checks and its bound on one page, for both worlds: the clean world, and the hidden-household world, where [a household nobody logged](#a-household-nobody-logged) is switched on.
+
+Example `causal-readout` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+
+```python
+"""The causal readout for the delivery pass in the clean world (causal-readout-hidden gives the hidden-household world,
+split off so each runs well inside the time limit): the estimand, the main estimate (chapter 4's AIPW ATE, with its
+bootstrap interval), DoWhy's three refuters on the linear regression's pass coefficient, DoubleML's sensitivity bound on
+the partially linear coefficient, and the simulator's truths, each on its own labelled line. The point the prose draws
+from the pair: in both worlds the placebo goes to about zero and the other two refuters stay near the coefficient; the
+main estimate's interval holds the truth in the clean world and not in the hidden world; and the bound is read against
+the partially linear coefficient's own weighted target, not the ATE.
+"""
+import lib  # first, so threads and seeds are fixed before any numeric import
+import lib.settings  # noqa: F401  (thread limits for numba and joblib)
+
+from lib import report, world
+from lib.choice import dowhy_model, fitted_pass_choice
+from lib.dml import variance_weighted_effect
+from lib.doubly_robust import book_folds
+from lib.sensitivity import ate_readout, plr_bound, refute_coefficient
+
+NUM_SIMULATIONS = 20   # refits per refuter, as in the refuters example
+METHOD = "95 percent interval (bootstrap of scores over users)"
+WORLDS = [("clean world", "delivery-pass")]
+
+
+def show(label, text, value):
+    report.show(f"{label}, {text}", report.fixed(value, 3))
+
+
+for label, name in WORLDS:
+    pc = fitted_pass_choice(name)
+    truth = pc.scenario.truth["ATE"]         # the simulator's truth, printed beside each estimate, not fed to a method
+    model, estimand = dowhy_model(pc)        # the chapter 3 adjustment set
+    report.show(f"{label}, estimand", "the ATE for the main estimate (average effect of the pass over all users, "
+                "orders per user); the pass coefficient for the refuters; "
+                "the partially linear coefficient for the bound")
+
+    main = ate_readout(pc, book_folds(len(pc.outcome)), world.stream(f"analysis/causal-readout/{name}/bootstrap"))
+    show(label, "main estimate, AIPW, ATE", main["estimate"])
+    show(label, f"main estimate, AIPW, ATE, {METHOD}, lower", main["lower"])
+    show(label, f"main estimate, AIPW, ATE, {METHOD}, upper", main["upper"])
+    show(label, "true effect (simulator), ATE over all users", truth)
+
+    estimate = model.estimate_effect(estimand, method_name="backdoor.linear_regression", target_units="ate")
+    show(label, "linear regression, pass coefficient, the estimate the refuters refit", estimate.value)
+    refit = refute_coefficient(model, estimand, estimate, NUM_SIMULATIONS)
+    show(label, "refuter, placebo treatment, new coefficient", refit["placebo"])
+    show(label, "refuter, random common cause, new coefficient", refit["common cause"])
+    show(label, "refuter, data subset 80 percent, new coefficient", refit["data subset"])
+
+    bound = plr_bound(pc, book_folds(len(pc.outcome)))
+    show(label, "partially linear estimate, DoubleML, orders per user", bound["theta"])
+    show(label, "true effect (simulator), variance-weighted average of effects, orders per user",
+         variance_weighted_effect(pc.scenario.planted))
+    show(label, "sensitivity bound at cf_y and cf_d 0.03, rho 1, lower", bound["bound_lower"])
+    show(label, "sensitivity bound at cf_y and cf_d 0.03, rho 1, upper", bound["bound_upper"])
+    show(label, "sensitivity bound confidence interval, lower", bound["ci_lower"])
+    show(label, "sensitivity bound confidence interval, upper", bound["ci_upper"])
+```
+
+Output:
+
+```text
+clean world, estimand: the ATE for the main estimate (average effect of the pass over all users, orders per user); the pass coefficient for the refuters; the partially linear coefficient for the bound
+clean world, main estimate, AIPW, ATE: 0.193
+clean world, main estimate, AIPW, ATE, 95 percent interval (bootstrap of scores over users), lower: 0.059
+clean world, main estimate, AIPW, ATE, 95 percent interval (bootstrap of scores over users), upper: 0.328
+clean world, true effect (simulator), ATE over all users: 0.237
+clean world, linear regression, pass coefficient, the estimate the refuters refit: 0.211
+clean world, refuter, placebo treatment, new coefficient: -0.006
+clean world, refuter, random common cause, new coefficient: 0.211
+clean world, refuter, data subset 80 percent, new coefficient: 0.214
+clean world, partially linear estimate, DoubleML, orders per user: 0.203
+clean world, true effect (simulator), variance-weighted average of effects, orders per user: 0.244
+clean world, sensitivity bound at cf_y and cf_d 0.03, rho 1, lower: 0.031
+clean world, sensitivity bound at cf_y and cf_d 0.03, rho 1, upper: 0.375
+clean world, sensitivity bound confidence interval, lower: -0.039
+clean world, sensitivity bound confidence interval, upper: 0.445
+```
+
+Example `causal-readout-hidden` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+
+```python
+"""The causal readout for the delivery pass in the hidden-household world (causal-readout gives the clean world,
+split off so each runs well inside the time limit): the estimand, the main estimate (chapter 4's AIPW ATE, with its
+bootstrap interval), DoWhy's three refuters on the linear regression's pass coefficient, DoubleML's sensitivity bound on
+the partially linear coefficient, and the simulator's truths, each on its own labelled line. The point the prose draws
+from the pair: in both worlds the placebo goes to about zero and the other two refuters stay near the coefficient; the
+main estimate's interval holds the truth in the clean world and not in the hidden world; and the bound is read against
+the partially linear coefficient's own weighted target, not the ATE.
+"""
+import lib  # first, so threads and seeds are fixed before any numeric import
+import lib.settings  # noqa: F401  (thread limits for numba and joblib)
+
+from lib import report, world
+from lib.choice import dowhy_model, fitted_pass_choice
+from lib.dml import variance_weighted_effect
+from lib.doubly_robust import book_folds
+from lib.sensitivity import ate_readout, plr_bound, refute_coefficient
+
+NUM_SIMULATIONS = 20   # refits per refuter, as in the refuters example
+METHOD = "95 percent interval (bootstrap of scores over users)"
+WORLDS = [("hidden-household world", "delivery-pass-hidden")]
+
+
+def show(label, text, value):
+    report.show(f"{label}, {text}", report.fixed(value, 3))
+
+
+for label, name in WORLDS:
+    pc = fitted_pass_choice(name)
+    truth = pc.scenario.truth["ATE"]         # the simulator's truth, printed beside each estimate, not fed to a method
+    model, estimand = dowhy_model(pc)        # the chapter 3 adjustment set
+    report.show(f"{label}, estimand", "the ATE for the main estimate (average effect of the pass over all users, "
+                "orders per user); the pass coefficient for the refuters; "
+                "the partially linear coefficient for the bound")
+
+    main = ate_readout(pc, book_folds(len(pc.outcome)), world.stream(f"analysis/causal-readout/{name}/bootstrap"))
+    show(label, "main estimate, AIPW, ATE", main["estimate"])
+    show(label, f"main estimate, AIPW, ATE, {METHOD}, lower", main["lower"])
+    show(label, f"main estimate, AIPW, ATE, {METHOD}, upper", main["upper"])
+    show(label, "true effect (simulator), ATE over all users", truth)
+
+    estimate = model.estimate_effect(estimand, method_name="backdoor.linear_regression", target_units="ate")
+    show(label, "linear regression, pass coefficient, the estimate the refuters refit", estimate.value)
+    refit = refute_coefficient(model, estimand, estimate, NUM_SIMULATIONS)
+    show(label, "refuter, placebo treatment, new coefficient", refit["placebo"])
+    show(label, "refuter, random common cause, new coefficient", refit["common cause"])
+    show(label, "refuter, data subset 80 percent, new coefficient", refit["data subset"])
+
+    bound = plr_bound(pc, book_folds(len(pc.outcome)))
+    show(label, "partially linear estimate, DoubleML, orders per user", bound["theta"])
+    show(label, "true effect (simulator), variance-weighted average of effects, orders per user",
+         variance_weighted_effect(pc.scenario.planted))
+    show(label, "sensitivity bound at cf_y and cf_d 0.03, rho 1, lower", bound["bound_lower"])
+    show(label, "sensitivity bound at cf_y and cf_d 0.03, rho 1, upper", bound["bound_upper"])
+    show(label, "sensitivity bound confidence interval, lower", bound["ci_lower"])
+    show(label, "sensitivity bound confidence interval, upper", bound["ci_upper"])
+```
+
+Output:
+
+```text
+hidden-household world, estimand: the ATE for the main estimate (average effect of the pass over all users, orders per user); the pass coefficient for the refuters; the partially linear coefficient for the bound
+hidden-household world, main estimate, AIPW, ATE: 0.994
+hidden-household world, main estimate, AIPW, ATE, 95 percent interval (bootstrap of scores over users), lower: 0.820
+hidden-household world, main estimate, AIPW, ATE, 95 percent interval (bootstrap of scores over users), upper: 1.176
+hidden-household world, true effect (simulator), ATE over all users: 0.305
+hidden-household world, linear regression, pass coefficient, the estimate the refuters refit: 0.788
+hidden-household world, refuter, placebo treatment, new coefficient: -0.004
+hidden-household world, refuter, random common cause, new coefficient: 0.787
+hidden-household world, refuter, data subset 80 percent, new coefficient: 0.797
+hidden-household world, partially linear estimate, DoubleML, orders per user: 0.886
+hidden-household world, true effect (simulator), variance-weighted average of effects, orders per user: 0.317
+hidden-household world, sensitivity bound at cf_y and cf_d 0.03, rho 1, lower: 0.640
+hidden-household world, sensitivity bound at cf_y and cf_d 0.03, rho 1, upper: 1.132
+hidden-household world, sensitivity bound confidence interval, lower: 0.530
+hidden-household world, sensitivity bound confidence interval, upper: 1.237
+```
+
+Its estimand is the ATE for the main estimate, the pass coefficient for the refuters and the partially linear coefficient for the bound, and every line names the world it belongs to. The main estimate is chapter 4's AIPW ATE, from [doubly robust by hand](#doubly-robust-by-hand). Its interval is a percentile bootstrap of the AIPW scores over users, with the nuisance predictions held fixed, as in [double machine learning](#double-machine-learning).
+
+| Line (ATE, orders per user) | Clean world | Hidden-household world |
+| --- | --- | --- |
+| Main estimate, AIPW, ATE | 0.193 | 0.994 |
+| 95 percent interval, lower | 0.059 | 0.820 |
+| 95 percent interval, upper | 0.328 | 1.176 |
+| True ATE (simulator) | 0.237 | 0.305 |
+
+In the clean world the true ATE lies inside the interval. In the hidden-household world it lies outside, so that interval does not hold the truth there.
+
+The refuters refit the pass coefficient, which is printed on its own line in each world. In each world the placebo goes to about zero and the other two stay near the coefficient. The checks pass while the answer is wrong, which is what the [refuter section](#refuters-and-what-they-miss) showed.
+
+In the clean world the coefficient is 0.211, and the placebo, random common cause and data subset give -0.006, 0.211 and 0.214.
+
+In the hidden-household world the coefficient is 0.788, and the same three lines give -0.004, 0.787 and 0.797.
+
+The DoubleML line belongs to a different estimand. Its partially linear coefficient is 0.203 in the clean world and 0.886 in the hidden world. It estimates a weighted average of effects, not the ATE, so the bound is read against that average: 0.244 in the clean world and 0.317 in the hidden world.
+
+The clean world's bound runs from 0.031 to 0.375, and it covers its target.
+
+The hidden world's bound runs from 0.640 to 1.132. Its confidence interval, from 0.530 to 1.237, lies wholly above its target. The readout labels each line because they are different estimands, not because they disagree.
+
+The readout ends with what would change the answer. Something about each household raises both buying and orders, no logged column records it, and so no adjustment on the logged columns reaches it. Every check here is built on the logged columns, so none can rule that confounder out. [Chapter 7](#use-a-randomised-nudge-as-an-instrument) starts from that limit with a randomised trial of its own. Its trial has a household of its own, so its world is not this one.
+
+## Decisions on the checks {#decisions-on-the-checks}
+
+- **The household is the book's, and it is in the hidden world only.** Its strength was set high on purpose, so that its bias is large enough to see. The clean world's truths are 0.245 for the ATT and 0.237 for the ATE; the hidden world's are the ones quoted above.
+- **Every refuter call passes a new random generator**, on the pass coefficient, and the refuters are not a test of unobserved confounding.
+- **DoubleML's robustness value is named by DoubleML's rule.** The book does not compute Cinelli and Hazlett's value, because it has no sourced formula for it.
+- **The E-value is defined and not computed**, for the reason given in its section.
+- **No negative control is shown**, for the reason given in its section.
+- **The readout's main estimate is chapter 4's AIPW ATE, its refuters refit the pass coefficient, and its bound is on the partially linear coefficient.** Each line says which.
