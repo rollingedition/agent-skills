@@ -1,0 +1,25 @@
+{
+  "name": "context-engineering",
+  "displayName": "Context Engineering",
+  "version": "2026.12.1",
+  "description": "How to choose what a model reads on each call, and measure whether a change helped: a token budget, instructions, examples, retrieved passages, tools, history and memory, structured output and a layout for the cache, tuned with DSPy, on a railway travel assistant's task set.",
+  "author": {
+    "name": "Rolling Edition",
+    "url": "https://rollingedition.com/"
+  },
+  "homepage": "https://rollingedition.com/context-engineering",
+  "repository": "https://github.com/rollingedition/agent-skills",
+  "license": "CC-BY-NC-4.0 AND MIT",
+  "keywords": [
+    "prompt-engineering",
+    "retrieval-augmented-generation",
+    "ai-agents",
+    "llm-evaluation",
+    "large-language-models"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://rollingedition.com/assistants#agent-skills",
+  "supportUrl": "https://rollingedition.com/assistants#trouble",
+  "privacyPolicyUrl": "https://rollingedition.com/policies/privacy#mcp",
+  "termsOfServiceUrl": "https://rollingedition.com/policies/terms"
+}

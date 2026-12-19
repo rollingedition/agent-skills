@@ -1,0 +1,396 @@
+---
+title: "Context Engineering"
+chapter: "Place retrieved passages within a budget"
+chapter_id: place-retrieved-passages
+book: context-engineering
+edition: 2026.12.1
+verified: 2026-12-19
+edition_code: GNAN-9TE3
+canonical: https://rollingedition.com/context-engineering/place-retrieved-passages
+license: CC BY-NC 4.0
+more_permissions: https://rollingedition.com/policies/reuse
+attribution: "“Place retrieved passages within a budget,” chapter 5 of Context Engineering, Edition 2026.12.1, examples passed Dec 19, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/place-retrieved-passages. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+---
+# Place retrieved passages within a budget
+
+BM25 ranks a tariff's clauses for a question; from that ranking this chapter works out how many of them fit the recording window, and decides where the right clause goes in the prompt. You'll also see what trimming a clause changes, what the whole tariff gives against its top five, and what one recorded case with a stale version did.
+
+Chapter 4 settled the parts of the prompt that stay fixed: the instruction and the shots. What's left is the passages, the tariff clauses that the assistant reads for one traveller's question. A tariff runs to far more clauses than a question needs, and the prompt holds a fixed number of tokens. So four choices set what the model reads: which clauses to send, how many, where each goes, and whether a clause is sent whole. Three sections read the replies of the recorded 4B (Qwen3-4B-Instruct-2507): how many clauses help, where the right clause sits, and the whole tariff. The stale case reads one reply from the same model. Ranking, the budget and trimming use no model.
+
+## Rank the clauses with BM25 {#rank-the-clauses}
+
+BM25 scores each clause by the words it shares with the question, giving rarer words more weight and long clauses less. [Chapter 3](#where-a-rule-goes) used its top five, and [Robertson and Zaragoza's survey of the probabilistic relevance framework (2009)](https://doi.org/10.1561/1500000019) gives the score in full. Here the ranking is fixed: the same settings on every run, and tied scores sorted by clause ID, so the order never depends on the index's internal order. The 20 items used throughout are a fixed draw from the dev split, all with gold version `tariff-2027-01`.
+
+The first test of a ranking is whether it puts the right clauses near the top at all. Recall at k is the share of an item's [gold clauses](#what-the-assistant-answers) that are in the top k, averaged over items; [the Primer's chapter on counting relevant results in the top k](https://rollingedition.com/primer-on-search-relevance/s/count-relevant-in-top-k) gives the measure in full. This book's example scores the 20 dev items at three values of k:
+
+Example `recall-at-k` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+
+```python
+"""BM25's recall at k on the 20 dev items: the share of each item's gold clauses (in their gold version) that are in the top
+k, averaged over the items, as the style sheet defines it. No model runs. The three rates are over the same 20 items."""
+from lib import passages as P, stats   # lib first: threads and seeds are fixed before any library loads
+
+CH, EX = P.CHAPTER, "recall-at-k"
+items = P.items()
+for k in P.TOP_K:
+    share = [P.gold_share(item, P.top_k(item, k)) for item in items]
+    value, lo, hi = stats.rate_interval(share, f"{CH}/{EX}/recall-at-{k}")
+    print(f"recall at {k}:", stats.fmt_rate(value, lo, hi, len(items), "BM25, no model", "dev, answerable"))
+```
+
+Output:
+
+```text
+recall at 1: 0.525 (95% interval 0.325 to 0.725; n = 20; BM25, no model; dev, answerable)
+recall at 3: 0.600 (95% interval 0.400 to 0.800; n = 20; BM25, no model; dev, answerable)
+recall at 5: 0.700 (95% interval 0.500 to 0.900; n = 20; BM25, no model; dev, answerable)
+```
+
+Recall at one clause is 0.525 (95% interval 0.325 to 0.725; n = 20; BM25, no model; dev, answerable), and recall at five is 0.700 (95% interval 0.500 to 0.900; n = 20; BM25, no model; dev, answerable). The rate rises with each step, and at five the ranking still leaves some items without all their gold clauses, so the rest of this chapter works with a ranking that misses. The same ranking returns later in the book, for tools and for [memory](#what-memory-keeps), in chapters 6 and 7.
+
+## How many passages fit {#how-many-passages-fit}
+
+A ranking says which clauses come first; the budget says how far down it the prompt can go. [Chapter 2](#a-budget-belongs-to-a-model) set out what a window holds. The windows here are the recording windows this book sets for each model in `recordings/queue.py`, because the recorded runs used them. They are not limits the models have. The passage budget is the recording window less the reply's output limit and less the prompt with no passages, all counted on that model's own tokenizer and chat template. This script works out each budget, and counts how many clauses from the top of each ranking fit with the full prompt counted once:
+
+Example `how-many-fit` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+
+```python
+"""What each model's recording window leaves for passages. The passage budget is the window less the reply's output limit
+and the prompt with no passages, counted on that model's own tokenizer and template; the windows are the book's recording
+settings (recordings/queue.py), not the models' limits. The last line counts the top-ranked clauses whose full prompt fits
+the window less the output limit, per item, with the ranking's length beside it."""
+from lib import passages as P   # lib first: threads and seeds are fixed before any library loads
+from lib.tokens import Tokens
+
+CH, EX = P.CHAPTER, "how-many-fit"
+items = P.items()
+for model, name in (("4b", "4B"), ("0.6b", "0.6B")):
+    tk = Tokens(model)
+    budgets = [P.passage_budget(tk, model, item) for item in items]
+    fits = [P.clauses_that_fit(item, tk, P.prompt_room(model)) for item in items]
+    ranked = [len(P.ranked(item)) for item in items]
+    print(f"{name} recording window, tokens: {P.windows()[model]:,}")
+    print(f"{name} passage budget, tokens: {min(budgets):,} to {max(budgets):,}")
+    print(f"{name} top-ranked clauses that fit, per item: {min(fits)} to {max(fits)} (of {min(ranked)} to {max(ranked)} ranked)")
+    assert max(budgets) < P.windows()[model]
+```
+
+Output:
+
+```text
+4B recording window, tokens: 32,768
+4B passage budget, tokens: 32,592 to 32,606
+4B top-ranked clauses that fit, per item: 191 to 205 (of 196 to 320 ranked)
+0.6B recording window, tokens: 16,384
+0.6B passage budget, tokens: 16,204 to 16,218
+0.6B top-ranked clauses that fit, per item: 91 to 103 (of 196 to 320 ranked)
+```
+
+For the recorded 4B the recording window is 32,768 tokens, and the passage budget runs from 32,592 to 32,606 tokens across the 20 items. The clauses from the top of each ranking that fit are 191 to 205 (of 196 to 320 ranked).
+
+The 0.6B (Qwen3-0.6B) is below the accuracy floor this book sets for a small model, as [chapter 3](#where-a-rule-goes) showed, so it appears here for its window alone. Its recording window is 16,384 tokens and its passage budget is 16,204 to 16,218 tokens. Counted per item, its top-ranked clauses that fit come to 91 to 103 (of 196 to 320 ranked).
+
+In this case the budget never binds. The top five clauses use 914 tokens, and the 4B's budget is far larger. The budget binds for the whole tariff, below.
+
+A budget with that much room leaves open how many clauses help. For that, the recorded 4B answered the same 20 items with the top one, three and five clauses:
+
+Example `top-k-sweep` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+
+```python
+"""The recorded 4B's answers with the top 1, 3 and 5 BM25 clauses, on the same 20 dev items: accuracy over all 20, accuracy
+on the items where every gold clause is in the top k, and the prompt's tokens. Differences are paired, against top 1. The
+replies come from the passages-4b recording, looked up by each prompt's token IDs: a changed prompt is a miss, not a guess."""
+from lib import passages as P, score, stats   # lib first: threads and seeds are fixed before any library loads
+from lib.tokens import Tokens
+
+CH, EX = P.CHAPTER, "top-k-sweep"
+items = P.items()
+tk = Tokens("4b")
+correct, present = {}, {}
+for k in P.TOP_K:
+    prompts = [P.top_k_messages(item, k) for item in items]
+    replies = P.answers(prompts, "passages-4b")
+    correct[k] = [int(score.score_item(item, reply)["correct"]) for item, reply in zip(items, replies)]
+    present[k] = [int(P.gold_present(item, P.top_k(item, k))) for item in items]
+    value, lo, hi = stats.rate_interval(correct[k], f"{CH}/{EX}/accuracy-top-{k}")
+    print(f"accuracy, top {k}:", stats.fmt_rate(value, lo, hi, len(items), "recorded 4B", "dev, all 20"))
+    have = [c for c, p in zip(correct[k], present[k]) if p]
+    value, lo, hi = stats.rate_interval(have, f"{CH}/{EX}/present-top-{k}")
+    print(f"accuracy, top {k}, every gold clause in the top k:", stats.fmt_rate(value, lo, hi, len(have), "recorded 4B", "dev, present"))
+    print(f"prompt tokens, top {k}, mean: {P.mean_tokens(prompts, tk):,}")
+for k in P.TOP_K[1:]:
+    value, lo, hi = stats.paired_difference(correct[k], correct[1], f"{CH}/{EX}/difference-top-{k}")
+    print(f"accuracy, top {k} minus top 1:", stats.fmt_diff(value, lo, hi, len(items), "recorded 4B", "dev, all 20"))
+```
+
+Output:
+
+```text
+accuracy, top 1: 0.500 (95% interval 0.250 to 0.750; n = 20; recorded 4B; dev, all 20)
+accuracy, top 1, every gold clause in the top k: 0.889 (95% interval 0.667 to 1.000; n = 9; recorded 4B; dev, present)
+prompt tokens, top 1, mean: 290
+accuracy, top 3: 0.500 (95% interval 0.300 to 0.750; n = 20; recorded 4B; dev, all 20)
+accuracy, top 3, every gold clause in the top k: 0.833 (95% interval 0.583 to 1.000; n = 12; recorded 4B; dev, present)
+prompt tokens, top 3, mean: 597
+accuracy, top 5: 0.550 (95% interval 0.350 to 0.750; n = 20; recorded 4B; dev, all 20)
+accuracy, top 5, every gold clause in the top k: 0.714 (95% interval 0.500 to 0.929; n = 14; recorded 4B; dev, present)
+prompt tokens, top 5, mean: 914
+accuracy, top 3 minus top 1: no difference this run can detect at n = 20: +0.000 (95% interval -0.200 to 0.200; n = 20 paired; recorded 4B; dev, all 20)
+accuracy, top 5 minus top 1: no difference this run can detect at n = 20: +0.050 (95% interval -0.200 to 0.300; n = 20 paired; recorded 4B; dev, all 20)
+```
+
+Accuracy at the top clause is 0.500 (95% interval 0.250 to 0.750; n = 20; recorded 4B; dev, all 20). Over the items where every gold clause is in the top k, it is 0.889 (95% interval 0.667 to 1.000; n = 9; recorded 4B; dev, present) at one clause and 0.714 (95% interval 0.500 to 0.929; n = 14; recorded 4B; dev, present) at five. Those are different sets of items, so the difference between them is not a trend, and this chapter does not read one into it.
+
+Recall rose over the same steps. The paired differences in accuracy from the top one are these. Top three minus top one: no difference this run can detect at n = 20: +0.000 (95% interval -0.200 to 0.200; n = 20 paired; recorded 4B; dev, all 20). Top five minus top one: no difference this run can detect at n = 20: +0.050 (95% interval -0.200 to 0.300; n = 20 paired; recorded 4B; dev, all 20). One reason accuracy might not follow recall is that each added clause is more for the model to read past.
+
+The top five is the default for this case, on recall and on token cost. Recall is highest there, and the budget leaves room for it. Accuracy at five showed no difference this run can detect from the top one, so the run shows no accuracy gain.
+
+**Working rule:** Send the top five clauses by BM25, and count the full prompt against the window's room for its model. If the prompt runs over, drop clauses from the bottom of the ranking, whole clauses only. Measure accuracy on your own items before you change k.
+
+## Where the right clause sits {#where-the-right-clause-sits}
+
+The run holds the length and moves the gold block. The block is the gold clauses for one item, in their gold version: one clause for most items, and two for the comparison items, which compare two fares or rules and move together. The block goes first, in the middle or last. The rest of the prompt is filler: whole clauses that BM25 ranks for the same question, with the gold clauses left out. The filler keeps one version of each clause ID, whichever ranks first, and the middle is the midpoint by clause count, not by tokens. Every clause in the filler is whole, so a middle placement can't be blamed on a clause cut short. The full prompt is 2,048 (checked on all 60 prompts) tokens in all three places, so the places differ only in order, and each of the 20 items appears once in each place.
+
+The best-known result on position comes from [Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/) (Liu and colleagues, *Transactions of the ACL*, 2024). It reports that a model answers best when the relevant passage starts or ends a long input, and answers worst when it sits in the middle. Its models are from 2023. A 2026 paper by Gabín, Perez and Parapar, accepted at SIGIR 2026, [reports a reproducibility study](https://arxiv.org/abs/2605.27105): earlier findings are hard to reproduce, and results from idealised setups do not always carry over to a real retrieval pipeline. A claim about the 4B therefore needs a measurement of its own.
+
+Example `gold-position-sweep` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+
+```python
+"""The recorded 4B's answers when the gold clauses sit first, in the middle, or last among whole filler clauses, with every
+prompt at 2,048 tokens. The gold block is one or two clauses (a comparison item has two); the filler is BM25's ranking for the
+question, with no gold clause ID, so only the gold block's place changes. Replies come from passages-4b, by token IDs."""
+from lib import passages as P, score, stats   # lib first: threads and seeds are fixed before any library loads
+from lib.tokens import Tokens
+
+CH, EX = P.CHAPTER, "gold-position-sweep"
+items = P.items()
+tk = Tokens("4b")
+correct = {}
+for item in items:
+    filler = P.filler_for(item, tk)
+    for position in P.POSITIONS:
+        messages = P.position_messages(item, position, tk, filler)
+        reply = P.answers([messages], "passages-4b")[0]
+        correct.setdefault(position, []).append(int(score.score_item(item, reply)["correct"]))
+        assert tk.count_chat(messages) == P.POSITION_TOKENS
+print(f"full prompt tokens at every position: {P.POSITION_TOKENS:,} (checked on all {3 * len(items)} prompts)")
+for position in P.POSITIONS:
+    value, lo, hi = stats.rate_interval(correct[position], f"{CH}/{EX}/accuracy-{position}")
+    print(f"accuracy, gold {position}:", stats.fmt_rate(value, lo, hi, len(items), "recorded 4B", "dev, all 20"))
+for position in ("middle", "last"):
+    value, lo, hi = stats.paired_difference(correct[position], correct["first"], f"{CH}/{EX}/difference-{position}")
+    print(f"accuracy, gold {position} minus first:", stats.fmt_diff(value, lo, hi, len(items), "recorded 4B", "dev, all 20"))
+value, lo, hi = stats.paired_difference(correct["middle"], correct["last"], f"{CH}/{EX}/difference-middle-last")
+print("accuracy, gold middle minus last:", stats.fmt_diff(value, lo, hi, len(items), "recorded 4B", "dev, all 20"))
+```
+
+Output:
+
+```text
+full prompt tokens at every position: 2,048 (checked on all 60 prompts)
+accuracy, gold first: 0.800 (95% interval 0.600 to 0.950; n = 20; recorded 4B; dev, all 20)
+accuracy, gold middle: 0.450 (95% interval 0.250 to 0.700; n = 20; recorded 4B; dev, all 20)
+accuracy, gold last: 0.550 (95% interval 0.350 to 0.750; n = 20; recorded 4B; dev, all 20)
+accuracy, gold middle minus first: -0.350 (95% interval -0.550 to -0.150; n = 20 paired; recorded 4B; dev, all 20)
+accuracy, gold last minus first: no difference this run can detect at n = 20: -0.250 (95% interval -0.550 to 0.050; n = 20 paired; recorded 4B; dev, all 20)
+accuracy, gold middle minus last: no difference this run can detect at n = 20: -0.100 (95% interval -0.300 to 0.150; n = 20 paired; recorded 4B; dev, all 20)
+```
+
+| Gold block placed | Accuracy, recorded 4B |
+| --- | --- |
+| First | 0.800 (95% interval 0.600 to 0.950; n = 20; recorded 4B; dev, all 20) |
+| Middle | 0.450 (95% interval 0.250 to 0.700; n = 20; recorded 4B; dev, all 20) |
+| Last | 0.550 (95% interval 0.350 to 0.750; n = 20; recorded 4B; dev, all 20) |
+
+The middle scored lowest. Its paired difference from the first place is -0.350 (95% interval -0.550 to -0.150; n = 20 paired; recorded 4B; dev, all 20), so this run separates the middle from the first and nothing else. Last minus first: no difference this run can detect at n = 20: -0.250 (95% interval -0.550 to 0.050; n = 20 paired; recorded 4B; dev, all 20). Middle minus last: no difference this run can detect at n = 20: -0.100 (95% interval -0.300 to 0.150; n = 20 paired; recorded 4B; dev, all 20). The middle's drop is the only one clear of zero, and the middle may fare worse for the reason the literature gives: a model's use of a long input is uneven across its positions, which Liu and colleagues reported in [Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/) (TACL, 2024).
+
+This is one length, and the prompts were 2,048 tokens. The recommended top-five prompt, at 914 tokens, is shorter than that. So the result says nothing about where a clause sits in a five-clause prompt, and the placement advice is a recommendation the run supports at 2,048 tokens, not a measured effect at the shorter length. The run did not measure 4,096 or 8,192 tokens on the 4B, and no run here compared orders.
+
+**Working rule:** Put the highest-ranked clause first. The first place beat the middle, and the ranking puts the likeliest clause there. This run compared places for one gold block, not ranked orders, so check the order on your own items before you rely on it.
+
+## Trimming clauses {#trimming-clauses}
+
+A clause can be long while its answer sits in one sentence, so a prompt could keep the sentence that best matches the question and drop the rest. The two arms take the top five by BM25 on the same 20 items, with near-duplicates removed in both: whole clauses, and each clause cut to its best sentence.
+
+Example `trim-clauses` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+
+```python
+"""Whole clauses against each clause's best sentence, for the top five by BM25 on the 20 dev items, with near-duplicates
+removed in both. No model runs. Printed: recall at 5 for each arm (the gold share, as recall-at-k defines it; the arms keep
+each clause's ID, so it is the same by construction); whether a number answer's value is in the kept text, over the items
+with a number answer (a yes/no answer is a word the clauses do not carry as a value, so those items are left out); and each
+prompt's mean tokens on the 4B's tokenizer."""
+from lib import context, passages as P, stats   # lib first: threads and seeds are fixed before any library loads
+from lib.tokens import Tokens
+
+CH, EX = P.CHAPTER, "trim-clauses"
+items = P.items()
+numeric = [item for item in items if item["answer_type"] in ("number", "int")]
+tk = Tokens("4b")
+arms = {"whole": P.whole_top, "extracted": P.extracted_top}
+present, tokens = {}, {}
+for name, pick in arms.items():
+    kept_by_item = [pick(item) for item in items]
+    share = [P.gold_share(item, kept) for item, kept in zip(items, kept_by_item)]
+    value, lo, hi = stats.rate_interval(share, f"{CH}/{EX}/recall-{name}")
+    print(f"recall at 5, {name} clauses:", stats.fmt_rate(value, lo, hi, len(items), "BM25, no model", "dev, answerable"))
+    present[name] = [int(P.answer_present(item, pick(item))) for item in numeric]
+    value, lo, hi = stats.rate_interval(present[name], f"{CH}/{EX}/answer-{name}")
+    print(f"number answer in the sent text, {name} clauses:", stats.fmt_rate(value, lo, hi, len(numeric), "BM25, no model", "dev, number answers"))
+    prompts = [P.messages(context.question_of(item), kept) for item, kept in zip(items, kept_by_item)]
+    tokens[name] = P.mean_tokens(prompts, tk)
+    print(f"prompt tokens, {name} clauses, mean: {tokens[name]:,}")
+value, lo, hi = stats.paired_difference(present["extracted"], present["whole"], f"{CH}/{EX}/answer-difference")
+print("number answer in the sent text, extracted minus whole:", stats.fmt_diff(value, lo, hi, len(numeric), "BM25, no model", "dev, number answers"))
+```
+
+Output:
+
+```text
+recall at 5, whole clauses: 0.775 (95% interval 0.600 to 0.925; n = 20; BM25, no model; dev, answerable)
+number answer in the sent text, whole clauses: 0.875 (95% interval 0.625 to 1.000; n = 8; BM25, no model; dev, number answers)
+prompt tokens, whole clauses, mean: 930
+recall at 5, extracted clauses: 0.775 (95% interval 0.600 to 0.925; n = 20; BM25, no model; dev, answerable)
+number answer in the sent text, extracted clauses: 0.875 (95% interval 0.625 to 1.000; n = 8; BM25, no model; dev, number answers)
+prompt tokens, extracted clauses, mean: 392
+number answer in the sent text, extracted minus whole: no difference this run can detect at n = 8: +0.000 (95% interval 0.000 to 0.000; n = 8 paired; BM25, no model; dev, number answers)
+```
+
+Recall at five is 0.775 (95% interval 0.600 to 0.925; n = 20; BM25, no model; dev, answerable) for whole clauses and 0.775 (95% interval 0.600 to 0.925; n = 20; BM25, no model; dev, answerable) for sentences. Recall is the same in both arms by construction, because each sentence keeps its clause's ID. It shows only that removing near-duplicates dropped no gold clause. Near-duplicate removal also picks different five clauses from the plain top five above, which has recall of 0.700 (95% interval 0.500 to 0.900; n = 20; BM25, no model; dev, answerable).
+
+The measure that can differ is whether the gold answer's value appears in the kept text. This check covers the items with a number answer; the yes/no answers are words that the clauses do not carry as a value, so those items are left out. On those items, the value is in the sent text for 0.875 (95% interval 0.625 to 1.000; n = 8; BM25, no model; dev, number answers) whole clauses and for 0.875 (95% interval 0.625 to 1.000; n = 8; BM25, no model; dev, number answers) sentences. The paired difference is no difference this run can detect at n = 8: +0.000 (95% interval 0.000 to 0.000; n = 8 paired; BM25, no model; dev, number answers), and the two arms agree on every number item.
+
+The prompts shrink a good deal. A prompt averages 930 tokens with whole clauses, against 392 with sentences. No model reads the sentences here, so this section makes no accuracy claim. A sentence can keep the clause's ID while losing the condition the answer rests on, and the value check does not see that loss. A token-level compressor, [LLMLingua](https://arxiv.org/abs/2310.05736) (Jiang and colleagues, EMNLP 2023), reports up to 20 times compression with little loss on four datasets. Its unit is the token rather than the clause, so it could cut through a clause's header. This book names it and does not measure it.
+
+**Working rule:** Keep whole clauses until a model run on the extracted sentences gives the same answers. The saving is in tokens, and the answers are not yet measured.
+
+## The whole tariff {#the-whole-tariff}
+
+The other way to fill the window is to send all of one tariff version. The run sends it to the recorded 4B and sets the result against the 4B's own top-five run on the same 20 items. The whole tariff is one prefix, the instruction and every clause in clause-ID order, and each item's question follows it. The prefix is 26,431 tokens. That is past the 0.6B's recording window, so only the 4B runs this arm.
+
+Example `whole-tariff-against-top-five` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+
+```python
+"""The recorded 4B with the whole tariff of one version in its prompt, against its own top-five arm on the same 20 dev items.
+The whole tariff is one prefix of 26,431 tokens, past the 0.6B's recording window (16,384 tokens, recordings/queue.py), so only
+the 4B runs it. The first call reads the prefix cold; each later call reuses the prefix the call before left in the same
+process, and the recorded reuse counts show it."""
+from lib import passages as P, score, stats   # lib first: threads and seeds are fixed before any library loads
+from lib.tokens import Tokens
+
+CH, EX = P.CHAPTER, "whole-tariff-against-top-five"
+items = P.items()
+tk = Tokens("4b")
+prefix = P.prefix_check(tk, items)
+whole = P.calls([P.whole_messages(item) for item in items], "whole-tariff-4b")
+top5 = P.answers([P.top_k_messages(item, 5) for item in items], "passages-4b")
+print(f"whole tariff prefix, tokens: {prefix:,}")
+print(f"whole tariff version: {P.whole_version()}; 4B recording window: {P.windows()['4b']:,} tokens")
+assert whole[0]["reused_tokens"] == 0, "the first call is cold"
+# A later call reuses the longest token prefix it shares with the call before: the tariff, then the start of the user turn
+# that the questions have in common (the chat template's user opening and the first words of each question).
+ids = [tk.encode_chat(P.whole_messages(item)) for item in items]
+shared = [next((n for n, (a, b) in enumerate(zip(x, y)) if a != b), min(len(x), len(y))) for x, y in zip(ids, ids[1:])]
+assert all(call["reused_tokens"] == s for call, s in zip(whole[1:], shared)), "reuse is not the shared prefix with the call before"
+assert all(call["reused_tokens"] >= prefix for call in whole[1:]), "every later call reuses the prefix"
+print(f"reused tokens (prefix plus the shared start of the user turn), calls 2 to {len(items)}, min: "
+      f"{min(c['reused_tokens'] for c in whole[1:]):,}")
+print(f"evaluated tokens, calls 2 to {len(items)}, max: {max(c['evaluated_tokens'] for c in whole[1:]):,}")
+whole_ok = [int(score.score_item(item, c["reply"])["correct"]) for item, c in zip(items, whole)]
+top_ok = [int(score.score_item(item, reply)["correct"]) for item, reply in zip(items, top5)]
+for name, values in (("whole tariff", whole_ok), ("top five", top_ok)):
+    value, lo, hi = stats.rate_interval(values, f"{CH}/{EX}/accuracy-{name.replace(' ', '-')}")
+    print(f"accuracy, {name}:", stats.fmt_rate(value, lo, hi, len(items), "recorded 4B", "dev, all 20"))
+value, lo, hi = stats.paired_difference(whole_ok, top_ok, f"{CH}/{EX}/difference")
+print("accuracy, whole tariff minus top five:", stats.fmt_diff(value, lo, hi, len(items), "recorded 4B", "dev, all 20"))
+```
+
+Output:
+
+```text
+whole tariff prefix, tokens: 26,431
+whole tariff version: tariff-2027-01; 4B recording window: 32,768 tokens
+reused tokens (prefix plus the shared start of the user turn), calls 2 to 20, min: 26,442
+evaluated tokens, calls 2 to 20, max: 38
+accuracy, whole tariff: 0.700 (95% interval 0.500 to 0.900; n = 20; recorded 4B; dev, all 20)
+accuracy, top five: 0.550 (95% interval 0.350 to 0.750; n = 20; recorded 4B; dev, all 20)
+accuracy, whole tariff minus top five: no difference this run can detect at n = 20: +0.150 (95% interval -0.150 to 0.450; n = 20 paired; recorded 4B; dev, all 20)
+```
+
+The first call read all 26,431 tokens. Each later call reused them and evaluated at most 38 tokens of its own. No recorded file holds the time of that first read, so this chapter gives no figure for it. The reuse is the runtime's in-process cache: a new process reads the prefix again, so the cold read is paid once per process, and each question after it costs only its own tokens.
+
+Accuracy with the whole tariff is 0.700 (95% interval 0.500 to 0.900; n = 20; recorded 4B; dev, all 20), and with the top five it is 0.550 (95% interval 0.350 to 0.750; n = 20; recorded 4B; dev, all 20). The paired difference is no difference this run can detect at n = 20: +0.150 (95% interval -0.150 to 0.450; n = 20 paired; recorded 4B; dev, all 20). The point estimate leans toward the whole tariff. This arm also sends one tariff version, while the top five are drawn from both versions, so the comparison is partly one version against two.
+
+**Working rule:** Send the top five. Send the whole tariff only when a larger run shows it ahead, and count the cold read and the room the prefix leaves in the window before you commit to it.
+
+## Stale and current versions {#stale-and-current-versions}
+
+A tariff changes by amendment, so a question can have two versions of one clause in play: the one in force on the date asked and the one it replaced. If retrieval returns both, the model has to read the date. Each passage carries a passage header, the line `[ID, version, in force from date]`, which [chapter 1](#build-the-first-context) showed. This section looks at one recorded case with both versions in the prompt.
+
+The risk is measured elsewhere, on other facts. A 2025 preprint by Ouyang and colleagues, [HoH](https://arxiv.org/abs/2503.04800), found that outdated passages in retrieval lowered answer accuracy on a benchmark of general facts. It does not test tariff versions, so this book states the risk and does not claim the preprint's result.
+
+The dev split holds one amendment-dependent item, so the example is one recorded case, not a measurement, and no rate follows from it. The example sends both versions in one prompt, and gives the reply a kind from a fixed set:
+
+Example `stale-versions` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+
+```python
+"""The recorded 4B reads a clause whose two versions are both in its prompt, with the date in each header. Each reply is
+given a kind from a fixed set (current figure, superseded figure, clause ID, declined, other) and counted as current when
+it gives the current figure, stale when it gives the superseded one. The dev split holds one amendment-dependent item (the
+plan asked for 20), so this is a count of one, with no interval: no rate is claimed."""
+from lib import passages as P, score   # lib first: threads and seeds are fixed before any library loads
+
+CH, EX = P.CHAPTER, "stale-versions"
+items = P.stale_items()
+replies = P.answers([P.stale_messages(item) for item in items], "passages-4b")
+kinds = [P.reply_kind(item, reply) for item, reply in zip(items, replies)]
+print(f"dev amendment-dependent items: {len(items)} (the plan asked for 20; no more exist in dev)")
+for item, reply, kind in zip(items, replies, kinds):
+    print(f"reply: {score.normalise(reply)}")
+    print(f"reply kind: {kind}")
+    print(f"current version's answer: {item['answer']}")
+    print(f"superseded version's answer: {P.superseded_answer(item)}")
+print(f"current answers: {kinds.count('current figure')} of {len(items)}")
+print(f"stale answers, superseded version: {kinds.count('superseded figure')} of {len(items)}")
+print(f"other replies: {len(items) - kinds.count('current figure') - kinds.count('superseded figure')} of {len(items)}")
+```
+
+Output:
+
+```text
+dev amendment-dependent items: 1 (the plan asked for 20; no more exist in dev)
+reply: 12.8
+reply kind: clause ID
+current version's answer: 168
+superseded version's answer: 120
+current answers: 0 of 1
+stale answers, superseded version: 0 of 1
+other replies: 1 of 1
+```
+
+The reply was the clause ID 12.8. That is the ID of the clause that both versions carry, so the reply names neither version. The current version gives 168, and the superseded version gives 120.
+
+The scorer counts a reply as stale only when it gives the superseded figure, and as current only when it gives the current one, so a clause ID falls into other. The counts for the case are 0 of 1 current, 0 of 1 stale and 1 of 1 other.
+
+In this one case, two versions of one clause in one prompt gave a reply that matched neither. That shows a reply can name a clause without saying which version it read. It does not show how often a model picks the stale version. Keep the header in every prompt, and where the question's date is known, choose the current version in code before the prompt is built. This run does not test that choice.
+
+## Which passages to send {#which-passages-to-send}
+
+For this case the default is the top five clauses by BM25, whole, each with its header, highest-ranked first, kept within the model's passage budget. Recall is highest at five. Accuracy at five showed no difference this run can detect from the top one, and the whole tariff showed no difference this run can detect from the top five. The default therefore rests on recall and on token cost, not on an accuracy gain. For the 0.6B the chapter measured only the window, because it is below the floor.
+
+### What goes wrong in production {#production-failures}
+
+A ranking can put a gold clause in the middle of the prompt. In this run the middle placement scored lowest, so watch where the right clause sits, not only whether it was retrieved.
+
+A passage budget is counted on one tokenizer and one template. The 4B and the 0.6B share Qwen3's tokenizer and template; their prompts differ by a few tokens here, so their budgets differ mainly by the window. Change the model and its budget changes with it, and a figure carried over from one model is wrong for the other. Count with the model in use.
+
+A shorter prompt can drop the condition that the answer rests on while the gold clause stays in reach. Trimming saves tokens, and no model run here shows what it does to answers.
+
+### Passage decisions {#passage-decisions}
+
+- The passage budget is set per model, on that model's own tokenizer and template.
+- The passages are the top five by BM25, on fixed settings, with ties sorted by clause ID. The rank order was not measured.
+- The highest-ranked clause goes first: a break at 2,048 tokens on this case, middle below first.
+- Trimming stays at whole clauses for now.
+- The top five is the default, and the whole tariff is not: no difference at n = 20, chosen on recall and tokens.
+- The stale case is one recorded case with no rate. Choosing the current version in code is a recommendation this run does not test.

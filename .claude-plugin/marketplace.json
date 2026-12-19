@@ -28,6 +28,13 @@
       "homepage": "https://rollingedition.com/causal-inference-for-data-scientists"
     },
     {
+      "name": "context-engineering",
+      "source": "./plugins/context-engineering",
+      "description": "How to choose what a model reads on each call, and measure whether a change helped: a token budget, instructions, examples, retrieved passages, tools, history and memory, structured output and a layout for the cache, tuned with DSPy, on a railway travel assistant's task set.",
+      "category": "learning",
+      "homepage": "https://rollingedition.com/context-engineering"
+    },
+    {
       "name": "data-governance-as-code",
       "source": "./plugins/data-governance-as-code",
       "description": "Governing a data platform with code that runs in CI: a tested catalog, finding personal data, lineage from pipelines, access policies enforced as row filters and column masks, erasure that removes data, an audit trail, and rules for data used by AI, on an online learning platform's Iceberg tables.",
