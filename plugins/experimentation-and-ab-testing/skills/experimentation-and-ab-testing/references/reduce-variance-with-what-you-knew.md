@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Reduce variance with what you knew before"
 chapter_id: reduce-variance-with-what-you-knew
 book: experimentation-and-ab-testing
-edition: 2026.12.2
-verified: 2026-12-14
-edition_code: S1RJ-4ZR0
+edition: 2026.12.3
+verified: 2026-12-19
+edition_code: CGA6-5Q32
 canonical: https://rollingedition.com/experimentation-and-ab-testing/reduce-variance-with-what-you-knew
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Reduce variance with what you knew before,” chapter 6 of Experimentation and A/B Testing, Edition 2026.12.2, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/reduce-variance-with-what-you-knew. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Reduce variance with what you knew before,” chapter 6 of Experimentation and A/B Testing, Edition 2026.12.3, examples passed Dec 19, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/reduce-variance-with-what-you-knew. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Reduce variance with what you knew before
 
@@ -46,7 +46,7 @@ The paper shows one thing about this form that matters here: the variance of the
 
 The book's θ is computed inside each arm first. Each arm is centred on its own mean, and the slope is taken over both arms together. The difference between the arms therefore cannot enter θ.
 
-Example `cuped-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
+Example `cuped-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.3:
 
 ```python
 """Adjust the test with CUPED: subtract the part of each user's outcome that their pre-test orders predict.
@@ -127,7 +127,7 @@ The fit has one slope, c, shared by both arms, and no treatment-by-covariate int
 
 The robust standard errors are there because of a result by Lin (2013), ["Agnostic notes on regression adjustments to experimental data: Reexamining Freedman's critique"](https://arxiv.org/abs/1208.2301) in the *Annals of Applied Statistics*. It shows that the Huber–White sandwich standard error is consistent or asymptotically conservative, whether or not the interactions are in the model. The same paper shows that least squares adjustment with a full set of treatment-by-covariate interactions cannot hurt asymptotic precision, while without the interactions it can. This chapter's fit has no interactions, and its interval is the no-interaction fit's interval. Nothing in the examples tests whether the interacted fit would do better.
 
-Example `cuped-three-ways` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
+Example `cuped-three-ways` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.3:
 
 ```python
 """The same CUPED adjustment three ways: this book's regression code, statsmodels, and tea-tasting's covariate option.
@@ -197,7 +197,7 @@ A fit on the same window it predicts would look better than it is. [Chapter 5](#
 
 Before running it, guess whether a predictor built from eight features will remove much more of the variance than the pre-test orders alone.
 
-Example `cupac` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
+Example `cupac` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.3:
 
 ```python
 """CUPAC: predict each user's orders in the next 28-day window from earlier features, and use the prediction as the
@@ -279,7 +279,7 @@ City is another measure fixed before the test, and it can be used without a regr
 
 A city is a fixed attribute of the user, and the change cannot move it, so it meets [the same condition as the covariate in the first section](#a-covariate-measured-before-the-test). Each group must hold users in both arms. A group with users in one arm only has no difference to average.
 
-Example `post-stratify-by-city` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
+Example `post-stratify-by-city` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.3:
 
 ```python
 """Post-stratify the test by city: compare treatment and control inside each city, then average the city differences.
@@ -329,7 +329,7 @@ A measurement taken during the test must never be a covariate in this adjustment
 
 Take a measure the change does move: the orders each user places on test days 0 to 2, which this section calls the first-three-days covariate. Those days are part of the 14-day outcome window, days 0 to 13, so the covariate is a slice of the outcome itself. The adjustment compares treatment and control users who had the same number of those orders. If treatment raised those orders, the comparison holds back part of the difference that the treatment made. No primary source is cited here for the general rule.
 
-Example `post-assignment-covariate` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
+Example `post-assignment-covariate` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.3:
 
 ```python
 """A covariate measured after assignment absorbs part of the effect it was meant to help with.
@@ -392,7 +392,7 @@ Test data usually lives in a warehouse as one row per user per day, and the anal
 
 At the pinned version, DuckDB (2.0.1) returns a sum of squared integers as a 128-bit integer, so those sums come back exact and do not round. The query keeps the sums as whole numbers, and the code computes the pooled θ from the cross-products.
 
-Example `cuped-in-sql` (Python 3.13.16 · duckdb 2.0.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
+Example `cuped-in-sql` (Python 3.13.16 · duckdb 2.0.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.3:
 
 ```python
 """The CUPED estimate computed from per-arm sums in DuckDB SQL, beside the same estimate computed in Python.

@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Stop early without fooling yourself"
 chapter_id: stop-early-without-fooling-yourself
 book: experimentation-and-ab-testing
-edition: 2026.12.2
-verified: 2026-12-14
-edition_code: S1RJ-4ZR0
+edition: 2026.12.3
+verified: 2026-12-19
+edition_code: CGA6-5Q32
 canonical: https://rollingedition.com/experimentation-and-ab-testing/stop-early-without-fooling-yourself
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Stop early without fooling yourself,” chapter 7 of Experimentation and A/B Testing, Edition 2026.12.2, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/stop-early-without-fooling-yourself. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Stop early without fooling yourself,” chapter 7 of Experimentation and A/B Testing, Edition 2026.12.3, examples passed Dec 19, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/stop-early-without-fooling-yourself. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Stop early without fooling yourself
 
@@ -25,7 +25,7 @@ Before you read the run, predict two shares. Out of many A/A tests, what share i
 
 Simulation starts from the covariance of users' running totals in one run of `aa-split`, the A/A test with no planted change, at 20,000 users per arm. Each simulated test then draws its fourteen daily differences together, from that covariance, as Normal draws. They are drawn together because a user who orders on one day is more likely to order on another, so the days are not independent: a user's fourteen-day orders have a variance of 1.327, against 0.641 for the days' variances added up. The Normal draw is an approximation, close here because with 20,000 users per arm the arms' running means are close to jointly Normal. Simulating every user's orders for every test would take far longer than the example's time budget, so this section uses the shortcut and checks it. The check resamples the run's users 200 times, runs each resample as a full test with both arms drawn from the same pool, and compares those shares with the shortcut's.
 
-Example `peeking-aa` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
+Example `peeking-aa` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.3:
 
 ```python
 """Looking at an A/A test every day and stopping at the first "win": the false-win share, against the share at the end.
@@ -93,7 +93,7 @@ Two spending shapes appear in the simulation. An O'Brien-Fleming-type spending k
 
 Three planned looks are read. Their information, the share of the test's final precision that each look carries, is 0.381, 0.650, 1.000. These shares are larger than the days' own shares of the test, 0.214, 0.429, 1.000, because a user's orders are correlated across days, as [the first section](#peeking-at-an-a-a-test) printed, so the later days add less precision than the early ones. The O'Brien-Fleming-type boundaries are 3.193, 2.451, 2.021, in the order of the looks. The Pocock-type boundaries are 2.243, 2.331, 2.302. The O'Brien-Fleming-type boundary at the first look is high, so an early look has to show a very large statistic to stop, and the last one is close to the 1.96 that a fixed test uses. The Pocock-type boundaries stay near one another, and each one is lower than the O'Brien-Fleming-type boundary at the first look.
 
-Example `group-sequential` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
+Example `group-sequential` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.3:
 
 ```python
 """A test read at three planned looks, with alpha spent across them: boundaries, false wins, power and stopping days.
@@ -173,7 +173,7 @@ The first test here is the mixture sequential probability ratio test, mSPRT. At 
 
 The second is a confidence sequence, the interval version of the same idea. Its limits cover the true effect at every look at once, with the chance the level allows. [Howard and colleagues (2021)](https://doi.org/10.1214/20-AOS1991) give the normal-mixture form of this interval for a mean with a known spread, and they call the normal mixture "preferable in many practical situations". The price of covering every look is width. A confidence sequence is wider at the planned end than the fixed interval that a team reading once would report, and [what each rule costs](#what-each-rule-costs) prints by how much.
 
-Example `msprt` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
+Example `msprt` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.3:
 
 ```python
 """An always-valid test: a mixture likelihood ratio read at every day, and its confidence sequence.
@@ -256,7 +256,7 @@ A simulated test has a truth, and a real archive doesn't. A team needs to know w
 
 Each series is read at its own checkpoints. The peeking rule flags it at the first checkpoint where a fixed two-sided test is significant at the level. The planned looks read three checkpoints, nearest to one third, two thirds and the end of the series' count, with [O'Brien-Fleming-type boundaries](#planned-looks-and-alpha-spending). [The mixture](#always-valid-tests) reads every checkpoint. Its prior scale is a tenth of the control's standard deviation at the series' first checkpoint, so no read uses data from a later one. The planned looks' boundaries are those for looks at exactly one third and two thirds of the count, so they are approximate for a series whose checkpoints fall elsewhere. Not every series can be read this way. Three conditions skip a series: one whose treatment count falls from one checkpoint to the next, which a running count should never do, one with a missing variance at some checkpoint, and one with fewer than three distinct looks. Each skip is counted.
 
-Example `asos-three-ways` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
+Example `asos-three-ways` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.3:
 
 ```python
 """The ASOS Digital Experiments series read three ways: at every checkpoint, at three planned looks, and always-valid.
@@ -345,7 +345,7 @@ Figure 7.1 draws one of these series: the first, by ID, that peeking flags and t
 
 *Figure 7.1. One ASOS series: its z-statistic at each checkpoint, and its mixture ratio against the reject line.*
 
-![One ASOS series crosses the fixed 5% lines at some checkpoint and ends inside them, and its mixture ratio stays under the reject line, at one over alpha, which is 20](https://rollingedition.ai/books/experimentation-and-ab-testing/2026.12.2/figures/asos-series-and-sequence.svg)
+![One ASOS series crosses the fixed 5% lines at some checkpoint and ends inside them, and its mixture ratio stays under the reject line, at one over alpha, which is 20](https://rollingedition.ai/books/experimentation-and-ab-testing/2026.12.3/figures/asos-series-and-sequence.svg)
 
 ## Reading the odds {#reading-the-odds}
 
@@ -357,7 +357,7 @@ From the two arms' posteriors, the difference of the shares is drawn, and three 
 
 The split is checked first, as [chapter 3](#check-the-split) taught. A sample-ratio mismatch (SRM) is a split whose counts differ from the planned shares by more than chance allows, and the SRM p-value is printed before any estimate, with an assertion that it is at least 0.001.
 
-Example `beta-binomial` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `beta-binomial` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """A Beta-binomial posterior for the share of users who order on reorder-button, beside the normal-approximation interval.
@@ -427,7 +427,7 @@ Each test contributes one contrast, its second arm by position minus its first, 
 
 A normal prior is fitted to the contrasts by the method of moments, which matches its mean and spread to the contrasts and their standard errors. Each test's raw effect is then pulled toward the prior mean, by an amount set by its own standard error. A test with a large standard error moves further, because its own number tells less about its effect. The pulled value is the posterior mean, and the pull is called shrinkage.
 
-Example `upworthy-prior` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
+Example `upworthy-prior` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.3:
 
 ```python
 """A prior for test effects from the Upworthy tests the flags left in, and the shrinkage it gives the largest raw effects.
@@ -501,7 +501,7 @@ A team that has read a posterior may think a Bayesian rule can be read every day
 
 A flat prior, one that gives every effect the same weight, is used, so the difference's posterior is Normal, and the chance to beat control is the normal distribution's value at the test's z-statistic. At a single look, the rule passing 95% is a one-sided test at the level: it counts only the treatment's gains, while the p-value rule counts both directions. The z-statistics come from the same simulated paths as [the first section](#peeking-at-an-a-a-test), so the two rules read exactly the same data.
 
-Example `bayesian-peeking` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
+Example `bayesian-peeking` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.3:
 
 ```python
 """Stopping an A/A test when the chance to beat control passes 95%: the false-win share, on the paths of peeking-aa.

@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Tell a difference from noise"
 chapter_id: tell-a-difference-from-noise
 book: experimentation-and-ab-testing
-edition: 2026.12.2
-verified: 2026-12-14
-edition_code: S1RJ-4ZR0
+edition: 2026.12.3
+verified: 2026-12-19
+edition_code: CGA6-5Q32
 canonical: https://rollingedition.com/experimentation-and-ab-testing/tell-a-difference-from-noise
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Tell a difference from noise,” chapter 2 of Experimentation and A/B Testing, Edition 2026.12.2, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/tell-a-difference-from-noise. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Tell a difference from noise,” chapter 2 of Experimentation and A/B Testing, Edition 2026.12.3, examples passed Dec 19, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/tell-a-difference-from-noise. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Tell a difference from noise
 
@@ -25,7 +25,7 @@ Chapter 1 built its interval from one run. The team gets one run, but the interv
 
 To see the spread, this chapter re-runs the reorder-button test 1,000 times on the same users. Each re-run deals them at random into two arms of 20,000 and measures the difference in orders per user over the two weeks.
 
-Example `rerun-the-world` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `rerun-the-world` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """Re-run the reorder-button test 1,000 times on the same users and see how far each estimate moves.
@@ -95,7 +95,7 @@ figure: figures/sampling-distribution.svg
 
 *Figure 2.1. The estimates of the difference over the re-runs, with the true effect (simulator) as a dashed line.*
 
-![A histogram of the estimates, centred on a dashed line that marks the true effect](https://rollingedition.ai/books/experimentation-and-ab-testing/2026.12.2/figures/sampling-distribution.svg)
+![A histogram of the estimates, centred on a dashed line that marks the true effect](https://rollingedition.ai/books/experimentation-and-ab-testing/2026.12.3/figures/sampling-distribution.svg)
 
 Figure 2.1 shows the estimates as a histogram. Look at where most of the bars sit, and at the dashed line. The bars are centred on it, and they spread out on either side.
 
@@ -113,7 +113,7 @@ In symbols, the standard error is `sqrt(s_c² / n_c + s_t² / n_t)`, where `s_c�
 
 The test that uses this standard error is Welch's test. It divides the difference by the standard error to get a t statistic, then measures how far that statistic lies from zero on the t distribution. It takes each arm's variance separately, rather than pooling them, so it doesn't assume the arms have the same spread. The [NIST handbook of statistical methods](https://itl.nist.gov/div898/handbook/eda/section3/eda353.htm) gives the unequal-variance statistic and the Welch–Satterthwaite degrees of freedom, which come from both variances and both sizes.
 
-Example `t-test-by-hand` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `t-test-by-hand` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """Welch's t-test for the reorder-button difference, worked by hand from each arm's mean and variance.
@@ -233,7 +233,7 @@ The second misreading is the interval as a range of likely truths. The 95% belon
 
 The reasoning is short. If the button did nothing, the labels "control" and "treatment" would be arbitrary: any user could carry either one, and nothing about the orders would change. So the test pools the users, deals them into two arms at random, measures the gap, and repeats that many times. The share of shuffles with a gap at least as large as the observed one, in either direction, is the p-value. Its null hypothesis is the one [scipy's documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html) states for independent samples, that the data are randomly sampled from the same distribution, so the labels carry no information.
 
-Example `permutation-test` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `permutation-test` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The reorder-button p-value without a formula: shuffle the arm labels 5,000 times and count the gaps as large as the one seen.
@@ -323,7 +323,7 @@ scipy's call takes `batch=500`, and the hand version works in batches of 500 too
 
 If the level means what [its definition](#what-an-interval-and-a-p-value-say) says, how many of 1,000 A/A tests should come out below 0.05, and how far from that number would you still accept the count? Write both numbers down, then run the example.
 
-Example `aa-many` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `aa-many` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """Run 1,000 A/A tests on the same users: how often does a test with no change show p below 0.05?
@@ -389,7 +389,7 @@ The 95% promise is about a procedure run many times, and a team sees one interva
 
 Coverage is the share of re-runs whose interval contains the true effect. Here the reorder-button test is repeated 1,000 times, with the users dealt into two arms of 20,000 each time, and each re-run builds Welch's 95% interval, as [the Welch section](#standard-error-and-the-welch-test) does, and checks it against the true effect (simulator).
 
-Example `coverage` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `coverage` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """Re-run the reorder-button test 1,000 times and count how many 95% intervals contain the true effect.
@@ -455,7 +455,7 @@ Covering the truth is the property a team relies on when it reads one interval. 
 
 A method written by hand is only as trustworthy as its check against someone else's code. This book's Welch function is built on scipy, and tea-tasting is a second implementation whose test code is written separately, though both call scipy's t distribution. tea-tasting, at version 2.0.0, is a library for analysing experiments. scipy is at version 1.18.1.
 
-Example `two-libraries-agree` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · tea-tasting 2.0.0), passing in Edition 2026.12.2:
+Example `two-libraries-agree` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · tea-tasting 2.0.0), passing in Edition 2026.12.3:
 
 ```python
 """Analyse one reorder-button run with tea-tasting and with this book's own Welch function: the same numbers.
