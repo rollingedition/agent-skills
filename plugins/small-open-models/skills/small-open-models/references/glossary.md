@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Small Open Models"
-edition: "2026.12.12"
+edition: "2026.12.13"
 canonical: "https://rollingedition.com/small-open-models/glossary"
 ---
 
 # Glossary of *Small Open Models*
 
-The 100 terms this book defines, as Edition 2026.12.12 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/small-open-models/glossary
+The 100 terms this book defines, as Edition 2026.12.13 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/small-open-models/glossary
 
 ## accuracy
 
@@ -696,7 +696,7 @@ Softmax turns the scores into 77 probabilities that sum to one.
 
 A spawned worker is a new Python process.
 
-- True for: uvicorn 0.57.0
+- True for: uvicorn 0.58.0
 - Defined in: [What goes wrong in production](serve-the-router-on-a-cpu.md#what-goes-wrong-in-production)
 - Address: https://rollingedition.com/concepts/model-serving/spawned-worker
 
