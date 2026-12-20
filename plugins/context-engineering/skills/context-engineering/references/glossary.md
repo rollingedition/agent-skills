@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Context Engineering"
-edition: "2026.12.1"
+edition: "2026.12.2"
 canonical: "https://rollingedition.com/context-engineering/glossary"
 ---
 
 # Glossary of *Context Engineering*
 
-The 47 terms this book defines, as Edition 2026.12.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/context-engineering/glossary
+The 47 terms this book defines, as Edition 2026.12.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/context-engineering/glossary
 
 ## adapter
 

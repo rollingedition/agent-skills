@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Build a context and score what it gets right"
 chapter_id: build-a-context
 book: context-engineering
-edition: 2026.12.1
-verified: 2026-12-19
-edition_code: GNAN-9TE3
+edition: 2026.12.2
+verified: 2026-12-20
+edition_code: J8ZP-5G6B
 canonical: https://rollingedition.com/context-engineering/build-a-context
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build a context and score what it gets right,” chapter 1 of Context Engineering, Edition 2026.12.1, examples passed Dec 19, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/build-a-context. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build a context and score what it gets right,” chapter 1 of Context Engineering, Edition 2026.12.2, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/build-a-context. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build a context and score what it gets right
 
@@ -27,7 +27,7 @@ The items the chapter scores come in four kinds. A `policy` item is a question t
 
 Start with the case's counts: how many clauses each version holds, how long the tariff is in tokens, how many tools the first context offers, and how the items split. Every later example draws on these counts.
 
-Example `load-the-railway` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `load-the-railway` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """The railway case as the book ships it: how many tariff clauses there are, how long each tariff text is in tokens, how
@@ -103,7 +103,7 @@ A [token](#what-a-token-is) is the unit a tokenizer cuts text into, and a count 
 
 The pilot is the 40 dev items that the recording covers: policy, tools and history items. The next example counts one item's prompt part by part, then the total for every item in the pilot. It runs no model, so its numbers are the same on every run.
 
-Example `context-v0-token-bill` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `context-v0-token-bill` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """Context v0's token bill: the tokens in each part of one item's prompt, then the median and largest prompt over the 40
@@ -172,7 +172,7 @@ Declines are scored two ways, each over its own denominator. A false decline is 
 
 The replies come from a recording made earlier. The recorded 4B was run on each exact prompt that [v0](#build-the-first-context) sends, and the example looks each prompt up, so it reads the replies and runs no model.
 
-Example `score-v0-recorded` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `score-v0-recorded` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """Context v0's answers from the recorded 4B, scored in code: correct out of the 40 dev pilot items, by kind, with the two
@@ -266,7 +266,7 @@ One result needs its own reading, because it comes from a different model. The l
 
 The four items are the four smallest dev policy items, by prompt size, whose kept clauses include the gold clause. A context without the gold clause gives the model nothing to answer from, so the example skips those items. It decodes greedily, so each run gives the same replies. The example runs four questions, because the run must finish in under 90 seconds on a small machine.
 
-Example `live-small-model` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3 · torch 2.15.0+cpu · transformers 5.27.1), passing in Edition 2026.12.1:
+Example `live-small-model` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2026.12.2:
 
 ```python
 """The live 0.6B answers four dev policy questions with no tools offered and the one-line instructions. Each reply is
@@ -341,7 +341,7 @@ near ties, first answer token under 0.2 logits apart, out of 4: 0
 
 The live 0.6B got 0 of its four right. That is the result, and this chapter didn't tune the four to change it. Two of the replies open with a clause's header, with its ID, version and date, and then add words, where only the value belongs. Two are a bare `yes`: one where the gold answer is `no`, and one where it is `46`. None of the four is right. The header replies can't match, because the scorer takes only the bare value. Each prompt held the gold clause, which favours the model, and the near ties count is 0, so the model was not torn between answers either. The largest of the four prompts runs to 2,175 tokens.
 
-Example `score-small-recorded` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `score-small-recorded` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """The recorded 0.6B with no tools and the instructions without the tool rule, on the 25 dev pilot policy items: correct
@@ -381,7 +381,7 @@ The recorded 0.6B, given the instructions without the tool rule and no tools, ge
 
 Put the bill beside the scores. The next run takes the same forty items, counts each part's mean bill, and prints the means. Its figure follows the table.
 
-Example `rough-token-bill` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · matplotlib 3.11.2 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `rough-token-bill` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · matplotlib 3.11.2 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """A rough view of chapter 1's token bill and accuracy in one figure: where v0's tokens go, on average over the 40 dev
@@ -463,7 +463,7 @@ The clauses are the largest part on average, and the tools are the second. The f
 
 *Figure 1.1. The mean token bill per prompt, and the recorded 4B's accuracy by kind.*
 
-![Clauses are the tallest band of the mean token bill, and no tool item is answered right beside it](https://rollingedition.ai/books/context-engineering/2026.12.1/figures/token-bill-and-accuracy.svg)
+![Clauses are the tallest band of the mean token bill, and no tool item is answered right beside it](https://rollingedition.ai/books/context-engineering/2026.12.2/figures/token-bill-and-accuracy.svg)
 
 Read Figure 1.1 from left to right. In the right-hand panel the tool bar is at zero, beside the tallest band of the bill, which matches the zero right-argument count above.
 

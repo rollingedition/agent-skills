@@ -13,14 +13,14 @@ This repository is generated from the books, so changes made here are overwritte
 | [Agent Harnesses](https://rollingedition.com/agent-harnesses) | `agent-harnesses` | 2026.12.16 | 68 of 68 examples pass |
 | [Business Intelligence with Agents](https://rollingedition.com/business-intelligence-with-agents) | `business-intelligence-with-agents` | 2026.12.18 | 87 of 87 examples pass |
 | [Causal Inference for Data Scientists](https://rollingedition.com/causal-inference-for-data-scientists) | `causal-inference-for-data-scientists` | 2026.12.1 | 58 of 58 examples pass |
-| [Context Engineering](https://rollingedition.com/context-engineering) | `context-engineering` | 2026.12.1 | 57 of 57 examples pass |
+| [Context Engineering](https://rollingedition.com/context-engineering) | `context-engineering` | 2026.12.2 | 57 of 57 examples pass |
 | [Data Governance as Code](https://rollingedition.com/data-governance-as-code) | `data-governance-as-code` | 2026.12.8 | 112 of 112 examples pass |
 | [Document Parsing and Extraction](https://rollingedition.com/document-parsing-and-extraction) | `document-parsing-and-extraction` | 2026.12.12 | 58 of 58 examples pass |
 | [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications) | `evaluating-llm-applications` | 2026.12.10 | 58 of 58 examples pass |
 | [Experimentation and A/B Testing](https://rollingedition.com/experimentation-and-ab-testing) | `experimentation-and-ab-testing` | 2026.12.3 | 55 of 55 examples pass |
 | [Language Models from the Ground Up](https://rollingedition.com/language-models-from-the-ground-up) | `language-models-from-the-ground-up` | 2026.12.7 | 100 of 100 examples pass |
 | [Machine Learning with Tabular Data](https://rollingedition.com/machine-learning-with-tabular-data) | `machine-learning-with-tabular-data` | 2026.12.5 | 65 of 65 examples pass |
-| [Model Context Protocol in Practice](https://rollingedition.com/model-context-protocol-in-practice) | `model-context-protocol-in-practice` | 2026.12.17 | 72 of 72 examples pass |
+| [Model Context Protocol in Practice](https://rollingedition.com/model-context-protocol-in-practice) | `model-context-protocol-in-practice` | 2026.12.18 | 72 of 72 examples pass |
 | [Observability for LLM Applications](https://rollingedition.com/observability-for-llm-applications) | `observability-for-llm-applications` | 2026.12.22 | 80 of 80 examples pass |
 | [Open Table Formats](https://rollingedition.com/open-table-formats) | `open-table-formats` | 2026.12.8 | 45 of 45 examples pass |
 | [A Primer on Search Relevance](https://rollingedition.com/primer-on-search-relevance) | `primer-on-search-relevance` | 2026.12.8 | 141 of 141 examples pass |

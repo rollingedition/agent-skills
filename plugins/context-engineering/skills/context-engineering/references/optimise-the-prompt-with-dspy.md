@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Optimise the prompt with DSPy, and check it on held-out items"
 chapter_id: optimise-the-prompt-with-dspy
 book: context-engineering
-edition: 2026.12.1
-verified: 2026-12-19
-edition_code: GNAN-9TE3
+edition: 2026.12.2
+verified: 2026-12-20
+edition_code: J8ZP-5G6B
 canonical: https://rollingedition.com/context-engineering/optimise-the-prompt-with-dspy
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Optimise the prompt with DSPy, and check it on held-out items,” chapter 10 of Context Engineering, Edition 2026.12.1, examples passed Dec 19, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/optimise-the-prompt-with-dspy. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Optimise the prompt with DSPy, and check it on held-out items,” chapter 10 of Context Engineering, Edition 2026.12.2, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/optimise-the-prompt-with-dspy. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Optimise the prompt with DSPy, and check it on held-out items
 
@@ -31,7 +31,7 @@ The metric is chapter 1's check for the answer's type. A number is correct when 
 
 Below, the program's inputs and the metric run on three answers whose correctness is settled by hand. Nothing in them calls a model, so they need no recording.
 
-Example `program-and-metric` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `program-and-metric` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """Chapter 10's DSPy program and its metric, shown on the dev items with no model: what the program's inputs are, how
@@ -92,7 +92,7 @@ This chapter runs GEPA and BootstrapFewShot. MIPROv2 is described and not run, a
 
 The run that matters here is GEPA on the recorded 4B, with a budget of 40 metric calls, seed 0 and one thread. It replays from the recording, so the reader sees what GEPA changed and what it scored without any model call.
 
-Example `gepa-replayed` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `gepa-replayed` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """Chapter 10's optimiser, replayed: GEPA on the 4B with 40 metric calls, seed 0, one thread, from its recording
@@ -136,7 +136,7 @@ Read this as a small-budget result. Forty metric calls is one run of a small sea
 
 The second optimiser run is a trace, not a result. `BootstrapFewShot` runs on the 0.6B over the train items. It keeps up to two demonstrations whose trace passes the metric.
 
-Example `bootstrap-replayed` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `bootstrap-replayed` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """Chapter 10's bootstrap, replayed: BootstrapFewShot on the 0.6B over the train items, from its recording
@@ -179,7 +179,7 @@ Dev items are the items on which the book's choices were made. Chapters 3 to 9 s
 
 The dev comparison comes first. It runs the final spec and v0 on the same pilot items, from their recordings on the 4B. Five of the forty pilot items are history items, and no final-spec reply was recorded for them, so the comparison covers 35 items.
 
-Example `final-against-v0-dev` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `final-against-v0-dev` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """The final spec against v0 on chapter 1's pilot items, dev and not held-out: the final spec's recorded replies
@@ -240,7 +240,7 @@ Held-out is the test that counts for the spec, and it has one read. The 4B's rea
 
 v0 was not run on the 4B held-out, because its prompts are long. Its held-out cost appears only as tokens, further down this section.
 
-Example `final-spec-against-v0` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · matplotlib 3.11.2 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `final-spec-against-v0` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · matplotlib 3.11.2 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """Chapter 10's final spec against the hand-tuned program on held-out, and its figure: the 4B's accuracy on 20 answerable
@@ -346,7 +346,7 @@ The read was made once, and the held-out log records it. The same claim cannot b
 
 Dev is the other half of the comparison. The final spec and the hand-tuned program were also run on the same 20 dev policy items: the hand-tuned program from its recording on dev, and the final spec from its recording on those items.
 
-Example `final-against-hand-tuned-dev` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `final-against-hand-tuned-dev` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """Chapter 10's paired dev comparison of the final spec and the hand-tuned program on the same 20 dev policy items: the
@@ -392,11 +392,11 @@ Figure 10.1 draws the four accuracies in these two sections: the hand-tuned prog
 
 *Figure 10.1. Accuracy on the 4B, dev and held-out, for the hand-tuned program and the final spec.*
 
-![Accuracy with 95% intervals for the hand-tuned program and the final spec, on dev and on held-out; each context's dev and held-out counts are on its axis label](https://rollingedition.ai/books/context-engineering/2026.12.1/figures/dev-and-held-out-by-context.svg)
+![Accuracy with 95% intervals for the hand-tuned program and the final spec, on dev and on held-out; each context's dev and held-out counts are on its axis label](https://rollingedition.ai/books/context-engineering/2026.12.2/figures/dev-and-held-out-by-context.svg)
 
 The token bill needs no model, so it covers every held-out policy item and not only the 20 the 4B read.
 
-Example `token-bill-final-against-v0` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `token-bill-final-against-v0` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """The final spec's token bill against v0's, on every held-out policy item, by part. Counts only: no model runs, and
@@ -470,7 +470,7 @@ An adapter sits between a DSPy signature and the model. It turns the signature's
 
 With no adapter set, DSPy's default adapter, at version 3.5.0, is `XMLAdapter` with native function calling on. The pinned source shows this in its implicit default, in the adapter utilities, and DSPy's adapters may adjust that for the model they call. [The 3.5.0 release notes](https://github.com/stanfordnlp/dspy/releases/tag/3.5.0) record the same change. This is the default that [chapter 8](#format-decisions) names. The run below prints the default's name, and then the start of the prompt each of the two adapters renders for one dev item. Rendering is local, so no model is called.
 
-Example `adapter-swap` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `adapter-swap` (Python 3.13.16 · bm25s 0.3.17 · dspy 3.5.0 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """Chapter 10's adapter swap: the hand-tuned program under DSPy's ChatAdapter and under its XMLAdapter, on the same 20 dev

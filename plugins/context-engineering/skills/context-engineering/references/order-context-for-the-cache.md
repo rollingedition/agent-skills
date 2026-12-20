@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Order the context so the cache can reuse it"
 chapter_id: order-context-for-the-cache
 book: context-engineering
-edition: 2026.12.1
-verified: 2026-12-19
-edition_code: GNAN-9TE3
+edition: 2026.12.2
+verified: 2026-12-20
+edition_code: J8ZP-5G6B
 canonical: https://rollingedition.com/context-engineering/order-context-for-the-cache
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Order the context so the cache can reuse it,” chapter 9 of Context Engineering, Edition 2026.12.1, examples passed Dec 19, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/order-context-for-the-cache. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Order the context so the cache can reuse it,” chapter 9 of Context Engineering, Edition 2026.12.2, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/order-context-for-the-cache. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Order the context so the cache can reuse it
 
@@ -23,9 +23,9 @@ This chapter lays out the hand-tuned spec, the choices that chapters 3 to 8 made
 
 A prefix cache keeps the work that a model did on a prompt's start, so a later call whose prompt begins the same way can skip that work. The reused part is the longest common prefix of two prompts, counted in tokens: every token from the start up to the first place where the two differ. Tokens after that point are processed again, however alike the rest looks. On the book's runtime the reused part is exactly that prefix. A vendor's cache reuses at most that much, because it caches only up to a marked block or from a minimum length, as the vendor rules below set out. The book calls the reused tokens, summed over the calls it counts, divided by all the prompt tokens of those calls, the reused share. It is the local counterpart of the cached input tokens that a vendor bills. The work skipped is prefill, the processing of a prompt before the first new token. This chapter counts the local equivalent of those vendor counts on its own calls. [Chapter 5](#the-whole-tariff) showed a prefix reused in a run of its own; this chapter's counts are different ones.
 
-Start with the first two calls of the day and the prefix they share. [Example: common-prefix-by-hand](https://github.com/rollingedition/book-context-engineering/blob/c9b63449a3870f62a74d08e22185407539ad1268/examples/common-prefix-by-hand.py) prints both prompts' lengths, the shared prefix and the token where the two part.
+Start with the first two calls of the day and the prefix they share. [Example: common-prefix-by-hand](https://github.com/rollingedition/book-context-engineering/blob/b1051b353889434c2611daab1ffbbf6b209b7c62/examples/common-prefix-by-hand.py) prints both prompts' lengths, the shared prefix and the token where the two part.
 
-Example `common-prefix-by-hand` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `common-prefix-by-hand` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """Two consecutive calls of the day, and the longest token prefix they share: the part a prefix cache can reuse when the
@@ -63,9 +63,9 @@ A cache reuses the start of a prompt and nothing after the first difference, how
 
 Counts here are in tokens, not characters, because the cache works on tokens. A reader who copies the code should count with the tokenizer of the model that does the caching.
 
-Before the book's counts go into any table, they are checked against the runtime's own. The pinned runtime's `usage` field does not show reuse: its `prompt_tokens` counts every prompt token, reused or not, as the recordings show. Reuse appears in the runtime's verbose log, in lines that say how many tokens a call matched and how many are left to evaluate. [Example: counters-agree](https://github.com/rollingedition/book-context-engineering/blob/c9b63449a3870f62a74d08e22185407539ad1268/examples/counters-agree.py) reads the recorded 0.6B calls with the cache on, and makes two checks.
+Before the book's counts go into any table, they are checked against the runtime's own. The pinned runtime's `usage` field does not show reuse: its `prompt_tokens` counts every prompt token, reused or not, as the recordings show. Reuse appears in the runtime's verbose log, in lines that say how many tokens a call matched and how many are left to evaluate. [Example: counters-agree](https://github.com/rollingedition/book-context-engineering/blob/b1051b353889434c2611daab1ffbbf6b209b7c62/examples/counters-agree.py) reads the recorded 0.6B calls with the cache on, and makes two checks.
 
-Example `counters-agree` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `counters-agree` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """Chapter 9's counters on the 0.6B's recorded calls, cache-0-6b (40 calls: 20 cold, 20 warm). Two checks. On every
@@ -121,9 +121,9 @@ Two layouts put these parts in two orders. The first, `stable-first`, puts the i
 
 The order matters for the reason that this section opens with: a prompt is reused only as far as its parts come in the same order. In `stable-first`, the first tokens of a call match the first tokens of the call before it, when both are of the same kind, so the cache can match them. In `changing-first`, the first tokens are the question, which differs on every call, so the match ends almost at once. Across kinds the match is shorter still, because the instruction differs between a policy call and a tool request. The two layouts differ by construction, which makes this the designed break: it shows the effect of order with the words held fixed.
 
-[Example: layouts-compared](https://github.com/rollingedition/book-context-engineering/blob/c9b63449a3870f62a74d08e22185407539ad1268/examples/layouts-compared.py) prints the reused tokens of the first ten calls of the day, in both layouts, and two labelled lines for the two kinds of break.
+[Example: layouts-compared](https://github.com/rollingedition/book-context-engineering/blob/b1051b353889434c2611daab1ffbbf6b209b7c62/examples/layouts-compared.py) prints the reused tokens of the first ten calls of the day, in both layouts, and two labelled lines for the two kinds of break.
 
-Example `layouts-compared` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `layouts-compared` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """The first ten calls of the day in both layouts, with the tokens each call reuses from the call before. Stable-first
@@ -172,9 +172,9 @@ Read the output call by call. Each line gives the tokens a call reuses from the 
 
 ## What breaks a prefix {#what-breaks-a-prefix}
 
-A cache hit needs the prefix to match, so any edit near the start of a prompt ends the reuse there. A cache breaker is an edit that changes a prompt at a point before the parts that should be reused, so the reuse stops at that point. This case has four edits to watch: a timestamp near the top, a traveller ID near the top, a reordered tool list and a removed tool. [Example: cache-breakers](https://github.com/rollingedition/book-context-engineering/blob/c9b63449a3870f62a74d08e22185407539ad1268/examples/cache-breakers.py) makes each edit to one tool request, in the `stable-first` layout, and prints how much of the prefix survives.
+A cache hit needs the prefix to match, so any edit near the start of a prompt ends the reuse there. A cache breaker is an edit that changes a prompt at a point before the parts that should be reused, so the reuse stops at that point. This case has four edits to watch: a timestamp near the top, a traveller ID near the top, a reordered tool list and a removed tool. [Example: cache-breakers](https://github.com/rollingedition/book-context-engineering/blob/b1051b353889434c2611daab1ffbbf6b209b7c62/examples/cache-breakers.py) makes each edit to one tool request, in the `stable-first` layout, and prints how much of the prefix survives.
 
-Example `cache-breakers` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `cache-breakers` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """Four edits to one tool request in the stable-first layout: a timestamp near the top, a traveller ID near the top, the
@@ -239,11 +239,11 @@ Working rule: Keep the tool list in one fixed order, and keep per-call values su
 
 ## Reuse across a day {#reuse-across-a-day}
 
-The book has no log of a railway's day, so the example generates one. [Example: day-of-traffic](https://github.com/rollingedition/book-context-engineering/blob/c9b63449a3870f62a74d08e22185407539ad1268/examples/day-of-traffic.py) draws the day in code from the case's own policy questions and tool requests. The draw is uniform over the 24 hours, one call in five is a tool request, which is the example's own choice, and items are drawn with replacement, so a repeated question reuses its whole prompt. Each draw is a single policy question or a single tool request, not a conversation. The day comes out as 500 calls, 407 policy questions and 93 tool requests, sorted into time order. Each call is built in both layouts, and a call's reuse is the tokens it shares with the call before it in the same layout. The first call of the day reuses nothing. A conversation's later turns would share their own earlier turns and change their trip state from turn to turn, and a day of single calls leaves that reuse out.
+The book has no log of a railway's day, so the example generates one. [Example: day-of-traffic](https://github.com/rollingedition/book-context-engineering/blob/b1051b353889434c2611daab1ffbbf6b209b7c62/examples/day-of-traffic.py) draws the day in code from the case's own policy questions and tool requests. The draw is uniform over the 24 hours, one call in five is a tool request, which is the example's own choice, and items are drawn with replacement, so a repeated question reuses its whole prompt. Each draw is a single policy question or a single tool request, not a conversation. The day comes out as 500 calls, 407 policy questions and 93 tool requests, sorted into time order. Each call is built in both layouts, and a call's reuse is the tokens it shares with the call before it in the same layout. The first call of the day reuses nothing. A conversation's later turns would share their own earlier turns and change their trip state from turn to turn, and a day of single calls leaves that reuse out.
 
 The count on the book's runtime ignores the cache's lifetime. [The fifth failure below](#layout-production-failures) is that case. It treats the call before as still cached, however long the gap. Anthropic's default lifetime is five minutes, refreshed each time the cached content is used, and the one-hour option costs more to write. Of the day's gaps between consecutive calls, 86 of 499 gaps are longer than five minutes, so the runtime's shares overstate what a cache with that lifetime would reuse. The vendor rules in the next section apply the lifetime and the minimum; the runtime's count does not. The day is the whole set the example generates, not a sample, so the shares are arithmetic over it and carry no interval.
 
-Example `day-of-traffic` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · matplotlib 3.11.2 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `day-of-traffic` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · matplotlib 3.11.2 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """A day of about 500 generated calls, in time order. The day is drawn from the case's own items: single policy questions
@@ -343,7 +343,7 @@ Figure 9.1 draws the reused share so far at each call of the day. The solid line
 
 *Figure 9.1. The reused share so far, call by call.*
 
-![The reused share so far at each call of the day, under two layouts: the solid stable-first line lies above the dashed changing-first line from the second call to the 500th](https://rollingedition.ai/books/context-engineering/2026.12.1/figures/reused-share-by-layout.svg)
+![The reused share so far at each call of the day, under two layouts: the solid stable-first line lies above the dashed changing-first line from the second call to the 500th](https://rollingedition.ai/books/context-engineering/2026.12.2/figures/reused-share-by-layout.svg)
 
 ## Vendors' rules, dated {#vendors-rules-dated}
 
@@ -366,9 +366,9 @@ Read as a cost, one means a call with no cache at all, and a value above one cos
 
 A reused prefix is meant to leave the answer alone, but the runtime's documentation does not guarantee it. llama.cpp's server README, read at its `master` branch on Dec 17, 2026, says that enabling its prompt cache can cause nondeterministic results, and that logits are not guaranteed to be bit-for-bit identical across batch sizes. This book's runtime is a release whose commit the book has not confirmed, so the README describes the project and not that release. The test here is the book's own measurement at its own pins.
 
-The test uses the recorded 0.6B (Qwen3-0.6B), run with llama.cpp's prompt cache off and on. Its prompts are counted on its own tokenizer, as the example's counts show. [Example: cache-on-off-answers](https://github.com/rollingedition/book-context-engineering/blob/c9b63449a3870f62a74d08e22185407539ad1268/examples/cache-on-off-answers.py) takes 20 dev policy items. With the cache off, each call starts cold. With it on, each call reuses the call before it, in the stable-first layout. A reply counts as changed when its text differs after trimming whitespace. That is a strict test: any change of wording counts, even one that means the same thing.
+The test uses the recorded 0.6B (Qwen3-0.6B), run with llama.cpp's prompt cache off and on. Its prompts are counted on its own tokenizer, as the example's counts show. [Example: cache-on-off-answers](https://github.com/rollingedition/book-context-engineering/blob/b1051b353889434c2611daab1ffbbf6b209b7c62/examples/cache-on-off-answers.py) takes 20 dev policy items. With the cache off, each call starts cold. With it on, each call reuses the call before it, in the stable-first layout. A reply counts as changed when its text differs after trimming whitespace. That is a strict test: any change of wording counts, even one that means the same thing.
 
-Example `cache-on-off-answers` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `cache-on-off-answers` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """The 0.6B's answers on 20 dev policy items, each prompt in the stable-first layout, with the cache off and on: each cache-off
@@ -411,7 +411,7 @@ We recommend `stable-first`. Its prompts start with the parts that stay the same
 
 The recommendation holds for the case this chapter built. A different mix of per-call parts, or a runtime whose cache lives for less time, changes the reused share. A layout whose reuse does not repay the write charge costs more than no cache, and on this day, at Anthropic's one-hour rate, the recommended layout does exactly that: 1.394.
 
-Working rule: Put every part that stays the same before every part that changes, and measure the reused share on your own day of traffic before you commit to a cost. With the book's runtime, count the reuse from tokens and check the count against the runtime's log, as [counters-agree](https://github.com/rollingedition/book-context-engineering/blob/c9b63449a3870f62a74d08e22185407539ad1268/examples/counters-agree.py) does for the 0.6B.
+Working rule: Put every part that stays the same before every part that changes, and measure the reused share on your own day of traffic before you commit to a cost. With the book's runtime, count the reuse from tokens and check the count against the runtime's log, as [counters-agree](https://github.com/rollingedition/book-context-engineering/blob/b1051b353889434c2611daab1ffbbf6b209b7c62/examples/counters-agree.py) does for the 0.6B.
 
 ### What goes wrong in production {#layout-production-failures}
 

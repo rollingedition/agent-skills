@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Choose the examples in the prompt"
 chapter_id: choose-the-examples
 book: context-engineering
-edition: 2026.12.1
-verified: 2026-12-19
-edition_code: GNAN-9TE3
+edition: 2026.12.2
+verified: 2026-12-20
+edition_code: J8ZP-5G6B
 canonical: https://rollingedition.com/context-engineering/choose-the-examples
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Choose the examples in the prompt,” chapter 4 of Context Engineering, Edition 2026.12.1, examples passed Dec 19, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/choose-the-examples. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Choose the examples in the prompt,” chapter 4 of Context Engineering, Edition 2026.12.2, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/choose-the-examples. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Choose the examples in the prompt
 
@@ -21,7 +21,7 @@ In chapter 1, the small model copied a clause's header where a value was wanted.
 
 Few-shot prompting, in the sense [Brown et al. (2020)](https://arxiv.org/abs/2005.14165) use, is in-context learning: the model using examples in its prompt, with no training on them and no change to its weights. In their GPT-3 experiments they typically used 10 to 100 examples, as many as fit the context window, and they note that more examples are usually but not always better. This chapter's shots are drawn at random from the train split, with a fixed seed. The draws nest: the one-shot set is inside the three-shot set, and the three-shot set inside the eight-shot set. Each shot is sent as an earlier turn of the conversation, so the model reads it as a past exchange, not as part of its instructions. None of the dev items that the arms are scored on is ever a shot.
 
-Example `shots-and-tokens` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `shots-and-tokens` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """What each shot adds to the prompt on both models, counted from the same prompts the shots queues hold. The 0-to-3 shot
@@ -89,7 +89,7 @@ We did not compare random shots with the nearest ones, those most similar to the
 
 The recorded 0.6B was run on the pilot's 25 dev policy items, the same items as its floor run, at none, one, three and eight shots. Each prompt has the chapter 3 instruction without tools, the five clauses that [BM25](#rank-the-clauses) ranks highest for each question, the shots, and the question. Its replies were counted in code. The 0.6B is below [the floor](#where-a-rule-goes) in every arm: 4 of 25 with none, 4 with one, 5 with three and 4 with eight. So this section claims no accuracy difference for the 0.6B. It counts the form of its replies instead, which the floor does not limit.
 
-Example `shot-form-counts` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `shot-form-counts` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """The 0.6B's replies to the 25 dev policy items at 0, 1, 3 and 8 shots, with each form error counted in code: a decline,
@@ -192,7 +192,7 @@ These are counts from one draw in one order, and on 25 items most cannot show a 
 
 The small model's accuracy is below the floor, so the question of whether shots raise accuracy goes to the recorded 4B (Qwen3-4B-Instruct-2507). The 4B carries every accuracy result in this chapter. It was run on 20 of the 25 dev policy items, drawn at random with a fixed seed, so every run picks the same 20, and both arms answer the same 20. Its comparisons are 20 paired items; the 0.6B ran 25. Twenty items is a small set, so every 4B rate below carries its interval and names its subset.
 
-Example `shots-accuracy-4b` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.1:
+Example `shots-accuracy-4b` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
 
 ```python
 """The 4B's replies to 20 of the 25 dev policy items with no shots and with three shots, the same three the 0.6B's floor
