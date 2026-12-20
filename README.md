@@ -10,8 +10,8 @@ This repository is generated from the books, so changes made here are overwritte
 
 | Book | Skill | Edition | Examples |
 | --- | --- | --- | --- |
-| [Agent Harnesses](https://rollingedition.com/agent-harnesses) | `agent-harnesses` | 2026.12.15 | 68 of 68 examples pass |
-| [Business Intelligence with Agents](https://rollingedition.com/business-intelligence-with-agents) | `business-intelligence-with-agents` | 2026.12.17 | 87 of 87 examples pass |
+| [Agent Harnesses](https://rollingedition.com/agent-harnesses) | `agent-harnesses` | 2026.12.16 | 68 of 68 examples pass |
+| [Business Intelligence with Agents](https://rollingedition.com/business-intelligence-with-agents) | `business-intelligence-with-agents` | 2026.12.18 | 87 of 87 examples pass |
 | [Causal Inference for Data Scientists](https://rollingedition.com/causal-inference-for-data-scientists) | `causal-inference-for-data-scientists` | 2026.12.1 | 58 of 58 examples pass |
 | [Context Engineering](https://rollingedition.com/context-engineering) | `context-engineering` | 2026.12.1 | 57 of 57 examples pass |
 | [Data Governance as Code](https://rollingedition.com/data-governance-as-code) | `data-governance-as-code` | 2026.12.8 | 112 of 112 examples pass |
