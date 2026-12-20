@@ -1,7 +1,7 @@
 {
   "name": "machine-learning-with-tabular-data",
   "displayName": "Machine Learning with Tabular Data",
-  "version": "2026.12.5",
+  "version": "2026.12.6",
   "description": "How to turn a table of past outcomes into predictions that hold on the next batch: baselines and intervals, validation by month, leaks, a readable linear model, trees and boosting, honest tuning, calibration and call budgets, explanations, and a tabular foundation model, on one telephone campaign's calls.",
   "author": {
     "name": "Rolling Edition",

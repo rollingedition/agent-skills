@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Validate the way the model will be used"
 chapter_id: validate-the-way-it-is-used
 book: machine-learning-with-tabular-data
-edition: 2026.12.5
-verified: 2026-12-14
-edition_code: 3MDQ-AP2P
+edition: 2026.12.6
+verified: 2026-12-20
+edition_code: A60N-FBC2
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/validate-the-way-it-is-used
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Validate the way the model will be used,” chapter 3 of Machine Learning with Tabular Data, Edition 2026.12.5, examples passed Dec 14, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/validate-the-way-it-is-used. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Validate the way the model will be used,” chapter 3 of Machine Learning with Tabular Data, Edition 2026.12.6, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/validate-the-way-it-is-used. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Validate the way the model will be used
 
@@ -37,7 +37,7 @@ Four of the economic columns take one value for every call in a month, so their 
 
 A model reads that fingerprint like any other column. **Distribution shift** is a change between the rows a model learns from and the rows it is used on, in how the columns or the outcome are spread, or how the outcome depends on the columns. A shuffled fold removes the shift: its training and validation calls come from the same months, so its score never meets the change from one month to the next that the team's model meets. A month's fingerprint and its subscription rate sit in the training rows and in the validation rows at once, so the model can learn the month instead of the pattern that holds across months.
 
-Example `month-fingerprint` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `month-fingerprint` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.6:
 
 ```python
 """Show that the economic columns identify the month: each combination of four economic columns that hold one value
@@ -159,7 +159,7 @@ So this book scores a ranking inside each month. The **within-month ROC AUC** sc
 
 A forward fold needs no library. It needs the month of each call and one rule: a fold's training rows are the rows in earlier months. `forward_folds` in `lib.splits` is that rule, written once.
 
-Example `splits-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `splits-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.6:
 
 ```python
 """Print the four forward folds, then write the grouped folds by hand and check them against GroupKFold(5).
@@ -262,7 +262,7 @@ The same model, `make_hgb()` on the 19 features without `duration`, scores diffe
 | Row-order, cut by position | 4 | 29,548 | 0.513 | 0.442 to 0.599 |
 | Forward by month | 4 | 9,249 | 0.546 | 0.534 to 0.573 |
 
-Example `four-ways-to-split` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `four-ways-to-split` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.6:
 
 ```python
 """Score the same model under four ways of splitting the development calls, with one summary for all four.
@@ -357,7 +357,7 @@ Each forward fold is a different month with a different number of calls, so each
 | May 2009 | 5,794 | 0.090 | 0.534 | 0.510 to 0.558 |
 | June 2009 | 715 | 0.369 | 0.573 | 0.528 to 0.614 |
 
-Example `fold-spread` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `fold-spread` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.6:
 
 ```python
 """Print each forward fold's ROC AUC with its count and interval, then the pooled and within-month scores of all four.
@@ -471,7 +471,7 @@ They also differ from the development calls. The later calls subscribe at 0.458,
 
 One model gives the later score for all four schemes: `make_hgb()` trained on all the development calls, which is the fit that any of them would hand over.
 
-Example `schemes-against-later-months` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `schemes-against-later-months` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.6:
 
 ```python
 """Compare each validation scheme's within-fold ROC AUC with the later calls' score, which is scored once.
@@ -560,7 +560,7 @@ The later calls are scored as the forward folds are, inside each month: their wi
 
 *Figure 3.1. Each scheme's within-fold ROC AUC as a point, and the later calls' within-month ROC AUC as a dashed line.*
 
-![Four points for the validation schemes' within-fold ROC AUCs and a dashed line for the later calls' within-month ROC AUC; one point lies above the line and three below it](https://rollingedition.ai/books/machine-learning-with-tabular-data/2026.12.5/figures/four-schemes.svg)
+![Four points for the validation schemes' within-fold ROC AUCs and a dashed line for the later calls' within-month ROC AUC; one point lies above the line and three below it](https://rollingedition.ai/books/machine-learning-with-tabular-data/2026.12.6/figures/four-schemes.svg)
 
 Figure 3.1 draws each scheme's within-fold ROC AUC as a point and the later calls' within-month ROC AUC as the dashed line. Only the random folds' point, 0.706, lies above the line. The grouped, forward and row-order points lie below it, the grouped one nearest.
 

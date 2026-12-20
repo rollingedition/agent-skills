@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Small Open Models"
-edition: "2026.12.13"
+edition: "2026.12.14"
 canonical: "https://rollingedition.com/small-open-models/glossary"
 ---
 
 # Glossary of *Small Open Models*
 
-The 100 terms this book defines, as Edition 2026.12.13 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/small-open-models/glossary
+The 100 terms this book defines, as Edition 2026.12.14 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/small-open-models/glossary
 
 ## accuracy
 
@@ -361,7 +361,7 @@ The scheme is torchao's Int8WeightOnlyConfig, which the torchao source at v0.18.
 The set_num_threads setting covers the threads used inside one operation, the intra-op threads the documentation names.
 
 - Also: set_num_threads
-- True for: torch 2.15.0+cpu
+- True for: torch 2.16.0
 - Defined in: [Load the model once at startup](serve-the-router-on-a-cpu.md#load-the-model-once-at-startup)
 - Address: https://rollingedition.com/concepts/model-serving/intra-op-threads
 

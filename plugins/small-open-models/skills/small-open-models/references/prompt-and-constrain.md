@@ -3,13 +3,13 @@ title: "Small Open Models"
 chapter: "Prompt a small model and constrain its answers to the teams"
 chapter_id: prompt-and-constrain
 book: small-open-models
-edition: 2026.12.13
+edition: 2026.12.14
 verified: 2026-12-20
-edition_code: K8BG-2TVT
+edition_code: B5KV-9E2Z
 canonical: https://rollingedition.com/small-open-models/prompt-and-constrain
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Prompt a small model and constrain its answers to the teams,” chapter 4 of Small Open Models, Edition 2026.12.13, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/small-open-models/prompt-and-constrain. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Prompt a small model and constrain its answers to the teams,” chapter 4 of Small Open Models, Edition 2026.12.14, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/small-open-models/prompt-and-constrain. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Prompt a small model and constrain its answers to the teams
 
@@ -27,7 +27,7 @@ The list of teams in the prompt is the same list the constraint uses. The trie i
 
 The raw form passes the router prompt's text to the model as it stands. The chat form wraps the router prompt's text in the model's chat template, which adds a default system prompt. To see what the template changes, run the chat form on the same six messages:
 
-Example `constrained-decode-135m-chat` (Python 3.12.15 · torch 2.15.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.13:
+Example `constrained-decode-135m-chat` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.14:
 
 ```python
 """Route the first 6 messages of test_40 with the 135M model through its chat template, decoding only team names.
@@ -119,7 +119,7 @@ Two details of that code shape the callback. The processor calls it as `self._pr
 
 First, the 135M model with the trie, on those six messages.
 
-Example `constrained-decode-135m` (Python 3.12.15 · torch 2.15.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.13:
+Example `constrained-decode-135m` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.14:
 
 ```python
 """Route the first 6 messages of test_40 with the 135M model, decoding only team names, and count how many right answers that gives.
@@ -189,7 +189,7 @@ The router does not read the team out of the text. `constrained_team` returns th
 
 Every example here uses greedy decoding: the highest score wins, and nothing is sampled. That matters for the counts. A sampled answer would differ from one run to the next, and then no printed count could be checked against a recording. The examples fix their seeds and float32 through `router_lib.setup_runtime` and set two threads, so on one machine a run repeats its answers. Each example calls `torch.set_num_threads(2)` itself, at the top, so that it does not depend on how its runner was started. Each example's printed output is compared with its recorded output on every run, and a changed line fails the check.
 
-Repeatable on one machine is not the same as repeatable everywhere. The [PyTorch 2.15.0+cpu notes on randomness](https://docs.pytorch.org/docs/2.15/notes/randomness.html) say that completely reproducible results are not guaranteed across releases, individual commits or platforms. So the book claims repeatability for the versions pinned in `examples/requirements.txt`, on the kind of machine the book ran on. A reader on another platform should expect to check the recorded lines again. If a recorded line fails there, read the changed line before touching the example. A different count of right answers can come from a different machine, a different library version or a changed prompt, and each of those needs a different fix.
+Repeatable on one machine is not the same as repeatable everywhere. The [PyTorch 2.16.0 notes on randomness](https://docs.pytorch.org/docs/2.15/notes/randomness.html) say that completely reproducible results are not guaranteed across releases, individual commits or platforms. So the book claims repeatability for the versions pinned in `examples/requirements.txt`, on the kind of machine the book ran on. A reader on another platform should expect to check the recorded lines again. If a recorded line fails there, read the changed line before touching the example. A different count of right answers can come from a different machine, a different library version or a changed prompt, and each of those needs a different fix.
 
 Ties need a fixed rule as well. Label scoring in [the last section](#why-the-prior-wins) breaks a tie in score by the lower team index, through its sort key `(score, -index)`, and the most-given-team count breaks a tie in count by team name. Constrained decoding has no team scores. Its greedy step takes the first maximum among the allowed tokens, so a tie there goes to the lower token id.
 
@@ -201,7 +201,7 @@ The [live examples](#a-token-trie-allows-only-team-names) cover six messages. Th
 
 The 360M run is the same program with the larger model.
 
-Example `constrained-decode-360m` (Python 3.12.15 · torch 2.15.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.13:
+Example `constrained-decode-360m` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.14:
 
 ```python
 """Decode team names for the first 6 messages of test_40 with the 360M model, and count how many of them are right.
@@ -271,7 +271,7 @@ For the comparison, each variant answered 200 messages. The recording's counts a
 
 This example reads the table's counts from the recording:
 
-Example `prompting-on-test-200` (Python 3.12.15 · torch 2.15.0+cpu · transformers 5.27.1), passing in Edition 2026.12.13:
+Example `prompting-on-test-200` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2026.12.14:
 
 ```python
 """Compare the three prompting variants on test_200, from the recording only. No model is loaded.
@@ -352,9 +352,9 @@ Figure 4.1 ranks each variant's teams by answers given. Every variant's top team
 
 *Figure 4.1. Share of each variant's 200 answers given to its ten most given teams, ranked from the most given.*
 
-![Every variant's most given team takes far more than an even share of the answers.](https://rollingedition.ai/books/small-open-models/2026.12.13/figures/answers-pile-on-one-team.svg)
+![Every variant's most given team takes far more than an even share of the answers.](https://rollingedition.ai/books/small-open-models/2026.12.14/figures/answers-pile-on-one-team.svg)
 
-Example `figure-answers-pile-on-one-team` (Python 3.12.15 · matplotlib 3.11.2 · torch 2.15.0+cpu · transformers 5.27.1), passing in Edition 2026.12.13:
+Example `figure-answers-pile-on-one-team` (Python 3.12.15 · matplotlib 3.11.2 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2026.12.14:
 
 ```python
 """Draw how each prompting variant's answers pile onto its most given teams, against the even share over the gold teams of test_200.
@@ -454,7 +454,7 @@ Constrained decoding returns one answer and no scores. Label scoring gives every
 
 Run it on three messages and read the top team of each:
 
-Example `label-scoring-prior` (Python 3.12.15 · torch 2.15.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.13:
+Example `label-scoring-prior` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.14:
 
 ```python
 """Score every team for the first 3 messages of test_40 with the 135M model, by the summed log-probability of its tokens.
