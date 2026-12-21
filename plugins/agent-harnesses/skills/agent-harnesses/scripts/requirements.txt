@@ -52,7 +52,7 @@ numpy==2.5.5
     # via
     #   contourpy
     #   matplotlib
-opentelemetry-api==1.46.1
+opentelemetry-api==1.46.2
     # via mcp
 packaging==26.4
     # via pytest
@@ -79,7 +79,7 @@ pytest==9.2.0
     # via -r base.in
 python-dateutil==4.0.0
     # via matplotlib
-python-multipart==0.0.34
+python-multipart==0.0.36
     # via mcp
 referencing==0.37.0
     # via
