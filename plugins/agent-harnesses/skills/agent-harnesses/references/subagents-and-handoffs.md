@@ -3,13 +3,13 @@ title: "Agent Harnesses"
 chapter: "Hand a subtask to a child, and hand back a stop"
 chapter_id: subagents-and-handoffs
 book: agent-harnesses
-edition: 2026.12.17
+edition: 2026.12.18
 verified: 2026-12-19
-edition_code: JR3V-139X
+edition_code: Y304-GKAN
 canonical: https://rollingedition.com/agent-harnesses/subagents-and-handoffs
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Hand a subtask to a child, and hand back a stop,” chapter 8 of Agent Harnesses, Edition 2026.12.17, examples passed Dec 19, 2026. By Rolling Edition, https://rollingedition.com/agent-harnesses/subagents-and-handoffs. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Hand a subtask to a child, and hand back a stop,” chapter 8 of Agent Harnesses, Edition 2026.12.18, examples passed Dec 19, 2026. By Rolling Edition, https://rollingedition.com/agent-harnesses/subagents-and-handoffs. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Hand a subtask to a child, and hand back a stop
 
@@ -27,7 +27,7 @@ A side task in the case, such as finding where a rounding rule lives, can take s
 
 Give the child 4 steps and run it on T-01. The `task-set` recording's first steps, from the model of [chapter 1](#tools-and-a-loop), replay for it, so the child does what the recorded run did at the start.
 
-Example `child-with-budget` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.4), passing in Edition 2026.12.17:
+Example `child-with-budget` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.4), passing in Edition 2026.12.18:
 
 ```python
 """A child loop on T-01 with a budget of 4 steps. The budget counts the child's own model calls, and it ends the child
@@ -70,7 +70,7 @@ Those `4` steps are the child's whole run. It lists the files, reads one, tries 
 
 A parent can start the same child itself, through a tool. In the next example the parent is a loop with two tools, `start_child` and `ask_user`. It starts the child on T-02 under both stop rules, reads the child's handoff as the tool's result, and asks the person the question the handoff carries.
 
-Example `parent-starts-child` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.4), passing in Edition 2026.12.17:
+Example `parent-starts-child` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.4), passing in Edition 2026.12.18:
 
 ```python
 """A parent loop starts the child on T-02 through a tool, reads the child's handoff and asks the person the child's
@@ -161,7 +161,7 @@ The T-02 run leaves a transcript of every file it read, every failed edit and ev
 
 Run T-02 as a child under both stop rules, with the task set's step cap, and print what the parent receives beside the size of the child's transcript.
 
-Example `summary-to-parent` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.4), passing in Edition 2026.12.17:
+Example `summary-to-parent` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.4), passing in Edition 2026.12.18:
 
 ```python
 """T-02's recorded run as a child, with both stop rules and the task set's step cap. The parent gets the
@@ -240,7 +240,7 @@ A child that ends some other way is not handed back. A run that ends as `no_tool
 
 Run every task-set run as a child under both stop rules. Each child that ends stuck goes to a parent, which asks the person its question.
 
-Example `handoff-on-stuck` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.4), passing in Edition 2026.12.17:
+Example `handoff-on-stuck` (Python 3.12.15 · numpy 2.5.5 · pydantic 2.14.4), passing in Edition 2026.12.18:
 
 ```python
 """The 20 task-set runs as children, with both stop rules. Each child that ended stuck is handed to a parent, which
@@ -354,6 +354,8 @@ The second is a parent that decides for the person. The parent in [handoff-on-st
 The third is a split the parent can't reconcile. Two children that edit the same file can each hand back a clean summary, and the parent then has to open both records to see that their edits disagree. The handoff doesn't show that disagreement by itself, which is the point of [the counter-view](#designs).
 
 The fourth is cost that doesn't show. A child's tokens are its own, and the vendor's figure puts a multi-agent system at about fifteen times a chat's tokens. Trace each child's tokens on its own record, as [chapter 11](#traces-and-cost) does, or the cost of a split never reaches the parent's count.
+
+The last is a rule the child can't enforce. A child told to enforce a rule can check it only against the facts it sees, so a child that never saw the records the rule reads may pass the change and report that all is well. One preprint found this in a multi-agent system that writes to health records, where no agent fetched the earlier record the rule needed ([Chen and Sun, arXiv:2612.17996v1, preprint, read Dec 21, 2026](https://arxiv.org/abs/2612.17996); reported by its authors, one benchmark, not reproduced here). So the parent hands the child the records the rule reads, as a file or a tool the child can call, and checks that the child's trace shows them being read.
 
 **Working rule:** Count a child's budget in model calls, give its parent only the means to ask, and check each split's edits against the files the other children changed before you merge them. Trace each child's tokens on its own record, so a split's cost is counted where it is spent.
 
