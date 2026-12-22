@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Write instructions the model can follow"
 chapter_id: write-instructions-the-model-follows
 book: context-engineering
-edition: 2026.12.2
+edition: 2026.12.3
 verified: 2026-12-20
-edition_code: J8ZP-5G6B
+edition_code: AQAJ-SVHP
 canonical: https://rollingedition.com/context-engineering/write-instructions-the-model-follows
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Write instructions the model can follow,” chapter 3 of Context Engineering, Edition 2026.12.2, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/write-instructions-the-model-follows. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Write instructions the model can follow,” chapter 3 of Context Engineering, Edition 2026.12.3, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/write-instructions-the-model-follows. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Write instructions the model can follow
 
@@ -35,7 +35,7 @@ The comparison uses 20 dev policy items, the same for every arm and for both the
 
 The first evidence is the pilot in [chapter 1](#where-the-first-version-breaks), and it runs on a different set. The pilot's instruction asked, for a request to search, quote, book, refund, claim or arrange something, for one JSON tool call. The recorded 0.6B (Qwen3-0.6B) got that rule with no tools to call, on 25 dev pilot policy items. It is a pilot recording, and every 0.6B count in this chapter comes from a recording.
 
-Example `tool-rule-on-the-small-model` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `tool-rule-on-the-small-model` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """The recorded 0.6B's policy answers with and without the tool rule, on the same 25 dev pilot items and with no tool list:
@@ -81,7 +81,7 @@ The same pilot counted correct answers. The 0.6B is below the 0.300 accuracy flo
 
 Placement is the next question: where the decline line sits. The chapter 3 instruction puts it last. Moving it first, on the same 20 items, changed the 0.6B's replies.
 
-Example `rule-placement` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `rule-placement` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """Where the decline line sits in the prompt, first or last, and what each place does to the 0.6B's replies on the same 20
@@ -147,7 +147,7 @@ A longer instruction says more, and every call pays for every word of it. The in
 
 The short version drops the word "only" from the role, and drops "in the form the question asks" from the answer sentence. The long version keeps every rule and adds two sentences: one forbids general rail knowledge beyond the clauses, and one says a scoring program reads only the answer. Neither version adds a rule or changes the decline line.
 
-Example `instruction-length` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `instruction-length` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """The same rules written short, at the chapter 3 length, and long, on the 0.6B: the prompt's size in tokens and the form
@@ -193,7 +193,7 @@ The same rules can be written as prose, as XML tags or as JSON. The paper report
 
 The 0.6B ran all three forms. The 4B (Qwen3-4B-Instruct-2507) ran prose and JSON only, on the same 20 dev items, and the accuracy comparison below uses those items.
 
-Example `four-structures` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `four-structures` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """The same rules written as prose, as XML tags and as JSON: each structure's prompt size, the 0.6B's form errors, and the
@@ -255,7 +255,7 @@ A tariff answers some questions and not others. Questions it doesn't answer shou
 
 Measuring both is the point. A rule that makes a model decline more lowers false answers and raises false declines, and an accuracy score over both kinds of item can't show which error changed. Abstention research makes the same point. A 2025 preprint, [AbstentionBench](https://arxiv.org/abs/2506.09038), reports that reasoning fine-tuning makes models abstain less, and that a carefully written system prompt raises abstention in practice without resolving the underlying problem.
 
-Example `decline-both-errors` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `decline-both-errors` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """The 4B's two errors on the same 20 dev items: false answers on the 10 unanswerable items, with the decline rule and without

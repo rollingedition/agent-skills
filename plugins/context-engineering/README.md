@@ -2,7 +2,7 @@
 
 This plugin is *Context Engineering*, a Rolling Edition book, as an agent skill: the methods the book teaches, as procedures your coding agent follows step by step, each step linked to the section it comes from, with the book's chapters as references and its examples as scripts.
 
-It's built from Edition 2026.12.2, whose examples last passed on 2026-12-20 (57 of 57 examples pass), and rebuilt with every new edition. The book: https://rollingedition.com/context-engineering
+It's built from Edition 2026.12.3, whose examples last passed on 2026-12-20 (57 of 57 examples pass), and rebuilt with every new edition. The book: https://rollingedition.com/context-engineering
 
 Install it with `/plugin install context-engineering@rolling-edition`. It needs nothing else: to run an example as the book does, the skill says how, with uv and the book's pinned versions.
 

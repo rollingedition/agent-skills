@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Agent Harnesses"
-edition: "2026.12.18"
+edition: "2026.12.19"
 canonical: "https://rollingedition.com/agent-harnesses/glossary"
 ---
 
 # Glossary of *Agent Harnesses*
 
-The 87 terms this book defines, as Edition 2026.12.18 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/agent-harnesses/glossary
+The 87 terms this book defines, as Edition 2026.12.19 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/agent-harnesses/glossary
 
 ## action
 
@@ -633,9 +633,9 @@ a token is a unit of one vocabulary, and the same text can split into different 
 An annotation is the server's own description of its tool, and a server that is wrong, or compromised, sets the same field as one that is right.
 
 - Also: annotation, annotations
-- True for: mcp 2.3.0
+- True for: mcp 2.4.0
 - Contrasts with: class table
-- Implemented by: mcp 2.3.0
+- Implemented by: mcp 2.4.0
 - Defined in: [Another party's tools need approval](mcp-tools.md#other-tools)
 - Address: https://rollingedition.com/concepts/ai-agents/tool-annotation
 

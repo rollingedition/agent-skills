@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Count every token and set a budget"
 chapter_id: count-tokens-and-set-a-budget
 book: context-engineering
-edition: 2026.12.2
+edition: 2026.12.3
 verified: 2026-12-20
-edition_code: J8ZP-5G6B
+edition_code: AQAJ-SVHP
 canonical: https://rollingedition.com/context-engineering/count-tokens-and-set-a-budget
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Count every token and set a budget,” chapter 2 of Context Engineering, Edition 2026.12.2, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/count-tokens-and-set-a-budget. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Count every token and set a budget,” chapter 2 of Context Engineering, Edition 2026.12.3, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/count-tokens-and-set-a-budget. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Count every token and set a budget
 
@@ -25,7 +25,7 @@ A token is the unit a model reads and writes: whatever its [tokenizer](#count-wi
 
 To see the cut on something from the case, take one sentence that a traveller might send, with a traveller ID in it. Count its words the way a person would, by spaces, and then look at the pinned tokenizer's own pieces for the same sentence:
 
-Example `tokens-by-hand` (Python 3.13.16 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `tokens-by-hand` (Python 3.13.16 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """A token is not a word. This splits one sentence by the rule a reader would use by hand (a space ends a word), then
@@ -70,7 +70,7 @@ A tokenizer is the fixed procedure that cuts text into a model's tokens, and ano
 
 A count made in code is still a claim about what the runtime will charge, and the recorded replies let you test it. Each recorded reply carries the runtime's own count of its prompt, as `prompt_tokens`. To test the count, the next script rebuilds the prompts of the recorded runs it lists, counts each one with the model's tokenizer and template, and compares the count with the runtime's figure for the same call:
 
-Example `counts-match-recordings` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `counts-match-recordings` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """The book's token count equals the recorded runtime's prompt_tokens for every recorded call. Each call's prompt is
@@ -116,7 +116,7 @@ A chat model reads more than the text of its messages. Each message arrives insi
 
 The script counts an empty system and user pair first, then adds one part at a time, so most figures are what that part adds to the count before it. The empty pair's count already includes the reply opening, which is listed for reference and is not added again:
 
-Example `template-overhead` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `template-overhead` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """What the Qwen3 chat template adds around the content: a fixed amount for the chat, a few tokens for each message, a
@@ -195,7 +195,7 @@ Two models can read the same words and cut them differently, so the number of to
 
 Here one text, the travel assistant's instructions, is counted under three tokenizers: Qwen3's, which both recorded Qwen3 models use, SmolLM2's and Phi-4-mini's.
 
-Example `three-tokenizers` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `three-tokenizers` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """One text, three tokenizers: the same instructions give three different counts under Qwen3, SmolLM2 and Phi-4-mini. A
@@ -241,7 +241,7 @@ The packer used here ranks the parts in a fixed order. The instructions and the 
 
 A tier stops at the first unit that doesn't fit, so the units after it in that tier are dropped even when they are shorter. The alternative is to skip the unit that doesn't fit and keep going with the shorter ones. This packer doesn't, because a tier then stays a prefix of its order: a unit is kept only when every unit above it is kept, so no dropped unit is outranked by one that was kept. Each dev pilot item is packed to a budget of 4,096 tokens, and the counts show what each tier kept:
 
-Example `pack-to-budget` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `pack-to-budget` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """What a 4,096-token budget keeps of chapter 1's v0 prompts, and what it drops, by priority: the instructions and the
@@ -345,7 +345,7 @@ From this chapter on, every score in the book carries its interval, and every di
 
 Next, the interval goes on v0's dev pilot items. The same items are then run with v0 packed to 4,096 tokens, as in [the previous section](#pack-a-context-to-its-budget), and measured against v0:
 
-Example `v0-with-interval` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `v0-with-interval` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """v0's accuracy on the 40 dev pilot items, with its 95% interval, and the effect of packing v0 to 4,096 tokens on the same

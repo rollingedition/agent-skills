@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Offer only the tools a request needs"
 chapter_id: offer-only-the-tools-needed
 book: context-engineering
-edition: 2026.12.2
+edition: 2026.12.3
 verified: 2026-12-20
-edition_code: J8ZP-5G6B
+edition_code: AQAJ-SVHP
 canonical: https://rollingedition.com/context-engineering/offer-only-the-tools-needed
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Offer only the tools a request needs,” chapter 6 of Context Engineering, Edition 2026.12.2, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/offer-only-the-tools-needed. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Offer only the tools a request needs,” chapter 6 of Context Engineering, Edition 2026.12.3, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/offer-only-the-tools-needed. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Offer only the tools a request needs
 
@@ -27,7 +27,7 @@ A tool definition is text in the prompt. The model reads its name, its descripti
 
 Pricing needs no model run. The code prices the directory and the tool rule with no tools, one definition on its own, and the whole prompt at each list size. The prices here are for the case's fixed lists at each size. The arms at six and twelve tools use a list per item, so their prices come later, with the figure.
 
-Example `tool-list-tokens` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `tool-list-tokens` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """What a tool definition costs: the station directory and the tool rule with no tools, then each case list of 6, 12,
@@ -101,7 +101,7 @@ Against six tools, the paired differences on tool selection print as follows. At
 
 Argument accuracy is 0.550 (95% interval 0.350 to 0.750; n = 20; recorded 0.6B; dev, all 20) at six tools and 0.500 (95% interval 0.250 to 0.700; n = 20; recorded 0.6B; dev, all 20) at 48. Where the wrong picks land follows the partners. At 24 tools the 0.6B's wrong picks are 3 near-miss, 0 unrelated, 0 with no tool call, 0 naming a tool not in the list. At 48 tools they are 4 near-miss, 1 unrelated, 0 with no tool call, 0 naming a tool not in the list. At six and twelve tools the partner is absent, so no near-miss pick is possible there.
 
-Example `choice-against-count` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · matplotlib 3.11.2 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `choice-against-count` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · matplotlib 3.11.2 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """Tool-selection and argument accuracy against the tool count: the 0.6B at 6, 12, 24 and 48 tools, and the 4B at 6 and
@@ -201,7 +201,7 @@ Figure 6.1 draws the 0.6B's tool selection with its intervals in the upper panel
 
 *Figure 6.1. The 0.6B's tool selection with its intervals, and the mean prompt tokens, by tool count, where the intervals overlap at every count.*
 
-![The 0.6B's tool selection with its intervals at six, twelve, 24 and 48 tools, where the intervals overlap, and the mean prompt at each count](https://rollingedition.ai/books/context-engineering/2026.12.2/figures/accuracy-and-tokens-by-tool-count.svg)
+![The 0.6B's tool selection with its intervals at six, twelve, 24 and 48 tools, where the intervals overlap, and the mean prompt at each count](https://rollingedition.ai/books/context-engineering/2026.12.3/figures/accuracy-and-tokens-by-tool-count.svg)
 
 ## Near-miss and unrelated tools {#near-miss-and-unrelated-tools}
 
@@ -211,7 +211,7 @@ We wrote the descriptions by hand and didn't tune them on any split. So this cha
 
 Does the wording of a request move the pick when a partner is listed? A two-tool list answers that. Each dev item that has a partner is offered with its right tool and one partner, once for the request as drawn and once with the same arguments in another frame.
 
-Example `near-miss-wordings` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `near-miss-wordings` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """Two wordings of the same request, each offered with one near-miss partner of the right tool (a two-tool list). The
@@ -278,7 +278,7 @@ A list of the needed tool plus fillers is what the last section measured, and bu
 
 Each dev item's 48 tools are ranked by BM25, and the code reads the top k for k from one to eight, to show how recall rises. It then runs the 0.6B on the top five against all 48.
 
-Example `retrieve-tools` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `retrieve-tools` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """Retrieving tools: all 48 tools against the top k by BM25 over names and descriptions, on the same 20 dev items, for
@@ -366,7 +366,7 @@ A list can also shrink in the middle of a conversation, after earlier calls have
 
 Three ways to offer the same 24 tools to the 0.6B are compared on the dev items. The first offers the list free. The second offers it with the reply's tool name masked to the item's six allowed names: its tool and five others. The third offers only those six names, with the rest removed. Each item's allowed set always contains its needed tool. That is an assumption about the state, not something the run tests, and it favours the masked and removed arms over the free one, since a free arm is never told which tools are allowed.
 
-Example `mask-or-remove` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `mask-or-remove` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """Masking or removing a tool, for the 0.6B on the same 20 dev items: the 24-tool list free; the same list masked by a
@@ -451,7 +451,7 @@ The other part of a tool call that costs tokens is its result. A result goes int
 
 A journey search is the test case here. Each of the 20 journey searches is generated by the case's world from a label seeded with one dev item's ID, so they are generated journeys, not the dev items themselves. Each result's options carry times, changes and fare classes, and the full result also holds seats, step-free flags and ticket IDs. The 0.6B gets either the full result or a projection that keeps the options' option ID, departure, changes and fare classes, and the journey itself. Then comes a request to book one option. The booking's arguments are scored on the same 20 generated journeys.
 
-Example `project-tool-results` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `project-tool-results` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """A journey search's result, in full or projected to the fields the next step needs (the options' times, changes and

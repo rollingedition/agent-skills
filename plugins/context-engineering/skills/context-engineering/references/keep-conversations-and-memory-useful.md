@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Keep long conversations and memories useful"
 chapter_id: keep-conversations-and-memory-useful
 book: context-engineering
-edition: 2026.12.2
+edition: 2026.12.3
 verified: 2026-12-20
-edition_code: J8ZP-5G6B
+edition_code: AQAJ-SVHP
 canonical: https://rollingedition.com/context-engineering/keep-conversations-and-memory-useful
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Keep long conversations and memories useful,” chapter 7 of Context Engineering, Edition 2026.12.2, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/keep-conversations-and-memory-useful. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Keep long conversations and memories useful,” chapter 7 of Context Engineering, Edition 2026.12.3, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/keep-conversations-and-memory-useful. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Keep long conversations and memories useful
 
@@ -31,7 +31,7 @@ The rest of the chapter takes the question in order of cost. The first test look
 
 The first test checks whether the 4B loses an early change as the conversation grows, and it keeps every prompt under the 4,096-token ceiling. The probe builds five dev conversations at two lengths, 2,048 and 4,096 tokens of full prompt. The traveller changes a fact in the second turn, so every later turn sits between the change and the question.
 
-Example `history-probe` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `history-probe` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """Whether the recorded 4B still recalls a changed travel detail in five dev conversations, at 2,048 and at 4,096 tokens.
@@ -115,7 +115,7 @@ Each policy trades a cost against a loss. The full policy sends the whole transc
 
 The traveller changes the fact after the checkpoint, and one chat exchange follows the change, before the question. All three policies answer the same 20 late dev conversations, and each difference is paired with the full policy.
 
-Example `history-policies` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `history-policies` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """Three history policies on the same 20 dev conversations, in which the traveller changes a fact late, after a
@@ -237,7 +237,7 @@ Memory is what outlives a conversation: facts that a traveller stated in one ses
 
 The store keeps one value for each key, the value written last, and the prompt holds one line per key. Each traveller's question names one key.
 
-Example `memory-across-sessions` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `memory-across-sessions` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """A memory store written across sessions, read by key by the recorded 4B. The store keeps the value written last for
@@ -274,7 +274,7 @@ This is one arm and a rate on ten changed keys. Nothing here compares it with a 
 
 A store that keeps one value per key is not the only design. Some stores keep every statement a traveller made, and then the question is which statement to read. Ranking every statement against the question with BM25, and no model, shows where the statement that states the current value lands.
 
-Example `retrieve-memories` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.2:
+Example `retrieve-memories` (Python 3.13.16 · bm25s 0.3.17 · jinja2 3.1.6 · numpy 2.5.5 · tokenizers 0.23.3), passing in Edition 2026.12.3:
 
 ```python
 """BM25 over every statement a traveller made across sessions, with no model. The statement that states the current value
