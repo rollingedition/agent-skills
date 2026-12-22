@@ -21,7 +21,7 @@ This repository is generated from the books, so changes made here are overwritte
 | [Language Models from the Ground Up](https://rollingedition.com/language-models-from-the-ground-up) | `language-models-from-the-ground-up` | 2026.12.8 | 100 of 100 examples pass |
 | [Machine Learning with Tabular Data](https://rollingedition.com/machine-learning-with-tabular-data) | `machine-learning-with-tabular-data` | 2026.12.6 | 65 of 65 examples pass |
 | [Model Context Protocol in Practice](https://rollingedition.com/model-context-protocol-in-practice) | `model-context-protocol-in-practice` | 2026.12.20 | 72 of 72 examples pass |
-| [Observability for LLM Applications](https://rollingedition.com/observability-for-llm-applications) | `observability-for-llm-applications` | 2026.12.24 | 80 of 80 examples pass |
+| [Observability for LLM Applications](https://rollingedition.com/observability-for-llm-applications) | `observability-for-llm-applications` | 2026.12.25 | 80 of 80 examples pass |
 | [Open Table Formats](https://rollingedition.com/open-table-formats) | `open-table-formats` | 2026.12.8 | 45 of 45 examples pass |
 | [A Primer on Search Relevance](https://rollingedition.com/primer-on-search-relevance) | `primer-on-search-relevance` | 2026.12.8 | 141 of 141 examples pass |
 | [Securing LLM Applications and Agents](https://rollingedition.com/securing-llm-applications-and-agents) | `securing-llm-applications-and-agents` | 2026.12.15 | 60 of 60 examples pass |
