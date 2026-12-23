@@ -10,7 +10,7 @@ This repository is generated from the books, so changes made here are overwritte
 
 | Book | Skill | Edition | Examples |
 | --- | --- | --- | --- |
-| [Agent Harnesses](https://rollingedition.com/agent-harnesses) | `agent-harnesses` | 2026.12.19 | 68 of 68 examples pass |
+| [Agent Harnesses](https://rollingedition.com/agent-harnesses) | `agent-harnesses` | 2026.12.20 | 68 of 68 examples pass |
 | [Business Intelligence with Agents](https://rollingedition.com/business-intelligence-with-agents) | `business-intelligence-with-agents` | 2026.12.20 | 87 of 87 examples pass |
 | [Causal Inference for Data Scientists](https://rollingedition.com/causal-inference-for-data-scientists) | `causal-inference-for-data-scientists` | 2026.12.1 | 58 of 58 examples pass |
 | [Context Engineering](https://rollingedition.com/context-engineering) | `context-engineering` | 2026.12.3 | 57 of 57 examples pass |
@@ -24,7 +24,7 @@ This repository is generated from the books, so changes made here are overwritte
 | [Observability for LLM Applications](https://rollingedition.com/observability-for-llm-applications) | `observability-for-llm-applications` | 2026.12.25 | 80 of 80 examples pass |
 | [Open Table Formats](https://rollingedition.com/open-table-formats) | `open-table-formats` | 2026.12.8 | 45 of 45 examples pass |
 | [A Primer on Search Relevance](https://rollingedition.com/primer-on-search-relevance) | `primer-on-search-relevance` | 2026.12.9 | 141 of 141 examples pass |
-| [Securing LLM Applications and Agents](https://rollingedition.com/securing-llm-applications-and-agents) | `securing-llm-applications-and-agents` | 2026.12.15 | 60 of 60 examples pass |
+| [Securing LLM Applications and Agents](https://rollingedition.com/securing-llm-applications-and-agents) | `securing-llm-applications-and-agents` | 2026.12.16 | 60 of 60 examples pass |
 | [Small Open Models](https://rollingedition.com/small-open-models) | `small-open-models` | 2026.12.16 | 42 of 42 examples pass |
 | [Time Series Forecasting](https://rollingedition.com/time-series-forecasting) | `time-series-forecasting` | 2026.12.14 | 57 of 57 examples pass |
 
