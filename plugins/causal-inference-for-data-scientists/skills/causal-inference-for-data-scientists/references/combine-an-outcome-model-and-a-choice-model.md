@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Combine an outcome model and a choice model"
 chapter_id: combine-an-outcome-model-and-a-choice-model
 book: causal-inference-for-data-scientists
-edition: 2026.12.1
-verified: 2026-12-18
-edition_code: 2DKH-JRK9
+edition: 2026.12.2
+verified: 2026-12-23
+edition_code: WBPH-H9P3
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/combine-an-outcome-model-and-a-choice-model
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Combine an outcome model and a choice model,” chapter 4 of Causal Inference for Data Scientists, Edition 2026.12.1, examples passed Dec 18, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/combine-an-outcome-model-and-a-choice-model. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Combine an outcome model and a choice model,” chapter 4 of Causal Inference for Data Scientists, Edition 2026.12.2, examples passed Dec 23, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/combine-an-outcome-model-and-a-choice-model. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Combine an outcome model and a choice model
 
@@ -25,7 +25,7 @@ The estimates rest on the assumptions that [chapter 2](#the-assumptions-behind-a
 
 The script fits both lines and prints the two estimates, their bootstrap intervals and the simulator's truths.
 
-Example `g-computation` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `g-computation` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """Predict each user's orders with the pass and without it, then average the predicted differences: g-computation.
@@ -105,7 +105,7 @@ An estimator that stays consistent when either of its nuisance models is right i
 
 The run puts regression, IPW and AIPW on the same data, first with both models including pre-period orders, and then with each model leaving them out in turn. Pre-period orders are the confounder the book has been adjusting for since [chapter 1](#one-adjustment-for-history): they drive both who buys the pass and how many orders a user places. Leaving them out of one model is the planted omission. Neither model is exactly right in this world, since the outcome is a straight line where orders bend multiplicatively, and the choice logit has no term for the corner of new users with the fewest orders. So the run shows AIPW absorbing one planted omission, not the textbook case of one exactly right model.
 
-Example `aipw-one-model-wrong` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `aipw-one-model-wrong` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """Regression, IPW and AIPW for the ATE, with the outcome model, then the choice model, leaving out pre-period orders (the
@@ -169,7 +169,7 @@ With the choice model leaving pre-period orders out, the pattern reverses. Regre
 
 *Figure 4.1. Regression, IPW and AIPW for the ATE, one panel leaves pre-period orders out of the outcome model, the other out of the choice model.*
 
-![Two panels, one for each omission. In each, the three estimators are rows, each with a dot at its estimate and a line from the dot to a dashed vertical line at the true effect. With the outcome model leaving pre-period orders out, the regression dot lies far from the line and the IPW and AIPW dots lie near it. With the choice model leaving them out, the IPW dot lies far from the line and the regression and AIPW dots lie near it.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.1/figures/one-model-wrong.svg)
+![Two panels, one for each omission. In each, the three estimators are rows, each with a dot at its estimate and a line from the dot to a dashed vertical line at the true effect. With the outcome model leaving pre-period orders out, the regression dot lies far from the line and the IPW and AIPW dots lie near it. With the choice model leaving them out, the IPW dot lies far from the line and the regression and AIPW dots lie near it.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.2/figures/one-model-wrong.svg)
 
 Figure 4.1 shows the chapter's one idea. Each single-model estimator misses when its own model leaves out the confounder, and AIPW stays close to the truth when either model does. The protection is an argument about consistency, and the numbers illustrate it without proving it.
 
@@ -181,7 +181,7 @@ The nuisance models in [doubly robust estimation](#doubly-robust-by-hand) were l
 
 The cross-fitting comparison fits the outcome models and the choice model twice, with a gradient-boosted tree learner: once on every user, and once cross-fitted. It then compares the two AIPW estimates.
 
-Example `cross-fitting-matters` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `cross-fitting-matters` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """AIPW with machine-learning nuisances, fitted on the same users they score, then cross-fitted. The point the prose
@@ -267,7 +267,7 @@ The second is the **interactive model**, which models the outcome separately for
 
 The hand computation covers both, on [the book's shared folds](#why-fitting-and-estimating-on-the-same-users-biases), with intervals from the per-user scores.
 
-Example `dml-by-hand` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `dml-by-hand` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """Double machine learning by hand: the partially linear coefficient and the interactive ATE, both from one set of
@@ -348,7 +348,7 @@ The interval is a [percentile bootstrap](#intervals-by-bootstrap) that resamples
 
 Two libraries fit the same partially linear model. EconML's `LinearDML` and DoubleML's `DoubleMLPLR` are run on the book's folds and learners, and the example checks that they match each other.
 
-Example `dml-libraries-agree` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `dml-libraries-agree` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """The partially linear estimator from two libraries, on the book's folds and learners: EconML's LinearDML and
@@ -423,7 +423,7 @@ folds and learners: the book's five folds; HistGradientBoosting, random_state fi
 
 The interactive model is run in its own example, with DoubleML's `DoubleMLIRM`.
 
-Example `interactive-ate-from-doubleml` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `interactive-ate-from-doubleml` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """DoubleML's interactive estimator, DoubleMLIRM, on the book's folds and learners: the ATE without the partially
@@ -492,7 +492,7 @@ The chapter's observational estimates target the same ATT among redeemers, so th
 
 The output sets each observational estimate beside the benchmark and the true ATT among redeemers.
 
-Example `lalonde-on-the-app` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `lalonde-on-the-app` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """The observational methods against a randomised benchmark, on the discount offer. The point the prose draws from it: the

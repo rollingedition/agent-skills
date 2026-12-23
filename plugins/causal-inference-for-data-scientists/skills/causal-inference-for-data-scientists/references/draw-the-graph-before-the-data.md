@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Draw the graph before the data"
 chapter_id: draw-the-graph-before-the-data
 book: causal-inference-for-data-scientists
-edition: 2026.12.1
-verified: 2026-12-18
-edition_code: 2DKH-JRK9
+edition: 2026.12.2
+verified: 2026-12-23
+edition_code: WBPH-H9P3
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/draw-the-graph-before-the-data
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Draw the graph before the data,” chapter 2 of Causal Inference for Data Scientists, Edition 2026.12.1, examples passed Dec 18, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/draw-the-graph-before-the-data. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Draw the graph before the data,” chapter 2 of Causal Inference for Data Scientists, Edition 2026.12.2, examples passed Dec 23, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/draw-the-graph-before-the-data. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Draw the graph before the data
 
@@ -55,7 +55,7 @@ In a randomised test, the companion book's [section on what must never be a cova
 
 Start with the rating. The simulator makes the rating a rounded number on a five-point scale. Its average rises with the pass and with the orders placed after week 0. Before running anything, predict: will adding the rating to the seven covariates that [the backdoor section](#the-backdoor-criterion) justifies move the pass coefficient toward the true ATT, away from it, or nowhere? Then run the regression, which shows what a collider does.
 
-Example `collider-bias` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.1:
+Example `collider-bias` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
 
 ```python
 """The planted rating is a collider: the pass and the orders both cause it. Adding it to the adjustment set moves the
@@ -132,7 +132,7 @@ The reason is the two arrows into the rating. Among users with the same rating, 
 
 The fee is the opposite case: the pass causes it, and it causes orders. The pass sets the fee to zero for holders, so if you hold the fee fixed, you are asking what the pass did while the fee stayed where it was, which is a different question from what the pass did through every route.
 
-Example `mediator-bias` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.1:
+Example `mediator-bias` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
 
 ```python
 """The planted fee is a mediator: the pass removes the fee for its holders, and the fee moves the orders. Holding the
@@ -223,7 +223,7 @@ A [path](#confounders-colliders-and-mediators) is **open** when it can carry ass
 
 The rule has two halves, and the collider half is the one the [rating result](#confounders-colliders-and-mediators) showed. A collider closes a path by itself. Conditioning on it, or on one of its descendants, opens the path.
 
-Example `d-separation-by-hand` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.1:
+Example `d-separation-by-hand` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
 
 ```python
 """Four small graphs, each checked by hand: which pairs are independent given which sets. The point the prose rests on
@@ -305,7 +305,7 @@ The pass graph has seven observed variables that point into the pass: city, plat
 
 Chapter 1's three covariates, pre_orders, city and platform, leave out four of the seven. Code settles the claim.
 
-Example `adjustment-sets` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `adjustment-sets` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """The example finds the adjustment sets for the pass graph by hand and with DoWhy, and draws the graph with the set
@@ -387,7 +387,7 @@ Figure 2.1 draws the same graph with the seven shaded. The shaded boxes are the 
 
 *Figure 2.1. The pass graph, with the adjustment set shaded and the latent nodes dashed.*
 
-![The pass graph, drawn left to right: six of the seven shaded covariates sit in a column on the left, and pre-period orders sit nearer the pass. Arrows run from them to the pass and on to orders on the right, which has the rating above it and the fee below. The three latent nodes are dashed boxes between the covariates and the outcome.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.1/figures/pass-graph.svg)
+![The pass graph, drawn left to right: six of the seven shaded covariates sit in a column on the left, and pre-period orders sit nearer the pass. Arrows run from them to the pass and on to orders on the right, which has the rating above it and the fee below. The three latent nodes are dashed boxes between the covariates and the outcome.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.2/figures/pass-graph.svg)
 
 The set is the one that [chapter 3](#the-choice-model-by-hand) fits the choice model on, and chapters 4 and 5 use the same seven. The rough choice of chapter 1 is replaced by this one, and its reasons are the graph's.
 
@@ -401,7 +401,7 @@ No example in this chapter uses it, and the reason is in the graph. The fee is t
 
 A graph implies independences, and the logs can test some of them. If the pass graph is right, `office` and `zone` should be unrelated, since neither causes the other and every path between them runs through a [collider that is closed](#paths-and-d-separation). The R package dagitty lists the independences that a graph implies, in its [manual](https://cran.r-project.org/web/packages/dagitty/dagitty.pdf). The book's example takes the independences that the corrected graph implies and tests each one.
 
-Example `graph-check` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.1:
+Example `graph-check` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
 
 ```python
 """Each independence a graph implies is tested on the logs, and the verdict uses Holm's step-down rule at 5% within

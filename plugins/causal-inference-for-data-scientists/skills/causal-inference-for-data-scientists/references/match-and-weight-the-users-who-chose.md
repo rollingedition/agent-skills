@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Match and weight the users who chose"
 chapter_id: match-and-weight-the-users-who-chose
 book: causal-inference-for-data-scientists
-edition: 2026.12.1
-verified: 2026-12-18
-edition_code: 2DKH-JRK9
+edition: 2026.12.2
+verified: 2026-12-23
+edition_code: WBPH-H9P3
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/match-and-weight-the-users-who-chose
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Match and weight the users who chose,” chapter 3 of Causal Inference for Data Scientists, Edition 2026.12.1, examples passed Dec 18, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/match-and-weight-the-users-who-chose. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Match and weight the users who chose,” chapter 3 of Causal Inference for Data Scientists, Edition 2026.12.2, examples passed Dec 23, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/match-and-weight-the-users-who-chose. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Match and weight the users who chose
 
@@ -25,7 +25,7 @@ Reading the score as a probability of choice relies on exchangeability given cov
 
 The model is logistic regression, and the example fits it by Newton's method: a few steps of an update that moves the coefficients toward the maximum of the likelihood, stopping when the change is negligible. It converges in 8 steps. The same model fitted by scikit-learn 1.9.1, with `solver="newton-cholesky"` and no penalty, gives the same coefficients. The largest difference between the two sets of coefficients is 0.000, so the score is one thing that two fits agree on, not a property of one library.
 
-Example `propensity-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `propensity-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """The choice model fitted by hand, Newton's method in numpy, then by scikit-learn with no penalty. The point the prose
@@ -95,7 +95,7 @@ The two groups overlap between 0.008 to 0.880. Outside that range, 27 buyers hav
 
 The ATE needs more. It needs a buyer like each user, including the users with low scores, and no buyer is like some of them. The ATT needs a non-buyer like each buyer; the ATE needs a buyer like each user. So the corner of low-score users hurts the ATE and barely touches the ATT. In this simulated world that corner is new users with few orders before week 0. The usual remedy is trimming: drop the users whose scores fall outside a range. [Imbens and Xu (2025)](https://doi.org/10.1257/jep.20251440) describe the rule that Crump, Hotz, Imbens and Mitnik (2009) proposed. It selects the subsample that minimises the variance of the average effect over the users kept, and it trims the users with scores outside 0.1 to 0.9. The chapter uses that rule.
 
-Example `overlap` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `overlap` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """Overlap of the propensity scores, the users with no counterpart in the other group, and what trimming to [0.1, 0.9]
@@ -163,7 +163,7 @@ In this world the two untrimmed truths are close: the ATT over the buyers is 0.2
 
 *Figure 3.1. The propensity score for buyers and other users, with the trimming bounds at 0.1 and 0.9.*
 
-![Two overlaid histograms of the propensity score, one for users who bought the pass and one for those who did not, with dashed vertical lines at 0.1 and 0.9 marking the trimming bounds](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.1/figures/overlap-of-scores.svg)
+![Two overlaid histograms of the propensity score, one for users who bought the pass and one for those who did not, with dashed vertical lines at 0.1 and 0.9 marking the trimming bounds](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.2/figures/overlap-of-scores.svg)
 
 Figure 3.1 overlays the two groups' score histograms, buyers in the accent colour and other users in grey. The dashed lines mark the trimming bounds at 0.1 and 0.9, and the users outside them are the ones the trim drops. Almost all of the low-score users are non-buyers: 4,678 non-buyers have a score below 0.1, against 272 buyers. The trim drops 4,678 non-buyers and 279 buyers, so nearly all of the dropped users are non-buyers in the low-score corner.
 
@@ -173,7 +173,7 @@ Overlap says whether comparable users exist. Balance says whether, once weighted
 
 Weighting removes the covariate gaps, but the ATE weights leave the zones less balanced than the ATT weights do. Before weighting, the log basket is furthest from balance, at 0.420. After the ATT weights, the largest difference over the zone indicators is 0.018; after the ATE weights it is 0.069. The ATE weights give large weight to the users with low scores, which the ATT weights give little, so they can leave a zone less balanced.
 
-Example `balance-table` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `balance-table` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """Standardised mean differences of the adjustment set before weighting, after the ATT weights and after the ATE weights.
@@ -261,7 +261,7 @@ Nearest-neighbour matching pairs each buyer with the non-buyer whose score is cl
 
 Before you run it, predict: if each buyer is matched to the nearest non-buyer on the score, will the matched ATT land near the true ATT?
 
-Example `match-for-att` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `match-for-att` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """Nearest-neighbour matching on the estimated score, one control per buyer, with and without replacement, for the ATT.
@@ -358,7 +358,7 @@ Inverse probability weighting (IPW) gives each user a weight from the probabilit
 
 The code applies one refinement and one rescaling from [Hernán and Robins](https://miguelhernan.org/whatifbook), in their book *Causal Inference: What If*. The refinement is stabilisation, in section 12.3: the numerator of each weight is the overall share of the group, so the weights have mean one and a narrower range. The rescaling is normalisation, the Hájek form: the estimate divides the weighted sum of outcomes by the sum of the weights. Stabilisation changes the weights but not this estimate. The Hájek form divides by each group's weight sum, so a factor that is constant within a group cancels. Stabilisation still matters for an unnormalised estimator, and for reading the size of the weights.
 
-Example `weight-for-ate` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `weight-for-ate` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """Inverse probability weights for the ATE, stabilised and normalised, with a bootstrap interval, the largest weights of
@@ -461,7 +461,7 @@ We claim no coverage for the weighting intervals either, and the examples do not
 
 DoWhy 0.14 has its own propensity score matching and propensity score weighting estimators. This check puts the book's score in DoWhy's `propensity_score` column, so DoWhy estimates the same quantities with its own code. It asserts agreement to 1e-9 for the four estimates that the two share.
 
-Example `dowhy-agrees` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.1:
+Example `dowhy-agrees` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
 
 ```python
 """DoWhy's propensity-score matching and weighting estimators, fed the book's own scores, beside the book's estimates.
