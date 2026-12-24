@@ -1,7 +1,7 @@
 {
   "name": "experimentation-and-ab-testing",
   "displayName": "Experimentation and A/B Testing",
-  "version": "2026.12.3",
+  "version": "2026.12.4",
   "description": "Teaches how to design, run and read controlled experiments: randomisation you can check, tests sized before they start, metrics and variance reduction, early looks, many metrics and variants, novelty, interference and features that reach only some users. Follows one simulated grocery-delivery app, whose true effects are known, from a rough first test to the call.",
   "author": {
     "name": "Rolling Edition",

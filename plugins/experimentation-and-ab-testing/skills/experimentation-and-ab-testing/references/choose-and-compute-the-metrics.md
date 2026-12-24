@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Choose and compute the metrics"
 chapter_id: choose-and-compute-the-metrics
 book: experimentation-and-ab-testing
-edition: 2026.12.3
-verified: 2026-12-19
-edition_code: CGA6-5Q32
+edition: 2026.12.4
+verified: 2026-12-24
+edition_code: WCB3-YWQD
 canonical: https://rollingedition.com/experimentation-and-ab-testing/choose-and-compute-the-metrics
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Choose and compute the metrics,” chapter 5 of Experimentation and A/B Testing, Edition 2026.12.3, examples passed Dec 19, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/choose-and-compute-the-metrics. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Choose and compute the metrics,” chapter 5 of Experimentation and A/B Testing, Edition 2026.12.4, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/choose-and-compute-the-metrics. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Choose and compute the metrics
 
@@ -56,7 +56,7 @@ A percentile, such as the median or the 99th percentile, is a fourth kind. It is
 
 The reorder button's test, over its 14 test days, is the first place to see the three kinds in one run.
 
-Example `reorder-button-metrics` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
+Example `reorder-button-metrics` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.4:
 
 ```python
 """The three kinds of metric on chapter 1's reorder-button test, per arm over its 14 test days, and their difference.
@@ -149,7 +149,7 @@ Var(R) ≈ var(e) / (n × mean(d)²), with e_i = c_i - R × d_i
 
 Basket cents per order on the free-delivery test is the ratio to compute.
 
-Example `delta-method` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
+Example `delta-method` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.4:
 
 ```python
 """Ratio metrics on free-delivery-threshold: the delta-method interval, checked against a percentile bootstrap.
@@ -255,7 +255,7 @@ Two sessions of one user are not independent draws of that user's behaviour, bec
 
 An A/A split gives both arms no change, so every difference that it finds is chance, and the number of times it flags one shows how often the test makes a false win. A run of A/A splits makes that count directly. Guess first how many of every 1,000 A/A splits a per-session analysis will call a win, when a 5% test should call about 50.
 
-Example `wrong-unit-aa` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.3:
+Example `wrong-unit-aa` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.4:
 
 ```python
 """A/A splits randomised by user, analysed per user and per session: the false wins at 5% for each analysis unit.
@@ -346,7 +346,7 @@ The threshold is set from history, before the test. Here it is the 99th percenti
 
 The cap is set for the free-delivery test and applied to its test days.
 
-Example `capping` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
+Example `capping` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.4:
 
 ```python
 """Capping the basket cents of free-delivery-threshold's test days, with the cap set from the 28 days before the test.
@@ -443,7 +443,7 @@ A metric's definition should live in one place, and every analysis should read i
 
 A second implementation is a useful check on the first. The tea-tasting package, at version 2.0.0, has a ratio metric of its own, `RatioOfMeans`, and it can be run on the same data as the delta method.
 
-Example `ratio-of-means-check` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · tea-tasting 2.0.0), passing in Edition 2026.12.3:
+Example `ratio-of-means-check` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · tea-tasting 2.0.0), passing in Edition 2026.12.4:
 
 ```python
 """tea-tasting's RatioOfMeans interval for orders per session on free-delivery-threshold, beside the delta-method one.

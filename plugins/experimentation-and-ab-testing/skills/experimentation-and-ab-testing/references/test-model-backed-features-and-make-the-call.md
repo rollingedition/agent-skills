@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Test model-backed features, and make the call"
 chapter_id: test-model-backed-features-and-make-the-call
 book: experimentation-and-ab-testing
-edition: 2026.12.3
-verified: 2026-12-19
-edition_code: CGA6-5Q32
+edition: 2026.12.4
+verified: 2026-12-24
+edition_code: WCB3-YWQD
 canonical: https://rollingedition.com/experimentation-and-ab-testing/test-model-backed-features-and-make-the-call
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Test model-backed features, and make the call,” chapter 10 of Experimentation and A/B Testing, Edition 2026.12.3, examples passed Dec 19, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/test-model-backed-features-and-make-the-call. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Test model-backed features, and make the call,” chapter 10 of Experimentation and A/B Testing, Edition 2026.12.4, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/test-model-backed-features-and-make-the-call. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Test model-backed features, and make the call
 
@@ -25,7 +25,7 @@ Here the trigger is a stock-out at any point in the test's 14 days. The simulato
 
 Before you run the example, predict whether the triggered estimate's interval will contain the triggered truth, and what you would conclude if it did not.
 
-Example `triggered-vs-all` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.3:
+Example `triggered-vs-all` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.4:
 
 ```python
 """The substitution model read on the users whom a stock-out reaches and on every assigned user, each beside its own truth; the two rescale lines show which dilution holds. The simulator decides the trigger from what each user would do without the model, for users in both arms, so the trigger is fixed before assignment and both arms share it.
@@ -105,7 +105,7 @@ The triggered read measured the model's effect on orders, and the team also has 
 
 This example compares a new model's top-1 ranking with the incumbent's on held-out stock-outs. A stock-out is held out when the model was not trained on it, and each case has a known correct item. It then reads the same online run as [the triggered read](#trigger-on-the-stock-out), so the online numbers are the ones already printed there. Online, the control arm runs without the substitution model, and the treatment arm runs with it, which is what the plan's hypothesis compares. No arm of the online test runs the incumbent. The offline pair is two ranking models, so the two sides measure different things.
 
-Example `offline-vs-online` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.3:
+Example `offline-vs-online` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.4:
 
 ```python
 """A new top-1 model is compared offline on held-out logged stock-outs, then online with the same run as
@@ -193,7 +193,7 @@ Before launch, the plan says what each user is told, what harm the team checks f
 
 The plan names four covariates: each user's orders and sessions in the 28 days before the test, and their city and platform. A covariate, as [chapter 6](#a-covariate-measured-before-the-test) defined it, is something the analysis knows about each user other than their arm, and that chapter allows only ones measured before assignment. Balance means the two arms are alike on each covariate. The adjustment is a regression on the four covariates, as [regression adjustment](#regression-adjustment) sets out. The plan fixed these four before the test, and [chapter 6's decisions](#decisions-on-variance-reduction) fix the method, a regression with robust standard errors, so the adjusted primary is the one the rule reads. Balance is printed before any estimate because, like the split check, it reads no outcome. A large gap on a covariate measured before the test is a sign of a problem in assignment, and the readout shows it before any estimate is read.
 
-Example `readout` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.3:
+Example `readout` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2026.12.4:
 
 ```python
 """The free-delivery test, read once after day 13: the split check, the primary (adjusted and unadjusted), the three

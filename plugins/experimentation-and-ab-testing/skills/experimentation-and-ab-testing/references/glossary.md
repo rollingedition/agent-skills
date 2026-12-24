@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Experimentation and A/B Testing"
-edition: "2026.12.3"
+edition: "2026.12.4"
 canonical: "https://rollingedition.com/experimentation-and-ab-testing/glossary"
 ---
 
 # Glossary of *Experimentation and A/B Testing*
 
-The 80 terms this book defines, as Edition 2026.12.3 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/experimentation-and-ab-testing/glossary
+The 80 terms this book defines, as Edition 2026.12.4 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/experimentation-and-ab-testing/glossary
 
 ## 95% confidence interval
 
