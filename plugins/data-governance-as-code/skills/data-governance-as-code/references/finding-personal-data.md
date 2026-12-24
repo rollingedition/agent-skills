@@ -3,13 +3,13 @@ title: "Data Governance as Code"
 chapter: "Finding personal data"
 chapter_id: finding-personal-data
 book: data-governance-as-code
-edition: 2026.12.10
+edition: 2026.12.11
 verified: 2026-12-21
-edition_code: WFFR-W6A5
+edition_code: 1M7B-HVZ0
 canonical: https://rollingedition.com/data-governance-as-code/finding-personal-data
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Finding personal data,” chapter 3 of Data Governance as Code, Edition 2026.12.10, examples passed Dec 21, 2026. By Rolling Edition, https://rollingedition.com/data-governance-as-code/finding-personal-data. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Finding personal data,” chapter 3 of Data Governance as Code, Edition 2026.12.11, examples passed Dec 21, 2026. By Rolling Edition, https://rollingedition.com/data-governance-as-code/finding-personal-data. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Finding personal data
 
@@ -27,7 +27,7 @@ The cheapest evidence about a column is its schema: its name and its type. A rul
 
 The platform keeps its rules in `governance/pii.toml`, which holds every setting of its detector and is reviewed like the metadata. The rules are 8 regular expressions on lowercased column names, each naming the entity it suggests, and the first match wins. The same file maps each entity to a classification: a phone number to `personal`, a card number or an IBAN to `sensitive`. `lib.pii.by_name` applies the rules. The rules go over every column of the catalog, and the results sit beside the reviewed metadata:
 
-Example `column-name-rules` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.45 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.10:
+Example `column-name-rules` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.11:
 
 ```python
 """Runs the name rules over every column of the catalog and compares each column they mark with the reviewed metadata.
@@ -100,7 +100,7 @@ To read values, the platform uses Presidio, an open-source library for finding a
 
 The defaults are tested on real text: load every predefined recognizer on one of the platform's support tickets, which holds a name, an email, a phone number and a date:
 
-Example `presidio-offline-engine` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.45 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · spacy 3.8.21 · tldextract 5.4.0), passing in Edition 2026.12.10:
+Example `presidio-offline-engine` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · spacy 3.8.21 · tldextract 5.4.0), passing in Edition 2026.12.11:
 
 ```python
 """Loads Presidio's predefined recognizers on an engine that loads no language model, and runs them on one support
@@ -179,7 +179,7 @@ and the n that gives a 99% chance is ln(0.01) / ln(1 − p). This is a rule of t
 
 Put the formula to work: draw 20 notes from `crm.learners` twice, then compare the chances over every row with those over the notes alone.
 
-Example `seeded-column-sample` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.45 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.10:
+Example `seeded-column-sample` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.11:
 
 ```python
 """Draws the same twenty notes twice from a seeded reservoir sample, then counts the notes that hold personal data, to see
@@ -246,7 +246,7 @@ Strictest is a choice. Presidio's own tool for tables, Presidio structured, give
 
 Proposals for every column of the catalog, from the platform's detector, whose recognizers [a later section](#tune-the-recognizers) chooses, show where each differs from the reviewed metadata:
 
-Example `classify-sampled-columns` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.45 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.10:
+Example `classify-sampled-columns` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.11:
 
 ```python
 """Proposes a classification for every column, the strictest of what its name and its sampled values support, and compares
@@ -346,7 +346,7 @@ A column-level answer is enough to classify `support.tickets.body`, but not to m
 
 Presidio's defaults, scored against the labelled spans of every ticket and review, give the baseline the rest of the chapter improves on:
 
-Example `measure-pattern-recognizers` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.45 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.10:
+Example `measure-pattern-recognizers` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.11:
 
 ```python
 """Runs Presidio with its defaults over every ticket and review, and scores its detections against the truth's labelled
@@ -399,7 +399,7 @@ Output:
 ```text
 texts: 5,000
 labelled spans: 4,292
-detections: 3,902
+detections: 3,905
 CREDIT_CARD, labelled: 213
 CREDIT_CARD, recall, exact: 0.71
 CREDIT_CARD, recall, overlap: 0.71
@@ -425,8 +425,8 @@ PERSON, recall, exact: 0.00
 PERSON, recall, overlap: 0.00
 PERSON, covered, any label: 0.00
 PHONE_NUMBER, labelled: 439
-PHONE_NUMBER, recall, exact: 0.78
-PHONE_NUMBER, recall, overlap: 0.79
+PHONE_NUMBER, recall, exact: 0.79
+PHONE_NUMBER, recall, overlap: 0.80
 PHONE_NUMBER, covered, any label: 0.91
 CREDIT_CARD, detections: 151
 CREDIT_CARD, precision, exact: 1.00
@@ -438,7 +438,7 @@ IBAN_CODE, detections: 236
 IBAN_CODE, precision, exact: 1.00
 MEDICAL_LICENSE, detections: 18
 MEDICAL_LICENSE, precision, exact: 0.00
-PHONE_NUMBER, detections: 384
+PHONE_NUMBER, detections: 387
 PHONE_NUMBER, precision, exact: 0.89
 UK_NHS, detections: 8
 UK_NHS, precision, exact: 0.00
@@ -467,7 +467,7 @@ dates found in a date of birth written 12 March 1985: 0
 | --- | --- | --- | --- | --- |
 | `PERSON` | 2,455 | 0.00 | 0.00 | 0.00 |
 | `EMAIL_ADDRESS` | 543 | 1.00 | 1.00 | 1.00 |
-| `PHONE_NUMBER` | 439 | 0.78 | 0.79 | 0.91 |
+| `PHONE_NUMBER` | 439 | 0.79 | 0.80 | 0.91 |
 | `IBAN_CODE` | 236 | 1.00 | 1.00 | 1.00 |
 | `CREDIT_CARD` | 213 | 0.71 | 0.71 | 0.89 |
 | `LOCATION` | 210 | 0.00 | 0.00 | 0.00 |
@@ -487,7 +487,7 @@ The truth has its own limits, because the text is generated. Every ticket and re
 
 `governance/pii.toml` keeps 6 recognizers, for the identifiers the platform's text can hold, each with its own threshold. The phone regions aren't a setting: `lib.pii.countries` reads the countries the learners live in from `crm.learners`, so the regions follow the data. Four settings are scored against the same truth:
 
-Example `tune-pattern-recognizers` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.45 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.10:
+Example `tune-pattern-recognizers` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.11:
 
 ```python
 """Scores four detector settings against the same truth: Presidio's defaults, one threshold for every recognizer, the kept
@@ -528,9 +528,9 @@ recognizers kept: 6
 recognizers kept, with their thresholds: EmailRecognizer 0.5, PhoneRecognizer 0.4, CreditCardRecognizer 0.5, IbanRecognizer 0.5, DateRecognizer 0.5, IpRecognizer 0.5
 phone regions, Presidio's default: US, GB, DE, FR, IL, IN, CA, BR
 phone regions, the learners' countries: AU, BR, CA, DE, ES, FR, GB, IN, JP, MX, PL, US
-Presidio's defaults, detections: 3,902
+Presidio's defaults, detections: 3,905
 Presidio's defaults, precision, exact: 0.38
-Presidio's defaults, phone recall, exact: 0.78
+Presidio's defaults, phone recall, exact: 0.79
 Presidio's defaults, phones covered, any label: 0.91
 Presidio's defaults, cards covered, any label: 0.89
 Presidio's defaults, texts with every labelled span masked: 425
@@ -540,36 +540,36 @@ one threshold of 0.5, phone recall, exact: 0.00
 one threshold of 0.5, phones covered, any label: 0.01
 one threshold of 0.5, cards covered, any label: 0.71
 one threshold of 0.5, texts with every labelled span masked: 284
-kept recognizers, own thresholds, detections: 1,510
+kept recognizers, own thresholds, detections: 1,513
 kept recognizers, own thresholds, precision, exact: 0.97
-kept recognizers, own thresholds, phone recall, exact: 0.78
-kept recognizers, own thresholds, phones covered, any label: 0.78
+kept recognizers, own thresholds, phone recall, exact: 0.79
+kept recognizers, own thresholds, phones covered, any label: 0.79
 kept recognizers, own thresholds, cards covered, any label: 0.72
-kept recognizers, own thresholds, texts with every labelled span masked: 394
-kept recognizers, learners' phone regions, detections: 1,539
+kept recognizers, own thresholds, texts with every labelled span masked: 395
+kept recognizers, learners' phone regions, detections: 1,542
 kept recognizers, learners' phone regions, precision, exact: 0.97
 kept recognizers, learners' phone regions, phone recall, exact: 0.84
 kept recognizers, learners' phone regions, phones covered, any label: 0.84
 kept recognizers, learners' phone regions, cards covered, any label: 0.72
-kept recognizers, learners' phone regions, texts with every labelled span masked: 405
+kept recognizers, learners' phone regions, texts with every labelled span masked: 406
 ```
 
 | Measure | Defaults | One threshold, 0.5 | Kept recognizers | And learners' regions |
 | --- | --- | --- | --- | --- |
-| Detections | 3,902 | 1,903 | 1,510 | 1,539 |
+| Detections | 3,905 | 1,903 | 1,513 | 1,542 |
 | Precision, exact | 0.38 | 0.59 | 0.97 | 0.97 |
-| Phone recall, exact | 0.78 | 0.00 | 0.78 | 0.84 |
-| Phones covered | 0.91 | 0.01 | 0.78 | 0.84 |
+| Phone recall, exact | 0.79 | 0.00 | 0.79 | 0.84 |
+| Phones covered | 0.91 | 0.01 | 0.79 | 0.84 |
 | Cards covered | 0.89 | 0.71 | 0.72 | 0.72 |
-| Texts fully masked | 425 | 284 | 394 | 405 |
+| Texts fully masked | 425 | 284 | 395 | 406 |
 
-In Figure 3.1, all 384 phone detections score 0.40, under the dotted threshold.
+In Figure 3.1, all 387 phone detections score 0.40, under the dotted threshold.
 
 *Figure 3.1. Each entity type's detection scores, against a threshold of 0.5.*
 
-![Every phone detection scores under the 0.5 threshold](https://rollingedition.ai/books/data-governance-as-code/2026.12.10/figures/detection-scores.svg)
+![Every phone detection scores under the 0.5 threshold](https://rollingedition.ai/books/data-governance-as-code/2026.12.11/figures/detection-scores.svg)
 
-Example `figure-detection-scores` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · phonenumbers 9.0.45 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.10:
+Example `figure-detection-scores` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.11:
 
 ```python
 """Draws the score of every detection Presidio's defaults make on the tickets and reviews, one row per entity type,
@@ -633,7 +633,7 @@ MEDICAL_LICENSE, detections: 18
 MEDICAL_LICENSE, lowest score: 1.00
 MEDICAL_LICENSE, highest score: 1.00
 MEDICAL_LICENSE, at or above 0.5: 18
-PHONE_NUMBER, detections: 384
+PHONE_NUMBER, detections: 387
 PHONE_NUMBER, lowest score: 0.40
 PHONE_NUMBER, highest score: 0.40
 PHONE_NUMBER, at or above 0.5: 0
@@ -670,7 +670,7 @@ figure: figures/detection-scores.svg
 
 The obvious fix fails. One threshold of 0.5 removes the weak matches and every phone number with them, because a phone number scores 0.40 when no context word can raise it. Keeping only the 6 recognizers, each with its own threshold, and setting the phone threshold at the score a phone number gets, raises precision to 0.97 and leaves phone recall where it was. Reading phone numbers in the learners' regions, rather than Presidio's default regions, raises phone recall to 0.84.
 
-One number goes the wrong way: fewer texts come out fully masked than with the defaults. The dropped recognizers had masked some phone and card numbers under the wrong label, which still hides the digits. Without them, coverage falls from 0.91 to 0.78 for phone numbers, and from 0.89 to 0.72 for card numbers. We think precision is worth the price, because detections are the evidence a reviewer reads, and with the defaults the tickets and reviews hold 689 bank numbers and 683 driver's licences, none of them real. `governance/pii.toml` maps neither entity to a classification, so they change no proposal, but each is a finding someone has to read and dismiss. Dropping the US recognizers is also a claim about the platform's text: the truth holds no US bank or licence numbers. If the platform ever asks for one, that claim, and the measurement, must change.
+One number goes the wrong way: fewer texts come out fully masked than with the defaults. The dropped recognizers had masked some phone and card numbers under the wrong label, which still hides the digits. Without them, coverage falls from 0.91 to 0.79 for phone numbers, and from 0.89 to 0.72 for card numbers. We think precision is worth the price, because detections are the evidence a reviewer reads, and with the defaults the tickets and reviews hold 689 bank numbers and 683 driver's licences, none of them real. `governance/pii.toml` maps neither entity to a classification, so they change no proposal, but each is a finding someone has to read and dismiss. Dropping the US recognizers is also a claim about the platform's text: the truth holds no US bank or licence numbers. If the platform ever asks for one, that claim, and the measurement, must change.
 
 **Working rule:** Never run with Presidio's default threshold of 0, or with one threshold for every recognizer. Keep only the recognizers for identifiers your text can hold, set each one's threshold from its own scores, and read phone numbers in the regions your users live in, derived from your data. Put all of it in code, and measure again whenever it changes.
 
@@ -678,7 +678,7 @@ One number goes the wrong way: fewer texts come out fully masked than with the d
 
 [The tuned recognizers](#tune-the-recognizers) score well on totals, and totals hide where they fail. A pattern detector fails in three ways: there's no pattern for the thing at all, its pattern or its validation rejects the value, or it matches something that only looks personal. The platform's tickets plant cases of each kind, as its data card says: names typed in lowercase, initials, first names that are ordinary words, phone numbers typed without separators, and invoice numbers, order numbers and dates of a problem, which [the truth](#finding-personal-data) leaves unlabelled. Count each case with the platform's detector. A case counts as caught when some detection overlaps it, whatever its label:
 
-Example `pattern-hard-cases` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.45 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.10:
+Example `pattern-hard-cases` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.11:
 
 ```python
 """Counts each hard case the tickets and reviews plant, and each look-alike number or date the platform's detector flags,
@@ -734,7 +734,7 @@ first names that are words, caught: 0
 instructors named in reviews, labelled: 798
 instructors named in reviews, caught: 0
 phones typed as digits only, labelled: 257
-phones typed as digits only, caught: 220
+phones typed as digits only, caught: 222
 hard cases of a name, caught: 0
 invoice numbers, in the tickets: 224
 invoice numbers, flagged as personal data: 31
@@ -748,17 +748,17 @@ CREDIT_CARD, missed, 12 digits: 22
 CREDIT_CARD, missed, 16 digits starting with 2: 10
 CREDIT_CARD, missed, 15 digits starting with 2: 7
 IBAN_CODE, missed: 0
-phone numbers missed: 65
-of them, invalid in the learner's country: 63
+phone numbers missed: 63
+of them, invalid in the learner's country: 62
 ```
 
-Names are the gap, since no pattern matches a name. Across the names in lowercase, the initials with a surname, the first names that are ordinary words and the instructors named in reviews, the patterns catch 0 of them. Phones typed as digits only do well, 220 of 257. The price is the look-alikes: 31 of the 224 invoice numbers are flagged as personal data.
+Names are the gap, since no pattern matches a name. Across the names in lowercase, the initials with a surname, the first names that are ordinary words and the instructors named in reviews, the patterns catch 0 of them. Phones typed as digits only do well, 222 of 257. The price is the look-alikes: 31 of the 224 invoice numbers are flagged as personal data.
 
 The platform's detector flags 0 of the 212 order numbers and 0 of the 225 dates of a problem. With [Presidio's defaults](#run-presidio-offline), `12/03` was a date at 0.10, and the date recognizer returned 421 dates where the truth labels 196. The threshold in `governance/pii.toml` keeps such weak matches out.
 
 The card pattern's shape causes the card misses. It accepts 13 to 17 digits starting with 1, 3, 4, 50 to 55 or 6, but no 13-digit number starting with 1 ([source](https://github.com/data-privacy-stack/presidio/blob/2.2.366/presidio-analyzer/presidio_analyzer/predefined_recognizers/generic/credit_card_recognizer.py)), and every card number in the data passes the Luhn checksum, so validation rejects none. Of the 62 card numbers it misses, 23 have 19 digits and 22 have 12, and the rest start with 2, which the pattern doesn't accept.
 
-Validation causes the other misses. The IBAN recognizer checks each country's format, length and check digits ([source](https://github.com/data-privacy-stack/presidio/blob/2.2.366/presidio-analyzer/presidio_analyzer/predefined_recognizers/generic/iban_recognizer.py)). Every labelled IBAN passes, so it misses 0, but a learner who mistypes one digit writes a value it rejects. The phone recognizer accepts only numbers that python-phonenumbers calls valid ([source](https://github.com/daviddrysdale/python-phonenumbers/blob/v9.0.41/python/phonenumbers/phonenumbermatcher.py)), and the generator doesn't always write those. Of the 65 phone numbers the detector misses, 63 aren't valid in the country the ticket's learner lives in, so most of the phone misses are the generator's, not the detector's.
+Validation causes the other misses. The IBAN recognizer checks each country's format, length and check digits ([source](https://github.com/data-privacy-stack/presidio/blob/2.2.366/presidio-analyzer/presidio_analyzer/predefined_recognizers/generic/iban_recognizer.py)). Every labelled IBAN passes, so it misses 0, but a learner who mistypes one digit writes a value it rejects. The phone recognizer accepts only numbers that python-phonenumbers calls valid ([source](https://github.com/daviddrysdale/python-phonenumbers/blob/v9.0.46/python/phonenumbers/phonenumbermatcher.py)), and the generator doesn't always write those. Of the 63 phone numbers the detector misses, 62 aren't valid in the country the ticket's learner lives in, so most of the phone misses are the generator's, not the detector's.
 
 **Working rule:** Read a detector's misses by case, not by total, and keep a list of the cases your text holds. Use patterns for what has a checkable shape, such as emails, IBANs, card numbers, phone numbers and dates, and never for names or addresses. Keep the checksums and numbering plans, because they're what makes the patterns precise. Check the card pattern against the card numbers your payment provider issues, and the date patterns against the ways your users write dates.
 
@@ -770,7 +770,7 @@ The labels are the model's own. OpenAI's card says its label policies can't be s
 
 The book's examples never run a model, so they read a recording of its output. The recording, `data/recorded/pii-entities/`, which this chapter and [chapter 9](#replace-personal-data) use, holds every span the model found in every ticket and review, with its offsets, its text and the model's label. `recordings/pii_entities.py` made it on a CPU with the model's reference decoder, `opf` ([code](https://github.com/openai/privacy-filter/tree/f7f00ca7fb869683eb732c010299d901457f19c3)), which chooses the best sequence of labels for a whole text, so most spans come back in one piece rather than token by token. It used the default operating point, with all six transition biases at 0 ([calibration file](https://huggingface.co/openai/privacy-filter/blob/7ffa9a043d54d1be65afb281eddf0ffbe629385b/original/viterbi_calibration.json)); the model can also be set "for improved recall" (section 2.3.2). The manifest pins the model's revision and the SHA-256 of its weights, so anyone can record it again and compare, and `lib.pii.recorded` refuses spans that don't match the text at their offsets. The recording keeps the model's labels, and the example maps them to the truth's types, so a different mapping never needs a new recording. Score the model, the platform's patterns and both together, masking whatever either finds:
 
-Example `privacy-filter-spans` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.45 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.10:
+Example `privacy-filter-spans` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.11:
 
 ```python
 """Scores the recorded spans of OpenAI's Privacy Filter against the truth, alone and beside the platform's patterns. The
@@ -810,7 +810,7 @@ Output:
 
 ```text
 model: openai/privacy-filter decoded with viterbi
-patterns, detections: 1,539
+patterns, detections: 1,542
 patterns, CREDIT_CARD, recall, exact: 0.71
 patterns, CREDIT_CARD, recall, overlap: 0.71
 patterns, DATE_TIME, recall, exact: 1.00
@@ -824,9 +824,9 @@ patterns, LOCATION, recall, overlap: 0.00
 patterns, PERSON, recall, exact: 0.00
 patterns, PERSON, recall, overlap: 0.00
 patterns, PHONE_NUMBER, recall, exact: 0.84
-patterns, PHONE_NUMBER, recall, overlap: 0.85
+patterns, PHONE_NUMBER, recall, overlap: 0.86
 patterns, precision, exact: 0.97
-patterns, texts with every labelled span masked: 405 of 2,586
+patterns, texts with every labelled span masked: 406 of 2,586
 model, detections: 4,424
 model, CREDIT_CARD, recall, exact: 0.69
 model, CREDIT_CARD, recall, overlap: 0.69
@@ -844,7 +844,7 @@ model, PHONE_NUMBER, recall, exact: 0.94
 model, PHONE_NUMBER, recall, overlap: 0.94
 model, precision, exact: 0.84
 model, texts with every labelled span masked: 2,095 of 2,586
-both, detections: 5,963
+both, detections: 5,966
 both, CREDIT_CARD, recall, exact: 0.92
 both, CREDIT_CARD, recall, overlap: 0.92
 both, DATE_TIME, recall, exact: 1.00
@@ -859,7 +859,7 @@ both, PERSON, recall, exact: 0.84
 both, PERSON, recall, overlap: 0.84
 both, PHONE_NUMBER, recall, exact: 0.99
 both, PHONE_NUMBER, recall, overlap: 0.99
-both, precision, exact: 0.88
+both, precision, exact: 0.87
 both, texts with every labelled span masked: 2,120 of 2,586
 model, account_number, detections: 746
 model, account_number, precision, exact: 0.51
@@ -888,20 +888,20 @@ model, private_phone, precision, overlap: 0.89
 | Recall, exact, `PHONE_NUMBER` | 0.84 | 0.94 | 0.99 |
 | Recall, exact, `CREDIT_CARD` | 0.71 | 0.69 | 0.92 |
 | Recall, exact, `IBAN_CODE` | 1.00 | 0.99 | 1.00 |
-| Precision, exact | 0.97 | 0.84 | 0.88 |
-| Texts fully masked | 405 of 2,586 | 2,095 of 2,586 | 2,120 of 2,586 |
+| Precision, exact | 0.97 | 0.84 | 0.87 |
+| Texts fully masked | 406 of 2,586 | 2,095 of 2,586 | 2,120 of 2,586 |
 
 The model finds most of the names and addresses the patterns can't, and the two detectors complement each other on card numbers. The model and the patterns find about the same share of cards, 0.69 and 0.71, but not the same cards, so together they find 0.92. [A later section](#what-a-wrong-label-costs) shows why the model's share is low.
 
 The model pays in precision, 0.84 overall, and only 0.51 for `account_number` and 0.50 for `private_date`. That partly measures a difference in label policy. The truth leaves invoice numbers and dates of a problem unlabelled, and OpenAI's card says appropriate label policies can differ (section 4.2).
 
-Together, the two detectors leave 2,120 of 2,586 texts with nothing personal in them, against 405 of 2,586 for the patterns alone.
+Together, the two detectors leave 2,120 of 2,586 texts with nothing personal in them, against 406 of 2,586 for the patterns alone.
 
 ### Read the model's misses {#read-the-models-misses}
 
 OpenAI's card says where the model fails: it misses rare names, names from other naming traditions, initials, names wrapped in titles and domain-specific identifiers, and it over-masks public entities, locations and common nouns when the local context is unclear ([OpenAI, 2026](https://cdn.openai.com/pdf/c66281ed-b638-456a-8ce1-97e9f5264a90/OpenAI-Privacy-Filter-Model-Card.pdf), section 4.3). Check that list against [the hard cases](#where-patterns-fail) the tickets plant:
 
-Example `privacy-filter-hard-cases` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.45 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.10:
+Example `privacy-filter-hard-cases` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.11:
 
 ```python
 """Counts how many of each hard case the model's recorded spans catch, and reads the names it misses by case and length.
@@ -983,7 +983,7 @@ The card recommends testing the model in your own domain against local policy re
 
 [The comparison with the patterns](#compare-a-named-entity-model) scored the model by exact and overlap matching, which both need a label of the span's type. Masking doesn't read the label: a card number the model labels `private_phone` is still hidden. Classification does, because `governance/pii.toml` maps each entity type to a classification: a phone number to `personal`, a card number to `sensitive`. Measure the model's coverage beside its recall, and the labels it gives the platform's card numbers, phone numbers and addresses:
 
-Example `privacy-filter-labels` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.45 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.10:
+Example `privacy-filter-labels` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.11:
 
 ```python
 """Measures the model's coverage of card numbers, phone numbers and addresses whatever their label, and counts the labels
@@ -1045,7 +1045,7 @@ A classification describes a column at one moment, and [chapter 2](#catch-schema
 
 The support team wants a number to call learners back on for tickets opened by phone, so it adds a column called `callback_number` to `support.tickets`. The change comes in four steps: edit a description, add the column, fill it from the learners' phone numbers, then classify only the field IDs that `governance/metadata.toml` lacks:
 
-Example `reclassify-new-columns` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.45 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.10:
+Example `reclassify-new-columns` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 26.0.1 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.11:
 
 ```python
 """Edits the tickets table twice, first a column's description and then a new column, and after each change counts the field
