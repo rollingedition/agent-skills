@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Grow trees, boost them, and choose a library"
 chapter_id: trees-boosting-and-libraries
 book: machine-learning-with-tabular-data
-edition: 2026.12.6
-verified: 2026-12-20
-edition_code: A60N-FBC2
+edition: 2026.12.7
+verified: 2026-12-24
+edition_code: 0Y1D-QHVK
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/trees-boosting-and-libraries
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Grow trees, boost them, and choose a library,” chapter 6 of Machine Learning with Tabular Data, Edition 2026.12.6, examples passed Dec 20, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/trees-boosting-and-libraries. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Grow trees, boost them, and choose a library,” chapter 6 of Machine Learning with Tabular Data, Edition 2026.12.7, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/trees-boosting-and-libraries. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Grow trees, boost them, and choose a library
 
@@ -23,7 +23,7 @@ A **decision tree** predicts by asking a sequence of questions, each about one c
 
 Run once by hand, the search shows its mechanism, which is the point here. Every tree in the chapter is grown one question at a time like this, though the score of a split varies: the trees of the next section and the forest use Gini impurity, scikit-learn's default, which measures how mixed the calls in a branch are, and the boosting trees use the gain of a Newton step, computed from each call's slope and curvature.
 
-Example `best-first-split` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.4.1), passing in Edition 2026.12.6:
+Example `best-first-split` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.5.0), passing in Edition 2026.12.7:
 
 ```python
 """Scan every cut of three columns for the first split of a tree, by log loss, and check the answer against scikit-learn.
@@ -111,7 +111,7 @@ A deeper tree has more questions, and each question has more room to fit the noi
 
 Trees of depth 1 to 8, grown with scikit-learn's decision tree, are each scored twice: on the calls it was trained on, and on the forward folds. The training score is the ROC AUC of each fit on its own training calls, averaged over the four forward folds. The forward score is the within-month ROC AUC on the 9,249 forward calls. The training score is averaged over the four folds' training calls, so it sits above the forward score even where nothing is overfitted, and the gap between the two curves is not all overfitting. What shows overfitting is the forward curve's fall as the training curve keeps rising.
 
-Example `depth-against-score` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.4.1), passing in Edition 2026.12.6:
+Example `depth-against-score` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.5.0), passing in Edition 2026.12.7:
 
 ```python
 """Grow trees of depth 1 to 8 and score each on its training folds and on the forward folds, to see where a tree overfits.
@@ -198,7 +198,7 @@ Figure 6.1 draws the two curves against depth. The training curve climbs steadil
 
 *Figure 6.1. Mean ROC AUC on the training calls and within-month ROC AUC on the forward folds, for trees of depth 1 to 8.*
 
-![Two curves against tree depth from 1 to 8: the training score climbs steadily, and the forward score peaks early and then falls.](https://rollingedition.ai/books/machine-learning-with-tabular-data/2026.12.6/figures/depth-scores.svg)
+![Two curves against tree depth from 1 to 8: the training score climbs steadily, and the forward score peaks early and then falls.](https://rollingedition.ai/books/machine-learning-with-tabular-data/2026.12.7/figures/depth-scores.svg)
 
 The depth-one tree scores 0.500 (95% interval 0.500 to 0.500; 9,249 calls) on the forward folds, which is chance, with an interval of no width. Our reading, which this example does not test, is that the single cut sends every call of a validation month to the same side, so every call in that month gets the same score, and a ranking inside a month cannot separate calls that share a score. [Chapter 3](#why-months-leak) showed that the economic columns mark each month, so a cut on them tends to fall between months rather than inside one. A deeper tree can split the calls within a month, and that is what the forward curve measures.
 
@@ -210,7 +210,7 @@ One tree is unstable. A small change in the training calls can move its first qu
 
 A tree or a forest can read a categorical column in two ways. The route this book takes is to give each level an integer code. The other is to pass the category itself, and scikit-learn 1.10.0 allows that for trees and forests from version 1.10 ([scikit-learn release notes](https://scikit-learn.org/1.10/whats_new/v1.10.html)). The book's forest reads ordinal codes, the encoding [chapter 5](#encodings-for-each-model) found better for the boosting model too. The forest has 100 trees, each leaf holds at least 20 calls, each split tries a random subset of about the square root of the columns, and it runs on one job with a fixed seed, so two runs give the same numbers.
 
-Example `forest-on-ordinal-codes` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.4.1), passing in Edition 2026.12.6:
+Example `forest-on-ordinal-codes` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.5.0), passing in Edition 2026.12.7:
 
 ```python
 """Fit a random forest on the forward folds with the categories as ordinal codes, and read it against the logistic regression.
@@ -263,7 +263,7 @@ Two settings govern each step. The **learning rate** scales each new tree's cont
 
 The step itself is short. Each leaf holds some calls, and its value, the number the tree adds to their scores, is the sum of their slopes divided by the sum of their curvatures, with a small penalty added to the divisor when one is set. For log loss the curvature of a call is its predicted probability times one minus that probability, so the whole step is a sum and a division of numbers the model already has. Fifty rounds run this way, with the learning rate at 0.1, at most 8 leaves and at least 20 calls in a leaf, and no penalty. The same settings go through scikit-learn's histogram model, and the two are compared.
 
-Example `boosting-by-hand` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.4.1), passing in Edition 2026.12.6:
+Example `boosting-by-hand` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.5.0), passing in Edition 2026.12.7:
 
 ```python
 """Boost 50 rounds of trees by hand and check them against HistGradientBoostingClassifier on the same calls and settings.
@@ -333,7 +333,7 @@ Boosting can run more rounds than it needs, and after a point each extra tree fi
 
 The scikit-learn model turns early stopping on by default when the training set has more than 10,000 rows, and then holds out a random tenth of the rows to set the round. A random tenth mixes the months: some of the stopping rows come from the months the model also trains on, which is the pattern chapter 3 showed to be unsafe. For that reason `make_hgb()` in this book turns early stopping off, and the boosting models of the chapter run a fixed number of rounds. What early stopping does with a single later month as its stopping set is worth seeing before it stays off.
 
-Example `early-stopping-rounds` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.4.1), passing in Edition 2026.12.6:
+Example `early-stopping-rounds` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.5.0), passing in Edition 2026.12.7:
 
 ```python
 """Stop LightGBM on a forward month and compare the round it stops at with round 500, scored on the later forward months.
@@ -414,11 +414,11 @@ One month of calls is a thin basis for choosing a round, so this chapter does no
 
 ## Four libraries on the same folds {#four-libraries-same-folds}
 
-"Boosting" names a family, and the libraries that implement it grow their trees differently. Scikit-learn's histogram model and LightGBM both grow leaf by leaf, always splitting the leaf whose split reduces the loss most, up to a cap on leaves, and LightGBM's documentation notes that this can overfit when the data are small ([LightGBM features](https://lightgbm.readthedocs.io/en/v4.7.0/Features.html)). XGBoost grows the same way when it is set to `lossguide`, as the book sets it; by default it grows by depth, and it reads a categorical column by partitioning its levels into two sets or, for a few levels, by testing each one alone ([XGBoost categorical data](https://xgboost.readthedocs.io/en/stable/tutorials/categorical.html)). Each library therefore reads the same categories its own way. Matching settings are the first step toward a fair comparison, but they do not make the models the same.
+"Boosting" names a family, and the libraries that implement it grow their trees differently. Scikit-learn's histogram model and LightGBM both grow leaf by leaf, always splitting the leaf whose split reduces the loss most, up to a cap on leaves, and LightGBM's documentation notes that this can overfit when the data are small ([LightGBM features](https://lightgbm.readthedocs.io/en/v4.7.0/Features.html)). XGBoost grows the same way when it is set to `lossguide`, as the book sets it; by default it grows by depth, and it reads a categorical column by testing each level alone against the rest, unless `max_cat_to_onehot` is set so that it partitions the levels into two sets ([XGBoost categorical data](https://xgboost.readthedocs.io/en/stable/tutorials/categorical.html)). Each library therefore reads the same categories its own way. Matching settings are the first step toward a fair comparison, but they do not make the models the same.
 
 Every library gets the same columns, 100 rounds at a learning rate of 0.1, and at most 31 leaves. Beyond those, each library keeps settings of its own. Scikit-learn's model and LightGBM add no penalty and need at least 20 calls in a leaf. XGBoost keeps its default penalty of 1 on the size of its leaf values, and it has no minimum count of calls in a leaf: its leaf minimum is a sum of curvatures, each call adding its probability times one minus that probability, and it sorts each column into 256 bins rather than 255. Each library reads the `category` columns as categories, so the comparison uses native categories. The three libraries are scored on the four forward folds, each a month scored by a model trained on the months before it, and the scores are within month, with intervals.
 
-Example `libraries-on-forward-folds` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.4.1), passing in Edition 2026.12.6:
+Example `libraries-on-forward-folds` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.5.0), passing in Edition 2026.12.7:
 
 ```python
 """Fit three boosting libraries on the same forward folds, with the same columns, rounds, learning rate and leaves, and
@@ -500,12 +500,12 @@ LightGBM, ROC AUC on 2009-03 alone: 0.560
 LightGBM, ROC AUC on 2009-04 alone: 0.588
 LightGBM, ROC AUC on 2009-05 alone: 0.562
 LightGBM, ROC AUC on 2009-06 alone: 0.586
-XGBoost, within-month ROC AUC on the forward folds: 0.562 (95% interval 0.544 to 0.578; 9,249 calls)
-XGBoost, within-month average precision on the forward folds: 0.176 (95% interval 0.165 to 0.191; 9,249 calls)
-XGBoost, ROC AUC on 2009-03 alone: 0.576
-XGBoost, ROC AUC on 2009-04 alone: 0.556
-XGBoost, ROC AUC on 2009-05 alone: 0.561
-XGBoost, ROC AUC on 2009-06 alone: 0.587
+XGBoost, within-month ROC AUC on the forward folds: 0.545 (95% interval 0.526 to 0.562; 9,249 calls)
+XGBoost, within-month average precision on the forward folds: 0.172 (95% interval 0.162 to 0.187; 9,249 calls)
+XGBoost, ROC AUC on 2009-03 alone: 0.568
+XGBoost, ROC AUC on 2009-04 alone: 0.528
+XGBoost, ROC AUC on 2009-05 alone: 0.546
+XGBoost, ROC AUC on 2009-06 alone: 0.581
 one-column rule (poutcome), within-month ROC AUC on the forward folds: 0.529 (95% interval 0.513 to 0.544; 9,249 calls)
 one-column rule (poutcome), ROC AUC on 2009-03 alone: 0.515
 one-column rule (poutcome), ROC AUC on 2009-04 alone: 0.590
@@ -513,10 +513,10 @@ one-column rule (poutcome), ROC AUC on 2009-05 alone: 0.503
 one-column rule (poutcome), ROC AUC on 2009-06 alone: 0.534
 difference, HistGradientBoostingClassifier minus LightGBM: -0.025 (95% interval -0.042 to -0.008; 9,249 calls)
 verdict: established: the paired interval excludes 0
-difference, HistGradientBoostingClassifier minus XGBoost: -0.016 (95% interval -0.033 to 0.001; 9,249 calls)
+difference, HistGradientBoostingClassifier minus XGBoost: 0.001 (95% interval -0.020 to 0.021; 9,249 calls)
 verdict: no difference that this data can show: the paired interval includes 0
-difference, LightGBM minus XGBoost: 0.009 (95% interval -0.008 to 0.026; 9,249 calls)
-verdict: no difference that this data can show: the paired interval includes 0
+difference, LightGBM minus XGBoost: 0.026 (95% interval 0.006 to 0.045; 9,249 calls)
+verdict: established: the paired interval excludes 0
 difference, HistGradientBoostingClassifier minus the one-column rule: 0.017 (95% interval -0.008 to 0.040; 9,249 calls)
 verdict: no difference that this data can show: the paired interval includes 0
 calls whose three library probabilities agree at 3 dp: 0
@@ -528,9 +528,9 @@ The table gives the three scores. Average precision, which [chapter 2](#precisio
 | --- | --- | --- |
 | HistGradientBoostingClassifier | 0.546 (95% interval 0.528 to 0.563; 9,249 calls) | 0.167 (95% interval 0.158 to 0.181; 9,249 calls) |
 | LightGBM | 0.571 (95% interval 0.552 to 0.588; 9,249 calls) | 0.180 (95% interval 0.169 to 0.195; 9,249 calls) |
-| XGBoost | 0.562 (95% interval 0.544 to 0.578; 9,249 calls) | 0.176 (95% interval 0.165 to 0.191; 9,249 calls) |
+| XGBoost | 0.545 (95% interval 0.526 to 0.562; 9,249 calls) | 0.172 (95% interval 0.162 to 0.187; 9,249 calls) |
 
-The libraries are compared by their [paired differences](#compare-on-the-same-calls). Of the three pairs, one is established. Scikit-learn's model is behind LightGBM, by -0.025 (95% interval -0.042 to -0.008; 9,249 calls), and the paired interval excludes 0. Its gap to XGBoost, -0.016 (95% interval -0.033 to 0.001; 9,249 calls), has an interval that includes 0. Its upper bound sits barely above 0, so another draw of the resamples could tip this verdict. The gap between LightGBM and XGBoost, 0.009 (95% interval -0.008 to 0.026; 9,249 calls), has an interval that includes 0 too. For those two pairs the verdict is no difference that this data can show.
+The libraries are compared by their [paired differences](#compare-on-the-same-calls). LightGBM is ahead of each of the other two, and both gaps are established. Scikit-learn's model minus LightGBM is -0.025 (95% interval -0.042 to -0.008; 9,249 calls), and LightGBM minus XGBoost is 0.026 (95% interval 0.006 to 0.045; 9,249 calls); each paired interval excludes 0. Scikit-learn's model and XGBoost are not told apart: their difference, 0.001 (95% interval -0.020 to 0.021; 9,249 calls), has an interval that includes 0, so the verdict for that pair is no difference that this data can show.
 
 The three libraries also agree on almost nothing. 0 of the 9,249 forward calls get the same probability to three decimal places from all three libraries. Their forward scores are close, but their probabilities are not the same numbers, and the settings they share do not make them one model.
 
@@ -538,7 +538,7 @@ The three libraries also agree on almost nothing. 0 of the 9,249 forward calls g
 
 The trees still lack their own encodings and sizes, so the next table adds the rows that give them a fair hearing. The scikit-learn model is scored on ordinal codes, the encoding chapter 5 found better for it. It is also scored at one declared smaller setting: 8 leaves, a learning rate of 0.05, 200 rounds and at least 100 calls in a leaf. That setting is declared, not searched. Taking a smaller setting limits how much the choice flatters the trees, but the choice was still made after the scores were seen. The reference row is the logistic regression of chapter 5, scored on the same folds. The table reads every row against that reference.
 
-Example `tree-rows-against-logistic` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.4.1), passing in Edition 2026.12.6:
+Example `tree-rows-against-logistic` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.5.0), passing in Edition 2026.12.7:
 
 ```python
 """Read every tree row of the library comparison against the final logistic regression, on the same forward folds.
@@ -596,7 +596,7 @@ difference, logistic regression minus HistGradientBoostingClassifier, native cat
 verdict: established: the paired interval excludes 0
 difference, logistic regression minus LightGBM, native categories: 0.065 (95% interval 0.047 to 0.085; 9,249 calls)
 verdict: established: the paired interval excludes 0
-difference, logistic regression minus XGBoost, native categories: 0.074 (95% interval 0.056 to 0.093; 9,249 calls)
+difference, logistic regression minus XGBoost, native categories: 0.091 (95% interval 0.072 to 0.109; 9,249 calls)
 verdict: established: the paired interval excludes 0
 difference, logistic regression minus HistGradientBoostingClassifier, ordinal codes: 0.070 (95% interval 0.053 to 0.089; 9,249 calls)
 verdict: established: the paired interval excludes 0
@@ -614,11 +614,11 @@ verdict: established: the paired interval excludes 0
 | HistGradientBoostingClassifier, ordinal codes, smaller trees (declared, not searched) | 0.581 (95% interval 0.563 to 0.598; 9,249 calls) | 0.055 (95% interval 0.041 to 0.070; 9,249 calls) |
 | HistGradientBoostingClassifier, native categories | 0.546 (95% interval 0.528 to 0.563; 9,249 calls) | 0.090 (95% interval 0.070 to 0.110; 9,249 calls) |
 | LightGBM, native categories | 0.571 (95% interval 0.552 to 0.588; 9,249 calls) | 0.065 (95% interval 0.047 to 0.085; 9,249 calls) |
-| XGBoost, native categories | 0.562 (95% interval 0.544 to 0.578; 9,249 calls) | 0.074 (95% interval 0.056 to 0.093; 9,249 calls) |
+| XGBoost, native categories | 0.545 (95% interval 0.526 to 0.562; 9,249 calls) | 0.091 (95% interval 0.072 to 0.109; 9,249 calls) |
 
 On average precision the logistic regression scores 0.245 (95% interval 0.228 to 0.268; 9,249 calls), against 0.191 (95% interval 0.177 to 0.208; 9,249 calls) for the scikit-learn model on ordinal codes and 0.192 (95% interval 0.179 to 0.210; 9,249 calls) for the smaller setting.
 
-Every tree row is behind the reference, and each gap is established. For the default setting on ordinal codes the gap is 0.070 (95% interval 0.053 to 0.089; 9,249 calls), and for the smaller setting it is 0.055 (95% interval 0.041 to 0.070; 9,249 calls). The reference's penalty, though, was chosen in chapter 5 on these same forward calls, which flatters it here. At `alpha` 1.0, a penalty not chosen on these calls, the logistic regression still leads the strongest tree row, the smaller setting, by 0.018 (95% interval 0.004 to 0.032; 9,249 calls). So the lead is real, but the table's gaps are larger than they would be against a penalty set without these calls. The widest gap in the table is the scikit-learn model on native categories.
+Every tree row is behind the reference, and each gap is established. For the default setting on ordinal codes the gap is 0.070 (95% interval 0.053 to 0.089; 9,249 calls), and for the smaller setting it is 0.055 (95% interval 0.041 to 0.070; 9,249 calls). The reference's penalty, though, was chosen in chapter 5 on these same forward calls, which flatters it here. At `alpha` 1.0, a penalty not chosen on these calls, the logistic regression still leads the strongest tree row, the smaller setting, by 0.018 (95% interval 0.004 to 0.032; 9,249 calls). So the lead is real, but the table's gaps are larger than they would be against a penalty set without these calls. The two widest gaps in the table belong to the scikit-learn model and XGBoost, each on native categories.
 
 Read against each other, the libraries are close, and read against the logistic regression they are behind. On these calls, with these columns, these settings and these four months, the linear model ranks next month's calls better than each tree row of the table and the forest, and each lead is established. CatBoost and the single trees of the depth curve were not read against it by a paired difference.
 
@@ -632,7 +632,7 @@ CatBoost 1.2.10 is the fourth library. During training, a call's encoding of a c
 
 A validation month can hold what training never saw, and this section shows which. The calendar column `month` is one of the categories. The calendar level of March and of April, `mar` and `apr`, never occurs in the 2008 calls. So the March fold meets a `month` level the model has never seen, and the April fold meets one too, because the March calls that it trains on carry `mar` but not `apr`. From May on, the level is in training.
 
-Example `catboost-forward-folds` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.4.1), passing in Edition 2026.12.6:
+Example `catboost-forward-folds` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.5.0), passing in Edition 2026.12.7:
 
 ```python
 """Fit CatBoost on the forward folds with its categories as strings, and show where its scores come from.
@@ -715,9 +715,9 @@ The fold scores, each one a single month and so already within month, are set be
 | CatBoost | 0.477 | 0.490 | 0.592 | 0.581 |
 | HistGradientBoostingClassifier | 0.542 | 0.566 | 0.534 | 0.573 |
 | LightGBM | 0.560 | 0.588 | 0.562 | 0.586 |
-| XGBoost | 0.576 | 0.556 | 0.561 | 0.587 |
+| XGBoost | 0.568 | 0.528 | 0.546 | 0.581 |
 
-In March and April, the folds whose `month` level was never in training, CatBoost's score is the lowest of the four libraries. In May it is ahead of the other three, and in June it trails LightGBM and XGBoost by under 0.01. Each fold's calls whose `month` level never occurs in that fold's training calls are counted: 282 of 282 in March, 2,458 of 2,458 in April, and none in May or June.
+In March and April, the folds whose `month` level was never in training, CatBoost's score is the lowest of the four libraries. In May it is ahead of the other three, and in June it trails LightGBM by under 0.01 and matches XGBoost at three decimal places. Each fold's calls whose `month` level never occurs in that fold's training calls are counted: 282 of 282 in March, 2,458 of 2,458 in April, and none in May or June.
 
 The table shows a coincidence, not a cause: the months differ from one another, the CatBoost settings differ from the others', and the other three libraries use the same columns and so meet the same unseen levels, although their scores on those folds are higher and their counts are not printed. The unseen levels line up with CatBoost's low folds, and that is all the table shows. The point of the comparison is to show, once and briefly, how a pooled score can differ from the score within month.
 
@@ -727,7 +727,7 @@ A boosting result is only worth comparing if a second fit gives the same numbers
 
 Each of the four libraries is fitted twice on the June 2009 fold, trained on the calls before June, and the two sets of probabilities are compared. The book fixes the thread count at two and the seed in every fit.
 
-Example `threads-and-repeatability` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.4.1), passing in Edition 2026.12.6:
+Example `threads-and-repeatability` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.5.0), passing in Edition 2026.12.7:
 
 ```python
 """Fit each library twice on the same fold and check that the two probability arrays are identical.
@@ -801,14 +801,14 @@ A library comparison on one table is tempting to read as a verdict on a family. 
 
 The libraries also differ in what their defaults assume. Scikit-learn's model and LightGBM cap the leaves and the calls in a leaf, at 31 and 20 by default; XGBoost grows by depth, 6 levels by default, unless it is set to grow leaf by leaf, and its leaf minimum is a sum of curvatures, not a count of calls. A team that copies one library's settings into another has copied a few numbers, not a model, and the probabilities will differ on almost every call, as the agreement count in [the comparison](#four-libraries-same-folds) shows. The settings of this chapter, and where each library departs from the others, are listed in the section that compares them.
 
-Each library also reads a category its own way, so the same column is not the same encoding. LightGBM and scikit-learn's model sort a column's levels by their gradient statistics at each split, and split a column with few levels one level against the rest; XGBoost partitions them or tests one at a time, and CatBoost computes ordered target statistics. The scikit-learn forest in this chapter reads ordinal codes, which is a fourth choice. The team should write the encoding down with the model, because two models with the same columns can still disagree about what a category is.
+Each library also reads a category its own way, so the same column is not the same encoding. LightGBM and scikit-learn's model sort a column's levels by their gradient statistics at each split, and split a column with few levels one level against the rest; XGBoost tests one level at a time by default, however many the column has, and CatBoost computes ordered target statistics. The scikit-learn forest in this chapter reads ordinal codes, which is a fourth choice. The team should write the encoding down with the model, because two models with the same columns can still disagree about what a category is.
 
 Two pointers for a wider reading. Learning to rank trains a boosting model to order the items of each query, with the same trees and different objectives; LightGBM offers those objectives, and this chapter does not use them. [*A Primer on Search Relevance*](https://rollingedition.com/primer-on-search-relevance/ranking#lambdamart-on-test-queries) covers them. Boosting on series, where the rows are readings over time, has its own backtests and is covered by [*Time Series Forecasting*](https://rollingedition.com/time-series-forecasting/forecast-many-clients-at-once#one-model-for-many-clients). Neither changes the comparison here.
 
 The decisions this chapter made, for the chapters that follow, are these:
 
 - **The forward score is the within-month ROC AUC.** Each comparison reads the paired difference, not two scores side by side, and the trees are read against the logistic regression of chapter 5 on the same folds.
-- **The libraries share their columns, their rounds, their learning rate and their number of leaves, not every setting, and their differences are read as paired differences.** The differences are small: one is established, and one sits on its bound.
+- **The libraries share their columns, their rounds, their learning rate and their number of leaves, not every setting, and their differences are read as paired differences.** The differences are small: LightGBM's lead over each of the other two is established, and those two are not told apart.
 - **Early stopping stays off in `make_hgb()`.** It is switched on only in the LightGBM example, to show what a stopping set does.
 - **The carry-forward decision is not made here.** This chapter gives the trees a fair hearing against the logistic regression. [The search of chapter 7](#tune-what-goes-wrong) settles which model goes forward, and that choice must be made against the logistic regression on folds that the search does not tune.
 
