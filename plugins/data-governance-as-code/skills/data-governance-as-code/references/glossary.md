@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Data Governance as Code"
-edition: "2026.12.9"
+edition: "2026.12.10"
 canonical: "https://rollingedition.com/data-governance-as-code/glossary"
 ---
 
 # Glossary of *Data Governance as Code*
 
-The 151 terms this book defines, as Edition 2026.12.9 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/data-governance-as-code/glossary
+The 151 terms this book defines, as Edition 2026.12.10 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/data-governance-as-code/glossary
 
 ## access log
 
@@ -640,9 +640,9 @@ With column lineage in every COMPLETE event, the platform has a graph: columns, 
 MinHash LSH cuts signatures into b bands of r rows
 
 - Also: LSH
-- True for: datasketch 2.0.0
+- True for: datasketch 2.1.0
 - Computed from: MinHash signature
-- Implemented by: datasketch 2.0.0
+- Implemented by: datasketch 2.1.0
 - Defined in: [Tune LSH for recall, then confirm every pair](governing-data-for-ai.md#tune-lsh-then-confirm)
 - Address: https://rollingedition.com/concepts/data-engineering/lsh
 
@@ -699,9 +699,9 @@ A schema change on the platform is a migration, an alter table statement in a fi
 Taking the smallest shingle under each of many permutations gives a MinHash signature, which estimates the similarity of two texts without comparing their sets
 
 - Also: MinHash signatures, MinHash
-- True for: datasketch 2.0.0
+- True for: datasketch 2.1.0
 - Computed from: shingle
-- Implemented by: datasketch 2.0.0
+- Implemented by: datasketch 2.1.0
 - Defined in: [Find near-duplicates with MinHash](governing-data-for-ai.md#near-duplicates-with-minhash)
 - Address: https://rollingedition.com/concepts/data-engineering/minhash-signature
 
