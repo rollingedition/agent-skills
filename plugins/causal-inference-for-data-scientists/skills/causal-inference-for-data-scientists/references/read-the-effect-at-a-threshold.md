@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Read the effect at a threshold"
 chapter_id: read-the-effect-at-a-threshold
 book: causal-inference-for-data-scientists
-edition: 2026.12.2
-verified: 2026-12-23
-edition_code: WBPH-H9P3
+edition: 2026.12.3
+verified: 2026-12-24
+edition_code: JVDM-JHDE
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/read-the-effect-at-a-threshold
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Read the effect at a threshold,” chapter 11 of Causal Inference for Data Scientists, Edition 2026.12.2, examples passed Dec 23, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/read-the-effect-at-a-threshold. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Read the effect at a threshold,” chapter 11 of Causal Inference for Data Scientists, Edition 2026.12.3, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/read-the-effect-at-a-threshold. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Read the effect at a threshold
 
@@ -29,7 +29,7 @@ Take the users within a **bandwidth** of the line, a distance in cents on each s
 
 Cattaneo, Idrobo and Titiunik, in their monograph, [*A Practical Introduction to Regression Discontinuity Designs: Foundations*](https://arxiv.org/abs/1911.09511) (2019), treat the local linear fit as the default point estimator in most applications. They warn that higher-order polynomials overfit and give unreliable results near the boundary, and at the line the boundary of each fit is the line itself. They also recommend choosing the bandwidth in a data-driven, automatic way, so that the choice is not a specification search. This chapter does not implement a data-driven choice. It uses three fixed bandwidths, 200, 400 and 600 cents, and asks how far the estimate moves across them.
 
-Example `rd-by-hand` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `rd-by-hand` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The local linear effect at the free-delivery line, by a fit on each side at bandwidths 200, 400 and 600 cents, each with
@@ -102,7 +102,7 @@ Figure 11.1 draws the binned shares of users who returned, in 100-cent bins of b
 
 *Figure 11.1. The share of users who returned, binned by 100 cents of basket, with a local linear fit on each side of the line.*
 
-![The two fitted lines meet the free-delivery line at different heights, and the gap between them at the line is larger than the simulator's true effect](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.2/figures/binned-outcomes.svg)
+![The two fitted lines meet the free-delivery line at different heights, and the gap between them at the line is larger than the simulator's true effect](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.3/figures/binned-outcomes.svg)
 
 **Working rule:** Report the estimate at the line at more than one bandwidth. When it moves a lot across them, say that the answer depends on the bandwidth, and do not report the one that looks best. A stable estimate across bandwidths is not evidence that the assumption holds: a bias from who sits at the line moves every bandwidth together, as here.
 
@@ -114,7 +114,7 @@ A **bias correction** subtracts an estimate of the bias from the conventional es
 
 The robust interval adds the variability of the bias estimate to the variance. The standard correction leaves that variability out, which is why it performs poorly in applications, Cattaneo, Idrobo and Titiunik report (section 4.3). The robust interval is therefore wider. The bandwidths here are fixed and chosen from no data, so this chapter claims no coverage for its intervals. In one sample, an interval either contains the true effect or does not, and that is all these examples can say.
 
-Example `rd-bias-corrected` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `rd-bias-corrected` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The effect at the free-delivery line at bandwidth 400 cents: the local linear estimate with its conventional interval, and
@@ -195,7 +195,7 @@ The **density test** looks for that pile-up as a jump in the density of the runn
 
 The book's version takes its standard error from a bootstrap over users rather than from the analytic variance. The quadratic is the natural choice Cattaneo, Jansson and Ma name, and the default in their software. The chapter has a second reason for it: a line is least reliable at exactly the boundary the test looks across.
 
-Example `bunching` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `bunching` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """Bunching at the free-delivery line, and the density test at the line by hand (lib/rd.py). It counts the observed baskets
@@ -258,7 +258,7 @@ A log ratio is read through its exponential: the exponential of the value is the
 
 If the [bunchers](#bunching-at-the-line) are the trouble, the direct check is to drop the users nearest the line and fit again. Cattaneo, Idrobo and Titiunik name this the donut hole approach. It excludes the units near the cutoff, repeats the estimation on the rest, and uses the result as a sensitivity check even when no manipulation is suspected (section 5.4). The **donut design** is that check, with a **donut** of chosen width around the line. It costs two things: precision, because the fit runs on fewer users, and the extrapolation across the 150 cents on each side, which leans harder on the second assumption.
 
-Example `donut` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `donut` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The effect at the free-delivery line with a donut: the users whose baskets fall within 150 cents of the line, on both

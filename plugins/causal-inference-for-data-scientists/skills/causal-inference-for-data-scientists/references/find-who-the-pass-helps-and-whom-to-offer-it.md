@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Find who the pass helps and whom to offer it"
 chapter_id: find-who-the-pass-helps-and-whom-to-offer-it
 book: causal-inference-for-data-scientists
-edition: 2026.12.2
-verified: 2026-12-23
-edition_code: WBPH-H9P3
+edition: 2026.12.3
+verified: 2026-12-24
+edition_code: JVDM-JHDE
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/find-who-the-pass-helps-and-whom-to-offer-it
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Find who the pass helps and whom to offer it,” chapter 5 of Causal Inference for Data Scientists, Edition 2026.12.2, examples passed Dec 23, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/find-who-the-pass-helps-and-whom-to-offer-it. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Find who the pass helps and whom to offer it,” chapter 5 of Causal Inference for Data Scientists, Edition 2026.12.3, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/find-who-the-pass-helps-and-whom-to-offer-it. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Find who the pass helps and whom to offer it
 
@@ -43,7 +43,7 @@ The five learners read the same covariates: pre-period orders, log basket, new, 
 
 These learners rest on the assumptions of [chapter 2](#the-assumptions-behind-an-estimate): the covariates block every backdoor path, and no interference holds. No data can check those assumptions. The simulator meets them by design, and it keeps each user's true effect, which is the only reason the per-user errors below can be printed.
 
-Example `five-learners` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `five-learners` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """Five meta-learners by hand on the delivery pass: each learner's effect for every user, set against the simulator's true
@@ -131,7 +131,7 @@ The correlation with each user's true effect orders the learners in the same way
 
 A **causal forest** grows many trees, each of which splits users into groups by covariates, and averages their effects. The estimator here is `CausalForestDML` from EconML, which cross-fits its nuisance models as [chapter 4](#double-machine-learning) does and grows its trees honestly. [Wager and Athey (2018)](https://doi.org/10.1080/01621459.2017.1319839) write that "an example of an honest tree is one where the tree is grown using one subsample, while the predictions at the leaves of the tree are estimated using a different subsample." That is an **honest split**. It removes one source of bias from the leaf values.
 
-Example `causal-forest` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `causal-forest` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """A causal forest on the delivery pass: the average effect, doubly robust, with its standard error and 95% interval, and
@@ -202,7 +202,7 @@ The forest's per-user numbers are better than any of the five learners: its erro
 
 Without a truth, you can still group users by a model's predicted effect and estimate each group's effect from the data. The model here is the [causal forest](#causal-forests) above.
 
-Example `quintile-effects` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `quintile-effects` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """Effects by quintile of a forest's predicted effect, from doubly robust scores. The forest is fitted on one half of the
@@ -317,9 +317,9 @@ That library, at version 0.7.1, takes a binary outcome and returns the ratio of 
 
 *Figure 5.1. Orders gained against the share of all test users offered, highest score first, one curve per ranking.*
 
-![Each ranking's curve starts at zero and climbs with the share of test users offered, highest score first. The true-effect curve is dashed. A dotted line from zero shows a random order. Every curve ends at the same total, the gain from offering everyone.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.2/figures/qini-curves.svg)
+![Each ranking's curve starts at zero and climbs with the share of test users offered, highest score first. The true-effect curve is dashed. A dotted line from zero shows a random order. Every curve ends at the same total, the gain from offering everyone.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.3/figures/qini-curves.svg)
 
-Example `qini-by-hand` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scikit-uplift 0.7.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `qini-by-hand` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scikit-uplift 0.7.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """Qini curves by hand on the discount offer's test users, for five learners and the pre-period ranking, with the simulator's
@@ -412,7 +412,7 @@ The Qini curve of [the uplift section](#uplift-on-the-discount-offer) gives each
 
 A budget turns a ranking into a decision. The budget here is the top 20% of the test users, 12,000 users. For a ranking, the **gain at the budget** is the budget times the difference in mean orders between the offered and held-out users among the users it picks, and it is the curve's value at 20% on the scale above. Its standard error comes from the two groups' sample variances. Its estimand is the mean effect among the users the ranking offers to, scaled by the budget. The gap between that mean and the offer's ITT is what a targeting rule can gain over offering to everyone, so the tables below set the two side by side.
 
-Example `offer-budget` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `offer-budget` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """Orders gained by offering the discount to 20% of the test users, under each ranking, under a random fifth and under the

@@ -1,7 +1,7 @@
 {
   "name": "causal-inference-for-data-scientists",
   "displayName": "Causal Inference for Data Scientists",
-  "version": "2026.12.2",
+  "version": "2026.12.3",
   "description": "How to estimate what a change caused when nobody randomised it: causal graphs, matching and weighting, doubly robust and double machine learning estimates, effects that differ between users, sensitivity to an unlogged confounder, instruments, difference in differences for rollouts, synthetic controls and thresholds, on a simulated app with known truths.",
   "author": {
     "name": "Rolling Edition",

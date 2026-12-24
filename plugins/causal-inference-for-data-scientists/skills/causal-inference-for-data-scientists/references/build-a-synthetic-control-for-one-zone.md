@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Build a synthetic control for one zone"
 chapter_id: build-a-synthetic-control-for-one-zone
 book: causal-inference-for-data-scientists
-edition: 2026.12.2
-verified: 2026-12-23
-edition_code: WBPH-H9P3
+edition: 2026.12.3
+verified: 2026-12-24
+edition_code: JVDM-JHDE
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/build-a-synthetic-control-for-one-zone
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build a synthetic control for one zone,” chapter 10 of Causal Inference for Data Scientists, Edition 2026.12.2, examples passed Dec 23, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/build-a-synthetic-control-for-one-zone. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build a synthetic control for one zone,” chapter 10 of Causal Inference for Data Scientists, Edition 2026.12.3, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/build-a-synthetic-control-for-one-zone. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build a synthetic control for one zone
 
@@ -35,7 +35,7 @@ The gap estimates the effect only if the weighted donors would have kept trackin
 
 The first example fits the weights by hand. It takes the North and Hill zones as the donor pool, 32 of them, fits their weights to weeks 0 to 39 only, and builds the synthetic control for every week from those same weights. The solver is sequential least squares programming (SLSQP), started from equal weights. The module's tests check its answer against a projected-gradient solver on the pilot's panel and on the Proposition 99 table.
 
-Example `synthetic-by-hand` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `synthetic-by-hand` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The pilot zone against its synthetic control, fitted by hand: non-negative weights on the 32 North and Hill zones
@@ -137,13 +137,13 @@ Figure 10.1 draws the pilot and its synthetic control over all 52 weeks. Before 
 
 *Figure 10.1. The pilot against its synthetic control.*
 
-![Before the vertical line at week 40, the pilot's orders run close to the dashed synthetic control. After it, the pilot's line sits above the dashed line.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.2/figures/pilot-against-synthetic.svg)
+![Before the vertical line at week 40, the pilot's orders run close to the dashed synthetic control. After it, the pilot's line sits above the dashed line.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.3/figures/pilot-against-synthetic.svg)
 
 ## Check the weights with pysyncon {#check-the-weights-with-pysyncon}
 
 A second implementation checks [the fit by hand](#weights-by-hand) without sharing its code. The check uses pysyncon, version 1.7.1, and its `Synth` class, with the predictor weights fixed to ones through `custom_V`, so only the donor weights are fitted, as in the book. With `custom_V` set, `Synth` skips its outer search over predictor weights, so `optim_method`, which defaults to Nelder-Mead, is never used. The donor weights come from pysyncon's inner solver, SLSQP as in the book, run at SciPy's default tolerance with numerical gradients.
 
-Example `pysyncon-agrees` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · pysyncon 1.7.1 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `pysyncon-agrees` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · pysyncon 1.7.1 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """pysyncon's Synth, given the pilot's pre-period matrix, beside the book's hand-fitted weights. The predictor weights
@@ -239,7 +239,7 @@ The fit says nothing about the post-period, because the weights never saw weeks 
 
 One gap has no spread a reader can see. The **placebo test** supplies the comparison. It treats each donor in turn as if it had opened in week 40, builds that donor's synthetic control from the other units, and divides the donor's post-period RMSPE by its pre-period RMSPE. That ratio says how far the series moved away from its own pre-period fit. The pilot's ratio is then ranked among the placebo ratios, largest first. A placebo donor's control leaves out the pilot, because the pilot is treated from week 40 and would otherwise sit inside it.
 
-Example `placebo-ranks` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `placebo-ranks` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """Where the pilot zone ranks among placebo zones. Each of the 32 North and Hill zones is treated in turn as if it had
@@ -295,7 +295,7 @@ The pilot is in Harbour, so the donor pool leaves out the other Harbour zones an
 
 This is the no-interference assumption from [chapter 2](#the-assumptions-behind-an-estimate), applied to a donor pool. The exclusion is decided before any weight is fitted, and no fit can detect it. The simulator plants the spillover: from week 40, every other Harbour zone's orders rise by 3.0%. So here the exclusion is known to be needed, where real data would give only a reason to suspect it. The example below lets those zones in as donors, to show what they do.
 
-Example `harbour-as-donors` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `harbour-as-donors` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """What the pilot's synthetic control does when the other Harbour zones are let in as donors. The book's fit uses the 32
@@ -371,7 +371,7 @@ The donor rule comes before any weight. Abadie, Diamond and Hainmueller drop fro
 
 The design is outcome-only. Its weights use pre-period cigarette sales alone, 1970 to 1988, with no covariates. Abadie, Diamond and Hainmueller also match on retail price, income, the share of the population aged 15 to 24, beer consumption and lagged sales. This example drops those predictors, so its weights are not theirs, and its estimate is not theirs either. The book reports its own design.
 
-Example `proposition-99` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `proposition-99` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """California's per-capita cigarette sales against a synthetic California, from the CDC table. The donor pool is the 38

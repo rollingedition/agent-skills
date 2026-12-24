@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Estimate a rollout that came in waves"
 chapter_id: estimate-a-rollout-that-came-in-waves
 book: causal-inference-for-data-scientists
-edition: 2026.12.2
-verified: 2026-12-23
-edition_code: WBPH-H9P3
+edition: 2026.12.3
+verified: 2026-12-24
+edition_code: JVDM-JHDE
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/estimate-a-rollout-that-came-in-waves
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Estimate a rollout that came in waves,” chapter 9 of Causal Inference for Data Scientists, Edition 2026.12.2, examples passed Dec 23, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/estimate-a-rollout-that-came-in-waves. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Estimate a rollout that came in waves,” chapter 9 of Causal Inference for Data Scientists, Edition 2026.12.3, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/estimate-a-rollout-that-came-in-waves. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Estimate a rollout that came in waves
 
@@ -23,7 +23,7 @@ The estimand this chapter works toward is the ATT over treated zone-weeks: the m
 
 Two-way fixed effects goes wrong when effects grow. [de Chaisemartin and D'Haultfœuille (2020)](https://doi.org/10.1257/aer.20181169) show that the TWFE coefficient is a weighted sum of several difference in differences, and that some of its weights can be negative. They note that the negative weights matter when effects differ across groups or periods, and here the effects do differ. The truths the examples print rise with event time, from 43.74 at the opening week to 303.81 at a lag of seven weeks, so a comparison that uses an already-opened zone as its control subtracts the growth in that zone's effect. In this design none of the weights is negative, as [the comparisons inside TWFE](#the-comparisons-inside-twfe) shows.
 
-Example `twfe-against-truth` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · pyfixest 0.70.1 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `twfe-against-truth` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · pyfixest 0.70.1 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """Two-way fixed effects on the clean rollout, against the simulator's truth. One pooled coefficient over every zone-week,
@@ -85,7 +85,7 @@ The pyfixest coefficient and the book's own double demeaning print the same valu
 
 The pooled coefficient is a weighted sum of 2 by 2 comparisons, and the example splits it into nine. Three compare a cohort with the never-opened zones, as chapter 8 did. Three compare an earlier cohort with a later cohort that has not yet opened. Three compare a later cohort with an earlier cohort that is already open, so the already-treated zones serve as the control. Each of those is a 2 by 2 whose control group is already treated in both windows, called a **forbidden comparison**. Baker and colleagues' practitioner's guide ([the 2026 review in the *Journal of Economic Literature*](https://doi.org/10.1257/jel.20251650); this chapter read its 2025 working copy, [arXiv 2503.13323](https://arxiv.org/abs/2503.13323)), describe complex difference in differences designs as aggregations of 2 by 2 comparisons between units whose treatment changes and units whose treatment does not. Under that reading, an already-treated zone is a unit whose treatment does not change over those two periods, so it counts among the units whose treatment does not change.
 
-Example `twfe-decomposed` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `twfe-decomposed` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The TWFE estimate on the clean rollout, split into the 2 by 2 comparisons it is made of. Each comparison has a weight,
@@ -177,11 +177,11 @@ Figure 9.1 draws each estimate against its share of the TWFE weight, with the th
 
 *Figure 9.1. Each 2 by 2 estimate against its share of the TWFE weight, with the true effect.*
 
-![Nine points plot each 2 by 2 estimate against its share of the TWFE weight. The three comparisons that use already-treated zones sit below zero at weights under four percent, and the dashed line of the true effect lies above all three of them.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.2/figures/twfe-comparisons.svg)
+![Nine points plot each 2 by 2 estimate against its share of the TWFE weight. The three comparisons that use already-treated zones sit below zero at weights under four percent, and the dashed line of the true effect lies above all three of them.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.3/figures/twfe-comparisons.svg)
 
 The six other comparisons sit above zero, and one of them, the first treated-against-never comparison, lies above the dashed line of the true ATT, though each point targets its own window, so its distance from that line is not that comparison's bias. The figure shows the spread that the pooled average hides.
 
-Example `twfe-weights-by-event-time` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `twfe-weights-by-event-time` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """Where TWFE's miss comes from, on the clean rollout. TWFE puts no negative weight on any treated zone-week in this design,
@@ -286,7 +286,7 @@ The other route is to estimate each cohort against clean controls and then avera
 
 The example runs both kinds of control. The never-opened zones are the headline control, as in chapter 8. The not-yet-treated run adds each later wave's closed weeks, and it rests on no anticipation by those waves before their own opening ([chapter 8's decision](#decisions-on-the-first-wave)). Each cohort's base is the week before it opens, not chapter 8's week 43. Chapter 8 measured its leads and lags from week 43 on [the event study](#the-event-study), because that was the first week of its window. Here each cohort's change runs from the last week it was closed, so the base has to move with the opening.
 
-Example `group-time-by-hand` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `group-time-by-hand` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """Group-time effects on the clean rollout, by hand: each opening cohort's change from the week before it opened, less the
@@ -381,7 +381,7 @@ Event time 0 is the one number here to read with care. The estimate is 10.81 aga
 
 The **imputation estimator** takes a different route. [Borusyak, Jaravel and Spiess (2024)](https://doi.org/10.1093/restud/rdae007) fit the zone and week effects on untreated zone-weeks only: the never-opened zones, and each cohort's weeks before its opening. They then impute what each treated zone-week would have had without the store, take the difference as that zone-week's effect, and form a weighted sum of those effects. No treated zone-week enters the fit, so an earlier cohort's treated weeks cannot serve as a control for a later one. Their paper shows the estimator is efficient under unrestricted heterogeneity in its leading case, with homoskedastic, uncorrelated errors, among linear unbiased estimators. In a [2021 paper](https://doi.org/10.1016/j.jeconom.2020.09.006), Sun and Abraham describe an event-study alternative that is free of the already-treated comparisons that [the comparisons inside TWFE](#the-comparisons-inside-twfe) shows, and this chapter names it without running it.
 
-Example `imputation` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · pyfixest 0.70.1 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `imputation` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · pyfixest 0.70.1 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The imputation estimator on the clean rollout: zone and week effects fitted on untreated zone-weeks only, each treated
@@ -459,7 +459,7 @@ The overall ATT over treated zone-weeks, computed by hand from the event rows, i
 
 Chapter 8's [chosen first wave](#the-chosen-first-wave) comes back here, with the same design: wave 1 was picked on its rise in weeks 40 to 51, which in the simulator is noise, and a trend was then planted on its zones, so they would have grown faster even without the stores. The question is what each staggered estimator does to it.
 
-Example `chosen-wave` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `chosen-wave` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The chosen-wave rollout: wave 1 was picked for the steepest pre-period trend in untreated orders, so its zones

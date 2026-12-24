@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Compare before and after against zones that waited"
 chapter_id: compare-before-and-after-against-zones-that-waited
 book: causal-inference-for-data-scientists
-edition: 2026.12.2
-verified: 2026-12-23
-edition_code: WBPH-H9P3
+edition: 2026.12.3
+verified: 2026-12-24
+edition_code: JVDM-JHDE
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/compare-before-and-after-against-zones-that-waited
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Compare before and after against zones that waited,” chapter 8 of Causal Inference for Data Scientists, Edition 2026.12.2, examples passed Dec 23, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/compare-before-and-after-against-zones-that-waited. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Compare before and after against zones that waited,” chapter 8 of Causal Inference for Data Scientists, Edition 2026.12.3, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/compare-before-and-after-against-zones-that-waited. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Compare before and after against zones that waited
 
@@ -31,7 +31,7 @@ The DiD's expected value equals that ATT if two things hold. Without the store, 
 
 The formula takes four cell means, which the example prints: each group's average orders in each period. What matters is the two changes. The treated zones' orders rose by 159.2 orders per zone-week from weeks 40 to 51 to weeks 52 to 59, and the comparison zones' rose by 6.8. Each group holds the twelve zones that the design sets out, and the printed counts confirm them.
 
-Example `two-by-two` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `two-by-two` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The 2 by 2 DiD for the first wave of dark stores: its zones before and after against the never-treated zones, over
@@ -118,7 +118,7 @@ Week 43 is the baseline. The usual choice is the week before the opening, event 
 
 This script runs the event study for wave 1 over weeks 43 to 59, with each estimate's interval from zone-clustered standard errors, [explained below](#standard-errors-by-zone). The sample is 43 to 59; week 43 omitted (event time -9), which gives eight leads, the baseline and eight lags. Each line prints the estimate beside the simulator's true effect in the same week.
 
-Example `event-study` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `event-study` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The event study for the first wave of dark stores, against the never-treated zones over weeks 43 to 59, with week 43
@@ -232,7 +232,7 @@ No lead's interval excludes zero, and the joint test does not reject. The count 
 
 *Figure 8.1. Wave 1's event study, with the true effect, by weeks since opening.*
 
-![Points with vertical intervals by weeks since opening: eight leads sit below zero, each interval spanning it, before the opening, and the lags after it sit mostly below a dashed line of the true effect that climbs week by week. A hollow point at zero marks the week-43 baseline.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.2/figures/event-study-with-truth.svg)
+![Points with vertical intervals by weeks since opening: eight leads sit below zero, each interval spanning it, before the opening, and the lags after it sit mostly below a dashed line of the true effect that climbs week by week. A hollow point at zero marks the week-43 baseline.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.3/figures/event-study-with-truth.svg)
 
 Look at Figure 8.1 from left to right. The points left of the vertical line are the leads, and they sit below zero, each interval spanning it. The hollow point at zero is the week-43 baseline, which is not estimated. The points to the right are the lags, and the dashed line of the true effect climbs through them as the simulator's effect rises. Most lag estimates sit below that dashed line.
 
@@ -248,7 +248,7 @@ The company chose the first wave, and the choice can break the design. Suppose t
 
 Before you run it: will the 2 by 2 on the chosen wave land above the truth, below it, or on it, and will the leads show anything?
 
-Example `chosen-wave-leads` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `chosen-wave-leads` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The 2 by 2 and the event study when the first wave is chosen on its realised orders. Wave 1 is the twelve zones whose
@@ -373,7 +373,7 @@ A way to keep the design rather than drop it comes from [Rambachan and Roth](htt
 
 How wide the 2 by 2's interval is depends on which orders count as independent evidence. Three versions are printed. The **cluster-robust standard error** treats each zone as one unit of noise, because the store is assigned to whole zones. HC1, the robust standard error for a regression, treats each zone-week as independent. The regression in the script runs on 480 zone-weeks, and it recovers the [2 by 2](#two-groups-and-two-periods) estimate. The example also runs a zone bootstrap, the [bootstrap from chapter 3](#intervals-by-bootstrap) with zones in place of users, which resamples zones within each arm, with 500 resamples. Its method line states that the regression with zone and week fixed effects gives the 2 by 2, and that the statsmodels and pyfixest regressions agree on it.
 
-Example `cluster-by-zone` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · pyfixest 0.70.1 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
+Example `cluster-by-zone` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · pyfixest 0.70.1 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.3:
 
 ```python
 """The 2 by 2 for the first wave of dark stores, with three standard errors: HC1 treating zone-weeks as independent,

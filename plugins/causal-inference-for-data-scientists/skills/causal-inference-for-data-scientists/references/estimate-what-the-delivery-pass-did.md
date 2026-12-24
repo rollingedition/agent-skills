@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Estimate what the delivery pass did"
 chapter_id: estimate-what-the-delivery-pass-did
 book: causal-inference-for-data-scientists
-edition: 2026.12.2
-verified: 2026-12-23
-edition_code: WBPH-H9P3
+edition: 2026.12.3
+verified: 2026-12-24
+edition_code: JVDM-JHDE
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/estimate-what-the-delivery-pass-did
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Estimate what the delivery pass did,” chapter 1 of Causal Inference for Data Scientists, Edition 2026.12.2, examples passed Dec 23, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/estimate-what-the-delivery-pass-did. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Estimate what the delivery pass did,” chapter 1 of Causal Inference for Data Scientists, Edition 2026.12.3, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/estimate-what-the-delivery-pass-did. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Estimate what the delivery pass did
 
@@ -23,7 +23,7 @@ The logs come from the book's simulator, which was built to behave like the app.
 
 The logs have one row per user. A column `pass` is true for buyers, and the rest of the row holds the user's orders in two windows, the eight weeks before week 0 (weeks -8 to -1) and the eight weeks after it (weeks 0 to 7), along with the covariates the book uses later. Loading them shows who bought the pass and how often each group ordered.
 
-Example `load-the-pass-logs` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `load-the-pass-logs` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """Load the delivery-pass logs and describe who bought the pass. It prints the sizes of the two groups and the orders
@@ -80,7 +80,7 @@ An **estimand** is the quantity a question is about, named before any data is re
 
 The naive estimate is the buyers' orders minus the others', after week 0.
 
-Example `naive-difference` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `naive-difference` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The naive difference: orders per user after week 0 for buyers minus everyone else, with a percentile bootstrap
@@ -133,7 +133,7 @@ A **confounder** is a variable that affects both who gets the treatment and the 
 
 The simulator's truth for that window is 0.000, because the pass starts at week 0.
 
-Example `gap-before-the-pass` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `gap-before-the-pass` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The same buyers-minus-others difference, on the eight weeks before week 0, when the pass had not started. Orders
@@ -194,7 +194,7 @@ This chapter adjusts for three covariates: pre-period orders, city and platform.
 
 Writing the regression out by hand shows where the coefficient comes from: it solves the normal equations and computes HC1 standard errors, which multiply the robust sandwich variance by n/(n-k), a small-sample factor. Then the example checks the result against the fit from statsmodels, and the two must agree to within `1e-8`. Before you run it, predict: will adjusting for history move the naive difference onto the true ATT, short of it or past it?
 
-Example `adjust-for-history` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
+Example `adjust-for-history` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.3:
 
 ```python
 """One regression adjustment: orders after week 0 on the pass, with pre-period orders, city and platform as controls.
@@ -274,7 +274,7 @@ It has four more covariates that move the pass and the orders, which this regres
 
 The pre-period orders coefficient, 0.843, shows why fit is not cause. It predicts orders after week 0 well, yet in the simulator pre-period orders cause nothing after week 0: they stand in for each user's order rate. So a coefficient that explains orders well need not be a cause, as [Machine Learning with Tabular Data](https://rollingedition.com/machine-learning-with-tabular-data/s/explain-what-goes-wrong) puts it for model explanations.
 
-Example `first-causal-readout` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `first-causal-readout` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The first readout: the naive difference and the adjusted pass coefficient, each with its interval, against the true
@@ -355,7 +355,7 @@ Adjustment moves the estimate past the true ATT, because the set leaves out `new
 
 *Figure 1.1. The naive difference, the regression's pass coefficient and the true ATT (simulator), each with a 95% interval.*
 
-![The naive difference sits far above the dashed line of the true ATT; the regression's pass coefficient sits below the line, and neither interval reaches it](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.2/figures/naive-adjusted-true.svg)
+![The naive difference sits far above the dashed line of the true ATT; the regression's pass coefficient sits below the line, and neither interval reaches it](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.3/figures/naive-adjusted-true.svg)
 
 Figure 1.1 draws those three numbers, with the true ATT as a dashed line. What the figure adds is the two intervals on either side of that line: the naive interval lies above it, and the adjusted interval lies below it.
 

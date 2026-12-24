@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Use a randomised nudge as an instrument"
 chapter_id: use-a-randomised-nudge-as-an-instrument
 book: causal-inference-for-data-scientists
-edition: 2026.12.2
-verified: 2026-12-23
-edition_code: WBPH-H9P3
+edition: 2026.12.3
+verified: 2026-12-24
+edition_code: JVDM-JHDE
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/use-a-randomised-nudge-as-an-instrument
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Use a randomised nudge as an instrument,” chapter 7 of Causal Inference for Data Scientists, Edition 2026.12.2, examples passed Dec 23, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/use-a-randomised-nudge-as-an-instrument. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Use a randomised nudge as an instrument,” chapter 7 of Causal Inference for Data Scientists, Edition 2026.12.3, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/use-a-randomised-nudge-as-an-instrument. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Use a randomised nudge as an instrument
 
@@ -25,7 +25,7 @@ Four conditions carry the design. The message must move buying, which the [first
 
 Each user falls into one of four types, by what the user would do with and without the message. A **complier** buys if messaged and not otherwise. An **always-taker** buys either way. A **never-taker** does not buy either way. A **defier** buys only if left out, so it does not buy if messaged, and monotonicity rules defiers out. The simulator plants each user's type from the first three, and the example counts them. An analyst never sees the types, because each user shows only whether that user was messaged.
 
-Example `who-complies` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `who-complies` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The planted compliance types in the message trial (pass-trial-message): the count and share of compliers, always-takers
@@ -107,7 +107,7 @@ Two comparisons between messaged and unmessaged users are clean, because the dra
 
 Dividing one by the other gives the **Wald ratio**. The formula is: Wald ratio = (mean orders, messaged minus not) / (share buying, messaged minus not). Under the four conditions, the ratio recovers the **LATE**: the average, over compliers, of how much buying the pass changes their orders. With the conditions now stated, the book can call this difference an effect, and it always names the group: LATE (compliers), never LATE alone. Chapter 4 gives the one-sided case of this ratio. Under [one-sided non-compliance](#hold-the-methods-to-a-randomised-benchmark), nobody buys without the offer, so there are no always-takers, the Wald ratio is chapter 4's ITT over take-up, and its LATE is the ATT among redeemers.
 
-Example `wald-by-hand` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `wald-by-hand` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The Wald estimate by hand on the message trial (pass-trial-message): the intention-to-treat difference in orders,
@@ -181,7 +181,7 @@ In this trial the message adds buyers who are far more often new users: new user
 
 **Two-stage least squares (2SLS)** does the Wald calculation with regression. The first stage regresses buying on the message and keeps each user's fitted buying. The second stage regresses orders on that fitted value. With one instrument and no other control, the second stage's coefficient is the Wald ratio, so the two methods must agree. The coefficient is right if you run the two regressions yourself, but the second regression's standard error is not; the example computes the residuals with actual buying, as IV2SLS does. The code writes 2SLS out by hand, checks it against the 7.1 IV2SLS class, and then adds pre-period orders as a control, the variable that [chapter 2](#the-backdoor-criterion) put in the adjustment set.
 
-Example `two-stage-by-hand` (Python 3.13.16 · linearmodels 7.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
+Example `two-stage-by-hand` (Python 3.13.16 · linearmodels 7.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.3:
 
 ```python
 """Two-stage least squares by hand, checked against linearmodels' IV2SLS, on the message trial (pass-trial-message): one
@@ -246,7 +246,7 @@ The first stage is checked by the logs. The difference in buying between the gro
 
 Exclusion is a different kind of claim. It says that a message which changed nothing but the purchase would leave orders where they were. No log holds that counterfactual, so no test on the logs can confirm exclusion, and none would detect this reminder. To see what a breach does, suppose the trial also sent a reminder with the message, and that the reminder raised orders for messaged users whether or not they bought.
 
-Example `exclusion-broken` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.2:
+Example `exclusion-broken` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.3:
 
 ```python
 """The Wald estimate in two simulated trials: the message alone (pass-trial-message) and the message with a reminder that
@@ -332,7 +332,7 @@ Monotonicity is the last condition. The simulator plants only three types, with 
 
 A weak instrument moves buying so little that the ratio divides a small and noisy number by another small number. [The Effect](https://theeffectbook.net/ch-InstrumentalVariables.html), a textbook on causal inference, gives a rule of thumb: the first-stage F should be 10 or above, and the textbook calls the rule very rough. The rule is a guide for when to worry, not a test that the estimate is right.
 
-Example `weak-message` (Python 3.13.16 · linearmodels 7.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
+Example `weak-message` (Python 3.13.16 · linearmodels 7.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.3:
 
 ```python
 """The message trial with a weaker message (pass-trial-weak), in which only 1 in 100 users complies. It prints the
@@ -417,7 +417,7 @@ One draw cannot show a pull toward OLS; here the noise dominates, and the 2SLS e
 
 Real data make a different point with the same tool. [Angrist and Krueger (1991)](https://doi.org/10.2307/2937954) used quarter of birth as the instrument for years of schooling. Their sample is men from the 1980 Census, 5 percent Public Use Sample. Their Table III reports a Wald estimate of the return to education of 0.102 (standard error 0.0239), and OLS of 0.0709 (standard error 0.0003). The book's extract is Angrist and Krueger's posted extract, from Harvard Dataverse, released under CC0. It has 329,509 rows and no sex variable, so this chapter does not call its sample men. Its point estimates match the paper's. On [personal data](https://rollingedition.com/concepts/data-governance/personal-data), the extract is census microdata with no names or addresses, and the book keeps four columns and drops place of birth. [Bound, Jaeger and Baker (1995)](https://doi.org/10.1080/01621459.1995.10476536) point out that in Angrist and Krueger's samples the R² of schooling on quarter of birth was only 0.0001 to 0.0002. A small R² and a large sample can still leave one quarter with a strong first stage on the homoskedastic F, as the next example shows.
 
-Example `quarter-of-birth` (Python 3.13.16 · linearmodels 7.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.2:
+Example `quarter-of-birth` (Python 3.13.16 · linearmodels 7.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.3:
 
 ```python
 """Quarter of birth on the shipped census extract (1930 to 1939 cohorts): OLS, and two-stage least squares with one

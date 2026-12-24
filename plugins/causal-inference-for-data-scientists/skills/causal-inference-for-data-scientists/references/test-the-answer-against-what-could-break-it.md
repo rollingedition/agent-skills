@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Test the answer against what could break it"
 chapter_id: test-the-answer-against-what-could-break-it
 book: causal-inference-for-data-scientists
-edition: 2026.12.2
-verified: 2026-12-23
-edition_code: WBPH-H9P3
+edition: 2026.12.3
+verified: 2026-12-24
+edition_code: JVDM-JHDE
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/test-the-answer-against-what-could-break-it
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Test the answer against what could break it,” chapter 6 of Causal Inference for Data Scientists, Edition 2026.12.2, examples passed Dec 23, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/test-the-answer-against-what-could-break-it. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Test the answer against what could break it,” chapter 6 of Causal Inference for Data Scientists, Edition 2026.12.3, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/test-the-answer-against-what-could-break-it. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Test the answer against what could break it
 
@@ -35,7 +35,7 @@ Each estimate below names its estimand. The ATT is [chapter 1's](#the-naive-diff
 
 The truth moves between the worlds too, and the reason is the scaling. The household lifts each user's orders after week 0 in proportion, and the pass's lift is a proportion too, so a bigger household gains more from the pass. That raises the hidden world's true ATT by 0.096 over the clean world's. The ATE, its counterpart over every user, moves from 0.237 to 0.305. Each world is judged against its own truth.
 
-Example `hidden-confounder` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `hidden-confounder` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """Every estimator from chapters 1 to 4 on the same users, in the clean world and in the hidden-household world, each
@@ -132,7 +132,7 @@ Figure 6.1 puts each estimate beside its own world's truth. In the hidden world 
 
 *Figure 6.1. Each estimator's estimate in both worlds, against that world's true ATT (simulator).*
 
-![Two panels, one for the clean world and one for the hidden-household world. Each has one row per estimator: the naive difference, g-computation with linear arms, inverse propensity weighting, matching, g-computation with cross-fitted learners and AIPW. Each row has a dot at its estimate, on a horizontal axis of orders per user. A dashed vertical line marks that world's true ATT.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.2/figures/bias-from-the-household.svg)
+![Two panels, one for the clean world and one for the hidden-household world. Each has one row per estimator: the naive difference, g-computation with linear arms, inverse propensity weighting, matching, g-computation with cross-fitted learners and AIPW. Each row has a dot at its estimate, on a horizontal axis of orders per user. A dashed vertical line marks that world's true ATT.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.3/figures/bias-from-the-household.svg)
 
 The adjusted estimators in the hidden world sit above the truth, with biases (estimate minus truth) from 0.348 for matching to 0.522 for AIPW. The AIPW estimate's bias is 60.5% of the estimate, the largest share of any adjusted estimator here. The naive difference is higher again, and no adjustment in this set moves far enough to remove the gap.
 
@@ -142,7 +142,7 @@ The household is a case no adjustment on the logged columns reaches. The rest of
 
 A **refuter** reruns an estimate with one thing changed and reports the new value. DoWhy 0.14 ships several refuters, and the example runs three. The refuter aimed at this chapter's gap, `add_unobserved_common_cause`, is not among them: it is a sensitivity analysis that needs a confounder strength the analyst supplies, like DoubleML's bound below, and not a detector. The example runs all three on the linear regression's pass coefficient, which is a weighted average of the users' effects. It is the ATE only if every user's effect is the same, as [chapter 1](#one-adjustment-for-history) warned of its own coefficient. The placebo treatment swaps the pass for a permuted copy, so no real pass remains and the new coefficient should sit near zero. The random common cause adds a random covariate that should not move the answer. The data subset refits on 80 percent of users, and the answer should barely change.
 
-Example `refuters` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `refuters` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """DoWhy's three refuters on one cheap estimate, in the clean world and the hidden-household world, with the simulator's
@@ -230,7 +230,7 @@ The **robustness value** comes from [Cinelli and Hazlett (2020)](https://doi.org
 
 The book does not compute Cinelli and Hazlett's value. It runs DoubleML's sensitivity analysis on the partially linear estimate instead.
 
-Example `robustness-value` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `robustness-value` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """DoubleML's sensitivity bound and its robustness values (RV and RVa) for the partially linear estimate, in the clean
@@ -316,7 +316,7 @@ The **E-value** is defined in the EValue R package's manual, which cites [Vander
 
 The readout puts the pass's main estimate, its checks and its bound on one page, for both worlds: the clean world, and the hidden-household world, where [a household nobody logged](#a-household-nobody-logged) is switched on.
 
-Example `causal-readout` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `causal-readout` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """The causal readout for the delivery pass in the clean world (causal-readout-hidden gives the hidden-household world,
@@ -396,7 +396,7 @@ clean world, sensitivity bound confidence interval, lower: -0.039
 clean world, sensitivity bound confidence interval, upper: 0.445
 ```
 
-Example `causal-readout-hidden` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.2:
+Example `causal-readout-hidden` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.3:
 
 ```python
 """The causal readout for the delivery pass in the hidden-household world (causal-readout gives the clean world,
