@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Language Models from the Ground Up"
-edition: "2026.12.10"
+edition: "2026.12.11"
 canonical: "https://rollingedition.com/language-models-from-the-ground-up/glossary"
 ---
 
 # Glossary of *Language Models from the Ground Up*
 
-The 134 terms this book defines, as Edition 2026.12.10 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/language-models-from-the-ground-up/glossary
+The 134 terms this book defines, as Edition 2026.12.11 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/language-models-from-the-ground-up/glossary
 
 ## <unk>
 
@@ -145,7 +145,7 @@ in UTF-8, the usual text encoding, every character in every language is stored a
 Byte-pair encoding, or BPE, starts from characters and builds bigger tokens out of the pairs that occur most often.
 
 - Also: BPE
-- Implemented by: tokenizers 0.23.3
+- Implemented by: tokenizers 1.0.0
 - Defined in: [Merge the most frequent pair, again and again](tokens.md#merge-frequent-pairs)
 - Address: https://rollingedition.com/concepts/natural-language-processing/byte-pair-encoding
 
@@ -750,7 +750,7 @@ positive PMI, or PPMI, replaces every negative value with zero.
 A pre-tokenizer splits text into pieces before any merging
 
 - Part of: tokenizer
-- Implemented by: tokenizers 0.23.3
+- Implemented by: tokenizers 1.0.0
 - Defined in: [Apply SmolLM2's merges by hand](tokens.md#apply-merges-by-hand)
 - Address: https://rollingedition.com/concepts/natural-language-processing/pre-tokenizer
 
@@ -1031,7 +1031,7 @@ The different tokens a text uses are its token types.
 
 A tokenizer cuts text into tokens; a BPE tokenizer is the list of merges, in the order they were learned, applied to the characters it starts from.
 
-- Implemented by: tokenizers 0.23.3
+- Implemented by: tokenizers 1.0.0
 - Close to: https://rollingedition.com/concepts/large-language-models/tokenizer
 - Defined in: [Merge the most frequent pair, again and again](tokens.md#merge-frequent-pairs)
 - Address: https://rollingedition.com/concepts/natural-language-processing/tokenizer

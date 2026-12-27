@@ -3,13 +3,13 @@ title: "Language Models from the Ground Up"
 chapter: "Tokens"
 chapter_id: tokens
 book: language-models-from-the-ground-up
-edition: 2026.12.10
+edition: 2026.12.11
 verified: 2026-12-27
-edition_code: TAJE-Q5NB
+edition_code: 86F0-MHY8
 canonical: https://rollingedition.com/language-models-from-the-ground-up/tokens
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Tokens,” chapter 2 of Language Models from the Ground Up, Edition 2026.12.10, examples passed Dec 27, 2026. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/tokens. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Tokens,” chapter 2 of Language Models from the Ground Up, Edition 2026.12.11, examples passed Dec 27, 2026. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/tokens. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Tokens
 
@@ -25,7 +25,7 @@ Cutting text into words gives a model tokens that carry meaning, which is why [c
 
 The validation names are the 10% of the store's products that no model learns from, kept aside to show how a model handles text it hasn't seen. Those names show how far words fall short. Count the validation words the training names never use, and sort them into rare words and ordinary ones:
 
-Example `unseen-words` (Python 3.12.15 · numpy 2.5.5 · pandas 3.1.2), passing in Edition 2026.12.10:
+Example `unseen-words` (Python 3.12.15 · numpy 2.5.5 · pandas 3.1.2), passing in Edition 2026.12.11:
 
 ```python
 """Counts the validation words that the training names never use, then sorts them into rare words and ordinary ones.
@@ -73,7 +73,7 @@ Going to the other extreme fixes the gap. If every character is a token, the voc
 
 Test whether characters close the gap for the store's names. Compare the characters in training and validation names, and count the validation names' tokens both ways:
 
-Example `character-tokens` (Python 3.12.15 · numpy 2.5.5 · pandas 3.1.2), passing in Edition 2026.12.10:
+Example `character-tokens` (Python 3.12.15 · numpy 2.5.5 · pandas 3.1.2), passing in Edition 2026.12.11:
 
 ```python
 """Compares the characters of the training names with those of the validation names, and counts the validation tokens
@@ -129,7 +129,7 @@ A tokenizer cuts text into tokens; a BPE tokenizer is the list of merges, in the
 
 Eight merges, run by hand on the training names, are enough to show every step. Each merge prints as it happens, and the last line shows how `table` is spelled after all eight:
 
-Example `merge-pairs-by-hand` (Python 3.12.15 · numpy 2.5.5 · pandas 3.1.2), passing in Edition 2026.12.10:
+Example `merge-pairs-by-hand` (Python 3.12.15 · numpy 2.5.5 · pandas 3.1.2), passing in Edition 2026.12.11:
 
 ```python
 """Runs the merge algorithm by hand on the training names for eight merges, printing each one and how table is spelled
@@ -191,7 +191,7 @@ The algorithm in the [previous section](#merge-frequent-pairs) recounts every pa
 
 The store's tokenizer learns 4,000 merges from the training names and descriptions together, because the book's models will learn from both. Five short texts, two product names and three pairs of words, show what it does with an unseen word and with similar ones:
 
-Example `store-tokenizer` (Python 3.12.15 · numpy 2.5.5 · pandas 3.1.2), passing in Edition 2026.12.10:
+Example `store-tokenizer` (Python 3.12.15 · numpy 2.5.5 · pandas 3.1.2), passing in Edition 2026.12.11:
 
 ```python
 """Learns 4,000 merges from the training names and descriptions, then encodes five short texts with the resulting
@@ -240,7 +240,7 @@ A model still has to learn what a new product line is, but it can at least predi
 
 Learning 16,000 merges once and reading the first 0, 1,000, 2,000, 4,000, 8,000 and 16,000 of them gives six tokenizers. The first k merges of a longer run are exactly the merges a k-merge run would learn. Each one gets three measures: the different tokens the training text uses, the tokens each validation word becomes, and the share of those different tokens that the training text shows fewer than 20 times. The different tokens a text uses are its **token types**. Before reading the table, decide what each end should show:
 
-Example `vocabulary-size` (Python 3.12.15 · numpy 2.5.5 · pandas 3.1.2), passing in Edition 2026.12.10:
+Example `vocabulary-size` (Python 3.12.15 · numpy 2.5.5 · pandas 3.1.2), passing in Edition 2026.12.11:
 
 ```python
 """Learns 16,000 merges once, then reads the first 0, 1,000, 2,000, 4,000, 8,000 and 16,000 of them as six tokenizers.
@@ -295,9 +295,9 @@ Figure 2.1 draws both measures for 16 settings, from no merges to 16,000, with t
 
 *Figure 2.1. Tokens per word, and the share of rare token types, for 0 to 16,000 merges.*
 
-![Tokens per word falls steeply and then flattens, while the share of rare token types falls to a low point and then climbs](https://rollingedition.ai/books/language-models-from-the-ground-up/2026.12.10/figures/merges-trade-off.svg)
+![Tokens per word falls steeply and then flattens, while the share of rare token types falls to a low point and then climbs](https://rollingedition.ai/books/language-models-from-the-ground-up/2026.12.11/figures/merges-trade-off.svg)
 
-Example `figure-merges-trade-off` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2), passing in Edition 2026.12.10:
+Example `figure-merges-trade-off` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2), passing in Edition 2026.12.11:
 
 ```python
 """Draw tokens per word and the share of rare token types for 16 merge counts, from none to 16,000, on one merge axis.
@@ -375,11 +375,11 @@ So the store's tokenizer uses 4,000 merges: past that, each merge buys little le
 
 ## Read an open model's tokenizer {#read-an-open-tokenizer}
 
-Open language models ship their tokenizer as a file beside their weights. Reading one shows the same ideas at a larger scale, plus a few choices the store's tokenizer didn't have to make. This book uses SmolLM2, an open language model by Hugging Face whose weights and tokenizer anyone can download, under the Apache 2.0 licence ([model card](https://huggingface.co/HuggingFaceTB/SmolLM2-360M)). The book keeps a copy of its tokenizer file in `examples/data/smollm2-tokenizer/`, fetched at a pinned revision by `prep/smollm2_tokenizer.py`, so the examples run offline. The examples read it with the tokenizers library, 0.23.3, the library the file was made for.
+Open language models ship their tokenizer as a file beside their weights. Reading one shows the same ideas at a larger scale, plus a few choices the store's tokenizer didn't have to make. This book uses SmolLM2, an open language model by Hugging Face whose weights and tokenizer anyone can download, under the Apache 2.0 licence ([model card](https://huggingface.co/HuggingFaceTB/SmolLM2-360M)). The book keeps a copy of its tokenizer file in `examples/data/smollm2-tokenizer/`, fetched at a pinned revision by `prep/smollm2_tokenizer.py`, so the examples run offline. The examples read it with the tokenizers library, 1.0.0, the library the file was made for.
 
 Encode three product names both ways, and count each tokenizer's tokens per validation name:
 
-Example `smollm2-tokens` (Python 3.12.15 · numpy 2.5.5 · pandas 3.1.2 · tokenizers 0.23.3), passing in Edition 2026.12.10:
+Example `smollm2-tokens` (Python 3.12.15 · numpy 2.5.5 · pandas 3.1.2 · tokenizers 1.0.0), passing in Edition 2026.12.11:
 
 ```python
 """Encodes three product names with SmolLM2's tokenizer and with the store's, then counts the tokens per validation name
@@ -389,21 +389,21 @@ from tokenizers import Tokenizer
 from lib import bpe
 from lib.store import load_products
 
-smollm2 = Tokenizer.from_file("data/smollm2-tokenizer/tokenizer.json")   # the book's pinned copy of the file, read from examples/
+smollm2 = Tokenizer.from_file("data/smollm2-tokenizer/tokenizer.json").compile()   # the book's pinned copy, read from examples/; only a compiled tokenizer encodes
 store = bpe.store_tokenizer()
 
 print("SmolLM2 vocabulary:", f"{smollm2.get_vocab_size():,}")
 for name in ["set of 2 barstools", "6.5 qt . slow cooker", "48 '' wide genuine leather wingback chair"]:
     print(name)
-    print("  SmolLM2:", " ".join(smollm2.encode(name).tokens))   # .tokens gives the pieces as text; .ids would give their numbers
+    print("  SmolLM2:", " ".join(smollm2.tokenize(name)))   # tokenize gives the tokens as text; encode(name).ids gives their numbers
     print("  store:  ", " ".join(store.encode(name)))
 
 names = load_products("validation")["name"]
 print("tokens per validation name, SmolLM2:", round(sum(len(smollm2.encode(n).ids) for n in names) / len(names), 2))
 print("tokens per validation name, store:", round(sum(len(store.encode(n)) for n in names) / len(names), 2))
 print("tokens per validation name, words:", round(sum(len(n.split()) for n in names) / len(names), 2))   # split() on spaces: the store's words
-print("sled at the start of a text:", " ".join(smollm2.encode("sled coffee table").tokens))
-print("sled after a space:", " ".join(smollm2.encode(" sled coffee table").tokens))   # the same name, after a space
+print("sled at the start of a text:", " ".join(smollm2.tokenize("sled coffee table")))
+print("sled after a space:", " ".join(smollm2.tokenize(" sled coffee table")))   # the same name, after a space
 words_total = sum(len(n.split()) for n in names)
 print("SmolLM2 tokens per word:", round(sum(len(smollm2.encode(n).ids) for n in names) / words_total, 2))
 ```
@@ -441,22 +441,32 @@ A tokenizer trained on your own text does slightly better on it. The store's tok
 
 ## Apply SmolLM2's merges by hand {#apply-merges-by-hand}
 
-SmolLM2's tokenizer file looks like a black box until you see that it holds the same thing the store's tokenizer does: a list of merges, in order. The file, `tokenizer.json`, has three parts that matter here. A pre-tokenizer splits text into pieces before any merging: its steps, which the example prints by name, split digits apart one at a time, then split words with their leading spaces and map every byte to a printable character, which is where `Ġ` comes from. That mapping is GPT-2's `bytes_to_unicode` ([GPT-2's encoder](https://github.com/openai/gpt-2/blob/master/src/encoder.py)). Then a list of merges, ranked by when they were learned. And the vocabulary, which gives each token its number.
+SmolLM2's tokenizer file looks like a black box until you see that it holds the same thing the store's tokenizer does: a list of merges, in order. The file, `tokenizer.json`, has three parts that matter here. A pre-tokenizer splits text into pieces before any merging: its steps, which the example prints by name, split digits apart one at a time, then split words with their leading spaces and map every byte to a printable character, which is where `Ġ` comes from. The pattern that finds the words is GPT-2's, and so is that mapping, its `bytes_to_unicode` ([GPT-2's encoder](https://github.com/openai/gpt-2/blob/master/src/encoder.py)). Then a list of merges, ranked by when they were learned. And the vocabulary, which gives each token its number.
 
-Check the file's merges: merge the library's pre-tokenizer pieces of three product names by hand, earliest-learned pair first as the [store's tokenizer](#train-the-store-tokenizer) does, and compare the result with the library's tokens:
+Check the file's merges: cut three product names into pieces with the pre-tokenizer's two steps, merge the pieces by hand, earliest-learned pair first as the [store's tokenizer](#train-the-store-tokenizer) does, and compare the result with the library's tokens:
 
-Example `merges-by-hand` (Python 3.12.15 · tokenizers 0.23.3), passing in Edition 2026.12.10:
+Example `merges-by-hand` (Python 3.12.15 · tokenizers 1.0.0), passing in Edition 2026.12.11:
 
 ```python
-"""Applies SmolLM2's learned merges by hand, earliest first, to the pieces its pre-tokenizer makes of three product names.
+"""Applies SmolLM2's learned merges by hand, earliest first, to the pieces its pre-tokenizer's steps make of three product names.
 The example asserts that the tokens match the library's, which the prose cites."""
 import json
+import re
 
 from tokenizers import Tokenizer
 
-smollm2 = Tokenizer.from_file("data/smollm2-tokenizer/tokenizer.json")   # the book's pinned copy, read from examples/
+smollm2 = Tokenizer.from_file("data/smollm2-tokenizer/tokenizer.json").compile()   # the book's pinned copy, read from examples/; only a compiled tokenizer encodes
 spec = json.load(open("data/smollm2-tokenizer/tokenizer.json", encoding="utf-8"))
 rank = {tuple(m.split(" ")): i for i, m in enumerate(spec["model"]["merges"])}   # lower rank: learned earlier; the file stores each merge as "a b"
+
+# GPT-2's word pattern: a contraction's end, letters or punctuation with the space before them, or spaces. Digits are already apart.
+WORDS = re.compile(r"'s|'t|'re|'ve|'m|'ll|'d| ?[^\W\d_]+| ?(?:[^\w\s]|_)+|\s+(?!\S)|\s+|\d")
+
+
+def pre_tokenize(text):                              # the file's two steps, for one line of plain ASCII text
+    parts = re.findall(r"\d|\D+", text)              # Digits: each digit on its own, and the text between digits
+    pieces = [piece for part in parts for piece in WORDS.findall(part)]
+    return [piece.replace(" ", "Ġ") for piece in pieces]   # ByteLevel's mapping: of these names' bytes, only the space changes
 
 
 def merge(piece):                                    # apply the learned merges, earliest first, until none applies
@@ -471,11 +481,9 @@ def merge(piece):                                    # apply the learned merges,
 
 
 for name in ["set of 2 barstools", "sled coffee table", "6.5 qt . slow cooker"]:
-    # pre_tokenize_str returns (piece, offsets) pairs; only the pieces are merged
-    pieces = [p for p, _ in smollm2.pre_tokenizer.pre_tokenize_str(name)]       # split into words, digits and bytes
-    by_hand = [token for piece in pieces for token in merge(piece)]
+    by_hand = [token for piece in pre_tokenize(name) for token in merge(piece)]
     print(name, "->", " ".join(by_hand))
-    assert by_hand == smollm2.encode(name).tokens    # the library's tokens for the same name
+    assert by_hand == smollm2.tokenize(name)         # the library's tokens for the same name
 steps = [step["type"] for step in spec["pre_tokenizer"]["pretokenizers"]]
 assert spec["pre_tokenizer"]["pretokenizers"][0]["individual_digits"]   # the Digits step comes first, and splits digits one at a time
 print("pre-tokenizer steps:", ", ".join(steps))
