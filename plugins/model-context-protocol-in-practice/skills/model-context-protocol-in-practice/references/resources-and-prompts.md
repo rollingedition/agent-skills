@@ -3,17 +3,17 @@ title: "Model Context Protocol in Practice"
 chapter: "Serve data as resources and prompts"
 chapter_id: resources-and-prompts
 book: model-context-protocol-in-practice
-edition: 2026.12.27
-verified: 2026-12-26
-edition_code: BZJG-83TS
+edition: 2026.12.28
+verified: 2026-12-30
+edition_code: 02Q0-2ZHP
 canonical: https://rollingedition.com/model-context-protocol-in-practice/resources-and-prompts
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Serve data as resources and prompts,” chapter 4 of Model Context Protocol in Practice, Edition 2026.12.27, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/resources-and-prompts. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Serve data as resources and prompts,” chapter 4 of Model Context Protocol in Practice, Edition 2026.12.28, examples passed Dec 30, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/resources-and-prompts. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Serve data as resources and prompts
 
-By the end of this chapter you can publish the shop's policies and records as Model Context Protocol resources, address many records with one resource template, complete an argument while a user types it, tell a client when a resource changes, and package a refund review as a prompt the user can pick. The chapter's claims, and the code behind them, hold for `mcp` 2.3.0, the Python SDK, at revision 2026-07-28 of the specification.
+By the end of this chapter you can publish the shop's policies and records as Model Context Protocol resources, address many records with one resource template, complete an argument while a user types it, tell a client when a resource changes, and package a refund review as a prompt the user can pick. The chapter's claims, and the code behind them, hold for `mcp` 2.4.1, the Python SDK, at revision 2026-07-28 of the specification.
 
 [The shop](#the-shop) sells kitchen and garden goods, and most of what its support team's host needs to answer a ticket is something to read, not something to do. [Separate the host, the client and the server](#host-client-server) gave the shop's server, `shop-support`, one capability of each kind: the tool `get_order_status`, the refund policy as a resource, and a short `review_refund` prompt. One document and one prompt don't cover it. Every refund answer must follow the refund policy, a ticket is about one order, and a stock question is about one product's count. If each of those is a tool, the model has to decide to fetch it, and it may not.
 
@@ -37,7 +37,7 @@ The server publishes each policy as a static resource at `shop://policies/{slug}
 
 At the pinned revision, `resources/list` and `resources/read` results carry two cache hints. `ttlMs` says how long a result stays fresh, and `cacheScope` says whether a cache may share it across callers ([caching](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching)). The SDK's default is a `ttlMs` of 0 with the `private` scope (`mcp/server/caching.py`). The policies are the same for every caller and change rarely, so this server marks both methods `public` for an hour. Listing and reading the policies shows both hints.
 
-Example `list-policy-resources` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `list-policy-resources` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Serves the shop's six policies as static resources, then lists them and reads the refund policy from a client.
@@ -129,7 +129,7 @@ The shop's order template is `shop://orders/{order_id}`, and its function wraps 
 
 Four reads, one success and three kinds of miss: a real order, one that doesn't exist, one ID in the wrong format, and one URI whose variable tries to climb out of the order's path.
 
-Example `order-resource-template` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `order-resource-template` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Reads orders through the template shop://orders/{order_id} and prints what each kind of miss returns.
@@ -218,7 +218,7 @@ This template reads any order for whoever holds the server's API key, which suit
 
 A host that shows the order template from [the previous section](#resource-templates) to a person needs them to fill in `order_id`, and few people remember order IDs. **Argument completion** lets the host ask the server for suggestions for an argument of a prompt or a resource template while the user types. The host sends `completion/complete` with a reference, either `ref/resource` with a template's URI or `ref/prompt` with a prompt's name, plus the argument's name and its partial value. It may add `context.arguments`, the values the user has already chosen for other arguments. The result holds `values`, at most 100 of them, with an optional `total` and `hasMore`. A server that offers completion declares the `completions` capability ([completion](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/completion)).
 
-One `@server.completion()` handler, in the Python SDK, serves every template and prompt on the server. It receives the reference, the argument and the context, and returns a `Completion` or `None`. Registering it declares the capability. The SDK doesn't filter what it returns, so whatever goes in `values` is what the UI shows ([completions](https://py.sdk.modelcontextprotocol.io/v2/servers/completions/)). It doesn't enforce the 100-item cap either. The `Completion` type says it must not exceed 100 items, but nothing checks that (`mcp_types/_types.py`), so the handler has to cap the list itself.
+One `@server.completion()` handler, in the Python SDK, serves every template and prompt on the server. It receives the reference, the argument and the context, and returns a `Completion` or `None`. Registering it declares the capability. The SDK doesn't filter what it returns, so whatever goes in `values` is what the UI shows ([completions](https://py.sdk.modelcontextprotocol.io/v2/servers/completions/)). It does enforce the 100-item cap: when a handler returns more values, the client gets the first 100, with `has_more` set (`mcp/server/mcpserver/server.py`). So a handler should put the likeliest values first.
 
 Completion is also a lookup, and a lookup can leak. The specification requires servers to control access to sensitive suggestions, which keeps completion from disclosing information it shouldn't ([completion](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/completion)). A handler that completed order IDs from the whole shop would tell anyone who types `O-2` which of the shop's orders exist.
 
@@ -228,7 +228,7 @@ The handler asks the shop's API for that customer's orders and keeps those that 
 
 The API's response also carries the customer's total order count. When that total is more than the API returned, older orders might match too, so the handler leaves `total` out and sets `has_more`. Otherwise it reports the number of matches as `total`. The order template applies the same scope to reads: another customer's order gets the same not-found answer as an order that doesn't exist. A shared module, `lib.shop_reads`, holds the async helper both handlers use to call the shop's API. The run types two prefixes and reads two orders the caller can't see.
 
-Example `complete-order-ids` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `complete-order-ids` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Completes order IDs for shop://orders/{order_id} from the orders of the one customer the server acts for, and answers another customer's order as if it didn't exist.
@@ -328,7 +328,7 @@ In the Python SDK, server code publishes a change with `await ctx.notify_resourc
 
 The shop's stock policy says a negative count means a recount is due, and KG-1018 has a negative count in the `south` warehouse. To show a change within one process, the example keeps the counts in the server's memory, standing in for the shop's stock system. It publishes each product's counts as `shop://stock/{sku}`, and it adds a tool, `set_on_hand`, that a warehouse's host would call after a recount. The tool replaces one count and publishes an update for that product's URI. The client watches KG-1018 and KG-9999, which doesn't exist. It records a recount of another product, then one of KG-1018, and later closes the stream and opens it again.
 
-Example `stock-resource-changes` (Python 3.12.15 · anyio 4.16.0 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `stock-resource-changes` (Python 3.12.15 · anyio 4.16.0 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Watches two products with subscriptions/listen, records recounts while a stream is open and while it is closed, and re-reads after each.
@@ -415,17 +415,17 @@ The resources in [the previous sections](#policies-as-resources) give a host the
 
 A prompt has a `name`, an optional `title` and `description`, and `arguments`, each with a name, a description and whether it's required. A client lists prompts with `prompts/list` and fills one in with `prompts/get`, which returns `messages`. Each message has the role `user` or `assistant` and one content block: text, an image, audio, a resource link, or an embedded resource that carries a resource's contents inside the message. There is no `system` role, so a prompt is not a system prompt, and the host keeps its own. The same page says implementations "MUST carefully validate all prompt inputs and outputs to prevent injection attacks or unauthorized access to resources."
 
-With the Python SDK, `@server.prompt()` takes the prompt's name from the function, its arguments from the parameters and its description from the docstring. The function returns the messages, and a bare string or content block becomes one `user` message (`mcp/server/mcpserver/prompts/base.py`). An `MCPError` the function raises reaches the client unchanged. But for an unknown prompt or a missing required argument, the SDK raises a plain `ValueError` (`mcp/server/mcpserver/server.py`, `get_prompt`), though the specification assigns -32602 to both ([schema](https://modelcontextprotocol.io/specification/2026-07-28/schema)).
+With the Python SDK, `@server.prompt()` takes the prompt's name from the function, its arguments from the parameters and its description from the docstring. The function returns the messages, and a bare string or content block becomes one `user` message (`mcp/server/mcpserver/prompts/base.py`). An `MCPError` the function raises reaches the client unchanged, and any other exception becomes -32603, "Internal server error" (`mcp/server/runner.py`). For an unknown prompt or a missing required argument, the SDK answers -32602 itself (`mcp/server/mcpserver/server.py`, `get_prompt`), the code the specification assigns to both ([schema](https://modelcontextprotocol.io/specification/2026-07-28/schema)).
 
 The support team reviews each refund request against the refund policy, which says that a refund above €150.00 needs a support lead to confirm it. Chapter 2's `review_refund` took only an `order_id`, and its one message told the model which tool and resource to fetch. Here the prompt gains a second argument, `amount`, and carries what the review needs itself. Before it calls anything, it checks that both arguments look like the shop's formats. Then it looks the order up through the shop's API and returns two `user` messages. The first embeds the refund policy under its URI, `shop://policies/refund`, so the host needn't read it separately. The second quotes the order and asks the review's three questions.
 
 Filling the prompt in for order O-1145, whose customer asks for €343.49, shows the messages a model would receive. Three bad calls follow: a path where an order ID belongs, a missing argument and a misspelled prompt name.
 
-Example `refund-review-prompt` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `refund-review-prompt` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Packages a refund review as a prompt, with the refund policy embedded, the order quoted and the arguments checked first.
-The point rests on the two messages, and on the three failures: a bad path gets Invalid Params, while a missing amount and a misspelled name both get an internal error."""
+The point rests on the two messages, and on the three failures: a bad path, a missing amount and a misspelled name all get Invalid Params, the first from the prompt and the others from the SDK."""
 import asyncio
 import json
 import re
@@ -484,17 +484,17 @@ Output:
 message 1: user resource
 message 2: user text
 path as order_id: -32602 No order '../refunds'. Order IDs look like O-1873.
-missing amount: -32603 Internal server error
-unknown prompt: -32603 Internal server error
+missing amount: -32602 Missing required arguments: {'amount'}
+unknown prompt: -32602 Unknown prompt: refund_review
 ```
 
 The filled-in prompt is two messages. The first, `user resource`, embeds the refund policy itself, and the second, `user text`, carries the order and the questions. Nothing here calls a model. These messages are what a host sends a model when a person picks the prompt, and [Run the host loop](#run-the-host-loop) makes that turn.
 
-The failures show where the SDK and the specification part. The path, `../refunds`, never reached the shop's API, because the format check raised `MCPError` with `INVALID_PARAMS`, and the client got `-32602 No order '../refunds'. Order IDs look like O-1873.`. The two failures the SDK handles itself came back differently. A missing amount gave `-32603 Internal server error`, and the misspelled name gave `-32603 Internal server error`. Both carry the internal-error code rather than the -32602 the specification assigns, and the SDK's own message is hidden behind a generic one. So a host can't tell either mistake from a crash in the server.
+The failures show which checks are yours and which are the SDK's. The path, `../refunds`, never reached the shop's API, because the format check raised `MCPError` with `INVALID_PARAMS`, and the client got `-32602 No order '../refunds'. Order IDs look like O-1873.`. The SDK handled the other two itself. A missing amount gave `-32602 Missing required arguments: {'amount'}`, and the misspelled name gave `-32602 Unknown prompt: refund_review`. All three carry the same code and a message that names the mistake, so a host can tell each one from a crash in the server. The SDK checks only that a required argument is there, so checking its value is up to the prompt.
 
 Prompt arguments also become text that a model reads. A customer's words pasted into a free-text argument would reach the model inside a `user` message, which is one reason this prompt takes only an order ID and a decimal amount. [Treat ticket text as untrusted data](#untrusted-tool-output) covers that path in general.
 
-**Working rule:** Offer a prompt for a procedure a person starts by name, and keep its arguments to values with a format you can check. Embed the resources the procedure depends on, so the host needn't fetch them. Validate every argument before you use it, and raise `MCPError` with `INVALID_PARAMS` for a bad one, because the SDK's own checks answer with an internal error.
+**Working rule:** Offer a prompt for a procedure a person starts by name, and keep its arguments to values with a format you can check. Embed the resources the procedure depends on, so the host needn't fetch them. Validate every argument before you use it, and raise `MCPError` with `INVALID_PARAMS` for a bad one, because any other exception reaches the host as an internal error.
 
 ## Choose between a resource and a tool {#resource-or-tool}
 
@@ -522,7 +522,7 @@ The shop's resources and prompts work on one machine with one caller. In product
 
 **Completion becomes an enumeration endpoint.** A handler that completes from every record, or trusts `context.arguments` for access, lets anyone list what exists, one keystroke at a time. A host that sends a request per keystroke also multiplies the load ([completion](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/completion)). Scope suggestions to the caller, cap them, rate-limit per caller, and watch completion request rates as you would login attempts.
 
-**Prompt errors look like crashes.** The SDK answers an unknown prompt or a missing argument with -32603, as [the prompt example](#workflows-as-prompts) showed, so a host's logs mix users' mistakes with server faults. Raise `MCPError` with `INVALID_PARAMS` for every argument you reject, and alert on the internal errors that remain.
+**Prompt errors look like crashes.** A prompt function that rejects an argument with a plain exception, such as `ValueError`, gives the host -32603 and no reason (`mcp/server/runner.py`), so its logs mix users' mistakes with server faults. The checks in [the prompt example](#workflows-as-prompts) avoid that. Raise `MCPError` with `INVALID_PARAMS` for every argument you reject, and alert on the internal errors that remain.
 
 **Working rule:** Test resources and prompts with two callers before they reach production. Neither may see, complete or watch the other's records, and neither should see a list change without a list-changed notification. Check that every `resources/read` of a user's data carries the `private` scope, and that a host recovers from a dropped stream by re-listening and re-reading.
 

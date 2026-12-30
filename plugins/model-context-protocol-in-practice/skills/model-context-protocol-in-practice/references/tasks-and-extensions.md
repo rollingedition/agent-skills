@@ -3,17 +3,17 @@ title: "Model Context Protocol in Practice"
 chapter: "Run long work as tasks"
 chapter_id: tasks-and-extensions
 book: model-context-protocol-in-practice
-edition: 2026.12.27
-verified: 2026-12-26
-edition_code: BZJG-83TS
+edition: 2026.12.28
+verified: 2026-12-30
+edition_code: 02Q0-2ZHP
 canonical: https://rollingedition.com/model-context-protocol-in-practice/tasks-and-extensions
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Run long work as tasks,” chapter 7 of Model Context Protocol in Practice, Edition 2026.12.27, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/tasks-and-extensions. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Run long work as tasks,” chapter 7 of Model Context Protocol in Practice, Edition 2026.12.28, examples passed Dec 30, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/tasks-and-extensions. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Run long work as tasks
 
-By the end of this chapter you can negotiate a Model Context Protocol extension, run a slow restock report as a task that the client polls, let tasks expire and cancel them, and say what MCP Apps add to a tool. What the chapter states is true of the specification at revision 2026-07-28 and of `mcp` 2.3.0, the Python SDK.
+By the end of this chapter you can negotiate a Model Context Protocol extension, run a slow restock report as a task that the client polls, let tasks expire and cancel them, and say what MCP Apps add to a tool. What the chapter states is true of the specification at revision 2026-07-28 and of `mcp` 2.4.1, the Python SDK.
 
 Before [the shop](#the-shop) places its weekly order for kitchen and garden goods with its suppliers, a lead on its support team asks the host for a **restock report**: every product recounted, and the ones with fewer than 30 units across both warehouses listed for reordering. That is more than a count. The shop's API has a slow endpoint, `POST /stock/{sku}/recount`, which recounts one product in both warehouses and by default takes 3 seconds. In [Serve over Streamable HTTP](#streamable-http), the shop's `recount_stock` tool walks all 64 products through that endpoint and streams a progress report after each one, while the client keeps the HTTP response open.
 
@@ -31,7 +31,7 @@ At the pinned revision, a client declares its extensions in every request, under
 
 Extensions also have a lifecycle. A policy adopted in September 2026, after the pinned revision, gives each extension a stage, Experimental, Beta or Stable, or a path into the core protocol ([SEP-3392](https://modelcontextprotocol.io/seps/3392-extension-lifecycle)). Tasks is at Beta, to Core, and MCP Apps, which [Know what MCP Apps add](#mcp-apps) covers, is Stable ([Extensions overview](https://modelcontextprotocol.io/extensions/overview)). A Beta extension may still change in ways that break clients.
 
-The Tasks extension's identifier is `io.modelcontextprotocol/tasks`, and it defines no settings ([SEP-2663](https://modelcontextprotocol.io/seps/2663-tasks-extension)). The Python SDK, `mcp` 2.3.0, ships the framework for writing extensions, but not the Tasks extension itself. A server-side extension subclasses `mcp.server.extension.Extension`, sets `identifier`, and can add tools, resources and new request methods, or wrap `tools/call`. A client-side extension is a `ClientExtension`, which declares the identifier and can claim result shapes that the core protocol doesn't have (`mcp/server/extension.py`, `mcp/client/extension.py`).
+The Tasks extension's identifier is `io.modelcontextprotocol/tasks`, and it defines no settings ([SEP-2663](https://modelcontextprotocol.io/seps/2663-tasks-extension)). The Python SDK, `mcp` 2.4.1, ships the framework for writing extensions, but not the Tasks extension itself. A server-side extension subclasses `mcp.server.extension.Extension`, sets `identifier`, and can add tools, resources and new request methods, or wrap `tools/call`. A client-side extension is a `ClientExtension`, which declares the identifier and can claim result shapes that the core protocol doesn't have (`mcp/server/extension.py`, `mcp/client/extension.py`).
 
 The SDK has no `tasks/get` handler and no types for the extension's handle. The task types it does define belong to the experimental tasks of revision 2025-11-25 (`mcp_types`). The extension's only official SDK package, `@modelcontextprotocol/ext-tasks`, is TypeScript, and for the pinned revision it covers only the requester, the client side; its receiver support is for the 2025-11-25 tasks. No official package implements the extension's server side at the pinned revision ([ext-tasks](https://raw.githubusercontent.com/modelcontextprotocol/ext-tasks/main/README.md)).
 
@@ -39,7 +39,7 @@ So this book builds a small one. `lib.tasks` implements, on the SDK's framework,
 
 The shop's server passes `tasks.Tasks({"restock_report"})` to `MCPServer(extensions=[...])`, which tells it to answer every call to `restock_report` with a task. The tool itself calls `lib.restock`. Serving the shop's server to one client with `TasksClient` and one without shows both halves of the negotiation; the example reads the first client's declaration off the wire, and the second client also sends one `tasks/get`.
 
-Example `declare-the-tasks-extension` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `declare-the-tasks-extension` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Declare the Tasks extension on the shop's server, then show what a client gets with it and without it: both declarations, and the
@@ -123,7 +123,7 @@ A task's handle is a `CreateTaskResult`: a result whose `resultType` is `"task"`
 
 This run reuses the server from [the previous example](#negotiate-an-extension) and calls `restock_report` with `allow_claimed=True`, which returns the handle, not the finished report. It then sends one `tasks/get` straight after, to check that the server already holds the task.
 
-Example `start-a-restock-report` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `start-a-restock-report` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Call restock_report and keep the handle the server answers with at once, instead of waiting for the report. The tasks/get sent straight after is the line the prose rests on: it finds the task, so the server stored it before the handle left."""
@@ -195,7 +195,7 @@ In the SDK, polling belongs in a client extension. `TasksClient` claims the resu
 
 A host makes this call when a lead asks for the restock report. Through `TasksClient`, with `on_poll=` set to keep every `tasks/get` reply, a client calls `restock_report` with a threshold of 30 units.
 
-Example `poll-the-restock-report` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `poll-the-restock-report` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Call restock_report through a client whose extension polls the task until it ends, and get the report back as an ordinary tool result. The asserts check that the report was still working on more than one poll and that its messages only counted up, which the prose relies on."""
@@ -264,7 +264,7 @@ Cancelling uses `tasks/cancel` with the `taskId`, and the specification says `no
 
 The expiry example sets a one-minute `ttlMs`, which shows expiry without a long wait. So that its output never depends on the machine's speed, it holds each report before every product, with `restock.Steps`, a gate in `lib.restock` that lets one more product start each time `allow()` is called. It starts one report that is never allowed a product, polls it, moves the fake clock 61 seconds on, and polls again. Then it starts a second report, lets it recount one product, waits for its first status message, and cancels it. It polls at once, lets the report start its next product, and polls until the task is terminal.
 
-Example `expire-a-task` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `expire-a-task` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Show the two ways a task ends early: its time to live runs out and the server purges it, or the client cancels it and the report stops at its next check. The -32602 from the purged task and the final status of the cancelled report are the lines the prose rests on."""
@@ -383,7 +383,7 @@ The restock report in this chapter ran in one process, with tasks in memory and 
 
 **Task IDs leak another caller's result.** A task ID can be the only thing between a caller and a stored result. Servers MUST perform authentication and authorization checks on each task-related request, the specification says, and it removed `tasks/list`, which, scoped badly, could show one caller another's task IDs ([SEP-2663](https://modelcontextprotocol.io/seps/2663-tasks-extension)). Record the caller with the task, from the token's subject once [Authorize clients with OAuth](#authorization) is in place, and refuse every `tasks/get` and `tasks/cancel` from anyone else. An input request that arrives through a task gets the same trust as one in a direct call, and no more: "A task is not a higher-trust channel."
 
-**The SDK doesn't check the declaration for you.** In `mcp` 2.3.0, the server runner passes an extension's `resultType` through unchecked, and a note in the source says that rejecting it for clients that didn't declare the extension is still to do (`mcp/server/runner.py`). The extension must call `require_client_extension()` itself, on the call and on each of its own methods, as `lib.tasks` does. A client that didn't declare Tasks and gets a task anyway must treat the result as invalid. The SDK's client does, because without a claim for `"task"` it validates the handle as a `CallToolResult` and raises a `ValidationError`.
+**The SDK doesn't check the declaration for you.** In `mcp` 2.4.1, the server runner passes an extension's `resultType` through unchecked, and a note in the source says that rejecting it for clients that didn't declare the extension is still to do (`mcp/server/runner.py`). The extension must call `require_client_extension()` itself, on the call and on each of its own methods, as `lib.tasks` does. A client that didn't declare Tasks and gets a task anyway must treat the result as invalid. The SDK's client does, because without a claim for `"task"` it validates the handle as a `CallToolResult` and raises a `ValidationError`.
 
 **Polling costs more than the work.** Thousands of clients polling every 100 milliseconds make a load of their own. Raise `pollIntervalMs` as a task runs longer, rate-limit clients that ignore it, as the specification allows, and offer `notifications/tasks` once your server can push. The sign is `tasks/get` outnumbering every other method in your traces.
 
@@ -401,7 +401,7 @@ The restock report in this chapter ran in one process, with tasks in memory and 
 
 - The shop's restock report runs as a task, through the Tasks extension, because its work outlives a connection.
 - The shop's server refuses `restock_report` with error -32021 for clients without the extension, instead of running a three-minute plain call.
-- The book builds its own small Tasks extension, `lib.tasks`, on the SDK's extension framework, because `mcp` 2.3.0 ships none. It implements `tasks/get` and `tasks/cancel`, and leaves out `tasks/update` and pushed notifications.
+- The book builds its own small Tasks extension, `lib.tasks`, on the SDK's extension framework, because `mcp` 2.4.1 ships none. It implements `tasks/get` and `tasks/cancel`, and leaves out `tasks/update` and pushed notifications.
 - A task runs the tool's ordinary handler, so its result is the same `CallToolResult` a plain call returns.
 - Task IDs carry 192 random bits, and every task request carries its ID in the `Mcp-Name` header.
 - The client polls at the server's `pollIntervalMs` inside a client extension, so the host sees plain tool calls.

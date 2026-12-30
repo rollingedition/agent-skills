@@ -3,17 +3,17 @@ title: "Model Context Protocol in Practice"
 chapter: "What MCP adds to an API"
 chapter_id: what-mcp-adds
 book: model-context-protocol-in-practice
-edition: 2026.12.27
-verified: 2026-12-26
-edition_code: BZJG-83TS
+edition: 2026.12.28
+verified: 2026-12-30
+edition_code: 02Q0-2ZHP
 canonical: https://rollingedition.com/model-context-protocol-in-practice/what-mcp-adds
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“What MCP adds to an API,” chapter 2 of Model Context Protocol in Practice, Edition 2026.12.27, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/what-mcp-adds. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“What MCP adds to an API,” chapter 2 of Model Context Protocol in Practice, Edition 2026.12.28, examples passed Dec 30, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/what-mcp-adds. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # What MCP adds to an API
 
-By the end of this chapter you can say what the host, the client and the server each do, put each of the shop's capabilities in the right Model Context Protocol primitive, read the version and capabilities that every request carries, and decide when the shop should keep a plain HTTP API instead. Its claims and examples are tied to revision 2026-07-28 of the specification and to `mcp`, the Python SDK, at version 2.3.0.
+By the end of this chapter you can say what the host, the client and the server each do, put each of the shop's capabilities in the right Model Context Protocol primitive, read the version and capabilities that every request carries, and decide when the shop should keep a plain HTTP API instead. Its claims and examples are tied to revision 2026-07-28 of the specification and to `mcp`, the Python SDK, at version 2.4.1.
 
 What this chapter needs from [the shop](#the-shop), Fernhill Supply's fictional online store for kitchen and garden goods, is an HTTP API whose order lookup the support team's host already uses. [MCP end to end](#mcp-end-to-end) put that lookup behind a Model Context Protocol (MCP) server, so that a model in the support team's host could call it. That server had one tool. The support team wants more: the refund policy, which the host should have at hand whenever a ticket mentions money, and a standard way to review a refund request. Meanwhile the warehouse team, which reads stock levels from the same API every night, asks whether it should move to MCP too.
 
@@ -29,7 +29,7 @@ The support team's host plays the host role and runs the book's host loop. Each 
 
 The first thing a client does is ask the server what it offers. A **capability** is something a client or server declares it supports, such as a server that offers tools or a client that can answer a request for input. At the pinned revision that takes one request, `server/discover`, whose answer holds the versions the server supports, its capabilities and its name, so a client can show everything a server supports from that one answer ([discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover)). The client then lists each kind of capability with `tools/list`, `resources/list` and `prompts/list`. In its default auto mode, `mcp.Client` sends `server/discover` when it opens, and keeps the answer as `client.session.discover_result` (`mcp/client/session.py`).
 
-Example `list-what-the-server-offers` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `list-what-the-server-offers` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """shop-support, the chapter 2 server, offers one tool, one resource and one prompt. Run bare, the file starts it as a
@@ -115,7 +115,7 @@ The `shop-support` server from [the previous section](#host-client-server) offer
 
 The [tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) page mandates no particular interface for a tool. The [resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources) and [prompts](https://modelcontextprotocol.io/specification/2026-07-28/server/prompts) pages do the same for their primitives. A host can show them however it likes, but one that respects the control model gives each to the party the table names. The next script uses each of `shop-support`'s three once, the way a host would.
 
-Example `three-primitives-side-by-side` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `three-primitives-side-by-side` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Use each of shop-support's three primitives once, as a host would: the tool for the model, the resource for the
@@ -210,7 +210,7 @@ Three rules on the same page shape how the shop's server uses these fields:
 
 To see the envelope, the client calls `get_order_status` through `lib.wire`, which logs every line between the client and the server. It passes one key of the shop's own, a request ID that support staff can quote. It then sends a `tools/list` request without the client's capabilities, through a second small module, `lib.raw_stdio`, which starts a stdio server and writes JSON-RPC lines by hand. The code needs that because `mcp.Client` never sends a malformed request.
 
-Example `request-meta-on-the-wire` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `request-meta-on-the-wire` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Show the _meta that every request and result carries, add one key of the shop's own, and send a request without
@@ -288,7 +288,7 @@ Every request in [Carry the version and capabilities on every request](#request-
 
 The shop meets this when a host built for a later revision connects to `shop-support`. Showing the error means sending a version the server doesn't know, and the obvious way fails first: `mcp.Client` accepts as its `mode` only `"auto"`, `"legacy"` or one of the SDK's per-request revisions, such as `2026-07-28`, and raises before it sends anything (`mcp/client/client.py`). So the script tries that first, then uses `lib.raw_stdio` from [the previous section](#request-meta) to write the request by hand. It asks for `2099-01-01`, a made-up revision that stands for any the server lacks, then retries with a version from the server's list.
 
-Example `unsupported-version-error` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `unsupported-version-error` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Ask shop-support for a revision it doesn't implement, read its -32022 error, and retry with the newest revision both
@@ -341,7 +341,7 @@ retry tools: get_order_status
 
 The SDK's client never reached the server: it refused the unknown mode before sending anything, with the error the output beside the example shows. The server's answer is what makes the retry possible. Given the raw request, it refused with the code and message the output prints, and its data listed the versions it supports, 2026-07-28, beside the one the client asked for. From that list the script picked 2026-07-28, the newest version both sides know, and the retry listed `get_order_status`. The retry went to the same process, because a connection carries no agreed version at the pinned revision, so the next request may name another one.
 
-Two details of the SDK at 2.3.0 matter when you read this error from someone else's server. First, an SDK stdio server decides from the client's first request which era of the protocol to speak. A request whose `_meta` has a protocol version opens a connection at the pinned revision, even when the version is unknown, which is why this request got `-32022` instead of a demand for the 2025 `initialize` handshake (`mcp/server/runner.py`). Second, the server's `supported` list holds only the versions that use per-request `_meta`, although the same server still accepts 2025 clients through `initialize` (`mcp/shared/inbound.py`). The specification's own example of the error lists a 2025 revision as well; the SDK's list doesn't. The SDK's client, in its default auto mode, reads a `-32022` whose list shares nothing with its own as a real incompatibility, and any other error on its first request as a 2025 server that needs the old handshake (`mcp/client/_probe.py`). [Serve old and new clients through the window](#serve-both-revisions) covers that second path.
+Two details of the SDK at 2.4.1 matter when you read this error from someone else's server. First, an SDK stdio server decides from the client's first request which era of the protocol to speak. A request whose `_meta` has a protocol version opens a connection at the pinned revision, even when the version is unknown, which is why this request got `-32022` instead of a demand for the 2025 `initialize` handshake (`mcp/server/runner.py`). Second, the server's `supported` list holds only the versions that use per-request `_meta`, although the same server still accepts 2025 clients through `initialize` (`mcp/shared/inbound.py`). The specification's own example of the error lists a 2025 revision as well; the SDK's list doesn't. The SDK's client, in its default auto mode, reads a `-32022` whose list shares nothing with its own as a real incompatibility, and any other error on its first request as a 2025 server that needs the old handshake (`mcp/client/_probe.py`). [Serve old and new clients through the window](#serve-both-revisions) covers that second path.
 
 **Working rule:** When a server answers `-32022`, pick the newest version in both your list and its `supported` list, retry once, and show the user an error naming both lists if they share none. Don't retry in a loop, and don't guess a version the server didn't list. On your own server, keep the supported list exact, because clients choose from it.
 
@@ -358,7 +358,7 @@ Caching a tool list works only if the list is stable. The specification says a s
 
 In the SDK, a server's hints default to `ttl_ms=0` and `"private"`, so nothing is reused unless the server opts in. `shop-support` opts in for its tool list with `cache_hints={"tools/list": CacheHint(ttl_ms=300_000, scope="public")}`, five minutes and shareable (`mcp/server/caching.py`). On the other side, `mcp.Client` caches by default, in memory, by the server's hints, and each list call takes a `cache_mode` of `"use"`, `"refresh"` or `"bypass"`. A call that passes its own `meta` always reaches the server, and the client caps any TTL at 24 hours (`mcp/client/caching.py`). To count what caching saves, list the tools twice from chapter 1's server, which sets no hint, then twice from `shop-support`, and count on the wire, with `lib.wire`, how many `tools/list` requests reached each server.
 
-Example `cache-the-tool-list` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `cache-the-tool-list` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Call list_tools() twice on each of two servers, one that sets no cache hint and one with a five-minute public hint,
@@ -429,7 +429,7 @@ We recommend MCP where a model or a user's host chooses among capabilities at ru
 
 This run prices the adapter, so the trade-off rests on numbers. The script fetches order O-2476 twice: once from the shop's API, with `GET /orders/O-2476`, and once through `shop-support`'s `get_order_status` tool over Streamable HTTP, the transport [Move the server from stdio to HTTP](#stdio-to-http) teaches. `lib.byte_meter`, a small module for this measurement, puts a TCP relay in front of each server and counts every byte both ways, headers included, and counts the HTTP requests each server handles. Everything runs in one process on 127.0.0.1, over HTTP/1.1 without TLS. On the MCP side, the count covers a host's setup on opening a client, including the tool listing, but not the tool call. That setup is measured twice: in the default auto mode, which first probes the server with `server/discover`, and with the version pinned. The tool call itself is made with the version pinned. No times are measured, because times on one machine's loopback say little about a network.
 
-Example `api-call-versus-tool-call` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `api-call-versus-tool-call` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Fetch order O-2476 from the shop's API, then through shop-support's tool over Streamable HTTP, and count the cost.
@@ -493,20 +493,20 @@ api call round trips: 1
 api call bytes: 591
 mcp auto setup request count: 2
 mcp auto setup requests: server/discover, tools/list
-mcp auto setup bytes: 2157
+mcp auto setup bytes: 2102
 mcp pinned setup request count: 1
 mcp pinned setup requests: tools/list
-mcp pinned setup bytes: 1147
+mcp pinned setup bytes: 1092
 mcp tool call round trips: 1
-mcp tool call bytes: 1357
-tool call bytes per api call byte: 2.3
+mcp tool call bytes: 1262
+tool call bytes per api call byte: 2.1
 ```
 
-On the wire the tool call costs more bytes, not more round trips. The API call takes 1 round trip and the tool call takes 1, but it sends 2.3 times the bytes, which the output beside the example counts. The difference is the JSON-RPC envelope, the `_meta` on the request and on the result, the routing headers that Streamable HTTP adds, and the order itself, which the SDK returns as indented JSON inside a text block, with its quotes escaped, as [Read the messages on the wire](#read-the-messages) showed.
+On the wire the tool call costs more bytes, not more round trips. The API call takes 1 round trip and the tool call takes 1, but it sends 2.1 times the bytes, which the output beside the example counts. The difference is the JSON-RPC envelope, the `_meta` on the request and on the result, the routing headers that Streamable HTTP adds, and the order itself, which the SDK returns as JSON inside a text block, with its quotes escaped, as [Read the messages on the wire](#read-the-messages) showed.
 
 Setup costs more on top of that. In auto mode, opening the client sent 2 requests before its first call; with the version pinned it skipped the `server/discover` probe and sent 1. The output beside the example lists the requests and their bytes. Behind the server, each tool call also made its own request to the shop's API, which the counts leave out because the caller never sees it.
 
-Some of those bytes buy something without a model. The headers `Mcp-Method`, on every request, and `Mcp-Name`, on `tools/call`, `resources/read` and `prompts/get`, let a gateway route by method and by tool without parsing bodies ([Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)). For the support team's host, which makes a few calls per ticket, 1357 bytes a call is small beside the model's own tokens. For the warehouse's nightly read of 64 products, every call pays for an envelope its code never reads, and the adapter adds a process to a job that ran without one.
+Some of those bytes buy something without a model. The headers `Mcp-Method`, on every request, and `Mcp-Name`, on `tools/call`, `resources/read` and `prompts/get`, let a gateway route by method and by tool without parsing bodies ([Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)). For the support team's host, which makes a few calls per ticket, 1262 bytes a call is small beside the model's own tokens. For the warehouse's nightly read of 64 products, every call pays for an envelope its code never reads, and the adapter adds a process to a job that ran without one.
 
 **Working rule:** Keep a plain HTTP API for callers whose code knows which endpoint to call, such as other services, fixed workflows and batch jobs, and put an MCP server in front of the same API for hosts where a model or a user chooses at run time. Measure the overhead on your own transport before you route high-volume traffic through MCP, and pin the protocol version in clients you control, so they skip the discovery probe. Keep auto mode for clients that may meet servers you don't control, which may speak only the 2025 protocol.
 
@@ -524,7 +524,7 @@ The parts this chapter added fail in a few recognisable ways, and each leaves a 
 
 **A long TTL hides a deploy.** With a tool list fresh for hours, a client keeps offering a tool the server has removed, and calls to it fail. The sign is unknown-tool errors that stop when clients restart. Keep tool-list TTLs to minutes, and let clients refresh on a change notification, which reaches a client only on a `subscriptions/listen` stream it opened, as [Tell clients when a resource changes](#resource-change-notifications) sets up.
 
-**A client calls a tool it never listed.** At 2.3.0, `mcp.Client` checks a tool's result against the tool's output schema, and if it hasn't listed the tools yet, it sends `tools/list` first (`mcp/client/session.py`). A client that calls tools without listing them pays an extra request on its first call. List the tools when the client opens, as a host does anyway.
+**A client calls a tool it never listed.** At 2.4.1, `mcp.Client` checks a tool's result against the tool's output schema, and if it hasn't listed the tools yet, it sends `tools/list` first (`mcp/client/session.py`). A client that calls tools without listing them pays an extra request on its first call. List the tools when the client opens, as a host does anyway.
 
 **Old error codes from old material.** The pinned revision reserves `-32020` to `-32099` for the specification, treats `-32000` to `-32019` as a legacy range that new code shouldn't use, and asks for application codes outside the range JSON-RPC reserves ([base protocol](https://modelcontextprotocol.io/specification/2026-07-28/basic)). The revision renumbered its error codes on the way to release ([changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)), so material written against a draft can show other numbers for the same errors. Match error codes against the specification, not against a blog post.
 

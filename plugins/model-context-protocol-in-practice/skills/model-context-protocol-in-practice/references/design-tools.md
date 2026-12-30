@@ -3,17 +3,17 @@ title: "Model Context Protocol in Practice"
 chapter: "Design tools a model can use"
 chapter_id: design-tools
 book: model-context-protocol-in-practice
-edition: 2026.12.27
-verified: 2026-12-26
-edition_code: BZJG-83TS
+edition: 2026.12.28
+verified: 2026-12-30
+edition_code: 02Q0-2ZHP
 canonical: https://rollingedition.com/model-context-protocol-in-practice/design-tools
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Design tools a model can use,” chapter 3 of Model Context Protocol in Practice, Edition 2026.12.27, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/design-tools. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Design tools a model can use,” chapter 3 of Model Context Protocol in Practice, Edition 2026.12.28, examples passed Dec 30, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/design-tools. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Design tools a model can use
 
-By the end of this chapter you can turn [the shop](#the-shop)'s API into Model Context Protocol tools whose names, descriptions, input schemas, results and errors a model can act on, and measure how a change to one description changes which tool a model picks. What follows holds for revision 2026-07-28 of the specification and for the Python SDK, `mcp` 2.3.0.
+By the end of this chapter you can turn [the shop](#the-shop)'s API into Model Context Protocol tools whose names, descriptions, input schemas, results and errors a model can act on, and measure how a change to one description changes which tool a model picks. What follows holds for revision 2026-07-28 of the specification and for the Python SDK, `mcp` 2.4.1.
 
 Every tool in this chapter exists to help a model answer one of [the shop](#the-shop)'s customer tickets, and the shop's server, `shop-support`, has only one so far: `get_order_status`, from [Wrap one endpoint as a tool](#wrap-an-endpoint-as-a-tool). [What MCP adds to an API](#what-mcp-adds) gave it a resource and a prompt as well, but one tool can't answer most tickets. Customers also ask which order was which, what a refund would be, to be refunded, and whether a product is in stock.
 
@@ -37,7 +37,7 @@ This chapter rebuilds `shop-support` in `lib.shop_tools`, a shared module, so th
 
 The module also holds `endpoint_tools()`, the list a one-tool-per-endpoint generator writes for the same API, so the two shapes can be compared. Both lists print with each tool's required arguments. Then ticket T-0024, "please refund the aluminium muffin tray on o2415", runs both ways.
 
-Example `tools-from-endpoints` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `tools-from-endpoints` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Two tool lists for the same API, one tool per endpoint as a generator writes them and the shop's five task tools, then
@@ -126,7 +126,7 @@ The eight were picked by hand from the shop's ticket queue, not sampled: two ask
 
 The model is the one every recording in this book uses: Qwen3-4B-Instruct-2507, run on the CPU with llama.cpp, as [Let a model choose the tool](#let-a-model-choose) set it up. The script `recordings/description_choices.py` made this recording, `description-choices`, sampling one reply per ticket and set at temperature 0.7 with one fixed seed. Scoring looks only at the first tool the model calls, not at its arguments. A ticket's right first tool is the one the shop's data tags it with, with one change: `issue_refund` needs a `quote_id`, so a refund request starts with `quote_refund`.
 
-Example `vague-description-wrong-tool` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `vague-description-wrong-tool` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Predict, then run: eight of the shop's tickets and the same five tools, shown to the model with three sets of
@@ -231,7 +231,7 @@ The schema does two jobs. It shows the model the shape of a valid call, and it l
 
 The Python SDK builds the schema from the function's type hints, and pydantic's `Annotated[..., Field(...)]` adds constraints to them ([tools](https://py.sdk.modelcontextprotocol.io/v2/servers/tools/)). The shop's server defines its ID types once. `OrderId` is a string with `pattern=r"^O-\d{4}$"`, and `CustomerId` and `Sku` work the same way. `find_orders` takes `status` as a `Literal` of the five order statuses, `placed_since` as a `date`, and `limit` as an integer with `ge=1, le=50`. The schema the SDK built from those hints prints first. Then `find_orders` is called three ways: with three bad arguments at once, with a number sent as a string, and with the date the recorded model sent for ticket T-0013 in [Write descriptions the model reads](#write-tool-descriptions). That ticket asked for orders "since 12 Jun".
 
-Example `reject-bad-arguments` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `reject-bad-arguments` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """find_orders' typed inputs: the JSON Schema the SDK builds from them, one result that names three rejected arguments,
@@ -286,13 +286,13 @@ limit: ["integer"] {"default": 10, "maximum": 50, "minimum": 1}
 bad arguments is error: True
 Error executing tool find_orders: 3 validation errors for find_ordersArguments
 customer_id
-  String should match pattern '^C-\d{4}$' [type=string_pattern_mismatch, input_value='42', input_type=str]
+  String should match pattern '^C-\d{4}$' [type=string_pattern_mismatch]
     For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
 status
-  Input should be 'placed', 'shipped', 'delivered', 'cancelled' or 'returned' [type=literal_error, input_value='lost', input_type=str]
+  Input should be 'placed', 'shipped', 'delivered', 'cancelled' or 'returned' [type=literal_error]
     For further information visit https://errors.pydantic.dev/2.14/v/literal_error
 limit
-  Input should be less than or equal to 50 [type=less_than_equal, input_value=500, input_type=int]
+  Input should be less than or equal to 50 [type=less_than_equal]
     For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal
 string limit is error: False
 string limit orders: 5
@@ -300,7 +300,7 @@ since 2023-06-12 orders: 5
 since 2026-06-12 orders: 1
 ```
 
-Each hint became a schema keyword: `pattern` for the customer ID, `enum` for the status, `"format": "date"` for the date, and `minimum` and `maximum` for the limit. The call with three bad arguments came back as one failed result, and its text names every argument that failed, the rule it broke and the value sent. A model can correct all three in its next call.
+Each hint became a schema keyword: `pattern` for the customer ID, `enum` for the status, `"format": "date"` for the date, and `minimum` and `maximum` for the limit. The call with three bad arguments came back as one failed result, and its text names every argument that failed and the rule it broke. It leaves out the values sent, because arguments may be sensitive (`mcp/server/mcpserver/utilities/func_metadata.py`). A model can still correct all three in its next call.
 
 The SDK is more lenient than the schema in one way. The schema says `limit` is an integer, but the call with `"5"` succeeded and returned 5 orders. Pydantic, which validates the arguments, converts a numeric string to an integer by default. That's harmless here. Where a string and a number must stay distinct, declare the field with `Field(strict=True)`. Pydantic also drops, without an error, any argument the schema doesn't declare (`mcp/server/mcpserver/utilities/func_metadata.py`), which [Keep the server from acting as a confused deputy](#confused-deputy) relies on.
 
@@ -318,7 +318,7 @@ The output schema serves the host's code more than the model. Code can branch on
 
 The Python SDK builds the output schema from the function's return type. Primitive types, `None`, lists and unions are wrapped in `{"result": ...}`. Pydantic models, `TypedDict`s, dataclasses and `dict[str, ...]` aren't ([structured output](https://py.sdk.modelcontextprotocol.io/v2/servers/structured-output/); `mcp/server/mcpserver/utilities/func_metadata.py`). `quote_refund` returns `RefundQuote`, a pydantic model with the quote's ID, the order, the SKU, the amount, the policy limit, `within_limit` and the quote's lifetime in seconds. Quoting order O-2289 for ticket T-0006 with no SKU, so the quote covers the whole order, shows the structured result. A second server then has one tool that returns the same amount as a bare string, to show the wrapper.
 
-Example `refund-quote-structured` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `refund-quote-structured` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """quote_refund returns a pydantic model, so the SDK publishes its output schema and returns structuredContent; a tool
@@ -379,13 +379,13 @@ amount: 180.00
 within limit: False
 quote lifetime minutes: 15
 text block is the same JSON: True
-bare output schema: {"properties": {"result": {"title": "Result", "type": "string"}}, "required": ["result"], "title": "refund_amountOutput", "type": "object"}
+bare output schema: {"properties": {"result": {"type": "string"}}, "required": ["result"], "type": "object"}
 bare structured content: {"result": "180.00"}
 ```
 
 The quote's output schema requires quote_id, order_id, sku, amount, policy_limit, within_limit, expires_in_seconds, and the structured content has each of those fields. Its amount, €180.00, is more than the policy's limit, so `within_limit` is false, and [Return an input request instead of a result](#return-an-input-request) is where that flag starts a person's confirmation. The text block holds the same JSON, as the code checks.
 
-The bare tool shows where the SDK lags the specification. The pinned revision allows a string as structured content, but the SDK still wraps any value that isn't an object in `{"result": ...}`, and publishes an object schema to match (`mcp/server/mcpserver/utilities/func_metadata.py`). The bare tool's structured content is `{"result": "180.00"}`, not the bare string. A host written to the specification that expects a string gets an object instead. Return a model from every tool and the question never comes up.
+The bare tool shows where the SDK lags the specification. The pinned revision allows a string as structured content, but the SDK still wraps the types listed above in `{"result": ...}`, and publishes an object schema to match (`mcp/server/mcpserver/utilities/func_metadata.py`). The bare tool's structured content is `{"result": "180.00"}`, not the bare string. A host written to the specification that expects a string gets an object instead. Return a model from every tool and the question never comes up.
 
 Both sides check structured content. The SDK's client validates every successful result against the output schema it cached from `tools/list`. It raises a `RuntimeError` when the structured content doesn't match, or when a tool with an output schema returns none (`mcp/client/session.py`, `validate_tool_result`). The SDK's server also checks a tool's return value against the tool's own model before sending it (`mcp/server/mcpserver/utilities/func_metadata.py`), so a mismatch fails on whichever side changed.
 
@@ -405,7 +405,7 @@ The shop's server follows that test. A missing order, an order that isn't refund
 4. a call to a server started with the wrong key;
 5. a call after the shop's API has stopped.
 
-Example `tool-error-versus-protocol-error` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `tool-error-versus-protocol-error` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Five failures and the path each takes: three tool execution errors the model reads (isError results), a crash the
@@ -492,7 +492,7 @@ The shop's four reading tools carry `read_only_hint=True` and `open_world_hint=F
 
 The code works out what a host should assume about each tool, filling in the default wherever a hint is missing, and applies a consent rule to the result. It includes the endpoint tool `post_refunds`, which has no annotations. Then it calls `issue_refund` twice with one quote, and `POST /refunds` twice with one amount.
 
-Example `annotate-the-refund-tool` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `annotate-the-refund-tool` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """What each tool's annotations tell a host, with the specification's defaults filled in where a hint is missing, and
@@ -583,7 +583,7 @@ The host puts every tool from [the previous sections](#tool-annotations), with i
 
 The cost is easier to measure than to guess. When the recording script ran, it also counted, with the recording model's tokenizer, how many tokens each tool takes in the host's prompt. The check adds up those counts for the revised tools, the vague ones from [Write descriptions the model reads](#write-tool-descriptions) and the endpoint tools, and measures their bytes. It refuses to run if a tool has changed since its tokens were counted.
 
-Example `tool-list-size` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `tool-list-size` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """What the shop's tool list costs in the host's prompt: bytes, and tokens counted with the recording model's tokenizer
@@ -636,7 +636,7 @@ asyncio.run(main())
 Output:
 
 ```text
-tools/list result bytes: 8049
+tools/list result bytes: 7002
 revised prompt bytes: 3417
 revised prompt tokens: 970
 vague prompt bytes: 1945
@@ -653,9 +653,9 @@ Most of the cost is in the schemas. The shop's five revised tools take 970 token
 
 *Figure 3.1. Tokens each set of tools takes in the host's prompt, against the recording's context.*
 
-![The revised tool list and the host's instructions fill well under half of the recording's context, and no one tool dominates](https://rollingedition.ai/books/model-context-protocol-in-practice/2026.12.27/figures/tool-list-tokens.svg)
+![The revised tool list and the host's instructions fill well under half of the recording's context, and no one tool dominates](https://rollingedition.ai/books/model-context-protocol-in-practice/2026.12.28/figures/tool-list-tokens.svg)
 
-Example `figure-tool-list-tokens` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · matplotlib 3.11.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `figure-tool-list-tokens` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · matplotlib 3.11.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Draw what each set of tools costs in the host's prompt: the hatched instructions, then one segment per tool, for each set.

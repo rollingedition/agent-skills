@@ -3,17 +3,17 @@ title: "Model Context Protocol in Practice"
 chapter: "MCP end to end"
 chapter_id: mcp-end-to-end
 book: model-context-protocol-in-practice
-edition: 2026.12.27
-verified: 2026-12-26
-edition_code: BZJG-83TS
+edition: 2026.12.28
+verified: 2026-12-30
+edition_code: 02Q0-2ZHP
 canonical: https://rollingedition.com/model-context-protocol-in-practice/mcp-end-to-end
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“MCP end to end,” chapter 1 of Model Context Protocol in Practice, Edition 2026.12.27, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/mcp-end-to-end. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“MCP end to end,” chapter 1 of Model Context Protocol in Practice, Edition 2026.12.28, examples passed Dec 30, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/mcp-end-to-end. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # MCP end to end
 
-By the end of this chapter you can put an existing HTTP API behind a Model Context Protocol server over stdio, call its tool from a client, read every message the two exchange, and let a model choose the tool through a small host. Every example runs on one machine; the chapter's claims hold for revision 2026-07-28 of the specification and for `mcp` 2.3.0, the Python SDK.
+By the end of this chapter you can put an existing HTTP API behind a Model Context Protocol server over stdio, call its tool from a client, read every message the two exchange, and let a model choose the tool through a small host. Every example runs on one machine; the chapter's claims hold for revision 2026-07-28 of the specification and for `mcp` 2.4.1, the Python SDK.
 
 A customer writes to Fernhill Supply, a small online shop for kitchen and garden goods, to ask where an order is. The answer lives in Fernhill Supply's systems, not in the ticket, so a model in the support team's host can answer only if something lets it look the order up. This chapter takes on that problem, and [Meet the shop and its API](#the-shop) introduces the shop in full.
 
@@ -35,7 +35,7 @@ The shop already has the "before" that every chapter wraps: **the shop's API**, 
 
 Before wrapping the API, run it the way any client would: once with the key, once without it, and once for an order that doesn't exist.
 
-Example `start-the-shop-api` (Python 3.12.15 · httpx2 2.18.2 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `start-the-shop-api` (Python 3.12.15 · httpx2 2.18.2 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Start the shop's existing HTTP API on loopback and call it three ways: with its key, without it, and for an order
@@ -94,11 +94,11 @@ Without the key it answers 401, and an order that doesn't exist gets 404. Those 
 
 The shop's API from [the previous section](#the-shop) answers "what is the status of order O-2476" for any HTTP client. To answer that for a model, the shop needs an MCP server that exposes the lookup as a **[tool](#tools-model-chooses)**: a named action with a description and a JSON Schema for its inputs, which a model can decide to call ([tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)). The server publishes its tools in `tools/list`, and a client runs one with `tools/call`.
 
-In the Python SDK the server class is `MCPServer`, imported from `mcp.server.mcpserver`. The SDK's 1.x releases called it `FastMCP`, and at 2.3.0 importing `mcp.server.fastmcp` fails with a pointer to the [migration guide](https://py.sdk.modelcontextprotocol.io/v2/migration/). You register a tool with `@server.tool()`, parentheses included, since the bare `@server.tool` raises a `TypeError` that asks for them ([`mcp` source](https://pypi.org/project/mcp/2.3.0/), `mcp/server/mcpserver/server.py`). The SDK takes the tool's name from the function, its description from the docstring and its input schema from the type hints. `server.run()` serves over **stdio**, where the client starts the server as a subprocess and the two exchange messages on standard input and output, which is `run()`'s default.
+In the Python SDK the server class is `MCPServer`, imported from `mcp.server.mcpserver`. The SDK's 1.x releases called it `FastMCP`, and at 2.4.1 importing `mcp.server.fastmcp` fails with a pointer to the [migration guide](https://py.sdk.modelcontextprotocol.io/v2/migration/). You register a tool with `@server.tool()`, parentheses included, since the bare `@server.tool` raises a `TypeError` that asks for them ([`mcp` source](https://pypi.org/project/mcp/2.4.1/), `mcp/server/mcpserver/server.py`). The SDK takes the tool's name from the function, its description from the docstring and its input schema from the type hints. `server.run()` serves over **stdio**, where the client starts the server as a subprocess and the two exchange messages on standard input and output, which is `run()`'s default.
 
 The shop's first server is called `shop-orders`, and its one tool, `get_order_status`, wraps `GET /orders/{order_id}`. It reads the API's address and key from its environment, so they never appear in the code or on the wire. Server examples follow one pattern: the file defines the server, and with no arguments it starts a client that launches the same file with `--serve` and lists the tools. Run it to see the tool the way a model receives it.
 
-Example `order-status-server` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `order-status-server` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """The shop's first MCP server: one tool, get_order_status, that wraps GET /orders/{order_id} on the shop's API. The
@@ -155,14 +155,14 @@ Output:
 ```text
 tool: get_order_status
 description: Look up one of the shop's orders by its ID, such as O-1873: its status, dates, lines and total.
-input schema: {"type": "object", "properties": {"order_id": {"title": "Order Id", "type": "string"}}, "required": ["order_id"], "title": "get_order_statusArguments"}
+input schema: {"type": "object", "properties": {"order_id": {"type": "string"}}, "required": ["order_id"]}
 ```
 
-What the client sees is the tool's definition. Its name is `get_order_status`, its description is the docstring word for word, and its input schema says that `order_id` is a required string. The SDK built that schema from the `order_id: str` hint and added `title` fields of its own, such as `"Order Id"`. The model reads only the description and the schema, so the docstring is written for a model: what the tool does, what an ID looks like and what comes back. [Write descriptions the model reads](#write-tool-descriptions) measures how much that wording matters.
+What the client sees is the tool's definition. Its name is `get_order_status`, its description is the docstring word for word, and its input schema says that `order_id` is a required string. The SDK built that schema from the `order_id: str` hint. The model reads only the description and the schema, so the docstring is written for a model: what the tool does, what an ID looks like and what comes back. [Write descriptions the model reads](#write-tool-descriptions) measures how much that wording matters.
 
-The function is a plain `def` that makes a blocking HTTP call, and at 2.3.0 the SDK runs synchronous tools on a worker thread, so a slow call to the shop's API doesn't stall the server's other requests ([migration guide](https://py.sdk.modelcontextprotocol.io/v2/migration/)). The function also raises `ToolError` on a 404, and the SDK passes a `ToolError`'s message to the client as a failed tool result. Any other exception becomes a generic `Error executing tool` message, and its text stays on the server (`mcp/server/mcpserver/tools/base.py`). [Call the tool from a client](#call-a-tool-from-a-client) shows both kinds of failure.
+The function is a plain `def` that makes a blocking HTTP call, and at 2.4.1 the SDK runs synchronous tools on a worker thread, so a slow call to the shop's API doesn't stall the server's other requests ([migration guide](https://py.sdk.modelcontextprotocol.io/v2/migration/)). The function also raises `ToolError` on a 404, and the SDK passes a `ToolError`'s message to the client as a failed tool result. Any other exception becomes a generic `Error executing tool` message, and its text stays on the server (`mcp/server/mcpserver/tools/base.py`). [Call the tool from a client](#call-a-tool-from-a-client) shows both kinds of failure.
 
-The server needs no HTTP library of its own, because the SDK depends on `httpx2`, a fork of HTTPX, at 2.3.0 ([migration guide](https://py.sdk.modelcontextprotocol.io/v2/migration/)). The tool uses only `httpx2.get()`, the response's `status_code`, `raise_for_status()` and `json()`, which work as they do in HTTPX.
+The server needs no HTTP library of its own, because the SDK depends on `httpx2`, a fork of HTTPX, at 2.4.1 ([migration guide](https://py.sdk.modelcontextprotocol.io/v2/migration/)). The tool uses only `httpx2.get()`, the response's `status_code`, `raise_for_status()` and `json()`, which work as they do in HTTPX.
 
 **Working rule:** Start with one read-only tool for one endpoint, and write its docstring for a model: what it does, what its inputs look like, what it returns. Raise `ToolError` with a message that tells the model what to do differently, and let unexpected exceptions stay generic so internal details never leave the server. Past a handful of endpoints, shape the tools around the tasks the model has to do rather than one per endpoint ([Shape tools around tasks, not endpoints](#tasks-not-endpoints)).
 
@@ -178,7 +178,7 @@ The command is `sys.executable`, the Python running the example, rather than `"p
 
 The next example makes three calls to show failures from the client's side: one for a real order, one for an order ID that doesn't exist, and one from a second client that forgets the environment.
 
-Example `call-order-status` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `call-order-status` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Launch the shop's server over stdio and call get_order_status for a real order and a wrong one, then for a server
@@ -247,7 +247,7 @@ A faithful trace needs a real subprocess. The SDK's in-process client, `Client(s
 
 To see the wire, run the call for order O-2476 from [the client example](#call-a-tool-from-a-client) through the relay. Three of its messages print in full, and the rest on one line each.
 
-Example `trace-first-call` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `trace-first-call` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Record every message the client and the shop's server exchange for one tool call, and print them in order. The point
@@ -330,7 +330,7 @@ Output:
   "result": {
     "content": [
       {
-        "text": "{\n  \"order_id\": \"O-2476\",\n  \"customer_id\": \"C-0…",
+        "text": "{\"order_id\":\"O-2476\",\"customer_id\":\"C-0127\",\"st…",
         "type": "text"
       }
     ],
@@ -375,7 +375,7 @@ Examples here never call a model, because its output isn't deterministic and exa
 
 The uncertain part is the model, so the example gives it three tickets: one quotes an order ID the way the shop writes it, one gives a bare order number, and one asks about stock, which no tool on this server can answer.
 
-Example `host-picks-a-tool` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `host-picks-a-tool` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """The book's host loop shows three tickets and the server's tools to a model, then calls the tool the model chooses, from recorded replies in examples/data/recorded/. The point rests on the three `tool` lines."""
@@ -449,7 +449,7 @@ The shop's first server works on one machine. Taken into production, the same fe
 
 **The server inherits less than you think.** The stdio client passes a short allowlist of variables and nothing else (`mcp/client/stdio.py`), so a server that works from your shell fails when a host launches it. The sign is the one [the client example](#call-a-tool-from-a-client) showed: a generic `Error executing tool` in the client and a `KeyError` in the server's standard error. Pass every variable in `env=`, and fail at startup if one is missing, not at the first call. The shop's server reads its variables inside the tool on purpose, so that the client example could show the late failure; a server you ship should read them once, before it serves.
 
-**The server dies mid-call.** The specification asks the client to restart a stdio server that exits, and because the protocol is stateless, "any in-flight requests are simply lost and the client can retry them" ([stdio transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio)). `mcp.Client` restarts nothing at 2.3.0: a call in flight fails with an `MCPError` that says `Connection closed`, and the host must open a new `Client` and retry (`mcp/client/stdio.py`, `mcp/shared/jsonrpc_dispatcher.py`). A retried `get_order_status` is harmless, but a retried refund isn't, which is why the shop's refund tool needs a once-only check on the server ([Keep round-trip state tamper-proof](#round-trip-state)). On shutdown the client closes the server's standard input and waits; the SDK allows it 2 seconds before escalating to a signal (`mcp/client/stdio.py`), so servers should exit promptly on end of input.
+**The server dies mid-call.** The specification asks the client to restart a stdio server that exits, and because the protocol is stateless, "any in-flight requests are simply lost and the client can retry them" ([stdio transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio)). `mcp.Client` restarts nothing at 2.4.1: a call in flight fails with an `MCPError` that says `Connection closed`, and the host must open a new `Client` and retry (`mcp/client/stdio.py`, `mcp/shared/jsonrpc_dispatcher.py`). A retried `get_order_status` is harmless, but a retried refund isn't, which is why the shop's refund tool needs a once-only check on the server ([Keep round-trip state tamper-proof](#round-trip-state)). On shutdown the client closes the server's standard input and waits; the SDK allows it 2 seconds before escalating to a signal (`mcp/client/stdio.py`), so servers should exit promptly on end of input.
 
 **A slow start costs time and can change the revision.** The SDK's client waits 10 seconds for the answer to `server/discover` (`mcp/client/session.py`). A server that loads a large model or opens many connections before reading its first message can miss that window on a cold machine. Auto mode then treats the timeout as a failed probe and sends the old `initialize` handshake, which has no default time limit (`mcp/client/_probe.py`). A server built on this SDK that has already answered the late probe rejects `initialize` with its supported versions, and the client probes once more, so the connection succeeds more than 10 seconds late. A server from another SDK that also answers `initialize` can settle on a 2025 revision without any error. The sign is `client.protocol_version`, not a dead server. Do slow setup lazily, or after the server reads its input.
 

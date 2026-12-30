@@ -3,17 +3,17 @@ title: "Model Context Protocol in Practice"
 chapter: "Serve over Streamable HTTP"
 chapter_id: streamable-http
 book: model-context-protocol-in-practice
-edition: 2026.12.27
-verified: 2026-12-26
-edition_code: BZJG-83TS
+edition: 2026.12.28
+verified: 2026-12-30
+edition_code: 02Q0-2ZHP
 canonical: https://rollingedition.com/model-context-protocol-in-practice/streamable-http
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Serve over Streamable HTTP,” chapter 6 of Model Context Protocol in Practice, Edition 2026.12.27, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/streamable-http. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Serve over Streamable HTTP,” chapter 6 of Model Context Protocol in Practice, Edition 2026.12.28, examples passed Dec 30, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/streamable-http. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Serve over Streamable HTTP
 
-By the end of this chapter you can serve the shop's Model Context Protocol server over Streamable HTTP, read what each request and response carries, stream progress from a long call and cancel it, run the server as replicas behind one address with no sticky sessions, and refuse requests that a browser was tricked into sending. What this chapter says holds at revision 2026-07-28 of the specification and at version 2.3.0 of the Python SDK, `mcp`.
+By the end of this chapter you can serve the shop's Model Context Protocol server over Streamable HTTP, read what each request and response carries, stream progress from a long call and cancel it, run the server as replicas behind one address with no sticky sessions, and refuse requests that a browser was tricked into sending. What this chapter says holds at revision 2026-07-28 of the specification and at version 2.4.1 of the Python SDK, `mcp`.
 
 Until this chapter, every host launched `shop-support`, [the shop](#the-shop)'s server, as a subprocess and talked to it over stdio, which works for one person on one machine. The shop's support team now works tickets from many hosts. The server has to reach the shop's API from inside the shop's network. And the team wants a slow job on the server: `recount_stock`, which recounts every product in both warehouses and takes minutes in the real shop. A subprocess per host can't be shared, scaled or watched from one place.
 
@@ -36,7 +36,7 @@ A server answers each request in one of two forms: a single JSON object (`Conten
 
 In the Python SDK the change is one argument. `MCPServer.run(transport="streamable-http")` serves the server under uvicorn, by default on 127.0.0.1, port 8000, at the path `/mcp` (`mcp/server/mcpserver/server.py`). On the client side, `Client` takes a URL where it took `StdioServerParameters`, and connects with the SDK's Streamable HTTP client (`mcp/client/client.py`). The shop's server keeps chapter 3's five tools unchanged, and only the last lines of its file change. The port comes from `http_mcp.port()`, not 8000, so it never collides with anything else.
 
-Example `serve-on-loopback` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `serve-on-loopback` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Serves chapter 3's five tools over Streamable HTTP in a process of its own, then calls one from a client that has only
@@ -87,7 +87,7 @@ The client reached the server at the SDK's defaults, `127.0.0.1` at `/mcp`.
 
 It settled on revision 2026-07-28 and found 5 tools on `shop-support 0.6.0`. Order O-1873 came back delivered, as it does over stdio. The server process got the shop's API address and key in its environment, as the stdio servers did, and nothing else changed.
 
-The SDK's `streamable_http_app()` also takes a `stateless_http` flag, At 2.3.0, the app routes each request by its `MCP-Protocol-Version` header, and a request at the pinned revision goes to a handler that serves one exchange and never sets `Mcp-Session-Id`, whatever the flag says. The flag only changes how clients on a 2025 revision are served (`mcp/server/streamable_http_manager.py`). The older HTTP+SSE transport, with its separate event endpoint, has been deprecated since revision 2025-03-26. Its [earliest removal](#inventory-2025-features) is three months after the specification's feature-lifecycle proposal, SEP-2596, reaches Final ([deprecated features](https://modelcontextprotocol.io/specification/2026-07-28/deprecated)). [Move from HTTP+SSE to Streamable HTTP](#move-off-http-sse) ports a server off it.
+The SDK's `streamable_http_app()` also takes a `stateless_http` flag, At 2.4.1, the app routes each request by its `MCP-Protocol-Version` header, and a request at the pinned revision goes to a handler that serves one exchange and never sets `Mcp-Session-Id`, whatever the flag says. The flag only changes how clients on a 2025 revision are served (`mcp/server/streamable_http_manager.py`). The older HTTP+SSE transport, with its separate event endpoint, has been deprecated since revision 2025-03-26. Its [earliest removal](#inventory-2025-features) is three months after the specification's feature-lifecycle proposal, SEP-2596, reaches Final ([deprecated features](https://modelcontextprotocol.io/specification/2026-07-28/deprecated)). [Move from HTTP+SSE to Streamable HTTP](#move-off-http-sse) ports a server off it.
 
 **Working rule:** Serve over Streamable HTTP with `MCPServer.run(transport="streamable-http")` and its loopback default while you develop, and give clients the endpoint's URL. Leave `stateless_http` alone unless you also serve clients on a 2025 revision, where it decides whether they get sessions. Keep stdio for servers that a host launches for one user, as [Choose stdio or Streamable HTTP](#stdio-or-http) explains.
 
@@ -99,7 +99,7 @@ The body stays the source of truth. A server MUST reject a request whose headers
 
 Recording one `get_order_status` call with the SDK's client shows a correct exchange. Two requests the SDK's client never sends, through `lib.http_mcp.post`, show what the server refuses: a `tools/call` whose `Mcp-Name` says `check_stock` while its body names `get_order_status`, and a GET.
 
-Example `trace-an-http-exchange` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `trace-an-http-exchange` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Records the HTTP exchanges behind one tool call, then sends two requests the SDK's client never would. The point rests
@@ -192,7 +192,7 @@ In the SDK, a tool reports with `await ctx.report_progress(progress, total=..., 
 
 The shop's API has an endpoint, `POST /stock/{sku}/recount`, which recounts one product in both warehouses and takes a few seconds per product in the real shop. `recount_stock` calls it for each of the shop's 64 SKUs and reports after each one. In the examples, `lib.recount` asks the API to take 0.02 seconds per product, so a full recount takes a few seconds. The same server runs twice: once with the SDK's default, which can stream, and once with `json_response=True`, which makes every response a single JSON object.
 
-Example `progress-on-stock-recount` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `progress-on-stock-recount` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Runs recount_stock with progress reports, once with the SDK's streaming responses and once with JSON-only responses. The
@@ -266,7 +266,7 @@ With the default, the host saw the recount move. The response came back as `text
 
 With `json_response=True`, the host got nothing until the end. The response was `application/json`, and the client received 0 reports. The recount still ran and counted 6969 units, and nothing failed. The SDK's JSON path has nowhere to send a notification, so `report_progress` returns without sending, and neither side logs it (`mcp/server/_streamable_http_modern.py`). The specification allows that, because progress is optional for the server. The person at the host would have waited the whole recount with no sign of life.
 
-Streaming also has to survive intermediaries, since a proxy that buffers responses holds progress back until the end. The [transport specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) says servers SHOULD send `X-Accel-Buffering: no` on event streams to stop that, and the SDK sends it, with `Cache-Control: no-cache, no-transform` (`mcp/server/_streamable_http_modern.py`, `_SSE_HEADERS`).
+Streaming also has to survive intermediaries, since a proxy that buffers responses holds progress back until the end. The [transport specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) says servers SHOULD send `X-Accel-Buffering: no` on event streams to stop that, and the SDK sends it, with `Cache-Control: no-cache, no-transform` (`mcp/server/_streamable_http_modern.py`).
 
 **Working rule:** Report progress from any tool that can run longer than a few seconds, with a `total` when you know it and a message a person can read. Keep the SDK's default response mode. Use `json_response=True` only for a server whose every tool is quick, and know that it drops every progress report and every cancellation without telling anyone.
 
@@ -280,7 +280,7 @@ Inside an `async def` tool, cancellation arrives as anyio's cancellation excepti
 
 To watch that path end to end, the host cancels the call at the fifth progress report, the way a host would when its person closes the ticket. Each product takes 0.1 seconds here, so the server is still inside the sixth product's recount when the stream closes. `recount_stock` records how each run ended, and the recorder logs what crossed the wire.
 
-Example `cancel-the-stock-recount` (Python 3.12.15 · anyio 4.16.0 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `cancel-the-stock-recount` (Python 3.12.15 · anyio 4.16.0 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Cancels recount_stock after five progress reports by closing its response stream, and records where the server stopped.
@@ -350,7 +350,7 @@ The tool stopped when the stream closed. The server saw the call cancelled with 
 
 On the wire there were two POSTs, server/discover, tools/call, so no cancellation message crossed it. The tool call's stream was closed by the client, and it carried 5 progress, 0 result. The client gets no result for a cancelled call, and the server sends none.
 
-Two things undo this. With `json_response=True`, the SDK's JSON path has no disconnect watcher, so a closed connection never reaches the handler, and the handler runs to the end (`mcp/server/_streamable_http_modern.py`). And a stream that breaks for any other reason, such as a proxy timing it out, cancels the request in the same way. Streams can't be resumed at the pinned revision, so the client MUST send the request again with a new request ID ([changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)). A tool that a broken stream can interrupt must be safe to run twice, and the recount is, because counting again gives the same count. For a recount that must survive the client going away, [Start a task instead of waiting](#start-a-task) moves it into a task.
+Two things undo this. With `json_response=True`, the SDK doesn't watch for a disconnect by default, so a closed connection never reaches the handler, and the handler runs to the end. Setting `json_cancel_on_disconnect=True` as well cancels it (`mcp/server/_streamable_http_modern.py`). And a stream that breaks for any other reason, such as a proxy timing it out, cancels the request in the same way. Streams can't be resumed at the pinned revision, so the client MUST send the request again with a new request ID ([changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)). A tool that a broken stream can interrupt must be safe to run twice, and the recount is, because counting again gives the same count. For a recount that must survive the client going away, [Start a task instead of waiting](#start-a-task) moves it into a task.
 
 Timeouts sit on top of cancellation. The [cancellation](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation) pattern says a sender SHOULD set a timeout for each request, MAY reset it when progress arrives, and SHOULD always enforce a maximum. `Client(read_timeout_seconds=...)`, and the same argument on `call_tool`, give that limit, and running out of time cancels the call by closing its stream (`mcp/client/streamable_http.py`).
 
@@ -374,7 +374,7 @@ One refund, asked for on replica a and confirmed on replica b, touches all three
 
 The shared store is `lib.shared_state`. Its `SharedMap` and `SharedSet` keep entries in a SQLite file that every process on the machine opens, and each carries a lock on a file beside it, so that one replica's check-then-write can't interleave with another's. `shop_tools.create_server(quotes=...)` and `confirmations.OnceOnly(seen=...)` take any such container, and fall back to process memory without one, so chapters 3 and 5 run as before. Rows hold JSON, not pickles, and a quote's expiry is stored as a wall-clock time, because a monotonic deadline means nothing on another host. A SQLite file reaches only processes on one machine. A deployment puts the same two tables in a database its replicas share.
 
-Example `two-replicas-one-client` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `two-replicas-one-client` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Runs two replicas of chapter 5's refund server through three kinds of shared state, and replays one confirmation across them.
@@ -464,7 +464,7 @@ The browser hands the server its defence. It sends the page's `Origin` with each
 
 The SDK arms both checks by default. When the app's `host` is a loopback name and you pass no `transport_security`, it allows only `Host` values `127.0.0.1:*`, `localhost:*` and `[::1]:*`, and only `Origin` values with the same names under `http://` (`mcp/server/mcpserver/server.py`). Four requests probe that default: `tools/list` with no `Origin`, with the server's own origin, with `http://attacker.example`, and with a `Host` of `fernhill.example`. It then builds the same app with `host="0.0.0.0"`, the usual container setting, and sends the two foreign requests again. That app binds to 127.0.0.1, since only the setting is under test.
 
-Example `reject-a-foreign-origin` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `reject-a-foreign-origin` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Sends tools/list to the shop's server with foreign Origin and Host headers, first with the SDK's loopback default and then

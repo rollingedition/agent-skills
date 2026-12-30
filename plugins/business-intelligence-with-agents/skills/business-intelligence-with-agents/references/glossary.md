@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Business Intelligence with Agents"
-edition: "2026.12.20"
+edition: "2026.12.21"
 canonical: "https://rollingedition.com/business-intelligence-with-agents/glossary"
 ---
 
 # Glossary of *Business Intelligence with Agents*
 
-The 144 terms this book defines, as Edition 2026.12.20 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/business-intelligence-with-agents/glossary
+The 144 terms this book defines, as Edition 2026.12.21 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/business-intelligence-with-agents/glossary
 
 ## ablation
 
@@ -343,7 +343,7 @@ An error is an answer whose SQL doesn't run.
 
 the SDK's tool wrapper puts "Error executing tool" and the tool's name in front of the message of any ToolError a tool raises
 
-- True for: mcp 2.3.0
+- True for: mcp 2.4.1
 - Part of: tool execution error
 - Defined in: [Return answers with their provenance](serve-over-mcp.md#return-provenance)
 - Address: https://rollingedition.com/concepts/ai-agents/error-prefix
@@ -499,9 +499,9 @@ A host is the application that runs the model and calls the server's tools for i
 The Python SDK's Client connects to a server object in the same process when you pass it one instead of a URL
 
 - Also: in-memory clients
-- True for: mcp 2.3.0
+- True for: mcp 2.4.1
 - A kind of: client
-- Implemented by: mcp 2.3.0
+- Implemented by: mcp 2.4.1
 - Defined in: [Test the server in memory](serve-over-mcp.md#test-the-server)
 - Address: https://rollingedition.com/concepts/ai-agents/in-memory-client
 
@@ -667,7 +667,7 @@ a minimum group size, a number of people below which a group's values are held b
 MCP is an open protocol in which an application, the host, runs a client for each server it connects to, and a server offers tools that the host's model can call.
 
 - Also: MCP
-- Implemented by: mcp 2.3.0
+- Implemented by: mcp 2.4.1
 - The same as: https://rollingedition.com/concepts/artificial-intelligence/mcp-protocol
 - Defined in: [Serve the semantic layer over MCP](serve-over-mcp.md)
 - Address: https://rollingedition.com/concepts/ai-agents/model-context-protocol
@@ -1158,8 +1158,8 @@ Token counts in lib/context.py are estimates: estimate_tokens() divides the numb
 the server is given a TokenVerifier whose verify_token() returns an AccessToken with the client's ID, its scopes and the token's claims
 
 - Also: AccessToken
-- True for: mcp 2.3.0
-- Implemented by: mcp 2.3.0
+- True for: mcp 2.4.1
+- Implemented by: mcp 2.4.1
 - Defined in: [Carry the caller's role into every query](serve-over-mcp.md#carry-the-role)
 - Address: https://rollingedition.com/concepts/ai-agents/token-verifier
 

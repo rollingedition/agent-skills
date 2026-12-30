@@ -3,17 +3,17 @@ title: "Model Context Protocol in Practice"
 chapter: "Authorize clients with OAuth"
 chapter_id: authorization
 book: model-context-protocol-in-practice
-edition: 2026.12.27
-verified: 2026-12-26
-edition_code: BZJG-83TS
+edition: 2026.12.28
+verified: 2026-12-30
+edition_code: 02Q0-2ZHP
 canonical: https://rollingedition.com/model-context-protocol-in-practice/authorization
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Authorize clients with OAuth,” chapter 8 of Model Context Protocol in Practice, Edition 2026.12.27, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/authorization. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Authorize clients with OAuth,” chapter 8 of Model Context Protocol in Practice, Edition 2026.12.28, examples passed Dec 30, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/authorization. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Authorize clients with OAuth
 
-By the end of this chapter you can protect the shop's Model Context Protocol server with OAuth. You publish the metadata that leads a client to the authorization server, identify the support team's host with a Client ID Metadata Document, get tokens with PKCE, accept only tokens issued for the shop's server, catch a mix-up attack through the issuer of each response, and require a scope per tool, with step-up when a refund needs more. Its claims are those of the specification at revision 2026-07-28, as `mcp` 2.3.0, the Python SDK, implements it.
+By the end of this chapter you can protect the shop's Model Context Protocol server with OAuth. You publish the metadata that leads a client to the authorization server, identify the support team's host with a Client ID Metadata Document, get tokens with PKCE, accept only tokens issued for the shop's server, catch a mix-up attack through the issuer of each response, and require a scope per tool, with step-up when a refund needs more. Its claims are those of the specification at revision 2026-07-28, as `mcp` 2.4.1, the Python SDK, implements it.
 
 [Serve over Streamable HTTP](#streamable-http) moved `shop-support`, the server through which [the shop](#the-shop)'s support staff read orders and issue refunds, onto an HTTP address so that their hosts could share it. Its Origin check keeps out web pages and nothing else: any program that reaches the port can read orders and issue refunds ([Reject requests from other origins](#validate-origin)). The shop therefore needs to know which host is calling, for which person, and what that person may do. Support staff may read orders and stock; only a support lead may refund.
 
@@ -21,8 +21,8 @@ The Model Context Protocol (MCP) answers with OAuth 2.1. Authorization is option
 
 Four shared modules in `examples/lib/` carry this chapter's setup, so each example shows only its idea:
 
-- `lib.auth_server` is the shop's authorization server, on loopback: metadata, the authorization code grant with PKCE, `iss` on every answer, and JWT access tokens bound to one server. Consent is scripted, standing in for the person at the browser. It is a teaching server for these loopback examples, and you must never deploy it. It signs no one in, and its signing key derives from the book's public seed, so anyone with the book can mint tokens it accepts. A deployment uses an established authorization server that meets this chapter's checks. The Python SDK has an authorization server of its own, but its documentation discourages it for new servers, and its metadata advertises neither `iss` nor Client ID Metadata Documents ([SDK authorization docs](https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v2.3.0/docs/run/authorization.md)).
-- `lib.oauth_client` is the host's side: the SDK's `OAuthClientProvider` with in-memory token storage, and a scripted browser that follows the authorization server's redirects and hands the answer back to the SDK.
+- `lib.auth_server` is the shop's authorization server, on loopback: metadata, the authorization code grant with PKCE, `iss` on every answer, and JWT access tokens bound to one server. Consent is scripted, standing in for the person at the browser. It is a teaching server for these loopback examples, and you must never deploy it. It signs no one in, and its signing key derives from the book's public seed, so anyone with the book can mint tokens it accepts. A deployment uses an established authorization server that meets this chapter's checks. The Python SDK has an authorization server of its own, but its documentation discourages it for new servers, and its metadata advertises neither `iss` nor Client ID Metadata Documents ([SDK authorization docs](https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v2.4.1/docs/run/authorization.md)).
+- `lib.oauth_client` is the host's side: the SDK's `OAuthClientProvider` with in-memory token storage, and a scripted browser that follows the authorization server's redirects and hands the answer back to the SDK. The SDK deprecates `OAuthClientProvider`, though it still works. Its replacements in `mcp.client.oauth` are `BrowserAuth`, for a script or a desktop host, and `OAuthApp`, for a web one ([migration from OAuthClientProvider](https://py.sdk.modelcontextprotocol.io/v2/client/oauth-migration/)).
 - `lib.tool_scopes` adds the per-tool scope check that the SDK doesn't have.
 - `lib.protected_shop` puts them together: chapter 3's five tools behind OAuth, as this chapter leaves them.
 
@@ -36,11 +36,11 @@ Two values must match along the way. The `resource` in the server's metadata mus
 
 The shop's server states its own URL, and the authorization server states its issuer. The SDK does the server's half when you give `MCPServer` an `AuthSettings` and a token verifier: `issuer_url` names the authorization server, `resource_server_url` is the server's own endpoint URL, and `required_scopes` lists the scopes every request needs. The shop's server requires `orders:read` and `stock:read`, because every ticket needs one or both. `refunds:write` comes later, and only when a refund needs it. The token verifier is `lib.auth_server.JwtVerifier`, which checks a token's signature, issuer and expiry. On loopback the port, and so the resource URL, is known only once the socket is open. So the server is built in a function of its base URL, and `serve_built` from `lib.auth_server` opens the socket first. Then the example plays a client: it sends `tools/list` with no token and follows the answer.
 
-Example `discover-the-authorization-server` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `discover-the-authorization-server` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Protect the shop's server with OAuth, then follow its 401 to the authorization server, as a client does. The point
-rests on the challenge's error line and on the PKCE methods line; the asserts check the rest of the chain."""
+rests on the challenge's parameters and on the PKCE methods line; the asserts check the rest of the chain."""
 from urllib.parse import urlsplit
 
 import httpx2
@@ -64,7 +64,7 @@ with auth_server.serve() as issuer, auth_server.serve_built(protected(issuer.url
     # [7:] drops the scheme, "Bearer ", which is 7 characters; the values that follow are quoted
     challenge = dict(part.split("=", 1) for part in first.headers["www-authenticate"][7:].split(", "))
     print("challenge parameters:", ", ".join(challenge))
-    print("challenge error:", challenge["error"].strip('"'))
+    assert "error" not in challenge                                             # RFC 6750: no error code, as no token was sent
     metadata_url = challenge["resource_metadata"].strip('"')
     print("resource metadata path:", urlsplit(metadata_url).path)
     resource = httpx2.get(metadata_url).json()
@@ -83,21 +83,20 @@ Output:
 
 ```text
 status: 401
-challenge parameters: error, error_description, resource_metadata
-challenge error: invalid_token
+challenge parameters: resource_metadata
 resource metadata path: /.well-known/oauth-protected-resource/mcp
 authorization servers: 1
 scopes_supported: orders:read stock:read
 code_challenge_methods_supported: ['S256']
 ```
 
-The first request got 401, with a challenge carrying `error, error_description, resource_metadata` and the error `invalid_token`. That error is the SDK's choice, and a departure from RFC 6750, which says a server SHOULD NOT include an error code when a request carries no credentials at all ([RFC 6750, section 3.1](https://www.rfc-editor.org/rfc/rfc6750.txt)).
+The first request got 401, with a challenge whose one parameter is `resource_metadata`. It carries no error, because RFC 6750 says a server SHOULD NOT include an error code when a request carries no credentials at all ([RFC 6750, section 3.1](https://www.rfc-editor.org/rfc/rfc6750.txt)). A token the server rejects does get one, `invalid_token` (`mcp/server/auth/middleware/bearer_auth.py`).
 
-The metadata URL's path is `/.well-known/oauth-protected-resource/mcp`, the well-known prefix with the server's path inserted, as RFC 9728 asks. The metadata names the endpoint's own URL as its resource, lists 1 authorization server, and gives `scopes_supported` as `orders:read stock:read`, which the SDK fills from `required_scopes`.
+The metadata URL's path is `/.well-known/oauth-protected-resource/mcp`, the well-known prefix with the server's path inserted, as RFC 9728 asks. The metadata names the endpoint's own URL as its resource, lists 1 authorization server, and gives `scopes_supported` as `orders:read stock:read`, which the SDK fills from `required_scopes` unless you set `scopes_supported` in `AuthSettings`.
 
-The challenge has no `scope` parameter, because the SDK's 401 never sends one (`mcp/server/auth/middleware/bearer_auth.py`). So a client falls back to `scopes_supported`. The specification's order is the challenge's `scope` first, then every scope in `scopes_supported`, then no `scope` at all ([authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)). That is why `scopes_supported` should be the smallest set that works, not every scope the server knows: whatever it lists, every host asks every user for.
+The challenge has no `scope` parameter, because the SDK's 401 sends one only when `AuthSettings` sets `scopes_supported` (`mcp/server/auth/middleware/bearer_auth.py`). So a client falls back to `scopes_supported`. The specification's order is the challenge's `scope` first, then every scope in `scopes_supported`, then no `scope` at all ([authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)). That is why `scopes_supported` should be the smallest set that works, not every scope the server knows: whatever it lists, every host asks every user for.
 
-The authorization server's metadata names the URL the client fetched it from as its issuer, and it states three things the rest of the chapter relies on: PKCE methods `['S256']`, support for Client ID Metadata Documents, and `iss` on authorization responses. The SDK's client makes both matching checks for you. It raises `OAuthFlowError` when the metadata's `issuer` differs from the expected one, compared as plain strings ([SDK migration guide](https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v2.3.0/docs/migration.md)). Its resource check is laxer than RFC 9728: it accepts metadata whose `resource` is a same-origin path prefix of the server's URL (`mcp/shared/auth_utils.py`). A `validate_resource_url` callback on `OAuthClientProvider` replaces that check with your own.
+The authorization server's metadata names the URL the client fetched it from as its issuer, and it states three things the rest of the chapter relies on: PKCE methods `['S256']`, support for Client ID Metadata Documents, and `iss` on authorization responses. The SDK's client makes both matching checks for you. It raises `OAuthFlowError` when the metadata's `issuer` differs from the expected one, compared as plain strings ([SDK migration guide](https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v2.4.1/docs/migration.md)). Its resource check is laxer than RFC 9728: it accepts metadata whose `resource` is a same-origin path prefix of the server's URL (`mcp/shared/auth_utils.py`). A `validate_resource_url` callback on `OAuthClientProvider` replaces that check with your own.
 
 **Working rule:** Give every protected server an `AuthSettings` with its endpoint's URL as `resource_server_url`, exactly as clients will type it, and the smallest `required_scopes` that every request needs. Check the chain with one request that carries no token: a 401, a `resource_metadata` URL, metadata whose `resource` is the endpoint, and authorization server metadata whose `issuer` is the URL you fetched it from. When a value differs by a trailing slash or a port, fix the configuration rather than relaxing the client.
 
@@ -115,7 +114,7 @@ The support team's host publishes its document at `https://support.fernhill.exam
 
 The code prints the document's key values, runs the server's checks on it and on three broken copies, gives the SDK an `http://` client ID, and then connects twice, to an authorization server that supports metadata documents and to one that doesn't.
 
-Example `publish-client-metadata` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `publish-client-metadata` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """The support host's Client ID Metadata Document, the checks an authorization server makes on it, and the SDK's client
@@ -178,7 +177,7 @@ The document names `https://support.fernhill.example/oauth/client.json` as its o
 
 A copy with a secret fails with "document carries a shared secret", and the other two broken copies fail for the reasons printed beside them: one whose `client_id` names another site, and one whose client ID is on `http`. The SDK makes the same `https` check on its side. Given an `http://` client ID, `OAuthClientProvider` raises ValueError as soon as it is built (`mcp/client/auth/utils.py`).
 
-The SDK's client uses the document's URL as its client ID, and it falls back quietly when the server doesn't support that. Against the shop's authorization server it sent `https://support.fernhill.example/oauth/client.json` as the client ID, and made no registration request. Against a server that doesn't advertise support, it fell back to Dynamic Client Registration without a word, and the flow ended with "Registration failed: 404 Not Found", because the shop's authorization server has no registration endpoint. The SDK's documentation calls this fallback silent ([OAuth clients](https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v2.3.0/docs/client/oauth-clients.md)). For the host, an authorization server without metadata document support shows up as a registration error, not as a missing feature.
+The SDK's client uses the document's URL as its client ID, and it falls back quietly when the server doesn't support that. Against the shop's authorization server it sent `https://support.fernhill.example/oauth/client.json` as the client ID, and made no registration request. Against a server that doesn't advertise support, it fell back to Dynamic Client Registration without a word, and the flow ended with "Registration failed: 404 Not Found", because the shop's authorization server has no registration endpoint. The SDK's documentation calls this fallback silent ([OAuth clients](https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v2.4.1/docs/client/oauth-clients.md)). For the host, an authorization server without metadata document support shows up as a registration error, not as a missing feature.
 
 **Working rule:** Give every host one Client ID Metadata Document at a stable `https://` URL, with only the redirect URIs it uses and no secret, and pass that URL to the SDK as `client_metadata_url`. Use pre-registered credentials where an authorization server has issued them, since they rank first, and keep Dynamic Client Registration only for authorization servers that support nothing else. In tests on loopback, keep the client ID an `https://` URL and associate it with a local copy of the document in the test authorization server, rather than giving the client an `http://` ID that no production server accepts.
 
@@ -192,7 +191,7 @@ The `resource` parameter (RFC 8707) names the server the token is for, by the se
 
 The SDK's client runs that whole flow for the host, and the example watches it from the authorization server's side. `lib.oauth_client.connect` gives the client an `OAuthClientProvider` with the host's metadata document URL and a scripted browser in place of a person. The browser opens the authorization URL, follows the redirects, and stops at the first one addressed to the redirect URI. The person's consent at the authorization server is scripted too: the signed-in user grants every requested scope that their role allows. The example calls `get_order_status`, reads what the authorization server logged, and then sends the authorization server three requests the SDK never would.
 
-Example `token-with-pkce` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `token-with-pkce` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """The SDK's client gets a token for the shop's server with the authorization code grant, PKCE S256 and the resource
@@ -260,19 +259,19 @@ The token's `sub`, `staff-0007`, names the member of the support staff the host 
 
 The three requests the SDK never sends show what PKCE and single-use codes stop. The same code sent a second time got 400 invalid_grant, because a code works once. A fresh code sent with a guessed verifier got invalid_grant, so a stolen code alone is worth nothing. A request with `plain` got "invalid_request / PKCE with S256 is required", because the shop's authorization server accepts only `S256`.
 
-One check falls to the host. The SDK's client always sends `S256`, but it never reads `code_challenge_methods_supported`, so it goes ahead with an authorization server whose metadata leaves the field out (`mcp/client/auth/oauth2.py`). A host that must meet the specification fetches each authorization server's metadata itself before it connects, and it refuses any server that doesn't list `S256`.
+One check falls to a host that uses `OAuthClientProvider`. The provider always sends `S256`, but it never reads `code_challenge_methods_supported`, so it goes ahead with an authorization server whose metadata leaves the field out (`mcp/client/auth/oauth2.py`). To meet the specification, that host fetches each authorization server's metadata itself before it connects, and it refuses any server that doesn't list `S256`. `BrowserAuth` and `OAuthApp` make the check for the host, and raise an `OAuthError` when `S256` is missing (`mcp/client/oauth/_authorization_endpoint.py`).
 
-**Working rule:** Let the SDK's `OAuthClientProvider` run the authorization code flow, and check once, from the authorization server's side, what it sends: `S256`, `state`, and a `resource` equal to the server's URL in both requests. Add the check the SDK skips, and refuse an authorization server whose metadata doesn't list `S256`. On an authorization server you run, accept only `S256`, make codes single-use and short-lived, and bind each code to its client, its redirect URI and its resource.
+**Working rule:** Let the SDK's client run the authorization code flow, and check once, from the authorization server's side, what it sends: `S256`, `state`, and a `resource` equal to the server's URL in both requests. Refuse an authorization server whose metadata doesn't list `S256`: `BrowserAuth` and `OAuthApp` do that, and with `OAuthClientProvider` you add the check yourself. On an authorization server you run, accept only `S256`, make codes single-use and short-lived, and bind each code to its client, its redirect URI and its resource.
 
 ## Bind each token to one server {#token-audience}
 
 The token from [Get a token with PKCE](#authorization-code-with-pkce) names the shop's server in `aud`, because the host sent `resource`. That protects no one unless the server checks it. In MCP, an access token is a bearer credential, so whoever holds it can present it. Suppose the support host also connects to a partner's MCP server that trusts the same authorization server. The partner's server receives the tokens the host gets for it. If the shop's server accepted them, the partner's operator could replay them at the shop. RFC 8707 says the authorization server SHOULD restrict each token's audience to the requested resource, so that a token "legitimately presented to a resource cannot then be taken by that resource and presented elsewhere" ([RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.txt)). The other half belongs to the server: MCP servers MUST validate that a token was issued for them as its audience, and MUST NOT accept or pass on any other token ([authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)).
 
-In the Python SDK at `mcp` 2.3.0, the server's half is off by default. `AuthSettings.validate_token_resource` decides whether the server refuses a token whose `AccessToken.resource` isn't `resource_server_url`. Left unset, it warns with `MCPDeprecationWarning` and behaves as `False`, and version 3.0 makes `True` the default (`mcp/server/auth/settings.py`). The SDK compares the two as URLs. The case of the scheme and host, a default port or a trailing slash makes no difference (`mcp/server/auth/middleware/bearer_auth.py`), and the comparison uses whatever your token verifier puts in `AccessToken.resource`. The other way is a verifier that checks `aud` itself.
+In the Python SDK at `mcp` 2.4.1, the server's half is off by default. `AuthSettings.validate_token_resource` decides whether the server refuses a token whose `AccessToken.resource` isn't `resource_server_url`. Left unset, it warns with `MCPDeprecationWarning` and behaves as `False`, and version 3.0 makes `True` the default (`mcp/server/auth/settings.py`). The SDK compares the two as URLs. The case of the scheme and host, a default port or a trailing slash makes no difference (`mcp/server/auth/middleware/bearer_auth.py`), and the comparison uses whatever your token verifier puts in `AccessToken.resource`. The other way is a verifier that checks `aud` itself.
 
 Two tokens show which check does the work. The example signs both with the shop's authorization server's key, one for the shop's server and one for the partner's, `https://partner.example/mcp`, and presents each to the shop's server in three configurations: the SDK's default, `validate_token_resource=True`, and a verifier that passes the shop's URL to the JWT library as the expected audience.
 
-Example `wrong-audience-rejected` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `wrong-audience-rejected` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """A token issued for another server, presented to the shop's server: the SDK's default accepts it, and it's refused once
@@ -346,7 +345,7 @@ The rules are conditional. Authorization servers SHOULD include `iss`, and one t
 
 The attacker in the shop's case is the partner, and `MixUp` from `lib.auth_server` plays it. The partner's MCP server names the attacker's authorization server, which copies the metadata of the shop's authorization server without `iss` support. Its authorization endpoint forwards the browser to the shop's authorization server, carrying the host's own request rewritten to ask for the shop's server and every scope. The host's client ID is a metadata document URL, which works with any authorization server, so the shop's authorization server sees a request from the real support host.
 
-Example `mix-up-attack-blocked` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `mix-up-attack-blocked` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """A mix-up attack on the support host, run against a shop server that sends `iss` and one that omits it. The point rests
@@ -407,13 +406,13 @@ So the check protects a host only when the honest server sends `iss`. The securi
 
 With the checks in [Bind each token to one server](#token-audience) and [Validate the issuer of each response](#validate-the-issuer) done, the shop's server knows who is calling. It still has to decide what each caller may do. The token lists the scopes granted, and the shop has three: `orders:read` for finding, reading and quoting orders, `stock:read` for checking stock, and `refunds:write` for issuing a refund, which only support leads may grant.
 
-The SDK checks scopes per endpoint, not per tool. `AuthSettings.required_scopes` applies to every request, and the SDK's own 403 names no `scope` (`mcp/server/auth/middleware/bearer_auth.py`). The specification asks for a challenge a client can act on: a 403 with `WWW-Authenticate: Bearer error="insufficient_scope"`, the `scope` the operation needs and `resource_metadata`, with "all scopes required for the current operation in a single challenge" ([authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)). An HTTP middleware can send that. At the pinned revision each `tools/call` names its tool in the `Mcp-Name` header, but servers MUST decode its `=?base64?...?=` form before comparing it with the body ([Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)). A check on the raw header lets an encoded `issue_refund` through. And a client at revision 2025-11-25, which the SDK's server still accepts on the same endpoint, sends no `Mcp-Name` at all.
+The SDK checks scopes per endpoint, not per tool. `AuthSettings.required_scopes` applies to every request, and the SDK's own 403 names the endpoint's scopes, not the ones a tool needs (`mcp/server/auth/middleware/bearer_auth.py`). The specification asks for a challenge a client can act on: a 403 with `WWW-Authenticate: Bearer error="insufficient_scope"`, the `scope` the operation needs and `resource_metadata`, with "all scopes required for the current operation in a single challenge" ([authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)). An HTTP middleware can send that. At the pinned revision each `tools/call` names its tool in the `Mcp-Name` header, but servers MUST decode its `=?base64?...?=` form before comparing it with the body ([Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)). A check on the raw header lets an encoded `issue_refund` through. And a client at revision 2025-11-25, which the SDK's server still accepts on the same endpoint, sends no `Mcp-Name` at all.
 
 So `lib.tool_scopes.require` decides on what the server will execute, with the credential the SDK uses. It reads the tool from the parsed body's `params.name`, and the `Mcp-Name` header, decoded as the SDK decodes it, must match that name, or the request gets -32020, `HeaderMismatch`. A body that isn't one JSON object, or that repeats a key, is refused. The SDK authenticates with the first `Authorization` header (`mcp/server/auth/middleware/bearer_auth.py`), so the middleware refuses two of them with 400 `invalid_request`, and reads the token through the SDK's `BearerAuthBackend`, answering 401 to a tool call whose token doesn't verify.
 
 The middleware denies by default: a tool missing from the map is refused. Methods that name nothing, such as `tools/list`, need only the endpoint's scopes, and any other method, such as `prompts/get`, `resources/read` or `tasks/get`, gets 403. `lib.protected_shop` maps all five tools, and `lib.tool_scopes.hide_unscoped` can hide the tools a token can't call ([Keep the tool list small](#keep-the-tool-list-small)). With the two read scopes, the example lists the tools with hiding off and on, then sends hand-written calls.
 
-Example `refund-needs-a-scope` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `refund-needs-a-scope` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """The shop's server refuses a refund without `refunds:write` with a 403 challenge, decided on the parsed body rather than
@@ -502,7 +501,7 @@ Step-up is the 403 from [Scope tools by what the token allows](#scopes-per-tool)
 
 A support lead and a staff member without that role each refund order O-1004 through the SDK's client. The refund, €24.98, is within the policy limit, so no confirmation is involved. The scripted consent lets the lead grant all three scopes and the other user only the two read scopes.
 
-Example `step-up-for-refunds` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.3.0 · mcp-types 2.3.0 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.27:
+Example `step-up-for-refunds` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.2 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pyjwt 2.15.1 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2026.12.28:
 
 ```python
 """Step-up: the SDK's client meets the refund's 403, authorizes again for the union of its scopes and `refunds:write`, and
@@ -571,11 +570,11 @@ The shop's server, its authorization server and its host all work on loopback. I
 
 **An authorization server that doesn't send `iss`.** It is a SHOULD at the pinned revision, so some authorization servers leave it out, and the SDK then proceeds without any defence against mix-up ([Validate the issuer of each response](#validate-the-issuer)). The sign is metadata without `authorization_response_iss_parameter_supported`. Check the metadata of each authorization server your host meets, and keep the host to an allow-list of authorization servers while any of them leaves `iss` out.
 
-**The silent fallback to registration.** When an authorization server doesn't advertise Client ID Metadata Document support, the SDK registers dynamically without saying so ([OAuth clients](https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v2.3.0/docs/client/oauth-clients.md)). Look for registration errors, or a growing list of registered clients at the authorization server. Log which kind of client ID each connection used.
+**The silent fallback to registration.** When an authorization server doesn't advertise Client ID Metadata Document support, `OAuthClientProvider` registers dynamically without saying so ([OAuth clients](https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v2.4.1/docs/client/oauth-clients.md)). Look for registration errors, or a growing list of registered clients at the authorization server. Log which kind of client ID each connection used.
 
 **The audience check is off.** A server without `validate_token_resource` accepts tokens issued for other servers, and the only sign is an `MCPDeprecationWarning` at startup ([Bind each token to one server](#token-audience)). Make warnings from `AuthSettings` fail the deployment.
 
-**An issuer with a trailing slash.** The issuer comparison is by exact string, so `https://auth.fernhill.example` and `https://auth.fernhill.example/` are different issuers, and the SDK raises "Authorization server metadata issuer mismatch". The SDK's metadata models keep a URL without a path as it was sent, but an `AnyHttpUrl` object built in Python still gains the slash. Pass URLs to the SDK as strings ([SDK migration guide](https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v2.3.0/docs/migration.md)). You'll see `OAuthFlowError` on the first connection to a server, from every host.
+**An issuer with a trailing slash.** The issuer comparison is by exact string, so `https://auth.fernhill.example` and `https://auth.fernhill.example/` are different issuers, and the SDK raises "Authorization server metadata issuer mismatch". The SDK's metadata models keep a URL without a path as it was sent, but an `AnyHttpUrl` object built in Python still gains the slash. Pass URLs to the SDK as strings ([SDK migration guide](https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v2.4.1/docs/migration.md)). You'll see `OAuthFlowError` on the first connection to a server, from every host.
 
 **No PKCE check in the host.** The SDK's client never reads `code_challenge_methods_supported` ([Get a token with PKCE](#authorization-code-with-pkce)). Nothing fails, so the only sign is an audit: fetch each authorization server's metadata and look for `S256`.
 
@@ -594,7 +593,7 @@ The shop's server, its authorization server and its host all work on loopback. I
 - **The shop's server is an OAuth resource server** over Streamable HTTP, configured with the SDK's `AuthSettings`: its endpoint's URL as `resource_server_url`, `orders:read` and `stock:read` as `required_scopes`, and `validate_token_resource=True`.
 - **The examples use a teaching authorization server,** `lib.auth_server`, not the SDK's built-in one: S256 only, `resource` required, `iss` sent and advertised, single-use codes, JWT access tokens with `aud` and `scope`, and no refresh tokens. It signs no one in, and its key derives from the book's public seed, so it must never be deployed. A deployment uses an established authorization server that offers S256 only, honours `resource`, sends and advertises `iss`, and supports Client ID Metadata Documents.
 - **The support host is identified by a Client ID Metadata Document** at an `https://` URL on `support.fernhill.example`. In the examples the authorization server holds a local copy of the document in place of fetching it, and Dynamic Client Registration isn't offered.
-- **Hosts use the SDK's `OAuthClientProvider`** with `client_metadata_url`, and add the PKCE support check the SDK leaves out.
+- **The example hosts use the SDK's `OAuthClientProvider`** with `client_metadata_url`. The SDK deprecates it, so a new host uses `BrowserAuth` or `OAuthApp`, which also make the PKCE support check that `OAuthClientProvider` leaves out.
 - **Tokens are checked for audience** by `AuthSettings`, and the token verifier reports `aud` as `AccessToken.resource`.
 - **Scopes are per tool:** `orders:read` for finding, reading and quoting orders, `stock:read` for stock, and `refunds:write`, which only support leads can grant, for refunds. An HTTP middleware decides on the parsed JSON-RPC body, with `Mcp-Name` only as a hint that must match it, and with the one token the SDK authenticates, refusing a second `Authorization` header. It answers a missing scope with a 403 challenge, and refuses tools and named methods that it doesn't map.
 - **`refunds:write` arrives by step-up,** never by default. It isn't in `scopes_supported`, and the SDK's client asks for the union of scopes when a refund needs it.

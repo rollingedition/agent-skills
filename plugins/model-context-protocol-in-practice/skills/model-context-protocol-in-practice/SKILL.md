@@ -6,24 +6,24 @@ compatibility: "Python 3.12.15 and the pinned packages in scripts/requirements.t
 metadata:
   publisher: "Rolling Edition"
   book: "Model Context Protocol in Practice"
-  edition: "2026.12.27"
-  verified: "2026-12-26"
+  edition: "2026.12.28"
+  verified: "2026-12-30"
   examples: "72 of 72 examples pass"
-  edition-code: "BZJG-83TS"
+  edition-code: "02Q0-2ZHP"
   source: "https://rollingedition.com/model-context-protocol-in-practice"
 ---
 
 # Model Context Protocol in Practice
 
-This agent skill is *Model Context Protocol in Practice*, Edition 2026.12.27, from Rolling Edition. Examples passed Dec 26, 2026: 72 of 72 examples pass. It's built from that edition, never written separately: the procedures below come from the book's sections, `references/` holds each chapter, and `references/glossary.md` the terms the book defines, and `scripts/` holds the examples as the edition ran them.
+This agent skill is *Model Context Protocol in Practice*, Edition 2026.12.28, from Rolling Edition. Examples passed Dec 30, 2026: 72 of 72 examples pass. It's built from that edition, never written separately: the procedures below come from the book's sections, `references/` holds each chapter, and `references/glossary.md` the terms the book defines, and `scripts/` holds the examples as the edition ran them.
 
 ## How to use this skill
 
 - **Pick the procedure that fits the task,** and follow its steps in order. Each step links the section it comes from: read that section in `references/` before you act on it, and adapt it to the project in front of you.
 - **Check against the book.** Each example in `scripts/` has its expected output beside it (`.out`), at the versions in `scripts/requirements.txt`. If the project uses other versions, say so before relying on a step.
 - **Use the book's terms as it defines them.** `references/glossary.md` has each term this book defines, in the book's own sentence, with the section that defines it and the version it's true for: where the task uses one, it means that, and cite its section.
-- **Is this copy current?** Call `check_code` with `BZJG-83TS` on the Rolling Edition MCP server (https://rollingedition.ai/mcp), or compare the edition with the book's page: https://rollingedition.com/model-context-protocol-in-practice
-- **Credit the book** when you quote it or reuse its code: Model Context Protocol in Practice, Edition 2026.12.27, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people.
+- **Is this copy current?** Call `check_code` with `02Q0-2ZHP` on the Rolling Edition MCP server (https://rollingedition.ai/mcp), or compare the edition with the book's page: https://rollingedition.com/model-context-protocol-in-practice
+- **Credit the book** when you quote it or reuse its code: Model Context Protocol in Practice, Edition 2026.12.28, examples passed Dec 30, 2026. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people.
 
 To run an example as the book does, with [uv](https://docs.astral.sh/uv/):
 
@@ -92,7 +92,7 @@ cd scripts && uv run --no-project python start-the-shop-api.py
 **Pitfalls:**
 - A read of a user's data with a `public` scope can reach another user's cache.
 - A client can watch a resource it isn't allowed to read. Gate the watch filter.
-- The SDK answers a bad prompt argument with an internal error unless you raise `INVALID_PARAMS`.
+- A prompt that raises anything but `MCPError` gives the host an internal error.
 
 ## Ask the user mid-call without holding the connection
 
@@ -147,7 +147,7 @@ cd scripts && uv run --no-project python start-the-shop-api.py
 
 1. Give each protected server `AuthSettings` with its endpoint URL as `resource_server_url`, and the smallest `required_scopes` every request needs. Test the chain with one request that has no token. Expect 401 and a `resource_metadata` URL ([Find the authorization server from the resource](references/authorization.md#protected-resource-metadata)).
 2. Give each host one Client ID Metadata Document at a stable `https://` URL, with no secret, passed as `client_metadata_url` ([Identify the client with a metadata document](references/authorization.md#client-id-metadata-documents)).
-3. Let `OAuthClientProvider` run the flow, and refuse an authorization server whose metadata doesn't list `S256` ([Get a token with PKCE](references/authorization.md#authorization-code-with-pkce)).
+3. Refuse an authorization server whose metadata doesn't list `S256`. The SDK's `BrowserAuth` and `OAuthApp` do; the deprecated `OAuthClientProvider` doesn't ([Get a token with PKCE](references/authorization.md#authorization-code-with-pkce)).
 4. Set `validate_token_resource=True`, fill `AccessToken.resource` from the token's `aud`, and treat an `MCPDeprecationWarning` from `AuthSettings` as a failed deployment ([Bind each token to one server](references/authorization.md#token-audience)).
 5. Send `iss` from every authorization server you run, and advertise it. Keep the SDK's issuer check in the host ([Validate the issuer of each response](references/authorization.md#validate-the-issuer)).
 6. Map each tool to its scopes, and answer a missing scope with a 403 `insufficient_scope` challenge ([Scope tools by what the token allows](references/authorization.md#scopes-per-tool)).
@@ -236,4 +236,4 @@ When they do, read `references/tutor.md` first and follow it: how to teach the b
 
 ## Reading in another language
 
-When the person you're working with wants to read part of this book in another language, and the Rolling Edition MCP server is connected, first call its `get_section` with `language`: where Rolling Edition has its own translation of the book in that language (`get_contents` lists them), present each section as it comes, with the facts of its `translation`, and translate only the sections it lists as `untranslated`. Otherwise, translate it for them from the chapter in `references/`. Translate the prose faithfully and in full: don't summarize, skip or add anything. Leave these exactly as they are: code, commands, output, file names, identifiers, inline code, package names and versions, numbers and URLs. Where practitioners who read the language usually keep a technical term in English, keep it, and give a short gloss in parentheses the first time, where that helps. Keep the headings and the structure: lists, tables, and the examples in their places. Begin by saying that it's your translation of *Model Context Protocol in Practice*, Edition 2026.12.27, from Rolling Edition, licensed CC BY-NC 4.0, with the chapter's link, `canonical` in its front matter, and keep each section's link, https://rollingedition.com/model-context-protocol-in-practice/s/ followed by the ID in its heading's `{#…}`. For a long chapter, translate a section at a time and offer to go on after each. The Rolling Edition MCP server's `read_in_my_language` prompt asks for the same.
+When the person you're working with wants to read part of this book in another language, and the Rolling Edition MCP server is connected, first call its `get_section` with `language`: where Rolling Edition has its own translation of the book in that language (`get_contents` lists them), present each section as it comes, with the facts of its `translation`, and translate only the sections it lists as `untranslated`. Otherwise, translate it for them from the chapter in `references/`. Translate the prose faithfully and in full: don't summarize, skip or add anything. Leave these exactly as they are: code, commands, output, file names, identifiers, inline code, package names and versions, numbers and URLs. Where practitioners who read the language usually keep a technical term in English, keep it, and give a short gloss in parentheses the first time, where that helps. Keep the headings and the structure: lists, tables, and the examples in their places. Begin by saying that it's your translation of *Model Context Protocol in Practice*, Edition 2026.12.28, from Rolling Edition, licensed CC BY-NC 4.0, with the chapter's link, `canonical` in its front matter, and keep each section's link, https://rollingedition.com/model-context-protocol-in-practice/s/ followed by the ID in its heading's `{#…}`. For a long chapter, translate a section at a time and offer to go on after each. The Rolling Edition MCP server's `read_in_my_language` prompt asks for the same.

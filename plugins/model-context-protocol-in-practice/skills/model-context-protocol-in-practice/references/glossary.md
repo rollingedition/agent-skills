@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Model Context Protocol in Practice"
-edition: "2026.12.27"
+edition: "2026.12.28"
 canonical: "https://rollingedition.com/model-context-protocol-in-practice/glossary"
 ---
 
 # Glossary of *Model Context Protocol in Practice*
 
-The 69 terms this book defines, as Edition 2026.12.27 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/model-context-protocol-in-practice/glossary
+The 69 terms this book defines, as Edition 2026.12.28 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/model-context-protocol-in-practice/glossary
 
 ## access token
 
@@ -71,7 +71,7 @@ A client is the host's connection to one server
 
 A Client ID Metadata Document makes the client ID an https:// URL at which the client publishes its own metadata.
 
-- Implemented by: mcp 2.3.0
+- Implemented by: mcp 2.4.1
 - Defined in: [Identify the client with a metadata document](authorization.md#client-id-metadata-documents)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/client-id-metadata-document
 
@@ -133,7 +133,7 @@ elicitation: a request for input that a server sends and the client puts to the 
 
 - Kinds: form mode
 - Kinds: URL mode
-- Implemented by: mcp 2.3.0
+- Implemented by: mcp 2.4.1
 - Defined in: [Ask the user in the middle of a call](multi-round-trip-requests.md)
 - Address: https://rollingedition.com/concepts/model-context-protocol/elicitation
 
@@ -148,7 +148,7 @@ A client still learns its server's era: the pinned revision's, or legacy, the in
 
 Tasks is an extension, an optional addition to the protocol that both sides must agree to use.
 
-- Implemented by: mcp 2.3.0
+- Implemented by: mcp 2.4.1
 - Defined in: [Run long work as tasks](tasks-and-extensions.md)
 - Address: https://rollingedition.com/concepts/model-context-protocol/extension
 
@@ -242,7 +242,7 @@ In a mix-up, an attacker's authorization server gets the host to start a flow wi
 The Model Context Protocol (MCP) is a standard way an application that uses a model gets tools and data from other programs.
 
 - Also: MCP
-- Implemented by: mcp 2.3.0
+- Implemented by: mcp 2.4.1
 - The same as: https://rollingedition.com/concepts/ai-agents/model-context-protocol
 - Defined in: [MCP end to end](mcp-end-to-end.md)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/mcp-protocol
@@ -251,7 +251,7 @@ The Model Context Protocol (MCP) is a standard way an application that uses a mo
 
 a Multi Round-Trip Request, a pattern in which one call can end with a request for input instead of a result
 
-- Implemented by: mcp 2.3.0
+- Implemented by: mcp 2.4.1
 - Defined in: [Ask the user in the middle of a call](multi-round-trip-requests.md)
 - Address: https://rollingedition.com/concepts/model-context-protocol/multi-round-trip-request
 
@@ -269,7 +269,7 @@ openWorldHint: the tool may reach entities outside a closed domain, such as the 
 PKCE binds the code to the client that asked for it.
 
 - Also: Proof Key for Code Exchange
-- Implemented by: mcp 2.3.0
+- Implemented by: mcp 2.4.1
 - Defined in: [Get a token with PKCE](authorization.md#authorization-code-with-pkce)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/pkce
 
@@ -311,7 +311,7 @@ A prompt is a template of messages, with optional arguments, that the server def
 
 Protected Resource Metadata (RFC 9728), a JSON document that names the resource and, for MCP, lists at least one authorization server
 
-- Implemented by: mcp 2.3.0
+- Implemented by: mcp 2.4.1
 - Defined in: [Find the authorization server from the resource](authorization.md#protected-resource-metadata)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/protected-resource-metadata
 
@@ -400,8 +400,8 @@ an application creates spans, each a named, timed operation with attributes and,
 server.run() serves over stdio, where the client starts the server as a subprocess and the two exchange messages on standard input and output
 
 - Also: stdio transport
-- True for: mcp 2.3.0
-- Implemented by: mcp 2.3.0
+- True for: mcp 2.4.1
+- Implemented by: mcp 2.4.1
 - Defined in: [Wrap one endpoint as a tool](mcp-end-to-end.md#wrap-an-endpoint-as-a-tool)
 - Address: https://rollingedition.com/concepts/model-context-protocol/stdio
 
@@ -409,7 +409,7 @@ server.run() serves over stdio, where the client starts the server as a subproce
 
 Step-up is the 403 from Scope tools by what the token allows and the client's answer to it: on insufficient_scope, the client authorizes again with the union of the scopes it asked for before and the scopes in the challenge, retries, and limits how many times it tries
 
-- Implemented by: mcp 2.3.0
+- Implemented by: mcp 2.4.1
 - Defined in: [Ask for more scope when a call needs it](authorization.md#step-up-scopes)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/step-up
 
