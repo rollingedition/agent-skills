@@ -3,13 +3,13 @@ title: "Observability for LLM Applications"
 chapter: "Name spans the way the standard does"
 chapter_id: name-spans
 book: observability-for-llm-applications
-edition: 2026.12.30
+edition: 2026.12.31
 verified: 2026-12-26
-edition_code: WQF6-PA46
+edition_code: 7K16-FMG0
 canonical: https://rollingedition.com/observability-for-llm-applications/name-spans
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Name spans the way the standard does,” chapter 2 of Observability for LLM Applications, Edition 2026.12.30, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/name-spans. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Name spans the way the standard does,” chapter 2 of Observability for LLM Applications, Edition 2026.12.31, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/name-spans. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Name spans the way the standard does
 
@@ -40,7 +40,7 @@ The registry sorts spans into span types, and each type has a name pattern, a [s
 | Tool execution | `execute_tool {tool}` | INTERNAL | `execute_tool` |
 | Agent invocation | `invoke_agent {agent}` | INTERNAL in process; CLIENT for a remote agent | `invoke_agent` |
 
-Example `inference-span-names` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `inference-span-names` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Print the span name each step gets from the assistant, beside the registry's pattern for that span type. The names are
@@ -130,7 +130,7 @@ Of the spans the assistant makes, the fallback span is the only one the registry
 
 A span's kind says where its work ran: CLIENT for a call out of the process, SERVER for one received, INTERNAL for work inside (two more, PRODUCER and CONSUMER, mark work handed to a queue). The model call is the hard case. The registry says "It's RECOMMENDED to use `CLIENT` kind when the GenAI system being instrumented usually runs in a different process than its client or when the GenAI call happens over instrumented protocol such as HTTP" ([client inference](https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/v0.1.0/docs/gen-ai/client-inference.md)). A model behind an endpoint is reached by a call that leaves the assistant's process, so its span is CLIENT. The registry also allows INTERNAL for a model running in the same process, which is why the kind is a judgement at all. The book applies the rule with a test a span can show: whether the call names a server. A call that names a server is CLIENT, and a call that names none can be INTERNAL.
 
-Example `span-kinds-by-process` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `span-kinds-by-process` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Give one model call two kinds: CLIENT when the model sits behind an endpoint, as the trace shows it, and INTERNAL
@@ -218,15 +218,15 @@ A span says what it measured, and two other places say who measured it: the [res
 
 The resource carries three attributes the book sets itself. `service.name` is `ambrewick-assistant`. `service.version` is `1.0.0`, and it marks the release, which chapter 10 reads to split traces by release. `service.instance.id` is `dev-day-replay`. The [replay](#replay-and-the-virtual-clock) sets the instance ID itself, so a rerun names the same instance and its traces can be compared run to run. A process that restarts keeps its instance ID only if one was set, and a query that follows one instance through a restart needs the ID to stay put.
 
-Example `resource-and-schema` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `resource-and-schema` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Print the resource and the instrumentation scope of the renamed spans, with the schema URL each one carries, beside
 chapter 1's stamp.
 
-The point rests on the schema lines: chapter 1's resource said 1.44.0, the renamed spans say 1.45.0, and the SDK's
-constants have no 1.45.0 schema, which the assert checks. The book takes that URL from the registry's manifest
-(genai.SCHEMA_URL), and make_provider puts it on the tracer as well as the resource."""
+The point rests on the schema lines: chapter 1's resource said 1.44.0, and the renamed spans say 1.45.0, the release that
+the registry's manifest names (genai.SCHEMA_URL). The SDK's constants include that release, which the assert checks, and
+make_provider puts its URL on the tracer as well as the resource."""
 from lib.dayrun import RELEASE
 from lib.genai import SCHEMA_URL
 from lib.ids import SequentialIds
@@ -244,13 +244,13 @@ def version_key(url):
 
 exporter = InMemorySpanExporter()
 provider = make_provider("ambrewick-assistant", RELEASE.service_version, "dev-day-replay", None, SequentialIds(),
-                         exporter)
+                         exporter, Schemas.V1_45_0.value)  # the package's own constant for the schema
 tracer = provider.get_tracer("ambrewick.assistant")  # no schema given: the tracer carries the provider's
 span(tracer, "resource probe", 1, 2)  # one ended span, so the scope's schema can be read from it
 scope = exporter.get_finished_spans()[0].instrumentation_scope
 chapter_1 = make_provider("ambrewick-assistant", RELEASE.service_version, "dev-day-replay", None, SequentialIds(),
                           InMemorySpanExporter(), CHAPTER_1_SCHEMA)  # the resource chapter 1 built, read back from it
-known = {schema.value for schema in Schemas}  # what opentelemetry-semantic-conventions 0.66b2 can stamp
+known = {schema.value for schema in Schemas}  # every schema that opentelemetry-semantic-conventions can stamp
 print("chapter 1's resource schema URL:", chapter_1.resource.schema_url)
 print("renamed spans' resource schema URL:", provider.resource.schema_url)
 print("renamed spans' scope schema URL:", scope.schema_url)
@@ -259,7 +259,7 @@ print("highest schema in the SDK's constants:", max(known, key=version_key))
 print("service.name:", provider.resource.attributes["service.name"])
 print("service.version:", provider.resource.attributes["service.version"])
 print("service.instance.id:", provider.resource.attributes["service.instance.id"])
-assert SCHEMA_URL not in known  # the constants stop at 1.44.0, so the book takes its 1.45.0 from the registry
+assert SCHEMA_URL == Schemas.V1_45_0.value  # the constant is the release that the registry's manifest names
 assert provider.resource.schema_url == scope.schema_url == SCHEMA_URL
 assert provider.resource.attributes["service.instance.id"] == "dev-day-replay"  # set, not drawn at random
 ```
@@ -271,17 +271,17 @@ chapter 1's resource schema URL: https://opentelemetry.io/schemas/1.44.0
 renamed spans' resource schema URL: https://opentelemetry.io/schemas/1.45.0
 renamed spans' scope schema URL: https://opentelemetry.io/schemas/1.45.0
 instrumentation scope name: ambrewick.assistant
-highest schema in the SDK's constants: https://opentelemetry.io/schemas/1.44.0
+highest schema in the SDK's constants: https://opentelemetry.io/schemas/1.45.0
 service.name: ambrewick-assistant
 service.version: 1.0.0
 service.instance.id: dev-day-replay
 ```
 
-The schema URL moved in this chapter, and the example prints both values. [Chapter 1's resource](#spans-by-hand) said `https://opentelemetry.io/schemas/1.44.0`. That was the newest schema the pinned semantic-conventions package carries, `0.66b3`, and its highest schema is `https://opentelemetry.io/schemas/1.44.0`. Chapter 1's names followed no convention, so that stamp described nothing the book's spans said. The renamed spans stamp `https://opentelemetry.io/schemas/1.45.0`, which is the core semantic-conventions release that GenAI conventions v0.1.0 depend on. The GenAI conventions publish no schema URL of their own at v0.1.0. Core deprecated its `gen_ai.*` names in 1.42.0, when they moved to their own repository. So the stamp says which core release the resource's `service.*` names follow, and the GenAI version travels beside the check, `0.1.0`. The book's generated module takes that URL from the registry's manifest, and the example asserts that the SDK's constants do not contain it. The constants stop at their own release. Of the `service.*` attributes, the release that URL names deprecates only `service.peer.name` and `service.peer.namespace` ([changelog](https://raw.githubusercontent.com/open-telemetry/semantic-conventions/v1.45.0/CHANGELOG.md)), so the three the resource sets read the same under either URL.
+The schema URL moved in this chapter, and the example prints both values. [Chapter 1's resource](#spans-by-hand) said `https://opentelemetry.io/schemas/1.44.0`. Chapter 1's names followed no convention, so that stamp described nothing the book's spans said. The renamed spans stamp `https://opentelemetry.io/schemas/1.45.0`, which is the core semantic-conventions release that GenAI conventions v0.1.0 depend on. The GenAI conventions publish no schema URL of their own at v0.1.0. Core deprecated its `gen_ai.*` names in 1.42.0, when they moved to their own repository. So the stamp says which core release the resource's `service.*` names follow, and the GenAI version travels beside the check, `0.1.0`. The example takes the stamp from the SDK's constants, in the pinned semantic-conventions package, `0.67b2`, and asserts that it is the release that the GenAI registry's manifest names. The highest schema in those constants is `https://opentelemetry.io/schemas/1.45.0`. The constants stop at their own release, so a package older than your conventions has no constant for the schema you need. Of the `service.*` attributes, the release that URL names deprecates only `service.peer.name` and `service.peer.namespace` ([changelog](https://raw.githubusercontent.com/open-telemetry/semantic-conventions/v1.45.0/CHANGELOG.md)), so the three the resource sets read the same under either URL.
 
 The instrumentation scope of the renamed spans is `ambrewick.assistant`, and its schema URL is the same as the resource's, which the example asserts. The official client library writes a scope of its own.
 
-**Working rule:** Set `service.name` and `service.version` on the resource yourself, and give `service.instance.id` a value unique to the instance, as the production section explains. Then give the tracer the schema URL of the core release your conventions depend on, from the registry's manifest and not from the SDK's constants, which can lag behind the conventions. Pin the GenAI conventions' version beside the validator, because at v0.1.0 they have no schema URL to stamp.
+**Working rule:** Set `service.name` and `service.version` on the resource yourself, and give `service.instance.id` a value unique to the instance, as the production section explains. Then give the tracer the schema URL of the core release your conventions depend on. The registry's manifest names that release: take its constant from the SDK when the package has one, and never the newest constant only because it is the newest. Pin the GenAI conventions' version beside the validator, because at v0.1.0 they have no schema URL to stamp.
 
 ## Validating against the registry {#validating-against-the-registry}
 
@@ -289,7 +289,7 @@ A name is a claim about the registry, and the validator makes that claim testabl
 
 The validator cannot name [chapter 1's spans](#one-message-one-trace), because they carry no `gen_ai.operation.name`, the attribute it reads to find a span's type. Message 809's 4 spans are `message`, `route`, `retrieve` and `answer`, and the check prints one finding for each: `no known span type for this row`. The finding gives the reason. Once the root is renamed, `message` becomes `invoke_agent ambrewick-assistant`, and that span is checked against its own type.
 
-Example `validate-the-spans` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `validate-the-spans` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Run the validator over chapter 1's rough spans for message 809: every span fails, because none names a registry span
@@ -350,7 +350,7 @@ findings, all: 4
 
 Renamed, the spans pass. Across all 20 dev-day messages the example checks 74 spans, and it finds 0 problems on any span the registry defines. A single assertion holds that count at zero, so a change that breaks a name fails the run instead of printing a new number.
 
-Example `validate-the-renamed-spans` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `validate-the-renamed-spans` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Run the validator over every span of the dev day's twenty messages: no finding on any span the registry defines, and
@@ -448,5 +448,5 @@ The registry will move, and the names will move with it. What this chapter fixes
 - The provider value is `openai`. That is our judgement, quoted beside the registry's guidance, and the validator cannot check it, because the registry has no value for llama.cpp to check it against.
 - The assistant's prompts are named and versioned, so an inference span carries `gen_ai.prompt.name` with `gen_ai.prompt.version`, which the registry makes conditionally required.
 - A model span's kind follows the process: CLIENT behind a server, and INTERNAL only in process, when the span names no server.
-- The book's resource and tracer carry the schema URL of the core release the registry depends on, not the SDK's newest constant.
+- The book's resource and tracer carry the schema URL of the core release that the registry's manifest names. The SDK's constants include it at this version, and the manifest, not the newest constant, decides which one to stamp.
 - The validator reports a finding on a registry span as a defect, and the book's own fallback spans get findings of their own, which are not defects.

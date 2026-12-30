@@ -3,13 +3,13 @@ title: "Observability for LLM Applications"
 chapter: "Find the step that failed"
 chapter_id: find-the-failure
 book: observability-for-llm-applications
-edition: 2026.12.30
+edition: 2026.12.31
 verified: 2026-12-26
-edition_code: WQF6-PA46
+edition_code: 7K16-FMG0
 canonical: https://rollingedition.com/observability-for-llm-applications/find-the-failure
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Find the step that failed,” chapter 8 of Observability for LLM Applications, Edition 2026.12.30, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/find-the-failure. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Find the step that failed,” chapter 8 of Observability for LLM Applications, Edition 2026.12.31, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/find-the-failure. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Find the step that failed
 
@@ -29,11 +29,11 @@ A span's status is unset, ok or error. `error.type` names the error: the class n
 
 We use one more word for the same thing. An error is a span whose status is ERROR. A message has an error when any of its spans is ERROR. That is the error chapter 10's [the CI gate](#the-ci-gate) counts. Two other bad outcomes are not errors. A reply cut at its token cap is a quality finding, and so is a route reply that names no route. Both are counted below, and neither sets a span's status.
 
-The registry offers few values to choose from. Its fallback is `_OTHER`, and it has no value for a timeout or for an HTTP 429, which are the two failures this chapter meets most. The registry asks for values that are predictable and [low in cardinality](#cardinality), and it lists `timeout` and `500` as examples, not as defined values ([error.md](https://raw.githubusercontent.com/open-telemetry/semantic-conventions/v1.45.0/docs/registry/attributes/error.md), v1.45.0). So we write the class name the package raises: `MCPError` for a read timeout, `RateLimitError` for a refused model request, and `ModelUnavailable` for the assistant's own give-up. We write the short class name, where the registry's examples are fully qualified. Other instrumentation writes the qualified one, such as the openai instrumentation's `openai.RateLimitError`, and the assistant's own `exception.type` on the same span is qualified. The injected 429 raises the book's `RateLimitError`, which stands in for the client's exception of that name. The value is therefore the book's, and a deployment that uses the client's own exception will read a different class name in the same place.
+The registry offers few values to choose from. Its fallback is `_OTHER`, and it has no value for a timeout or for an HTTP 429, which are the two failures this chapter meets most. The registry asks for values that are predictable and [low in cardinality](#cardinality), and it lists `timeout` and `500` as examples, not as defined values ([error.md](https://raw.githubusercontent.com/open-telemetry/semantic-conventions/v1.45.0/docs/registry/attributes/error.md), v1.45.0). So we write the class name the package raises: `RequestTimeoutError` for a read timeout, `RateLimitError` for a refused model request, and `ModelUnavailable` for the assistant's own give-up. We write the short class name, where the registry's examples are fully qualified. Other instrumentation writes the qualified one, such as the openai instrumentation's `openai.RateLimitError`, and the assistant's own `exception.type` on the same span is qualified. The injected 429 raises the book's `RateLimitError`, which stands in for the client's exception of that name. The value is therefore the book's, and a deployment that uses the client's own exception will read a different class name in the same place.
 
-An exception is recorded apart from the status. When the OpenTelemetry Python SDK, 1.45.3 in this book, records an exception, it adds an `exception` event to the span and leaves the status unset. The two helpers that wrap a span, `start_as_current_span` and `use_span`, are the exception to that: when an exception escapes them, they also set the status to ERROR by default. The recording-errors page asks for a different place: it says an exception that fails an operation should be recorded as a log record. We recommend keeping the SDK's event while the receiver holds spans. Every query in this chapter reads spans, and the counts depend on the status. A deployment with a log pipeline can take the other route, as long as the status and `error.type` still reach the spans.
+An exception is recorded apart from the status. When the OpenTelemetry Python SDK, 1.46.2 in this book, records an exception, it adds an `exception` event to the span and leaves the status unset. The two helpers that wrap a span, `start_as_current_span` and `use_span`, are the exception to that: when an exception escapes them, they also set the status to ERROR by default. The recording-errors page asks for a different place: it says an exception that fails an operation should be recorded as a log record. We recommend keeping the SDK's event while the receiver holds spans. Every query in this chapter reads spans, and the counts depend on the status. A deployment with a log pipeline can take the other route, as long as the status and `error.type` still reach the spans.
 
-Example `error-status-by-step` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `error-status-by-step` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Which spans end with ERROR, and what error.type each carries, on the incident day (injected, labelled) and on baseline
@@ -64,17 +64,18 @@ Output:
 
 ```text
 real ERROR spans, baseline day 1 (4B): 0
-ERROR spans, incident day (injected): 75
+ERROR spans, incident day (injected): 78
 MCP send tools/call find_contact, error.type none, injected: 4
+MCP send tools/call find_contact, error.type tool_error, injected: 3
 chat qwen3-4b-instruct-2507, error.type RateLimitError, injected: 47
 contacts.lookup, error.type none, injected: 3
-execute_tool find_contact, error.type MCPError, injected: 4
+execute_tool find_contact, error.type RequestTimeoutError, injected: 4
 execute_tool find_contact, error.type tool_error, injected: 3
 invoke_agent ambrewick-assistant, error.type ModelUnavailable, injected: 11
 tools/call find_contact, error.type tool_error, injected: 3
 ```
 
-Baseline day 1, replayed, has no ERROR span at all, and that zero is the point: a wrong route sets no status. So the day's real failures are not in this table at all, and the rest of the chapter counts them another way. The incident day runs live, so that the contacts server applies its faults. It has 75 ERROR spans, and the example asserts that every one of them carries the injected label.
+Baseline day 1, replayed, has no ERROR span at all, and that zero is the point: a wrong route sets no status. So the day's real failures are not in this table at all, and the rest of the chapter counts them another way. The incident day runs live, so that the contacts server applies its faults. It has 78 ERROR spans, and the example asserts that every one of them carries the injected label.
 
 Read the rows by status first, and by `error.type` second. Some ERROR spans carry no `error.type` at all. The MCP SDK's client span, `MCP send tools/call find_contact`, for a timed-out call is one kind: there are 4 of those. The contacts server's `contacts.lookup` span for an injected crash is the other: 3 of those. The default described above sets ERROR when the crash escapes the span, and nothing sets `error.type`. A count by `error.type` alone would miss both. The other rows are the kinds the later sections explain. Refused model requests carry `RateLimitError`, 47 of them. Messages that got no reply end with a root span that reads `ModelUnavailable`, 11. The contacts calls that failed appear under three names: `execute_tool find_contact` on the assistant's attempt, `MCP send tools/call find_contact` on the client span, and `tools/call find_contact` on the server's span. The sections on timeouts and error results read each one.
 
@@ -86,7 +87,7 @@ The status rule in [the first section](#how-a-span-records-failure) catches a fa
 
 Two facts about this runtime shape the check. First, it never reports `tool_calls`. A model's tool call comes back as text inside the reply, and the finish reason stays `stop`, so the finish reason cannot show a tool call. The next section deals with that case. Second, the answer step has a cap of 160 tokens. The cap is the same in every release and recording. It was set once, before any recording this book reads, and no recording was edited to produce a cut.
 
-Example `truncated-replies` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `truncated-replies` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Which model replies the runtime cut at its token cap, read from the finish reason the runtime recorded for each
@@ -155,7 +156,7 @@ When the model wants a tool, it writes a `<tool_call>` block into its reply, and
 
 A different failure reaches the tool itself. A call can parse and still fail the argument model of its tool. That is not a malformed reply. The tool attempt ends ERROR, with `error.type` set to the class `ValidationError`, and [the query section](#querying-each-failure-mode) counts those among the tool attempts.
 
-Example `malformed-tool-calls` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `malformed-tool-calls` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Which answer replies carry a tool call the parser cannot read, on baseline day 1 (the 4B) and the model swap (the 0.6B).
@@ -241,7 +242,7 @@ The status rule in [the first section](#how-a-span-records-failure) catches a fa
 
 A retry is another attempt at a failed call, recorded as its own span. We recommend one span per attempt, and we record each attempt of a tool call as its own `execute_tool` span, with an `ambrewick.attempt` number. A failed attempt is therefore an ERROR span, and the call's success appears on the attempt that succeeded. No span describes the whole call. [Chapter 4's choice](#errors-across-the-boundary) gives the reason, and the first attempt's timeout is one of the failures the user's message met, so it counts.
 
-Example `retries-under-incident` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `retries-under-incident` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """What each injected window does to the calls it covers, on the incident day, run live so the contacts server applies its
@@ -281,7 +282,7 @@ TIMEOUT = "inc-contacts-timeout"
 say(TIMEOUT, "window start (UTC)", schedule[TIMEOUT]["start"][11:16])
 say(TIMEOUT, "window end (UTC)", schedule[TIMEOUT]["end"][11:16])
 timeouts = sorted((row for row in finds if inside(TIMEOUT, row)
-                   and row["attributes"].get("error.type") == "MCPError"), key=lambda row: row["start_ns"])
+                   and row["attributes"].get("error.type") == "RequestTimeoutError"), key=lambda row: row["start_ns"])
 assert all(row["status"] == "ERROR" and row["attributes"]["ambrewick.mcp.error_code"] == -32001 for row in timeouts)
 assert all(row["end_ns"] - row["start_ns"] == REQUEST_TIMEOUT_NS for row in timeouts)  # each attempt waits the read timeout
 say(TIMEOUT, "attempts that time out", fmt_int(len(timeouts)))
@@ -317,7 +318,7 @@ inc-mcp-error (injected), retries: 0
 inc-rate-limit (injected), messages that got a reply after a refused attempt: 1
 ```
 
-Here the incident day runs live, so the contacts server applies the fault, and each span is grouped by its window. Every line names its window and says injected. In the timeout window, the timed-out attempts were 4. Each ends ERROR, with `error.type` `MCPError` and the MCP code on `ambrewick.mcp.error_code`. The code is -32001, the SDK's name for a read timeout and not a protocol code, as [chapter 4](#errors-across-the-boundary) says. The retries were 2. Both timed-out messages' retries timed out too, so the tool returned its timed-out reply to the model. Each second attempt starts 2,500.0 ms after its first, which is the read timeout plus the wait before the retry.
+Here the incident day runs live, so the contacts server applies the fault, and each span is grouped by its window. Every line names its window and says injected. In the timeout window, the timed-out attempts were 4. Each ends ERROR, with `error.type` `RequestTimeoutError` and the MCP code on `ambrewick.mcp.error_code`. The code is -32001, the SDK's name for a read timeout and not a protocol code, as [chapter 4](#errors-across-the-boundary) says. The retries were 2. Both timed-out messages' retries timed out too, so the tool returned its timed-out reply to the model. Each second attempt starts 2,500.0 ms after its first, which is the read timeout plus the wait before the retry.
 
 The model's window works the same way, but its failures are refusals. Every model request in the window is answered with a 429, and the assistant retries with a backoff. Each refused attempt is a zero-length chat span, ERROR, with `error.type` `RateLimitError`, and the injected window refused 47 requests. Once the backoff runs out, the message ends with no reply: 11 messages did. One message got a reply after a refused attempt, which is 1. By the span rule, that message counts as an error, although its user got the reply. The count follows the spans. [The production section](#find-the-failure-in-production) says what that does to a rate.
 
@@ -325,15 +326,15 @@ The model's window works the same way, but its failures are refusals. Every mode
 
 ## MCP errors {#mcp-errors}
 
-The contacts server has a second way to fail, and it raises nothing. The MCP tools specification says that a tool's own failure comes back as a result with `isError` set, and not as a protocol error ([tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools), revision 2026-07-28). The MCP Python SDK, 2.3.0 in this book, follows that rule. The injected `mcp-error` window makes every `find_contact` call in its window come back as an error result, and the client hands the result back to the assistant as a reply.
+The contacts server has a second way to fail, and it raises nothing. The MCP tools specification says that a tool's own failure comes back as a result with `isError` set, and not as a protocol error ([tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools), revision 2026-07-28). The MCP Python SDK, 2.4.1 in this book, follows that rule. The injected `mcp-error` window makes every `find_contact` call in its window come back as an error result, and the client hands the result back to the assistant as a reply.
 
 An error result is not an exception, so there is no exception to name. The attempt ends ERROR with `error.type` `tool_error`, the value that the MCP conventions define for an `isError` result ([MCP conventions](https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/v0.1.0/docs/gen-ai/mcp.md), v0.1.0). Its status description reads "find_contact returned an error result". No exception event is written, and no retry follows.
 
-The incident day's rows show the three records. The assistant recorded 3 attempts as `tool_error`, and the server recorded the same calls as `tool_error` too, 3 of them. The window's retries line reads 0, so none of these attempts was retried. The contacts server's `contacts.lookup` span is also ERROR for these calls, and it carries no `error.type`. The conventions ask for `tool_error` on the client span too, and for `error.type` on any failed client span, the exception's class name for a timeout. The MCP SDK at 2.3.0 departs from both: its client span for an error result stays unset, and its span for a timeout is ERROR with no `error.type`. The only client-side ERROR rows in [the first table](#how-a-span-records-failure) are the 4 timeouts.
+The incident day's rows show the records that this leaves. The assistant recorded 3 attempts as `tool_error`, and the server recorded the same calls as `tool_error` too, 3 of them. Between the two, the MCP SDK's client span reads ERROR with `tool_error` for 3 calls. The window's retries line reads 0, so none of these attempts was retried. The contacts server's `contacts.lookup` span is also ERROR for these calls, and it carries no `error.type`. The conventions ask for `tool_error` on the client span, and for `error.type` on any failed client span, the exception's class name for a timeout. The MCP SDK at 2.4.1 does the first and departs from the second: its client span for a timeout is ERROR with no `error.type`. Those timeouts are the client spans without a type in [the first table](#how-a-span-records-failure).
 
-One injected fault therefore leaves three ERROR records. A count of spans by status counts it three times. The failure a user's message met is the attempt, because that is the operation the message's own call made. The server's spans are the cause, and they join the message's trace through the context that [chapter 4](#traceparent-in-meta) propagates. The [query section](#querying-each-failure-mode) pairs each error-result attempt with the server span in its trace: 3 pairs.
+One injected fault therefore leaves four ERROR records: the attempt, the client span, and two spans on the server. A count of spans by status counts it four times. The failure a user's message met is the attempt, because that is the operation the message's own call made. The server's spans are the cause, and they join the message's trace through the context that [chapter 4](#traceparent-in-meta) propagates. The [query section](#querying-each-failure-mode) pairs each error-result attempt with the server span in its trace: 3 pairs.
 
-**Working rule:** Count a failed operation once, on the span the caller made, and read the server's span beside it for the cause. With the MCP SDK at this version, expect the client's span to stay unset for an error result, though the conventions ask for `tool_error`; count by the caller's attempt either way.
+**Working rule:** Count a failed operation once, on the span the caller made, and read the server's span beside it for the cause. The MCP SDK's client span sits between the two and carries `tool_error` for the same failure, so leave it out of the count.
 
 ## Wrong routes against the labels {#wrong-routes-against-labels}
 
@@ -343,7 +344,7 @@ The fallback reply is defined in [chapter 1](#where-the-time-went-in-twenty-mess
 
 The dev day shows the case in small. Of its 20 messages, 5 were routed wrong, and 3 of those got the fallback reply for a scenario that needed a tool or an article.
 
-Example `wrong-routes-by-label` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `wrong-routes-by-label` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """How often the router chose a route other than the scenario table's, on baseline day 1 (the 4B), the same messages under
@@ -431,7 +432,7 @@ The fallback scenarios show the opposite error. They went to a tool route 11 tim
 
 The model-swap release routed 83 of 200 messages wrong, and 68 of those were fallback replies to scenarios that needed a tool or an article. The two releases answer the same 200 messages. Its prompt also carries `/no_think`, so the difference from the 4B is the smaller model and the suffix together.
 
-Example `figure-failure-modes-by-route` (Python 3.13.16 · bm25s 0.3.17 · matplotlib 3.11.2 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `figure-failure-modes-by-route` (Python 3.13.16 · bm25s 0.3.17 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Draw, for each scenario route on baseline day 1, how many of its messages the router sent right, to another tool route,
@@ -515,7 +516,7 @@ Figure 8.1 draws the same messages by route. Each bar is an expected route from 
 
 *Figure 8.1. Each route's messages on baseline day 1: routed right, wrong to a tool route, or wrong to the fallback reply.*
 
-![Horizontal bars for the seven routes on baseline day 1: most messages are routed right, and most wrong routes sit in the calendar, fallback and messages bars, with the fallback scenarios' misroutes going to tool routes](https://rollingedition.ai/books/observability-for-llm-applications/2026.12.30/figures/failure-modes-by-route.svg)
+![Horizontal bars for the seven routes on baseline day 1: most messages are routed right, and most wrong routes sit in the calendar, fallback and messages bars, with the fallback scenarios' misroutes going to tool routes](https://rollingedition.ai/books/observability-for-llm-applications/2026.12.31/figures/failure-modes-by-route.svg)
 
 **Working rule:** Check each route against the scenario table on the trace, count fallback replies to other scenarios apart from the other wrong routes, and print every rate with its interval. Compare two releases only on the same messages, and name any suffix or prompt change beside the comparison.
 
@@ -523,7 +524,7 @@ Figure 8.1 draws the same messages by route. Each bar is an expected route from 
 
 Each failure mode gets one query over the receiver's rows, and the receiver keeps each day in its own file. The baseline and the incident day are kept apart, so an injected row never sits in a real count. [The receiver](#the-book-receiver) holds the same rows the assistant's export writes, as chapter 5 shows.
 
-Example `failure-modes-query` (Python 3.13.16 · bm25s 0.3.17 · duckdb 2.0.1 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `failure-modes-query` (Python 3.13.16 · bm25s 0.3.17 · duckdb 2.0.1 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """One query per failure mode over the stored rows: baseline day 1 (real) and the incident day (injected, labelled), each
@@ -588,7 +589,7 @@ wrong routes, incident day (real): 13
 fallback replies to a scenario that is not fallback, baseline day 1 (real): 18
 truncated replies, baseline day 1 (real): 0
 ERROR tool-attempt and server spans, baseline day 1 (real): 0
-execute_tool find_contact, error.type MCPError, incident day (injected): 4
+execute_tool find_contact, error.type RequestTimeoutError, incident day (injected): 4
 execute_tool find_contact, error.type tool_error, incident day (injected): 3
 tools/call find_contact, error.type tool_error, incident day (injected): 3
 error-result attempts paired with their server span, incident day (injected): 3

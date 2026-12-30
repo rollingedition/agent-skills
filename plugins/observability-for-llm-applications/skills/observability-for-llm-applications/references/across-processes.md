@@ -3,13 +3,13 @@ title: "Observability for LLM Applications"
 chapter: "Follow a request across processes"
 chapter_id: across-processes
 book: observability-for-llm-applications
-edition: 2026.12.30
+edition: 2026.12.31
 verified: 2026-12-26
-edition_code: WQF6-PA46
+edition_code: 7K16-FMG0
 canonical: https://rollingedition.com/observability-for-llm-applications/across-processes
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Follow a request across processes,” chapter 4 of Observability for LLM Applications, Edition 2026.12.30, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/across-processes. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Follow a request across processes,” chapter 4 of Observability for LLM Applications, Edition 2026.12.31, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/across-processes. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Follow a request across processes
 
@@ -19,7 +19,7 @@ The lookup is replayed on the recording machine, a 4-vCPU Intel Xeon at 2.10 GHz
 
 ## The contacts server is another process {#the-contacts-server}
 
-The assistant does not run `find_contact` itself. The contacts team owns the server, and the mcp package at 2.3.0 starts it as a subprocess and sends it requests over standard input and output, the transport the specification calls stdio. Because the server is its own process, its spans never enter the assistant's memory: it writes them to a JSON-lines file of its own, which the assistant reads once the process has exited. The MCP SDK makes a span for each request it sends, and [Trace calls with OpenTelemetry](https://rollingedition.com/model-context-protocol-in-practice/s/trace-with-opentelemetry) covers those spans in depth. The join is what ties the server's spans to the message. A request that loses its header leaves the server's work in the file with no link to the question that caused it.
+The assistant does not run `find_contact` itself. The contacts team owns the server, and the mcp package at 2.4.1 starts it as a subprocess and sends it requests over standard input and output, the transport the specification calls stdio. Because the server is its own process, its spans never enter the assistant's memory: it writes them to a JSON-lines file of its own, which the assistant reads once the process has exited. The MCP SDK makes a span for each request it sends, and [Trace calls with OpenTelemetry](https://rollingedition.com/model-context-protocol-in-practice/s/trace-with-opentelemetry) covers those spans in depth. The join is what ties the server's spans to the message. A request that loses its header leaves the server's work in the file with no link to the question that caused it.
 
 The other tools in the case do not have this problem. The calendar, alarm and list tools run inside the assistant's own process, so their spans are made in the same memory, and they join the trace by the ordinary parent link that [One message, one trace](#one-message-one-trace) showed.
 
@@ -27,7 +27,7 @@ This chapter calls the contacts server's life a run, not a session. The [2026-07
 
 The recording shows the failure this section is about. Baseline day 1 was recorded with a client that had no tracer provider, so the client sent no context. The example reads that recording.
 
-Example `server-span-without-context` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `server-span-without-context` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Read baseline day 1's recorded contacts-server spans for message 16297. The recorder's client sent no context, so the
@@ -67,7 +67,7 @@ Context propagation carries the context, the span's identity and any [baggage](#
 
 The first thing to try is to write the header yourself, and see what the server does with it. Below, one call carries a header that names a trace this assistant never made, and a second call asks for a tool the server does not have.
 
-Example `propagate-into-the-tool` (Python 3.13.16 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `propagate-into-the-tool` (Python 3.13.16 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Write a traceparent into one call to the contacts server, then ask for a tool the server does not have. The prose's claim
@@ -138,7 +138,7 @@ The specification's 2026-07-28 revision reserves three `_meta` keys for trace co
 
 With the header written by the MCP SDK, as [The MCP SDK writes traceparent into _meta](#traceparent-in-meta) showed, the server's span lands under the right parent. Replaying message 16297 with the live server shows the parent links from the assistant's tool span down to the server's own lookup.
 
-Example `server-span-joins` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `server-span-joins` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Replay baseline day 1's message 16297 with the real contacts server over stdio, and check that the server's span joins
@@ -205,7 +205,7 @@ The client span is the one the assistant does not write. Its name, `MCP send too
 
 The figure draws the same trace as a tree. Dots are the assistant's spans and squares are the server's, and a dashed line marks each parent link that crosses from one process to the other. The layout puts each span by its depth, not its time, because the server's clock is its own, and no time in this chapter comes from a server span: the figure and the output carry structure and parent links only.
 
-Example `figure-cross-process-tree` (Python 3.13.16 · bm25s 0.3.17 · matplotlib 3.11.2 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `figure-cross-process-tree` (Python 3.13.16 · bm25s 0.3.17 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Draw baseline day 1's message 16297 as one trace across the assistant and the contacts server, replayed with the live
@@ -270,9 +270,9 @@ figure: figures/cross-process-tree.svg
 
 *Figure 4.1. The spans of message 16297 as one trace, by depth; dashed links cross between the two processes.*
 
-![One trace drawn as an indented tree: the assistant's spans, as dots, lead down to `execute_tool find_contact`, whose two SDK client spans each have one contacts-server span, as a square, joined by a dashed link; the server's `contacts.lookup` sits under its `tools/call` span](https://rollingedition.ai/books/observability-for-llm-applications/2026.12.30/figures/cross-process-tree.svg)
+![One trace drawn as an indented tree: the assistant's spans, as dots, lead down to `execute_tool find_contact`, whose two SDK client spans each have one contacts-server span, as a square, joined by a dashed link; the server's `contacts.lookup` sits under its `tools/call` span](https://rollingedition.ai/books/observability-for-llm-applications/2026.12.31/figures/cross-process-tree.svg)
 
-Figure 4.1 has two dashed links, and the printed count agrees: 2. One is the server's `tools/call find_contact`, whose parent is the client span for the lookup. The other is the server's `tools/list`, whose parent is the client span for the request the SDK sends for the server's tool list. The MCP SDK lists a server's tools after the first successful reply from a tool it has not listed yet, so that it can check the reply against the tool's output schema (`src/mcp/client/session.py`, `call_tool` and `validate_tool_result`, at mcp 2.3.0). This message's lookup succeeded, which is why it has that second link.
+Figure 4.1 has two dashed links, and the printed count agrees: 2. One is the server's `tools/call find_contact`, whose parent is the client span for the lookup. The other is the server's `tools/list`, whose parent is the client span for the request the SDK sends for the server's tool list. The MCP SDK lists a server's tools after the first successful reply from a tool it has not listed yet, so that it can check the reply against the tool's output schema (`src/mcp/client/session.py`, `call_tool` and `validate_tool_result`, at mcp 2.4.1). This message's lookup succeeded, which is why it has that second link.
 
 **Working rule:** After any call that crosses a process, check that each server span names a client span from the caller's trace as its parent, and count the links that cross. A link count of zero on a call you expected to cross means the header did not reach the server, so look at the request before you look at the server.
 
@@ -284,7 +284,7 @@ A span that starts a trace of its own this way is a detached root: a span whose 
 
 The example makes one span on each of four workers, all started inside one tool span, and shows which of them find its context.
 
-Example `orphan-span-demo` (Python 3.13.16 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0), passing in Edition 2026.12.30:
+Example `orphan-span-demo` (Python 3.13.16 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0), passing in Edition 2026.12.31:
 
 ```python
 """Make one span on each of four workers started inside one tool span, and show which ones find its context: a plain pool
@@ -366,7 +366,7 @@ A trace ID and a parent ID say where a span belongs, and a server often needs on
 
 Baggage is a set of key-value pairs that travels with the context into every later process when every process along the way propagates it. The specification warns that baggage may carry sensitive information, advises that no proprietary or confidential information goes in it, and says that its keys and values can be passed on to other systems. Those warnings decide what we put there. Only the release and the prompt version go in, under the keys `ambrewick.release` and `ambrewick.prompt.version`. A release has the form `MAJOR.MINOR.PATCH` in digits, and a prompt version is `p` followed by digits. Running the example below shows the allowed list, the keys a call carries, and the refusals.
 
-Example `baggage-keys` (Python 3.13.16 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0), passing in Edition 2026.12.30:
+Example `baggage-keys` (Python 3.13.16 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0), passing in Edition 2026.12.31:
 
 ```python
 """Put the release and the prompt version in baggage, and carry them as an MCP call would: the global propagator writes the
@@ -421,19 +421,19 @@ A user identifier does not go into baggage, and we do not put one there in any f
 
 ## A timeout is raised, not returned {#errors-across-the-boundary}
 
-The lookup can fail in more than one way, and the failures arrive differently at the caller. A tool that the server does not have comes back as an error result from this server. A conforming server built by another team fails differently: the [specification's tools page](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) makes an unknown tool a protocol error, a JSON-RPC error with code -32602, which the client raises as `MCPError`. A read timeout does not come back from any server at all. The SDK raises it as an `MCPError`, with the code -32001.
+The lookup can fail in more than one way, and the failures arrive differently at the caller. A tool that the server does not have comes back as an error result from this server. A conforming server built by another team fails differently: the [specification's tools page](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) makes an unknown tool a protocol error, a JSON-RPC error with code -32602, which the client raises as `MCPError`. A read timeout does not come back from any server at all. The SDK raises it as a `RequestTimeoutError`, a subclass of `MCPError`, with the code -32001.
 
-The specification assigns no code to errors that are purely local to an implementation, such as a request timeout raised inside an SDK. So -32001 is not an MCP code. The client made it itself, and no server sent it. The specification puts -32001 in its legacy range, -32000 to -32019, where new implementations should not use codes and receivers must not assume a meaning, and it asks that a local error never be mistaken for a peer's. mcp raises the timeout as the same `MCPError` class it uses for a server's errors, so a query over `ambrewick.mcp.error_code` must not count -32001 as the server's error. We call -32001 the SDK's code for a read timeout, and [chapter 8](#retries-under-a-timeout) reads these timeouts across the incident day under the same name.
+The specification assigns no code to errors that are purely local to an implementation, such as a request timeout raised inside an SDK. So -32001 is not an MCP code. The client made it itself, and no server sent it. The specification puts -32001 in its legacy range, -32000 to -32019, where new implementations should not use codes and receivers must not assume a meaning, and it asks that a local error never be mistaken for a peer's. The code alone does not tell the two apart, but the class does: mcp raises its own timeout as `RequestTimeoutError`, and an error that a server sends with the same code as a plain `MCPError` (`src/mcp/shared/exceptions.py`, at mcp 2.4.1). So a query over `ambrewick.mcp.error_code` must not count -32001 as the server's error unless `error.type` says it is one. We call -32001 the SDK's code for a read timeout, and [chapter 8](#retries-under-a-timeout) reads these timeouts across the incident day under the same name.
 
 This section uses an injected incident, `inc-contacts-timeout`, which makes the contacts server answer too slowly for a window of the incident day. The injection is labelled as one in the spans it touches, and the example's first printed line names it.
 
-Example `contacts-timeout-live` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.3.0 · numpy 2.5.5 · opentelemetry-api 1.45.3 · opentelemetry-exporter-http-transport 0.66b3 · opentelemetry-exporter-otlp-common 0.66b3 · opentelemetry-exporter-otlp-proto-common 1.45.3 · opentelemetry-exporter-otlp-proto-http 1.45.3 · opentelemetry-instrumentation 0.66b3 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.45.3 · opentelemetry-sdk 1.45.3 · opentelemetry-semantic-conventions 0.66b3 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.30:
+Example `contacts-timeout-live` (Python 3.13.16 · bm25s 0.3.17 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2026.12.31:
 
 ```python
 """Replay incident-day message 16297 with the live contacts server, inside the injected timeout window. Each attempt of
-find_contact is its own execute_tool span. The first raises MCPError with code -32001, the SDK's code for a read timeout,
-which the MCP spec does not assign: that span ends ERROR, with error.type MCPError and an exception event. The retry starts
-2.5 s later, times out too, and the tool step gives up."""
+find_contact is its own execute_tool span. The first raises RequestTimeoutError, the SDK's subclass of MCPError for a read
+timeout, with code -32001, which the MCP spec does not assign: that span ends ERROR, with error.type RequestTimeoutError
+and an exception event. The retry starts 2.5 s later, times out too, and the tool step gives up."""
 from lib.dayrun import run_day_traced
 from lib.tools import TIMEOUT_CODE
 
@@ -444,7 +444,7 @@ attempts = sorted((r for r in traced.spans if r["name"] == "execute_tool find_co
 injected = [r for r in traced.server if r["name"] == "tools/call find_contact" and "ambrewick.incident.id" in r["attributes"]]
 first, second = attempts
 assert len(attempts) == 2 and outcome.source == "model"  # the retry times out too, and the answer comes from the model
-assert all(a["status"] == "ERROR" and a["attributes"]["error.type"] == "MCPError" for a in attempts)
+assert all(a["status"] == "ERROR" and a["attributes"]["error.type"] == "RequestTimeoutError" for a in attempts)
 assert first["attributes"]["ambrewick.mcp.error_code"] == TIMEOUT_CODE
 assert len(injected) == 2 and all(r["attributes"]["ambrewick.incident.injected"] is True for r in injected)
 print("injected incident, ID:", injected[0]["attributes"]["ambrewick.incident.id"])
@@ -462,9 +462,9 @@ Output:
 ```text
 injected incident, ID: inc-contacts-timeout
 attempts of find_contact: 2
-attempt 1, status and error.type: ERROR MCPError
+attempt 1, status and error.type: ERROR RequestTimeoutError
 attempt 1, error code: -32001
-attempt 1, exception event: MCPError
+attempt 1, exception event: RequestTimeoutError
 attempt 1, time: 2.0 s
 attempt 2 starts after attempt 1: 2.5 s
 tool step, time: 4.5 s
@@ -472,7 +472,7 @@ tool step, time: 4.5 s
 
 Message 16297 on the incident day runs with the live server inside the injected window. The first attempt times out, and the printed lines show its status, its [error type](#how-a-span-records-failure) and its code, which is -32001. The attempt takes 2.0 s on the virtual clock, which is the timeout the client is configured with. The second attempt starts 2.5 s after the first, also times out, and the tool step gives up after 4.5 s in all.
 
-Each attempt is its own `execute_tool` span, and we count each one as its own operation. A failed attempt is therefore ERROR, with `error.type` set to the class the caller received, `MCPError`, not the inner `TimeoutError` that the SDK caught underneath it. The code goes on `ambrewick.mcp.error_code`, not on `rpc.status_code`: the conventions define that attribute as the error code from the JSON-RPC response, and a local timeout has no response. The retry does not turn the first attempt into a success. The conventions' [recording-errors page](https://raw.githubusercontent.com/open-telemetry/semantic-conventions/v1.45.0/docs/general/recording-errors.md) says that retried errors stay off the span, but that rule covers an operation that succeeds on retry, and here each attempt is one operation that failed. The alternative reading would hide the first attempt's timeout, and chapter 8 needs that timeout to count the failures a message met.
+Each attempt is its own `execute_tool` span, and we count each one as its own operation. A failed attempt is therefore ERROR, with `error.type` set to the class the caller received, `RequestTimeoutError`, not the inner `TimeoutError` that the SDK caught underneath it. The code goes on `ambrewick.mcp.error_code`, not on `rpc.status_code`: the conventions define that attribute as the error code from the JSON-RPC response, and a local timeout has no response. The retry does not turn the first attempt into a success. The conventions' [recording-errors page](https://raw.githubusercontent.com/open-telemetry/semantic-conventions/v1.45.0/docs/general/recording-errors.md) says that retried errors stay off the span, but that rule covers an operation that succeeds on retry, and here each attempt is one operation that failed. The alternative reading would hide the first attempt's timeout, and chapter 8 needs that timeout to count the failures a message met.
 
 **Working rule:** Record each attempt of a call as its own span, with its own status and error type, and never let one error span stand for a call whose earlier attempts also failed. Read the error type from the exception the caller receives, and read the code from the error the client raises.
 
