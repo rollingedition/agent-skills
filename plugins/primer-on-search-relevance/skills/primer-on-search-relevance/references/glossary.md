@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "A Primer on Search Relevance"
-edition: "2026.12.10"
+edition: "2026.12.11"
 canonical: "https://rollingedition.com/primer-on-search-relevance/glossary"
 ---
 
 # Glossary of *A Primer on Search Relevance*
 
-The 184 terms this book defines, as Edition 2026.12.10 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/primer-on-search-relevance/glossary
+The 184 terms this book defines, as Edition 2026.12.11 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/primer-on-search-relevance/glossary
 
 ## A/A test
 
@@ -22,6 +22,8 @@ an A/A test, in which both groups get the same system
 An A/B test, or controlled experiment, assigns users at random to the current system or to the change, and compares a metric chosen before the test starts
 
 - Also: A/B tests, controlled experiment
+- Comes before: sample ratio mismatch
+- Comes before: peeking
 - Defined in: [Run an A/B test](testing-changes.md#run-an-ab-test)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/ab-test
 
@@ -32,6 +34,7 @@ an agent, an LLM that runs the searches itself and decides how many to run
 - Also: agents
 - A kind of: large language model
 - Close to: https://rollingedition.com/concepts/ai-agents/agent
+- Contrasts with: Retrieval-augmented generation
 - Defined in: [Retrieval for LLM applications](retrieval-for-llm-applications.md)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/agent
 
@@ -39,6 +42,7 @@ an agent, an LLM that runs the searches itself and decides how many to run
 
 In the agent loop, the program runs each tool call, sends back the result, and the model decides what to do next.
 
+- Part of: agent
 - Defined in: [Read an agent's searches from its trace](retrieval-for-llm-applications.md#read-agent-searches)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/agent-loop
 
@@ -56,6 +60,7 @@ When exact search costs too much, an approximate nearest-neighbour (ANN) index s
 
 a catalog often keeps facts about a product as structured attributes, such as color: clear or material: glass
 
+- Part of: field
 - Defined in: [Index product attributes as a field](lexical-retrieval.md#index-attributes-as-a-field)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/attribute
 
@@ -64,6 +69,7 @@ a catalog often keeps facts about a product as structured attributes, such as co
 attribution asks whether a cited source supports the statement it is attached to
 
 - Close to: https://rollingedition.com/concepts/retrieval-augmented-generation/citation-accuracy
+- Measured from: citation
 - Defined in: [Check every citation against the context](retrieval-for-llm-applications.md#check-citations-against-context)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/attribution
 
@@ -89,6 +95,7 @@ Search uses the encoder as a bi-encoder: it encodes each product by itself, once
 A binary label says relevant or not.
 
 - Contrasts with: graded label
+- A kind of: judgment
 - Defined in: [Grade relevance instead of yes or no](what-relevance-means.md#graded-relevance)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/binary-label
 
@@ -109,6 +116,7 @@ BM25 is a lexical scoring function with three parts.
 - Computed from: inverse document frequency
 - Implemented by: bm25s 0.3.17
 - The same as: https://rollingedition.com/concepts/retrieval-augmented-generation/bm25
+- Part of: Lexical retrieval
 - Defined in: [Rank products with BM25](search-end-to-end.md#rank-with-bm25)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/bm25
 
@@ -166,6 +174,8 @@ the ranker with the change is the candidate ranker
 The candidate set for a query is the union of BM25's top 100 and semantic retrieval's top 100
 
 - Comes before: convex combination
+- Computed from: BM25
+- Computed from: semantic retrieval
 - Defined in: [Normalize scores before you add them](hybrid-retrieval.md#normalize-scores-before-adding)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/candidate-set
 
@@ -173,6 +183,7 @@ The candidate set for a query is the union of BM25's top 100 and semantic retrie
 
 In the cascade model, users read results from top to bottom and leave at the first worthwhile document
 
+- A kind of: click model
 - Defined in: [Treat clicks as biased evidence](what-relevance-means.md#clicks-are-not-judgments)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/cascade-model
 
@@ -235,6 +246,7 @@ A pair of systems is concordant when two orderings put it the same way round
 the condensed list, a ranking with its unjudged products dropped before scoring, so the judged ones move up
 
 - Also: condensed
+- Computed from: ranking
 - Defined in: [Count unjudged products before you compare scores](what-relevance-means.md#unjudged-results)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/condensed-list
 
@@ -243,6 +255,7 @@ the condensed list, a ranking with its unjudged products dropped before scoring,
 A confidence interval is a range of plausible values for the true mean difference
 
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/interval
+- Computed from: per-query differences
 - Defined in: [Report how big the gap is](measuring-search.md#report-the-size-of-a-gap)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/confidence-interval
 
@@ -251,6 +264,7 @@ A confidence interval is a range of plausible values for the true mean differenc
 A confusion matrix shows how two judges differ: a table of counts with one row for each of the store's grades and one column for each of the LLM's, both in the order exact, partial, irrelevant.
 
 - Contrasts with: Cohen's kappa
+- Computed from: grade
 - Defined in: [Read the direction of the LLM's errors](judgments-from-people-and-llms.md#read-llm-error-direction)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/confusion-matrix
 
@@ -259,6 +273,7 @@ A confusion matrix shows how two judges differ: a table of counts with one row f
 the retrieved text in a prompt is the context
 
 - Part of: prompt
+- Comes before: Grounding
 - Defined in: [Put retrieved products in the prompt](retrieval-for-llm-applications.md#put-retrieved-products-in-the-prompt)
 - Address: https://rollingedition.com/concepts/retrieval-augmented-generation/context
 
@@ -270,6 +285,8 @@ Ragas's context precision is the rank-aware one of its context measures, the mea
 - Formula: `context precision@k = mean of precision@i over the positions i ≤ k that hold an exact product`
 - Computed from: Precision at k
 - Contrasts with: context recall
+- Measured from: context
+- Close to: https://rollingedition.com/concepts/model-evaluation/average-precision
 - Defined in: [Measure the context, then the answer](retrieval-for-llm-applications.md#measure-the-context)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/context-precision
 
@@ -277,6 +294,7 @@ Ragas's context precision is the rank-aware one of its context measures, the mea
 
 context recall is the share of a reference answer's claims that the context supports
 
+- Measured from: context
 - Defined in: [Measure the context, then the answer](retrieval-for-llm-applications.md#measure-the-context)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/context-recall
 
@@ -284,6 +302,7 @@ context recall is the share of a reference answer's claims that the context supp
 
 A model's context window is the most tokens it can hold at once, its prompt and its answer together, a fixed number of the word pieces in its own vocabulary.
 
+- Measured from: token
 - Defined in: [Put retrieved products in the prompt](retrieval-for-llm-applications.md#put-retrieved-products-in-the-prompt)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/context-window
 
@@ -300,6 +319,7 @@ The current system is the control
 
 Conversational query rewriting turns a context-dependent question into a self-contained one with the same answer
 
+- A kind of: query rewriting
 - Defined in: [Turn a follow-up into a standalone query](understanding-queries.md#standalone-follow-ups)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/conversational-query-rewriting
 
@@ -345,6 +365,7 @@ Choose the tree size by cross-validation on the train queries: split them into f
 Every text gets the same count of numbers, the embedding's dimension, whether it's a three-word query or a product's whole description.
 
 - Part of: embedding
+- Comes before: Matryoshka training
 - Defined in: [Turn text into embeddings](semantic-retrieval.md#turn-text-into-embeddings)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/dimension
 
@@ -379,6 +400,7 @@ Distillation trains a small model, the student, to imitate a large model, the te
 Products that look right but aren't are distractors
 
 - Also: distractors
+- Part of: context
 - Defined in: [Score each answer by the products it cites](retrieval-for-llm-applications.md#retrieval-bounds-the-answer)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/distractor
 
@@ -428,6 +450,7 @@ The effect size of a paired comparison is the mean difference divided by the sta
 An embedding is a list of numbers, a vector, that a neural network computes for a piece of text.
 
 - Comes before: semantic retrieval
+- A kind of: https://rollingedition.com/concepts/artificial-intelligence/vector
 - Defined in: [Search by meaning with embeddings](search-end-to-end.md#search-by-meaning)
 - Address: https://rollingedition.com/concepts/semantic-search/embedding
 
@@ -436,6 +459,7 @@ An embedding is a list of numbers, a vector, that a neural network computes for 
 The model that computes an embedding is an encoder, trained so that texts with similar meanings get vectors that point in similar directions, whether or not they share words.
 
 - Comes before: bi-encoder
+- Comes before: embedding
 - Defined in: [Turn text into embeddings](semantic-retrieval.md#turn-text-into-embeddings)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/encoder
 
@@ -470,6 +494,7 @@ Faithfulness is the share of an answer's claims that the context supports.
 
 - Also: faithful
 - The same as: https://rollingedition.com/concepts/retrieval-augmented-generation/faithfulness
+- Measured from: context
 - Defined in: [Check what the cited product supports](retrieval-for-llm-applications.md#check-citation-support)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/faithfulness
 
@@ -490,6 +515,7 @@ Feature importance shows what a model learned: LightGBM's "gain" importance is t
 - Also: gain importance
 - True for: lightgbm 4.7.0
 - Implemented by: lightgbm 4.7.0
+- Computed from: gradient-boosted trees
 - Defined in: [Report LambdaMART on the test queries](ranking.md#lambdamart-on-test-queries)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/feature-importance
 
@@ -521,6 +547,7 @@ A gain is what a result at a given position adds to the score before the positio
 
 - Also: gains
 - Part of: Discounted cumulative gain
+- Computed from: grade
 - Defined in: [Grade relevance instead of yes or no](what-relevance-means.md#graded-relevance)
 - Address: https://rollingedition.com/concepts/search-evaluation/gain
 
@@ -528,6 +555,7 @@ A gain is what a result at a given position adds to the score before the positio
 
 a grade is the number that stands for a judgment's label.
 
+- Comes before: Judging guidelines
 - Defined in: [Load the store's data](search-end-to-end.md#store-data)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/grade
 
@@ -536,6 +564,7 @@ a grade is the number that stands for a judgment's label.
 A graded label, such as WANDS's exact, partial or irrelevant, says how relevant.
 
 - Also: graded judgments
+- A kind of: judgment
 - Defined in: [Grade relevance instead of yes or no](what-relevance-means.md#graded-relevance)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/graded-label
 
@@ -544,6 +573,8 @@ A graded label, such as WANDS's exact, partial or irrelevant, says how relevant.
 gradient-boosted trees, which add small decision trees one at a time, each fitted to the gradients of the loss at the scores the trees before it give
 
 - Comes before: LambdaMART
+- Comes before: early stopping
+- Computed from: https://rollingedition.com/concepts/supervised-learning/decision-tree
 - Defined in: [Learn a ranking from pairs of products](ranking.md#learn-from-pairs)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/gradient-boosted-trees
 
@@ -553,6 +584,7 @@ Grounding means that an answer rests on the context it was given, as the exact s
 
 - Also: grounded
 - Close to: https://rollingedition.com/concepts/retrieval-augmented-generation/grounded
+- Measured from: citation
 - Defined in: [Check every citation against the context](retrieval-for-llm-applications.md#check-citations-against-context)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/grounding
 
@@ -582,6 +614,7 @@ Where a rewrite asks the LLM for a better query, HyDE, short for hypothetical do
 - Formula: `hyde(query) = (embedding(hypothetical product) + embedding(query)) / 2, then scaled to length 1`
 - Contrasts with: query rewriting
 - Computed from: hypothetical document
+- Computed from: embedding
 - Defined in: [Search with a hypothetical product (HyDE)](understanding-queries.md#hyde-hypothetical-products)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/hyde
 
@@ -604,6 +637,7 @@ The judge grades the product against the information need behind the query's wor
 
 A shopper's intent is what they want to do.
 
+- Comes before: judgment
 - Defined in: [Read intent as a product and its modifiers](what-relevance-means.md#intent-in-product-search)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/intent
 
@@ -629,6 +663,8 @@ the inverse document frequency, IDF: the logarithm of the number of products div
 
 An inverted index turns the texts around: for each term, it keeps the list of products that contain the term
 
+- Part of: Lexical retrieval
+- Comes before: learned sparse retrieval
 - Defined in: [Build an inverted index](lexical-retrieval.md#build-an-inverted-index)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/inverted-index
 
@@ -654,6 +690,7 @@ Judged@k is the share of the top k that has a judgment of any grade
 
 Judging guidelines say what each grade means, how to choose between grades, and what to do with the cases that fall between them.
 
+- Close to: https://rollingedition.com/concepts/llm-evaluation/rubric
 - Defined in: [Write judging guidelines](judgments-from-people-and-llms.md#write-judging-guidelines)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/judging-guidelines
 
@@ -662,6 +699,9 @@ Judging guidelines say what each grade means, how to choose between grades, and 
 A judgment is a person's label for one pair of a query and a product
 
 - Comes before: grade
+- Comes before: unjudged
+- Comes before: judge
+- Part of: regression set
 - Defined in: [Load the store's data](search-end-to-end.md#store-data)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/judgment
 
@@ -673,6 +713,7 @@ Tau is concordant pairs minus discordant pairs, divided by all pairs, from 1 for
 - Computed from: concordant pair
 - Computed from: discordant pair
 - Implemented by: scipy 1.18.1
+- Contrasts with: Cohen's kappa
 - Defined in: [Check whether LLM grades order the rankers the same way](judgments-from-people-and-llms.md#system-order-human-versus-llm)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/kendalls-tau
 
@@ -691,6 +732,9 @@ LambdaMART uses LambdaRank's λ as the gradients for gradient-boosted trees
 An LLM is a model trained on large amounts of text to generate text in response to a prompt.
 
 - Also: LLM
+- A kind of: https://rollingedition.com/concepts/natural-language-processing/language-model
+- Comes before: hypothetical document
+- Part of: Retrieval-augmented generation
 - Defined in: [Rerank the top 50 with a cross-encoder](search-end-to-end.md#rerank-with-cross-encoder)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/large-language-model
 
@@ -716,6 +760,7 @@ Learned sparse retrieval keeps BM25's machinery, an inverted index of terms, but
 Learning to rank trains a model on judged queries to order candidates by their features.
 
 - Computed from: feature
+- Computed from: judgment
 - Defined in: [Learn a ranking from pairs of products](ranking.md#learn-from-pairs)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/learning-to-rank
 
@@ -732,6 +777,7 @@ With length normalization, a text longer than average, which has more chances to
 Lexical retrieval finds and ranks products by the words they share with the query.
 
 - The same as: https://rollingedition.com/concepts/artificial-intelligence/lexical-retrieval
+- Comes before: hybrid retrieval
 - Defined in: [Lexical retrieval](lexical-retrieval.md)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/lexical-retrieval
 
@@ -739,6 +785,7 @@ Lexical retrieval finds and ranks products by the words they share with the quer
 
 The lexicon, the list of words that count as correct, decides what gets corrected.
 
+- Part of: noisy channel model
 - Defined in: [Correct spelling against the catalog's words](understanding-queries.md#correct-spelling-from-catalog)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/lexicon
 
@@ -755,6 +802,7 @@ With linear weights, a disagreement one grade apart weighs 0.5 and one two grade
 Listwise, an LLM orders a whole list in one answer
 
 - A kind of: reranking
+- Comes before: positional bias
 - Defined in: [Score each product with an LLM](ranking.md#llm-pointwise-reranking)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/listwise-llm-reranking
 
@@ -797,6 +845,7 @@ the mean of RR over queries is the mean reciprocal rank (MRR)
 the query's modifiers are the attributes the shopper asked for.
 
 - Also: modifiers
+- Part of: intent
 - Defined in: [Read intent as a product and its modifiers](what-relevance-means.md#intent-in-product-search)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/modifier
 
@@ -822,6 +871,7 @@ The classic corrector is the noisy channel model: for a typed word t, choose the
 
 - Also: noisy channel
 - Formula: `correction(t) = argmax over candidates c of P(c) × P(t | c)`
+- Part of: query understanding
 - Defined in: [Correct spelling against the catalog's words](understanding-queries.md#correct-spelling-from-catalog)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/noisy-channel-model
 
@@ -830,6 +880,7 @@ The classic corrector is the noisy channel model: for a typed word t, choose the
 Normalization maps the different ways of writing one thing to a single form, on the products and on the query alike.
 
 - Also: unit normalization
+- Part of: query understanding
 - Defined in: [Normalize units the way the catalog writes them](understanding-queries.md#normalize-units)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/text-normalization
 
@@ -841,6 +892,8 @@ Normalized DCG (nDCG) divides a ranking's DCG by the DCG of the ideal ranking.
 - Formula: `nDCG@k = DCG@k / DCG@k of the ideal ranking`
 - Computed from: Discounted cumulative gain
 - Implemented by: scikit-learn 1.10.0
+- Contrasts with: Precision at k
+- Contrasts with: Reciprocal rank
 - Defined in: [Build nDCG from discounted gains](measuring-search.md#build-ndcg-from-dcg)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/ndcg
 
@@ -848,6 +901,8 @@ Normalized DCG (nDCG) divides a ranking's DCG by the DCG of the ideal ranking.
 
 Scaling every vector to length 1, called normalizing
 
+- Computed from: embedding
+- Computed from: https://rollingedition.com/concepts/artificial-intelligence/vector-length
 - Defined in: [Compare embeddings with cosine similarity](semantic-retrieval.md#compare-with-cosine-similarity)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/normalizing
 
@@ -857,6 +912,7 @@ the null hypothesis, the assumption that the rankers are equally good
 
 - Comes before: significance test
 - Comes before: p-value
+- Comes before: A/A test
 - Defined in: [Test a gap with a permutation test](measuring-search.md#permutation-test-on-queries)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/null-hypothesis
 
@@ -865,6 +921,7 @@ the null hypothesis, the assumption that the rankers are equally good
 The share of pairs on which two judges give the same grade, the observed agreement
 
 - The same as: https://rollingedition.com/concepts/llm-evaluation/agreement
+- Computed from: grade
 - Defined in: [Measure agreement beyond chance with kappa](judgments-from-people-and-llms.md#agreement-beyond-chance)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/observed-agreement
 
@@ -884,6 +941,7 @@ The tests in this book are paired: both rankers are scored on the same queries, 
 - A kind of: significance test
 - Computed from: per-query differences
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/paired-comparison
+- Part of: evaluation harness
 - Defined in: [Test a gap with a permutation test](measuring-search.md#permutation-test-on-queries)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/paired-test
 
@@ -907,6 +965,7 @@ A pairwise model learns which of two products should rank higher.
 
 Stopping a test the moment it looks significant, called peeking
 
+- Close to: https://rollingedition.com/concepts/experimentation/peeking
 - Defined in: [Run an A/B test](testing-changes.md#run-an-ab-test)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/peeking
 
@@ -915,6 +974,7 @@ Stopping a test the moment it looks significant, called peeking
 per-query differences: one number per query, the new ranker's score minus the old one's
 
 - Close to: https://rollingedition.com/concepts/llm-evaluation/paired-difference
+- Computed from: run
 - Defined in: [Read per-query differences, not only the mean](measuring-search.md#read-per-query-differences)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/per-query-differences
 
@@ -950,6 +1010,7 @@ A permutation test builds the gaps you'd see under the null hypothesis directly.
 
 A phrase match needs the terms next to each other and in order
 
+- Contrasts with: BM25
 - Defined in: [Match phrases with term positions](lexical-retrieval.md#match-phrases-with-positions)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/phrase-match
 
@@ -989,6 +1050,7 @@ position bias: people click higher-ranked results more, whatever their relevance
 A listwise answer can suffer from positional bias: an LLM's tendency to let a product's place in the prompt affect its rank, not the click position bias of shoppers.
 
 - Contrasts with: position bias
+- Measured from: Kendall's tau
 - Defined in: [Reverse the input to measure positional bias](ranking.md#llm-position-bias)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/positional-bias
 
@@ -997,6 +1059,7 @@ A listwise answer can suffer from positional bias: an LLM's tendency to let a pr
 A positional index stores, for each term and product, the positions where the term occurs, so that a phrase becomes a check on positions
 
 - Comes before: phrase match
+- Contrasts with: inverted index
 - Defined in: [Match phrases with term positions](lexical-retrieval.md#match-phrases-with-positions)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/positional-index
 
@@ -1046,6 +1109,7 @@ Presentation bias goes beyond position: clicks depend on how a result is shown, 
 
 a probe query: one written for this chapter to test a behaviour, not one of the store's queries
 
+- Contrasts with: judgment
 - Defined in: [Split product text into terms](lexical-retrieval.md#split-text-into-terms)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/probe-query
 
@@ -1053,6 +1117,8 @@ a probe query: one written for this chapter to test a behaviour, not one of the 
 
 The retrieved text goes into the prompt, the input the model reads
 
+- Part of: Retrieval-augmented generation
+- Close to: https://rollingedition.com/concepts/prompt-engineering/context
 - Defined in: [Put retrieved products in the prompt](retrieval-for-llm-applications.md#put-retrieved-products-in-the-prompt)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/prompt
 
@@ -1068,6 +1134,8 @@ Pseudo-relevance feedback assumes the top results are relevant and adds their te
 
 Query classification assigns a query to a class in the store's taxonomy
 
+- Comes before: filter
+- Comes before: boost
 - Defined in: [Train a query classifier on product text](understanding-queries.md#classify-queries-from-products)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/query-classification
 
@@ -1082,6 +1150,9 @@ A word that expansion adds can match products the shopper didn't ask for, and mo
 
 Query expansion adds terms to a query so that it can match products that use other words for the same thing.
 
+- Contrasts with: Stemming
+- Contrasts with: learned sparse retrieval
+- Comes before: query drift
 - Defined in: [Expand queries with a synonym list](understanding-queries.md#expand-with-synonyms)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/query-expansion
 
@@ -1124,6 +1195,7 @@ A query-independent feature describes the product alone, such as how many shoppe
 Ranking puts the retrieved products in order, best first.
 
 - Contrasts with: retrieval
+- Part of: run
 - Defined in: [Rank products with BM25](search-end-to-end.md#rank-with-bm25)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/ranking
 
@@ -1182,6 +1254,7 @@ regression set: fixed queries, with judgments, that every change runs against be
 
 Relevance feedback improves a query from judgments of its first results
 
+- Computed from: judgment
 - Defined in: [Search with a hypothetical product (HyDE)](understanding-queries.md#hyde-hypothetical-products)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/relevance-feedback
 
@@ -1190,6 +1263,9 @@ Relevance feedback improves a query from judgments of its first results
 In this book, a relevant product is one judged exact for the query, unless a sentence says otherwise.
 
 - Measured from: judgment
+- Comes before: Precision at k
+- Comes before: Recall at k
+- Comes before: Reciprocal rank
 - Defined in: [Load the store's data](search-end-to-end.md#store-data)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/relevant
 
@@ -1197,6 +1273,7 @@ In this book, a relevant product is one judged exact for the query, unless a sen
 
 the rerank depth, how many products the reranker reads per query, is a budget decision
 
+- Part of: reranking
 - Defined in: [Set the rerank depth from a budget](ranking.md#rerank-depth-from-budget)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/rerank-depth
 
@@ -1222,6 +1299,8 @@ Retrieval finds the products that might match a query, out of the whole catalog.
 
 - Comes before: ranking
 - Comes before: reranking
+- Comes before: candidate
+- Part of: Retrieval-augmented generation
 - Defined in: [Rank products with BM25](search-end-to-end.md#rank-with-bm25)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/retrieval
 
@@ -1244,6 +1323,7 @@ Risk-sensitive evaluation counts losses more heavily than wins.
 
 The rankings for every query in a set form a run, written as {query_id: [product_id, ...]}, best first.
 
+- Comes before: evaluation harness
 - Defined in: [Score every test query](search-end-to-end.md#score-every-test-query)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/run
 
@@ -1279,8 +1359,10 @@ Score normalization rescales each retriever's scores for each query before addin
 Semantic retrieval compares the meanings of the query and the product instead of their words.
 
 - A kind of: retrieval
+- A kind of: nearest-neighbour search
 - Contrasts with: Lexical retrieval
 - Comes before: hybrid retrieval
+- Computed from: Cosine similarity
 - Defined in: [Search by meaning with embeddings](search-end-to-end.md#search-by-meaning)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/semantic-retrieval
 
@@ -1289,6 +1371,7 @@ Semantic retrieval compares the meanings of the query and the product instead of
 a sensitivity check, which rescores both runs under two scenarios, one favouring each side
 
 - Computed from: unjudged
+- Computed from: run
 - Defined in: [Judge the products a new ranker surfaces](testing-changes.md#judge-new-results)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/sensitivity-check
 
@@ -1296,6 +1379,9 @@ a sensitivity check, which rescores both runs under two scenarios, one favouring
 
 A significance test asks how surprising a gap between two rankers would be under the null hypothesis
 
+- Comes before: Bonferroni correction
+- Comes before: power
+- Comes before: peeking
 - Defined in: [Test a gap with a permutation test](measuring-search.md#permutation-test-on-queries)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/significance-test
 
@@ -1312,6 +1398,7 @@ A prompt can hold only so many products, so a long list is reranked in a sliding
 Spearman's rank correlation is the correlation between two measures' ranks rather than their values, 1 when they order the cases the same way and near 0 when the orders are unrelated
 
 - Also: Spearman
+- Implemented by: scipy 1.18.1
 - Defined in: [Measure the context, then the answer](retrieval-for-llm-applications.md#measure-the-context)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/spearmans-rank-correlation
 
@@ -1336,6 +1423,7 @@ standard error: the standard deviation of the differences divided by the square 
 
 - Computed from: per-query differences
 - Close to: https://rollingedition.com/concepts/llm-evaluation/standard-error-of-the-proportion
+- Comes before: t distribution
 - Defined in: [Get the p-value from a paired t-test](measuring-search.md#paired-t-test-on-queries)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/standard-error
 
@@ -1360,6 +1448,7 @@ Stemming cuts common endings off words, so that the forms of a word share one te
 
 stop words, very common words such as the and with
 
+- A kind of: token
 - Defined in: [Split product text into terms](lexical-retrieval.md#split-text-into-terms)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/stop-word
 
@@ -1368,6 +1457,7 @@ stop words, very common words such as the and with
 a small model, the student, to imitate a large model
 
 - Part of: distillation
+- Computed from: teacher
 - Defined in: [Distill the cross-encoder into a small ranker](ranking.md#distill-the-cross-encoder)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/student-model
 
@@ -1383,6 +1473,7 @@ t distribution: bell-shaped, with heavier tails than the normal, and a shape set
 A query names a target entity, the kind of product
 
 - Contrasts with: modifier
+- Part of: intent
 - Defined in: [Read intent as a product and its modifiers](what-relevance-means.md#intent-in-product-search)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/target-entity
 
@@ -1408,6 +1499,7 @@ Team draft interleaves two rankers' lists like picking teams for a game
 Removing stop words, very common words such as the and with, leaves the terms that search compares
 
 - Part of: vocabulary
+- Comes before: inverted index
 - Defined in: [Split product text into terms](lexical-retrieval.md#split-text-into-terms)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/term
 
@@ -1428,6 +1520,7 @@ TF-IDF multiplies tf and IDF for each query term and adds them up
 - Computed from: term frequency
 - Computed from: inverse document frequency
 - Contrasts with: BM25
+- Part of: Lexical retrieval
 - Defined in: [Weight terms with TF-IDF](lexical-retrieval.md#weight-terms-with-tf-idf)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/tf-idf
 
@@ -1453,6 +1546,7 @@ The store's encoder reads text as tokens, word pieces from its own vocabulary, n
 - Contrasts with: term
 - The same as: https://rollingedition.com/concepts/natural-language-processing/token
 - The same as: https://rollingedition.com/concepts/large-language-models/token
+- Comes before: late interaction
 - Defined in: [Turn text into embeddings](semantic-retrieval.md#turn-text-into-embeddings)
 - Address: https://rollingedition.com/concepts/semantic-search/token
 
@@ -1498,6 +1592,7 @@ the changed system is the treatment
 
 A product without a judgment for a query is unjudged for it
 
+- Comes before: condensed list
 - Defined in: [Know where the judgments came from](what-relevance-means.md#pooled-judgments)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/unjudged
 
@@ -1509,6 +1604,7 @@ The risk-sensitive measure of the TREC 2013 Web track is URisk.
 - A kind of: risk-sensitive evaluation
 - Computed from: baseline
 - Computed from: candidate ranker
+- Computed from: per-query differences
 - Defined in: [Weigh losses more than wins with URisk](testing-changes.md#weigh-losses-with-urisk)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/urisk
 

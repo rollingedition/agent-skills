@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Language Models from the Ground Up"
-edition: "2026.12.13"
+edition: "2026.12.14"
 canonical: "https://rollingedition.com/language-models-from-the-ground-up/glossary"
 ---
 
 # Glossary of *Language Models from the Ground Up*
 
-The 134 terms this book defines, as Edition 2026.12.13 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/language-models-from-the-ground-up/glossary
+The 134 terms this book defines, as Edition 2026.12.14 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/language-models-from-the-ground-up/glossary
 
 ## <unk>
 
@@ -23,6 +23,7 @@ A word the training text doesn't contain at all is counted as one more vocabular
 Leaving a part out allows a simple experiment, called an ablation: remove one part, and measure what the model loses.
 
 - Close to: https://rollingedition.com/concepts/llm-evaluation/ablation
+- Measured from: perplexity
 - Defined in: [Leave out a block to see what it does](the-transformer-block.md#leave-out-a-block)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/ablation
 
@@ -65,6 +66,7 @@ In vectors, the answer to "a is to b as c is to what?" is the token nearest to b
 Attention lets every position look at other positions, in a language model every earlier one, and decide from their contents how much each matters.
 
 - Contrasts with: input window
+- Part of: transformer block
 - Defined in: [Attention](attention.md)
 - Address: https://rollingedition.com/concepts/deep-learning/attention
 
@@ -74,6 +76,7 @@ The score of position j for position i is the dot product of i's query with j's 
 
 - Computed from: query
 - Computed from: key
+- Computed from: https://rollingedition.com/concepts/search-and-recommendation/dot-product
 - Part of: attention
 - Defined in: [Look back with a weighted average](attention.md#look-back-with-a-weighted-average)
 - Address: https://rollingedition.com/concepts/deep-learning/attention-score
@@ -83,6 +86,8 @@ The score of position j for position i is the dot product of i's query with j's 
 Xiao and colleagues found that language models put large weights on the first tokens of a text whatever they are, calling them attention sinks (Xiao et al., 2024).
 
 - Also: attention sinks
+- Measured from: head
+- Contrasts with: even spread
 - Defined in: [Reach past the window](attention.md#reach-past-the-window)
 - Address: https://rollingedition.com/concepts/large-language-models/attention-sink
 
@@ -97,6 +102,8 @@ Backpropagation computes all the gradients at once, by applying the chain rule o
 
 the base model, the one trained only to predict the next token
 
+- A kind of: language model
+- Close to: https://rollingedition.com/concepts/fine-tuning/base-model
 - Defined in: [Inside an open model](inside-an-open-model.md)
 - Address: https://rollingedition.com/concepts/large-language-models/base-model
 
@@ -107,6 +114,7 @@ a baseline, a fixed yardstick: one model, one text, one tokenizer and one measur
 - Close to: https://rollingedition.com/concepts/llm-evaluation/baseline
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/baseline
 - Close to: https://rollingedition.com/concepts/model-evaluation/baseline
+- Close to: https://rollingedition.com/concepts/supervised-learning/baseline
 - Defined in: [The baseline every later model is measured against](counting-further-back.md#the-baseline)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/baseline
 
@@ -154,6 +162,7 @@ Byte-pair encoding, or BPE, starts from characters and builds bigger tokens out 
 A model whose confidence matches how often it's right is calibrated
 
 - Also: calibration
+- Contrasts with: https://rollingedition.com/concepts/model-evaluation/poorly-calibrated
 - Defined in: [Check whether confidence warns you](from-predicting-to-following.md#check-confidence)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/calibrated
 
@@ -185,6 +194,7 @@ count, for every pair of tokens, how often one appears within a small window of 
 a confidence per token can be computed for each answer, as a geometric mean
 
 - Formula: `confidence per token = exp((log p₁ + … + log pₙ) / n)`
+- Computed from: total log-probability
 - Defined in: [Check whether confidence warns you](from-predicting-to-following.md#check-confidence)
 - Address: https://rollingedition.com/concepts/large-language-models/confidence-per-token
 
@@ -192,6 +202,7 @@ a confidence per token can be computed for each answer, as a geometric mean
 
 The tokens before the one being predicted are its context.
 
+- Comes before: n-gram model
 - Defined in: [Longer contexts fit the training text better](counting-further-back.md#longer-contexts-fit-training)
 - Address: https://rollingedition.com/concepts/natural-language-processing/context
 
@@ -227,6 +238,7 @@ The cross-entropy of a text is the average surprise over every word in it
 
 - Formula: `cross-entropy = −(1/N) Σ log P(next word | the words before it)`
 - Computed from: surprise
+- Close to: https://rollingedition.com/concepts/model-evaluation/log-loss
 - Defined in: [Score a model with perplexity](predicting-the-next-word.md#score-with-perplexity)
 - Address: https://rollingedition.com/concepts/natural-language-processing/cross-entropy
 
@@ -234,6 +246,7 @@ The cross-entropy of a text is the average surprise over every word in it
 
 An answer is declined if it says the product's data doesn't say
 
+- Contrasts with: made-up answer
 - Defined in: [Measure made-up product details](from-predicting-to-following.md#measure-made-up-details)
 - Address: https://rollingedition.com/concepts/large-language-models/declined-answer
 
@@ -244,6 +257,7 @@ Turning a model's probabilities into text, one chosen token at a time, is called
 - Kinds: greedy decoding
 - Kinds: beam search
 - Kinds: sampling
+- Computed from: language model
 - Defined in: [Choosing the next token](choosing-the-next-token.md)
 - Address: https://rollingedition.com/concepts/large-language-models/decoding
 
@@ -253,6 +267,7 @@ Direct Preference Optimization, DPO, does preference tuning without a reward mod
 
 - Also: DPO
 - A kind of: preference tuning
+- Comes before: SmolLM2-360M-Instruct
 - Defined in: [From predicting to following instructions](from-predicting-to-following.md)
 - Address: https://rollingedition.com/concepts/large-language-models/direct-preference-optimization
 
@@ -272,6 +287,8 @@ DPO's loss works on a pair of responses to one request, one preferred and one re
 - Formula: `loss = −log σ(margin)`
 - Part of: Direct Preference Optimization
 - Computed from: reference model
+- Computed from: logistic function
+- A kind of: loss
 - Defined in: [Build the two training losses by hand](from-predicting-to-following.md#build-the-losses)
 - Address: https://rollingedition.com/concepts/large-language-models/dpo-loss
 
@@ -280,6 +297,7 @@ DPO's loss works on a pair of responses to one request, one preferred and one re
 The simplest defence is early stopping: measure validation loss after every epoch, one full pass over the training text, and keep the weights from the best epoch.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/early-stopping
+- Measured from: validation split
 - Defined in: [Stop when validation loss turns up](a-neural-language-model.md#stop-at-the-best-epoch)
 - Address: https://rollingedition.com/concepts/deep-learning/early-stopping
 
@@ -289,6 +307,9 @@ an embedding, a dense vector that stands for a token
 
 - Also: token embedding, word embedding
 - A kind of: vector
+- Computed from: singular value decomposition
+- Computed from: skip-gram with negative sampling
+- Part of: embedding table
 - Defined in: [Compress counts into dense vectors](words-as-vectors.md#compress-into-dense-vectors)
 - Address: https://rollingedition.com/concepts/natural-language-processing/embedding
 
@@ -357,6 +378,7 @@ A gated feed-forward layer computes two widened vectors from the input, passes o
 To generate from this model, start at <s>, draw the next word at random in proportion to its probability, append it, and repeat from the word you drew, until the model draws </s>.
 
 - Also: generate
+- Close to: https://rollingedition.com/concepts/llm-observability/generation
 - Defined in: [Generate names one word at a time](predicting-the-next-word.md#generate-one-word-at-a-time)
 - Address: https://rollingedition.com/concepts/natural-language-processing/generation
 
@@ -374,6 +396,7 @@ To lower the loss, each weight needs a gradient: how much the loss would change 
 The training script also clips the gradients: when their combined length, measured as if every gradient were one long vector, exceeds 1.0, it scales them all down to that length
 
 - Also: clipping
+- Computed from: gradient
 - Defined in: [Update with AdamW and clipped gradients](training-a-small-model.md#update-with-adamw)
 - Address: https://rollingedition.com/concepts/deep-learning/gradient-clipping
 
@@ -443,6 +466,7 @@ an induction head: a head in an earlier layer copies each token's predecessor in
 This chapter's model looks at a fixed window of the previous tokens, four here, the same context a 5-gram counts.
 
 - Part of: neural language model
+- A kind of: context
 - Defined in: [Predict from a window of embeddings](a-neural-language-model.md#predict-from-a-window)
 - Address: https://rollingedition.com/concepts/natural-language-processing/input-window
 
@@ -451,6 +475,7 @@ This chapter's model looks at a fixed window of the previous tokens, four here, 
 The inputs are a text's tokens without the last
 
 - Contrasts with: targets
+- Computed from: token
 - Defined in: [Turn products into batches](training-a-small-model.md#turn-products-into-batches)
 - Address: https://rollingedition.com/concepts/natural-language-processing/input
 
@@ -461,6 +486,8 @@ Instruction tuning, or supervised fine-tuning, continues training a model on exa
 - Also: supervised fine-tuning, instruction-tuned
 - Comes before: preference tuning
 - Comes before: reference model
+- Comes before: SmolLM2-360M-Instruct
+- Comes before: chat template
 - Defined in: [From predicting to following instructions](from-predicting-to-following.md)
 - Address: https://rollingedition.com/concepts/large-language-models/instruction-tuning
 
@@ -472,6 +499,8 @@ Interpolation falls back smoothly: the probability of a token is a weighted mix 
 - A kind of: smoothing
 - Contrasts with: add-one smoothing
 - Comes before: Kneser-Ney smoothing
+- Computed from: maximum likelihood estimation
+- Computed from: n-gram model
 - Defined in: [Mix short and long contexts](counting-further-back.md#mix-short-and-long-contexts)
 - Address: https://rollingedition.com/concepts/natural-language-processing/interpolation
 
@@ -480,6 +509,9 @@ Interpolation falls back smoothly: the probability of a token is a weighted mix 
 a key, a vector for what this position offers to the positions that look at it
 
 - Part of: attention
+- A kind of: vector
+- Computed from: embedding
+- Comes before: rotary position embeddings
 - Defined in: [Look back with a weighted average](attention.md#look-back-with-a-weighted-average)
 - Address: https://rollingedition.com/concepts/deep-learning/key
 
@@ -489,6 +521,8 @@ The key and value cache, every layer's keys and values for the earlier tokens, g
 
 - Also: KV cache
 - Formula: `cache per token, in bytes = layers × 2 × key and value heads × head size × 2`
+- Computed from: key
+- Computed from: value
 - Defined in: [Count what it costs to run](inside-an-open-model.md#cost-to-run)
 - Address: https://rollingedition.com/concepts/large-language-models/key-and-value-cache
 
@@ -506,6 +540,8 @@ Kneser-Ney smoothing combines discounting, interpolation of orders and continuat
 
 A language model is a program that assigns a probability to every word that could come next, given the words so far.
 
+- Comes before: generation
+- Kinds: https://rollingedition.com/concepts/search-and-recommendation/large-language-model
 - Defined in: [Predicting the next word](predicting-the-next-word.md)
 - Address: https://rollingedition.com/concepts/natural-language-processing/language-model
 
@@ -531,6 +567,10 @@ one score per token in the vocabulary, called the logits
 
 - Also: logit
 - Comes before: softmax
+- Comes before: temperature
+- Comes before: repetition penalty
+- Comes before: minimum length
+- Computed from: output layer
 - Defined in: [Predict from a window of embeddings](a-neural-language-model.md#predict-from-a-window)
 - Address: https://rollingedition.com/concepts/deep-learning/logit
 
@@ -552,6 +592,9 @@ To measure how badly a model predicts, use a loss, here the surprise whose avera
 
 - Formula: `L = −log P(next token)`
 - Comes before: gradient
+- Comes before: instruction tuning
+- Computed from: surprise
+- Computed from: targets
 - Defined in: [Compute gradients by backpropagation](a-neural-language-model.md#compute-gradients)
 - Address: https://rollingedition.com/concepts/deep-learning/loss
 
@@ -577,6 +620,7 @@ Estimating probabilities from the fraction of times something happened is an exa
 
 a minimum length: forbid the end marker, by setting its logit to minus infinity, until the description has some number of tokens
 
+- Part of: decoding
 - Defined in: [Forbid an empty description](choosing-the-next-token.md#forbid-an-empty-description)
 - Address: https://rollingedition.com/concepts/large-language-models/minimum-length
 
@@ -610,6 +654,7 @@ An n-gram model predicts each token from the n − 1 tokens before it
 A neural language model reads the previous tokens as vectors, combines them with learned arithmetic, and produces a probability for every token in the vocabulary.
 
 - A kind of: language model
+- Contrasts with: n-gram model
 - Defined in: [A neural language model](a-neural-language-model.md)
 - Address: https://rollingedition.com/concepts/natural-language-processing/neural-language-model
 
@@ -618,6 +663,7 @@ A neural language model reads the previous tokens as vectors, combines them with
 For a few random noise tokens drawn from the vocabulary, the model nudges the probability down.
 
 - Part of: skip-gram with negative sampling
+- Computed from: vocabulary
 - Defined in: [Learn vectors by predicting neighbours](words-as-vectors.md#learn-by-predicting-neighbours)
 - Address: https://rollingedition.com/concepts/natural-language-processing/noise-token
 
@@ -637,6 +683,8 @@ a one-hot encoding, in which each token gets a vector as long as the vocabulary,
 
 - Also: one-hot, one-hot vector
 - Contrasts with: embedding
+- A kind of: vector
+- Computed from: vocabulary
 - Defined in: [One-hot vectors know nothing](words-as-vectors.md#one-hot-vectors-know-nothing)
 - Address: https://rollingedition.com/concepts/natural-language-processing/one-hot-encoding
 
@@ -670,6 +718,10 @@ The heads' outputs are joined side by side and mixed back together by one more l
 A validation perplexity that turns up while training perplexity keeps falling is the sign of overfitting: the model fits its training text, noise included, so closely that it does worse on new text.
 
 - Measured from: perplexity
+- Measured from: validation split
+- Measured from: training split
+- Comes before: early stopping
+- Comes before: regularization
 - Defined in: [Stop when validation loss turns up](a-neural-language-model.md#stop-at-the-best-epoch)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/overfitting
 
@@ -686,6 +738,7 @@ packing, several texts end to end in each row, with the attention kept from cros
 padding, which fills out short texts in a training batch
 
 - Also: padding token
+- Part of: batch
 - Defined in: [Count where the parameters go](the-transformer-block.md#count-the-parameters)
 - Address: https://rollingedition.com/concepts/natural-language-processing/padding
 
@@ -695,6 +748,7 @@ The window model has 1,394,732 parameters, the numbers it learns.
 
 - Also: parameters
 - The same as: https://rollingedition.com/concepts/large-language-models/parameter
+- Part of: neural language model
 - Defined in: [Predict from a window of embeddings](a-neural-language-model.md#predict-from-a-window)
 - Address: https://rollingedition.com/concepts/deep-learning/parameter
 
@@ -766,6 +820,9 @@ Preference tuning then trains a model to prefer the better of two responses to t
 a query, a vector for what this position is looking for
 
 - Part of: attention
+- A kind of: vector
+- Computed from: embedding
+- Comes before: rotary position embeddings
 - Defined in: [Look back with a weighted average](attention.md#look-back-with-a-weighted-average)
 - Address: https://rollingedition.com/concepts/deep-learning/query
 
@@ -787,6 +844,7 @@ regularization, which is anything in training that discourages memorizing
 
 repetition: the share of four-token phrases that repeat an earlier one in the same description
 
+- Measured from: generation
 - Defined in: [Measure what each setting writes](choosing-the-next-token.md#measure-each-setting)
 - Address: https://rollingedition.com/concepts/large-language-models/repetition
 
@@ -794,6 +852,7 @@ repetition: the share of four-token phrases that repeat an earlier one in the sa
 
 Keskar and colleagues proposed a repetition penalty: divide the logit of every token already generated by a factor θ above 1, so that, where the logit is positive, it becomes less likely
 
+- Part of: decoding
 - Defined in: [Penalize repetition](choosing-the-next-token.md#penalize-repetition)
 - Address: https://rollingedition.com/concepts/large-language-models/repetition-penalty
 
@@ -804,6 +863,7 @@ Adding a part's output to its input, instead of replacing the input, is a residu
 - Formula: `x ← x + attention(x), then x ← x + feed-forward(x)`
 - Part of: transformer block
 - Comes before: residual stream
+- Contrasts with: hidden layer
 - Defined in: [Add each part's output to a residual stream](the-transformer-block.md#add-to-the-residual-stream)
 - Address: https://rollingedition.com/concepts/deep-learning/residual-connection
 
@@ -811,6 +871,7 @@ Adding a part's output to its input, instead of replacing the input, is a residu
 
 Elhage and colleagues call this running sum, each position's vector with every part's output added to it, the residual stream
 
+- Computed from: embedding
 - Defined in: [Add each part's output to a residual stream](the-transformer-block.md#add-to-the-residual-stream)
 - Address: https://rollingedition.com/concepts/deep-learning/residual-stream
 
@@ -848,6 +909,7 @@ Sampling, which chapter 1 used to generate names, uses all of the distribution: 
 
 - Kinds: top-k
 - Kinds: top-p
+- Part of: generation
 - Defined in: [Sample, with a temperature](choosing-the-next-token.md#sample-with-a-temperature)
 - Address: https://rollingedition.com/concepts/large-language-models/sampling
 
@@ -873,6 +935,7 @@ SiLU passes large positive numbers almost unchanged and turns large negative one
 
 - Formula: `SiLU(z) = z · σ(z)`
 - Comes before: gated feed-forward layer
+- Computed from: logistic function
 - Defined in: [Transform each position with a gated feed-forward layer](the-transformer-block.md#transform-each-position)
 - Address: https://rollingedition.com/concepts/deep-learning/silu
 
@@ -893,6 +956,8 @@ The skip-gram loss for one pair is the surprise at the real neighbour plus the s
 - Part of: skip-gram with negative sampling
 - Computed from: logistic function
 - Computed from: noise token
+- Computed from: surprise
+- A kind of: loss
 - Defined in: [Learn vectors by predicting neighbours](words-as-vectors.md#learn-by-predicting-neighbours)
 - Address: https://rollingedition.com/concepts/natural-language-processing/skip-gram-loss
 
@@ -909,6 +974,8 @@ Skip-gram with negative sampling, the method behind word2vec, gives each token t
 
 SmolLM2-360M, an open model released by Hugging Face under the Apache 2.0 licence
 
+- A kind of: base model
+- Part of: https://rollingedition.com/concepts/artificial-intelligence/smollm2
 - Defined in: [Inside an open model](inside-an-open-model.md)
 - Address: https://rollingedition.com/concepts/large-language-models/smollm2-360m
 
@@ -916,6 +983,7 @@ SmolLM2-360M, an open model released by Hugging Face under the Apache 2.0 licenc
 
 SmolLM2-360M-Instruct is the base model of chapter 10 after both steps: supervised fine-tuning on public and curated datasets, then DPO on UltraFeedback
 
+- Computed from: SmolLM2-360M
 - Defined in: [From predicting to following instructions](from-predicting-to-following.md)
 - Address: https://rollingedition.com/concepts/large-language-models/smollm2-360m-instruct
 
@@ -932,6 +1000,7 @@ Softmax exponentiates every logit and divides by the sum, so the results are pos
 
 - Formula: `P(token i) = exp(zᵢ) / Σⱼ exp(zⱼ)`
 - Comes before: attention
+- Comes before: attention sink
 - The same as: https://rollingedition.com/concepts/large-language-models/softmax
 - Defined in: [Predict from a window of embeddings](a-neural-language-model.md#predict-from-a-window)
 - Address: https://rollingedition.com/concepts/deep-learning/softmax
@@ -940,6 +1009,8 @@ Softmax exponentiates every logit and divides by the sum, so the results are pos
 
 Open models mark the start or end of a text, or a turn in a conversation, with special tokens written as strings such as <|endoftext|>.
 
+- A kind of: token
+- Part of: chat template
 - Defined in: [What goes wrong in production](tokens.md#tokens-in-production)
 - Address: https://rollingedition.com/concepts/large-language-models/special-token
 
@@ -949,6 +1020,7 @@ Open models mark the start or end of a text, or a turn in a conversation, with s
 
 - Also: learning rate
 - Part of: gradient descent
+- Comes before: schedule
 - Defined in: [Take gradient descent steps](a-neural-language-model.md#take-gradient-descent-steps)
 - Address: https://rollingedition.com/concepts/deep-learning/step-size
 
@@ -965,6 +1037,8 @@ An answer is supported if it names a material and every material it names is in 
 If the model gave the actual next word probability p, its surprise at that word is −log p: zero when it was certain (p = 1) and larger the less it expected the word.
 
 - Comes before: cross-entropy
+- Computed from: language model
+- Computed from: https://rollingedition.com/concepts/large-language-models/log-probability
 - Defined in: [Score a model with perplexity](predicting-the-next-word.md#score-with-perplexity)
 - Address: https://rollingedition.com/concepts/natural-language-processing/surprise
 
@@ -990,6 +1064,7 @@ tanh, a function that squashes any number into the range from −1 to 1
 the targets are the text's tokens without the first, so position i is trained to predict token i + 1
 
 - Close to: https://rollingedition.com/concepts/feature-engineering/target
+- Computed from: token
 - Defined in: [Turn products into batches](training-a-small-model.md#turn-products-into-batches)
 - Address: https://rollingedition.com/concepts/natural-language-processing/target
 
@@ -998,6 +1073,7 @@ the targets are the text's tokens without the first, so position i is trained to
 Before sampling, the distribution can be made sharper or flatter with a temperature, T: divide every logit by T before the softmax.
 
 - Formula: `P(token i) = exp(zᵢ / T) / Σⱼ exp(zⱼ / T)`
+- Part of: sampling
 - Defined in: [Sample, with a temperature](choosing-the-next-token.md#sample-with-a-temperature)
 - Address: https://rollingedition.com/concepts/large-language-models/temperature
 
@@ -1006,7 +1082,11 @@ Before sampling, the distribution can be made sharper or flatter with a temperat
 a test split kept for final reports
 
 - The same as: https://rollingedition.com/concepts/llm-evaluation/held-out
+- The same as: https://rollingedition.com/concepts/model-evaluation/held-out-set
+- The same as: https://rollingedition.com/concepts/prompt-engineering/held-out
 - Close to: https://rollingedition.com/concepts/model-evaluation/test-split
+- Close to: https://rollingedition.com/concepts/document-parsing/held-out-set
+- Contrasts with: validation split
 - Defined in: [Load the store's text](predicting-the-next-word.md#load-the-store-text)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/test-split
 
@@ -1017,6 +1097,7 @@ A token is the unit a language model reads and predicts: whatever the text is cu
 - Comes before: vocabulary
 - The same as: https://rollingedition.com/concepts/large-language-models/token
 - The same as: https://rollingedition.com/concepts/semantic-search/token
+- Computed from: tokenizer
 - Defined in: [Tokens](tokens.md)
 - Address: https://rollingedition.com/concepts/natural-language-processing/token
 
@@ -1024,6 +1105,7 @@ A token is the unit a language model reads and predicts: whatever the text is cu
 
 The different tokens a text uses are its token types.
 
+- A kind of: token
 - Defined in: [Choose how many merges](tokens.md#choose-how-many-merges)
 - Address: https://rollingedition.com/concepts/natural-language-processing/token-type
 
@@ -1033,6 +1115,7 @@ A tokenizer cuts text into tokens; a BPE tokenizer is the list of merges, in the
 
 - Implemented by: tokenizers 1.0.1
 - Close to: https://rollingedition.com/concepts/large-language-models/tokenizer
+- Computed from: byte-pair encoding
 - Defined in: [Merge the most frequent pair, again and again](tokens.md#merge-frequent-pairs)
 - Address: https://rollingedition.com/concepts/natural-language-processing/tokenizer
 
@@ -1065,6 +1148,8 @@ total log-probability, the sum of the logarithms of a text's token probabilities
 
 a training split that models learn from
 
+- Comes before: epoch
+- Close to: https://rollingedition.com/concepts/model-evaluation/training-set
 - Defined in: [Load the store's text](predicting-the-next-word.md#load-the-store-text)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/training-split
 
@@ -1072,6 +1157,7 @@ a training split that models learn from
 
 The transformer block adds parts around attention that transform each position, give it word order (in the form this chapter builds) and keep a deep stack from degrading
 
+- Part of: neural language model
 - Defined in: [The transformer block](the-transformer-block.md)
 - Address: https://rollingedition.com/concepts/large-language-models/transformer-block
 
@@ -1081,6 +1167,7 @@ a validation split for comparing models while you build them
 
 - The same as: https://rollingedition.com/concepts/model-evaluation/dev-split
 - Close to: https://rollingedition.com/concepts/llm-evaluation/dev
+- Close to: https://rollingedition.com/concepts/model-evaluation/validation-set
 - Defined in: [Load the store's text](predicting-the-next-word.md#load-the-store-text)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/validation-split
 
@@ -1089,6 +1176,8 @@ a validation split for comparing models while you build them
 a value, a vector for what this position passes on when it's looked at
 
 - Part of: attention
+- A kind of: vector
+- Computed from: embedding
 - Defined in: [Look back with a weighted average](attention.md#look-back-with-a-weighted-average)
 - Address: https://rollingedition.com/concepts/deep-learning/value
 
@@ -1112,6 +1201,7 @@ A vector's length here is the square root of the sum of its squared numbers
 A model can only predict tokens in its vocabulary, the set of tokens it learned from training text
 
 - Comes before: out-of-vocabulary
+- Part of: tokenizer
 - Defined in: [Words leave gaps](tokens.md#words-leave-gaps)
 - Address: https://rollingedition.com/concepts/natural-language-processing/vocabulary
 
@@ -1129,6 +1219,7 @@ Weight decay reduces each weight at every step by its value times the step size 
 
 - A kind of: regularization
 - Comes before: AdamW
+- Computed from: step size
 - Defined in: [Update with AdamW and clipped gradients](training-a-small-model.md#update-with-adamw)
 - Address: https://rollingedition.com/concepts/deep-learning/weight-decay
 

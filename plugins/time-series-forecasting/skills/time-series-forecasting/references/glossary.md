@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Time Series Forecasting"
-edition: "2026.12.15"
+edition: "2026.12.16"
 canonical: "https://rollingedition.com/time-series-forecasting/glossary"
 ---
 
 # Glossary of *Time Series Forecasting*
 
-The 97 terms this book defines, as Edition 2026.12.15 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/time-series-forecasting/glossary
+The 97 terms this book defines, as Edition 2026.12.16 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/time-series-forecasting/glossary
 
 ## AICc
 
@@ -31,6 +31,7 @@ The constant alpha, between 0 and 1, sets how fast the level follows the data.
 An ARIMA model writes the next reading as a weighted sum of earlier readings and earlier errors, after differencing
 
 - Formula: `ARIMA(p,d,q)(P,D,Q)[m]`
+- Comes before: AutoARIMA
 - Defined in: [Fit a fixed seasonal ARIMA](fit-statistical-models-per-client.md#fit-a-fixed-seasonal-arima)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/arima
 
@@ -110,6 +111,7 @@ A calibration window is a window whose residuals size the bands.
 Chronos-2 is an encoder-only transformer that takes a context of past values and outputs quantiles for the next steps
 
 - A kind of: foundation model
+- Implemented by: chronos-forecasting
 - Defined in: [Load a recorded foundation model's forecasts](compare-prophet-and-a-foundation-model.md#load-a-recorded-foundation-model)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/chronos-2
 
@@ -171,6 +173,7 @@ The level cu / (cu + co) is the critical fractile of the newsvendor model.
 
 Cross-learning, which would let one series inform another, is off by default
 
+- Part of: Chronos-2
 - Defined in: [Load a recorded foundation model's forecasts](compare-prophet-and-a-foundation-model.md#load-a-recorded-foundation-model)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/cross-learning
 
@@ -180,6 +183,7 @@ The moment a forecast is made is its cutoff.
 
 - Part of: window
 - Comes before: history
+- Close to: https://rollingedition.com/concepts/feature-engineering/prediction-time
 - Defined in: [The case and its data](forecast-tomorrows-demand.md#the-case-and-its-data)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/cutoff
 
@@ -189,6 +193,7 @@ The daily MASE takes each client's mean absolute error over the day's 24 hours, 
 
 - Formula: `daily MASE = mean over clients of (MAE over the day's 24 hours / scale)`
 - Computed from: mean absolute scaled error
+- Computed from: forecast log
 - Defined in: [Score the log as actuals arrive](keep-the-forecast-running.md#score-the-log-as-actuals-arrive)
 - Address: https://rollingedition.com/concepts/model-evaluation/daily-mase
 
@@ -198,6 +203,7 @@ Decision windows are the windows the feature set is chosen on, never the standar
 
 - Also: decision windows
 - A kind of: window
+- Close to: https://rollingedition.com/concepts/artificial-intelligence/validation-split
 - Defined in: [Choose on decision windows](add-calendar-and-lag-features.md#choose-on-decision-windows)
 - Address: https://rollingedition.com/concepts/model-evaluation/decision-window
 
@@ -280,6 +286,7 @@ Each new residual is one more among n + 1, so the finite-sample levels move outw
 A day is flagged when its daily MASE is above twice a reference.
 
 - Computed from: daily MASE
+- Computed from: calibration window
 - Defined in: [Flag drift against the backtest](keep-the-forecast-running.md#flag-drift-against-the-backtest)
 - Address: https://rollingedition.com/concepts/model-evaluation/flag
 
@@ -288,6 +295,9 @@ A day is flagged when its daily MASE is above twice a reference.
 A forecast here is the expected demand of one client in each hour, made from readings recorded before the forecast was made.
 
 - Part of: window
+- Part of: forecast log
+- Computed from: history
+- Contrasts with: https://rollingedition.com/concepts/causal-inference/counterfactual
 - Defined in: [The case and its data](forecast-tomorrows-demand.md#the-case-and-its-data)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/forecast
 
@@ -311,6 +321,7 @@ Forecast rows are the 24 hours after the cutoff, with features but no target.
 
 Forward fill repeats the last reading that arrived.
 
+- Computed from: history
 - Defined in: [Score the log as actuals arrive](keep-the-forecast-running.md#score-the-log-as-actuals-arrive)
 - Address: https://rollingedition.com/concepts/data-science/forward-fill
 
@@ -318,6 +329,7 @@ Forward fill repeats the last reading that arrived.
 
 A foundation model is trained once on many series and then applied to a context, here with no fitting on that series.
 
+- Contrasts with: https://rollingedition.com/concepts/supervised-learning/tabular-foundation-model
 - Defined in: [Load a recorded foundation model's forecasts](compare-prophet-and-a-foundation-model.md#load-a-recorded-foundation-model)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/foundation-model
 
@@ -369,6 +381,7 @@ Prophet takes holidays as a table of names and dates and fits an effect for each
 A forecast uses only the readings before its cutoff, and it reaches forward a fixed number of hours, its horizon.
 
 - Part of: window
+- Comes before: recursive prediction
 - Defined in: [The case and its data](forecast-tomorrows-demand.md#the-case-and-its-data)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/horizon
 
@@ -377,6 +390,8 @@ A forecast uses only the readings before its cutoff, and it reaches forward a fi
 The interval score adds a band's width to a penalty for each reading that misses the band, the penalty growing with the distance of the miss and scaled by 2 over the miss rate the level allows
 
 - Measured from: prediction interval
+- A kind of: score
+- Computed from: level
 - Defined in: [Calibrate on earlier windows](quantify-forecast-uncertainty.md#calibrate-on-earlier-windows)
 - Address: https://rollingedition.com/concepts/model-evaluation/interval-score
 
@@ -402,6 +417,8 @@ A late starter is a client whose first reading falls after the data begins, and 
 A backtest leaks when a window's model sees a reading from at or after its cutoff.
 
 - Also: leak
+- Comes before: poisoning check
+- Comes before: shift test
 - Defined in: [Keep the future out of the history](backtest-without-looking-ahead.md#keep-the-future-out-of-history)
 - Address: https://rollingedition.com/concepts/model-evaluation/leakage
 
@@ -410,6 +427,8 @@ A backtest leaks when a window's model sees a reading from at or after its cutof
 The level of a series is its typical reading
 
 - Part of: time series
+- Part of: exponential smoothing
+- Comes before: trend
 - Defined in: [Why a statistical model comes next](fit-statistical-models-per-client.md#why-a-statistical-model-comes-next)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/level
 
@@ -435,6 +454,7 @@ mlforecast's LocalStandardScaler (mlforecast/target_transforms.py), which subtra
 
 - True for: mlforecast 1.1.0
 - Implemented by: mlforecast 1.1.0
+- Computed from: history
 - Defined in: [Measure what each feature adds](add-calendar-and-lag-features.md#measure-what-each-feature-adds)
 - Address: https://rollingedition.com/concepts/feature-engineering/local-standard-scaler
 
@@ -449,6 +469,7 @@ The data is held in long format: one row per client and hour, with three columns
 
 A masked reading is neither zero nor a copy; it is missing.
 
+- Comes before: fill
 - Defined in: [Take the MASE scale from history](beat-the-naive-baselines.md#take-the-mase-scale-from-history)
 - Address: https://rollingedition.com/concepts/data-science/masked-reading
 
@@ -480,6 +501,8 @@ MASE, the mean absolute scaled error, is the mean of the absolute scaled errors.
 - Formula: `MASE = mean of |actual(t) - forecast(t)| / scale`
 - Computed from: scaled error
 - Implemented by: utilsforecast 0.2.17
+- A kind of: score
+- Contrasts with: mean absolute error
 - Defined in: [Scale errors with MASE](beat-the-naive-baselines.md#scale-errors-with-mase)
 - Address: https://rollingedition.com/concepts/model-evaluation/mase
 
@@ -531,6 +554,8 @@ Naive repeats the last reading before the cutoff
 
 NHITS is a neural forecaster from the neuralforecast library, which packages neural forecasters for panels of series.
 
+- Contrasts with: Chronos-2
+- Implemented by: neuralforecast
 - Defined in: [Why the neural model is recorded](compare-prophet-and-a-foundation-model.md#why-this-edition-has-no-neural-model)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/nhits
 
@@ -554,6 +579,7 @@ A check this chapter calls the oracle check applies the shares to the actual tot
 
 A per-client model is one fit for each client, on that client's history alone, so the cost is one fit per client per window.
 
+- A kind of: local method
 - Defined in: [Why a statistical model comes next](fit-statistical-models-per-client.md#why-a-statistical-model-comes-next)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/per-client-model
 
@@ -569,6 +595,7 @@ The poisoning check writes wrong values over every reading from a cutoff on, the
 The pooled MAE is the MAE over every client-hour in the windows, the single number for the whole supplier.
 
 - Contrasts with: mean per-client MASE
+- A kind of: mean absolute error
 - Defined in: [Measure what each feature adds](add-calendar-and-lag-features.md#measure-what-each-feature-adds)
 - Address: https://rollingedition.com/concepts/model-evaluation/pooled-mae
 
@@ -577,6 +604,7 @@ The pooled MAE is the MAE over every client-hour in the windows, the single numb
 A prediction interval gives a lower and an upper bound for each hour.
 
 - Also: band
+- Comes before: conformal prediction
 - Defined in: [Why one number is not enough](quantify-forecast-uncertainty.md#why-one-number-is-not-enough)
 - Address: https://rollingedition.com/concepts/data-science/prediction-interval
 
@@ -586,6 +614,8 @@ Prophet writes a series as a trend, plus Fourier seasonal terms, plus holiday ef
 
 - True for: prophet 1.6.0
 - Implemented by: prophet 1.6.0
+- A kind of: per-client model
+- Contrasts with: foundation model
 - Defined in: [Where Prophet fits](compare-prophet-and-a-foundation-model.md#where-prophet-fits)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/prophet
 
@@ -594,6 +624,7 @@ Prophet writes a series as a trend, plus Fourier seasonal terms, plus holiday ef
 The quantile loss is tau * (y - q) when the reading y is at or above the purchase q, and (1 - tau) * (q - y) when it is below.
 
 - Also: pinball loss
+- A kind of: score
 - Defined in: [Choose the level from the cost of error](quantify-forecast-uncertainty.md#choose-the-level-from-the-cost-of-error)
 - Address: https://rollingedition.com/concepts/model-evaluation/quantile-loss
 
@@ -619,6 +650,7 @@ In recursive prediction, for a 24-hour horizon, MLForecast forecasts one hour, w
 
 A refit re-estimates the model's parameters on the history known at a cutoff.
 
+- Computed from: history
 - Defined in: [Refit on a schedule](keep-the-forecast-running.md#refit-on-a-schedule)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/refit
 
@@ -637,6 +669,7 @@ Here a residual is the error of an earlier forecast: the reading minus the forec
 
 - Formula: `e = y - f`
 - Comes before: conformal prediction
+- A kind of: error
 - Defined in: [Build intervals from residuals](quantify-forecast-uncertainty.md#build-intervals-from-residuals)
 - Address: https://rollingedition.com/concepts/data-science/residual
 
@@ -656,6 +689,7 @@ The root mean squared error, RMSE, is RMSE = sqrt(mean((actual - forecast)^2)).
 - Also: RMSE
 - Formula: `RMSE = sqrt(mean((actual - forecast)^2))`
 - A kind of: score
+- A kind of: https://rollingedition.com/concepts/artificial-intelligence/root-mean-square
 - Computed from: error
 - Contrasts with: mean absolute error
 - Implemented by: utilsforecast 0.2.17
@@ -675,6 +709,7 @@ A scaled error divides each error by a scale, the typical error of a simple meth
 
 A score turns the errors of a set of forecasts into one number.
 
+- Comes before: backtest
 - Defined in: [Score both on a held-out week](forecast-tomorrows-demand.md#score-on-a-held-out-week)
 - Address: https://rollingedition.com/concepts/model-evaluation/score
 
@@ -683,6 +718,7 @@ A score turns the errors of a set of forecasts into one number.
 the season is the shape that repeats in each cycle, here the daily shape of the load
 
 - Part of: ETS
+- Part of: Prophet
 - Defined in: [Why a statistical model comes next](fit-statistical-models-per-client.md#why-a-statistical-model-comes-next)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/season
 
@@ -713,6 +749,7 @@ under the seasonal scale, the denominator is seasonal naive's error on the clien
 
 A client's share is its readings summed over its own history, the 1,344 hours before the cutoff, divided by the total's readings summed over the same hours.
 
+- Computed from: history
 - Defined in: [Split a total by share](make-the-total-add-up.md#split-a-total-by-share)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/share
 
@@ -720,6 +757,7 @@ A client's share is its readings summed over its own history, the 1,344 hours be
 
 The shift test compares a feature computed from the history cut at the cutoff with the same feature computed from the whole series.
 
+- Computed from: feature
 - Defined in: [Check a backtest for leakage](backtest-without-looking-ahead.md#check-a-backtest-for-leakage)
 - Address: https://rollingedition.com/concepts/model-evaluation/shift-test
 
@@ -803,7 +841,9 @@ Training rows are the hours of the history before the cutoff, each with its own 
 
 - Also: training rows
 - Part of: feature table
+- Part of: https://rollingedition.com/concepts/model-evaluation/training-set
 - Contrasts with: forecast row
+- Computed from: history
 - Defined in: [Turn history into features](add-calendar-and-lag-features.md#turn-history-into-features)
 - Address: https://rollingedition.com/concepts/feature-engineering/training-row
 
@@ -812,6 +852,7 @@ Training rows are the hours of the history before the cutoff, each with its own 
 the trend is the slow drift of the level
 
 - Part of: ETS
+- Part of: Prophet
 - Defined in: [Why a statistical model comes next](fit-statistical-models-per-client.md#why-a-statistical-model-comes-next)
 - Address: https://rollingedition.com/concepts/time-series-forecasting/trend
 
