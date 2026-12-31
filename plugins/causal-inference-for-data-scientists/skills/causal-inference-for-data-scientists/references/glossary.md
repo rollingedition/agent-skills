@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Causal Inference for Data Scientists"
-edition: "2026.12.4"
+edition: "2026.12.5"
 canonical: "https://rollingedition.com/causal-inference-for-data-scientists/glossary"
 ---
 
 # Glossary of *Causal Inference for Data Scientists*
 
-The 98 terms this book defines, as Edition 2026.12.4 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/causal-inference-for-data-scientists/glossary
+The 98 terms this book defines, as Edition 2026.12.5 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/causal-inference-for-data-scientists/glossary
 
 ## always-taker
 
@@ -31,6 +31,8 @@ For one user, take the outcome model's predicted orders with the pass minus its 
 
 - Also: AIPW
 - A kind of: doubly robust estimator
+- Computed from: nuisance model
+- Computed from: propensity score
 - Defined in: [Doubly robust estimation by hand](combine-an-outcome-model-and-a-choice-model.md#doubly-robust-by-hand)
 - Address: https://rollingedition.com/concepts/causal-inference/augmented-inverse-probability-weighting
 
@@ -40,6 +42,7 @@ The average treatment effect (ATE) is the mean, over every user in the logs, of 
 
 - Also: ATE
 - A kind of: estimand
+- Contrasts with: average treatment effect on the treated
 - Defined in: [The naive difference](estimate-what-the-delivery-pass-did.md#the-naive-difference)
 - Address: https://rollingedition.com/concepts/causal-inference/average-treatment-effect
 
@@ -56,6 +59,7 @@ the mean, over the buyers, of the difference between each buyer's two potential 
 
 A set of variables meets the criterion when it blocks every path from the treatment to the outcome that starts with an arrow into the treatment, and holds no descendant of the treatment.
 
+- Comes before: regression adjustment
 - Defined in: [The backdoor criterion](draw-the-graph-before-the-data.md#the-backdoor-criterion)
 - Address: https://rollingedition.com/concepts/causal-inference/backdoor-criterion
 
@@ -64,6 +68,7 @@ A set of variables meets the criterion when it blocks every path from the treatm
 a distance in cents on each side
 
 - Part of: regression discontinuity
+- Comes before: local linear fit
 - Defined in: [Fit each side of the line at 4,000 cents](read-the-effect-at-a-threshold.md#a-sharp-line-at-4000-cents)
 - Address: https://rollingedition.com/concepts/causal-inference/bandwidth
 
@@ -71,6 +76,7 @@ a distance in cents on each side
 
 A bias correction subtracts an estimate of the bias from the conventional estimate.
 
+- Computed from: local linear fit
 - Defined in: [Correct the bias and write the interval by hand](read-the-effect-at-a-threshold.md#bias-corrected-estimate)
 - Address: https://rollingedition.com/concepts/causal-inference/bias-correction
 
@@ -88,6 +94,7 @@ A set of variables blocks a path if it contains a non-collider on the path, or i
 Users who top up to reach the line are the book's bunchers, and their top-ups leave fewer baskets under the line and more over it.
 
 - Also: bunchers
+- Comes before: density test
 - Defined in: [Test whether users pile up at the line](read-the-effect-at-a-threshold.md#bunching-at-the-line)
 - Address: https://rollingedition.com/concepts/causal-inference/buncher
 
@@ -103,6 +110,8 @@ Causal discovery learns a graph from data, rather than drawing one from knowledg
 
 A causal forest grows many trees, each of which splits users into groups by covariates, and averages their effects.
 
+- Contrasts with: meta-learner
+- Implemented by: econml 0.17.1
 - Defined in: [Causal forests](find-who-the-pass-helps-and-whom-to-offer-it.md#causal-forests)
 - Address: https://rollingedition.com/concepts/causal-inference/causal-forest
 
@@ -110,6 +119,7 @@ A causal forest grows many trees, each of which splits users into groups by cova
 
 A causal graph draws each variable as a node and each direct cause as an arrow.
 
+- Comes before: backdoor criterion
 - Defined in: [Confounders, colliders and mediators](draw-the-graph-before-the-data.md#confounders-colliders-and-mediators)
 - Address: https://rollingedition.com/concepts/causal-inference/causal-graph
 
@@ -117,6 +127,9 @@ A causal graph draws each variable as a node and each direct cause as an arrow.
 
 The cluster-robust standard error treats each zone as one unit of noise, because the store is assigned to whole zones.
 
+- A kind of: https://rollingedition.com/concepts/experimentation/standard-error
+- Implemented by: statsmodels 0.15.0
+- Implemented by: pyfixest 0.70.1
 - Defined in: [Standard errors by zone](compare-before-and-after-against-zones-that-waited.md#standard-errors-by-zone)
 - Address: https://rollingedition.com/concepts/causal-inference/cluster-robust-standard-error
 
@@ -125,6 +138,7 @@ The cluster-robust standard error treats each zone as one unit of noise, because
 A cohort is the set of zones that open in the same week.
 
 - Part of: staggered adoption
+- Comes before: group-time effect
 - Defined in: [Staggered adoption and two-way fixed effects](estimate-a-rollout-that-came-in-waves.md#staggered-adoption-and-two-way-fixed-effects)
 - Address: https://rollingedition.com/concepts/causal-inference/cohort
 
@@ -143,6 +157,7 @@ A complier buys if messaged and not otherwise.
 - Contrasts with: always-taker
 - Contrasts with: never-taker
 - Contrasts with: defier
+- Comes before: LATE
 - Defined in: [Compliers, always-takers and never-takers](use-a-randomised-nudge-as-an-instrument.md#compliers-always-takers-and-never-takers)
 - Address: https://rollingedition.com/concepts/causal-inference/complier
 
@@ -152,6 +167,8 @@ The CATE is the average treatment effect among units that share given covariates
 
 - Also: CATE
 - A kind of: estimand
+- Contrasts with: average treatment effect
+- Comes before: meta-learner
 - Defined in: [Why one average hides the users who gain](find-who-the-pass-helps-and-whom-to-offer-it.md#why-one-average-hides-who-gains)
 - Address: https://rollingedition.com/concepts/causal-inference/conditional-average-treatment-effect
 
@@ -161,6 +178,10 @@ A confounder is a variable that affects both who gets the treatment and the outc
 
 - Contrasts with: collider
 - Contrasts with: mediator
+- Comes before: negative control outcome
+- Comes before: robustness value
+- Comes before: sensitivity bound
+- Comes before: E-value
 - Defined in: [The gap before the pass](estimate-what-the-delivery-pass-did.md#the-gap-before-the-pass)
 - Address: https://rollingedition.com/concepts/causal-inference/confounder
 
@@ -168,6 +189,7 @@ A confounder is a variable that affects both who gets the treatment and the outc
 
 Consistency says that the outcome a user has is the outcome that user would have had under the treatment they actually received.
 
+- Comes before: g-computation
 - Defined in: [The assumptions behind an estimate](draw-the-graph-before-the-data.md#the-assumptions-behind-an-estimate)
 - Address: https://rollingedition.com/concepts/causal-inference/consistency
 
@@ -175,6 +197,7 @@ Consistency says that the outcome a user has is the outcome that user would have
 
 A counterfactual is an outcome under a treatment that the unit did not receive.
 
+- Comes before: average treatment effect on the treated
 - Defined in: [What fills in the missing outcome](draw-the-graph-before-the-data.md#what-the-potential-outcomes-are)
 - Address: https://rollingedition.com/concepts/causal-inference/counterfactual
 
@@ -183,6 +206,7 @@ A counterfactual is an outcome under a treatment that the unit did not receive.
 It splits the users into folds, fits the nuisance models on all folds but one, and predicts the fold left out.
 
 - Part of: double machine learning
+- Contrasts with: https://rollingedition.com/concepts/model-evaluation/cross-validation
 - Defined in: [Why fitting and estimating on the same users gives a biased answer](combine-an-outcome-model-and-a-choice-model.md#why-fitting-and-estimating-on-the-same-users-biases)
 - Address: https://rollingedition.com/concepts/causal-inference/cross-fitting
 
@@ -239,6 +263,7 @@ The untreated units it draws on are the donor pool.
 It excludes the units near the cutoff, repeats the estimation on the rest, and uses the result as a sensitivity check even when no manipulation is suspected
 
 - Also: donut
+- A kind of: regression discontinuity
 - Defined in: [Drop the users near the line](read-the-effect-at-a-threshold.md#the-donut-design)
 - Address: https://rollingedition.com/concepts/causal-inference/donut-design
 
@@ -262,6 +287,8 @@ An estimator that stays consistent when either of its nuisance models is right i
 The DR-learner is a two-stage doubly robust estimator.
 
 - A kind of: meta-learner
+- A kind of: doubly robust estimator
+- Computed from: augmented inverse probability weighting
 - Defined in: [Meta-learners by hand](find-who-the-pass-helps-and-whom-to-offer-it.md#meta-learners-by-hand)
 - Address: https://rollingedition.com/concepts/causal-inference/dr-learner
 
@@ -276,6 +303,9 @@ It is the minimum strength of association, on the risk ratio scale, that unmeasu
 
 how much free delivery changes the share of users who return, for baskets at the line, in the free-delivery scenario only
 
+- A kind of: estimand
+- Measured from: regression discontinuity
+- Contrasts with: average treatment effect
 - Defined in: [Read the effect at a threshold](read-the-effect-at-a-threshold.md)
 - Address: https://rollingedition.com/concepts/causal-inference/effect-at-the-line
 
@@ -283,6 +313,8 @@ how much free delivery changes the share of users who return, for baskets at the
 
 The error per user is the root mean squared error between a learner's estimate and the simulator's true effect, averaged over users.
 
+- Computed from: meta-learner
+- A kind of: https://rollingedition.com/concepts/model-evaluation/rmse
 - Defined in: [Meta-learners by hand](find-who-the-pass-helps-and-whom-to-offer-it.md#meta-learners-by-hand)
 - Address: https://rollingedition.com/concepts/causal-inference/error-per-user
 
@@ -306,6 +338,8 @@ An event study repeats the 2 by 2 for each week relative to the opening, against
 Exchangeability given covariates says that, among users who share the covariates, buyers and non-buyers have the same distribution of potential outcomes.
 
 - Also: conditional exchangeability
+- Comes before: g-computation
+- Comes before: meta-learner
 - Defined in: [The assumptions behind an estimate](draw-the-graph-before-the-data.md#the-assumptions-behind-an-estimate)
 - Address: https://rollingedition.com/concepts/causal-inference/exchangeability-given-covariates
 
@@ -322,6 +356,7 @@ The exclusion restriction (exclusion, for short) holds when the instrument affec
 
 the difference in the share buying, messaged minus not
 
+- Computed from: take-up
 - Defined in: [Wald and the LATE](use-a-randomised-nudge-as-an-instrument.md#wald-and-the-late)
 - Address: https://rollingedition.com/concepts/causal-inference/first-stage
 
@@ -330,6 +365,7 @@ the difference in the share buying, messaged minus not
 a 2 by 2 whose control group is already treated in both windows
 
 - Part of: two-way fixed effects
+- A kind of: difference in differences
 - Defined in: [The comparisons inside TWFE](estimate-a-rollout-that-came-in-waves.md#the-comparisons-inside-twfe)
 - Address: https://rollingedition.com/concepts/causal-inference/forbidden-comparison
 
@@ -346,6 +382,7 @@ When the confounders can't be measured, but the treatment acts only through a va
 g-computation estimates an effect by predicting each user's outcome under each treatment, then averaging the difference over the users that the estimand is about.
 
 - Computed from: nuisance model
+- Contrasts with: regression adjustment
 - Defined in: [g-computation by hand](combine-an-outcome-model-and-a-choice-model.md#g-computation-by-hand)
 - Address: https://rollingedition.com/concepts/causal-inference/g-computation
 
@@ -362,6 +399,7 @@ the budget times the difference in mean orders between the offered and held-out 
 A group-time effect, written ATT(g, t), is the ATT for cohort g in week t: the mean, over cohort g's zones, of the orders that they placed in week t less the orders that they would have placed without the store.
 
 - Also: ATT(g, t)
+- A kind of: average treatment effect on the treated
 - Defined in: [Group-time effects by hand](estimate-a-rollout-that-came-in-waves.md#group-time-effects-by-hand)
 - Address: https://rollingedition.com/concepts/causal-inference/group-time-effect
 
@@ -377,6 +415,8 @@ impute what each treated zone-week would have had without the store, take the di
 
 An instrument is a variable, assigned independently of the users, that moves whether a user buys the pass and reaches the orders only through that purchase.
 
+- Comes before: exclusion restriction
+- Comes before: first stage
 - Defined in: [Compliers, always-takers and never-takers](use-a-randomised-nudge-as-an-instrument.md#compliers-always-takers-and-never-takers)
 - Address: https://rollingedition.com/concepts/causal-inference/instrument
 
@@ -386,6 +426,8 @@ The intention-to-treat effect (ITT) is the difference in mean outcome between ev
 
 - Also: ITT
 - Close to: https://rollingedition.com/concepts/experimentation/intent-to-treat-estimate
+- Contrasts with: average treatment effect on the treated
+- Measured from: https://rollingedition.com/concepts/experimentation/ab-test
 - Defined in: [Hold the methods to a randomised benchmark](combine-an-outcome-model-and-a-choice-model.md#hold-the-methods-to-a-randomised-benchmark)
 - Address: https://rollingedition.com/concepts/causal-inference/intention-to-treat-effect
 
@@ -393,6 +435,7 @@ The intention-to-treat effect (ITT) is the difference in mean outcome between ev
 
 which models the outcome separately for each arm
 
+- Implemented by: doubleml 0.11.5
 - Defined in: [Double machine learning](combine-an-outcome-model-and-a-choice-model.md#double-machine-learning)
 - Address: https://rollingedition.com/concepts/causal-inference/interactive-model
 
@@ -402,6 +445,8 @@ Inverse probability weighting (IPW) gives each user a weight from the probabilit
 
 - Also: IPW
 - Computed from: propensity score
+- Implemented by: dowhy 0.14
+- Contrasts with: g-computation
 - Defined in: [Weights for the ATE](match-and-weight-the-users-who-chose.md#weights-for-the-ate)
 - Address: https://rollingedition.com/concepts/causal-inference/inverse-probability-weighting
 
@@ -419,6 +464,8 @@ the average, over compliers, of how much buying the pass changes their orders
 
 - Also: local average treatment effect
 - A kind of: estimand
+- Measured from: Wald ratio
+- Contrasts with: average treatment effect
 - Defined in: [Wald and the LATE](use-a-randomised-nudge-as-an-instrument.md#wald-and-the-late)
 - Address: https://rollingedition.com/concepts/causal-inference/late
 
@@ -442,6 +489,7 @@ local, because only the users inside the bandwidth count, and linear, because th
 
 A mediator is a variable on a directed path from the treatment to the outcome; adjusting for it takes away the part of the treatment's effect that runs through it.
 
+- A kind of: descendant
 - Defined in: [Confounders, colliders and mediators](draw-the-graph-before-the-data.md#confounders-colliders-and-mediators)
 - Address: https://rollingedition.com/concepts/causal-inference/mediator
 
@@ -465,6 +513,9 @@ And no user may buy the pass only because they were left out, which is monotonic
 Nearest-neighbour matching pairs each buyer with the non-buyer whose score is closest.
 
 - Also: matching
+- Computed from: propensity score
+- Contrasts with: inverse probability weighting
+- Implemented by: dowhy 0.14
 - Defined in: [Matching for the ATT](match-and-weight-the-users-who-chose.md#matching-for-the-att)
 - Address: https://rollingedition.com/concepts/causal-inference/nearest-neighbour-matching
 
@@ -488,6 +539,7 @@ A never-taker does not buy either way.
 no zone's orders moved before its store opened
 
 - Comes before: difference in differences
+- Comes before: group-time effect
 - Defined in: [Two groups and two periods](compare-before-and-after-against-zones-that-waited.md#two-groups-and-two-periods)
 - Address: https://rollingedition.com/concepts/causal-inference/no-anticipation
 
@@ -502,6 +554,9 @@ zones of later cohorts that are still closed in week t
 
 A nuisance model is a fitted model that an estimate needs but that is not itself the target.
 
+- Comes before: doubly robust estimator
+- Comes before: cross-fitting
+- Comes before: orthogonal score
 - Defined in: [Doubly robust estimation by hand](combine-an-outcome-model-and-a-choice-model.md#doubly-robust-by-hand)
 - Address: https://rollingedition.com/concepts/causal-inference/nuisance-model
 
@@ -518,6 +573,7 @@ A path is open when it can carry association from one end to the other, and bloc
 
 - Also: blocked path
 - Comes before: d-separation
+- A kind of: path
 - Defined in: [Paths and d-separation](draw-the-graph-before-the-data.md#paths-and-d-separation)
 - Address: https://rollingedition.com/concepts/causal-inference/open-path
 
@@ -534,6 +590,7 @@ a score whose expected value does not move to first order when the nuisance pred
 Overlap is the range of scores where buyers and other users both occur.
 
 - Computed from: propensity score
+- Comes before: double machine learning
 - Defined in: [Overlap and trimming](match-and-weight-the-users-who-chose.md#overlap-and-trimming)
 - Address: https://rollingedition.com/concepts/causal-inference/overlap
 
@@ -542,6 +599,7 @@ Overlap is the range of scores where buyers and other users both occur.
 Without the store, the treated zones' orders would have moved by the same amount as the comparison zones' orders
 
 - Comes before: difference in differences
+- Comes before: group-time effect
 - Defined in: [Two groups and two periods](compare-before-and-after-against-zones-that-waited.md#two-groups-and-two-periods)
 - Address: https://rollingedition.com/concepts/causal-inference/parallel-trends
 
@@ -549,6 +607,9 @@ Without the store, the treated zones' orders would have moved by the same amount
 
 The outcome is a linear function of the treatment, with coefficient θ, plus an unknown function g of the covariates.
 
+- Contrasts with: interactive model
+- Implemented by: doubleml 0.11.5
+- Implemented by: econml 0.17.1
 - Defined in: [Double machine learning](combine-an-outcome-model-and-a-choice-model.md#double-machine-learning)
 - Address: https://rollingedition.com/concepts/causal-inference/partially-linear-model
 
@@ -557,6 +618,7 @@ The outcome is a linear function of the treatment, with coefficient θ, plus an 
 A path between two variables is a chain of arrows that connects them, read in either direction.
 
 - Comes before: d-separation
+- Part of: causal graph
 - Defined in: [Confounders, colliders and mediators](draw-the-graph-before-the-data.md#confounders-colliders-and-mediators)
 - Address: https://rollingedition.com/concepts/causal-inference/path
 
@@ -573,6 +635,7 @@ a quadratic, one order higher than the straight line, fitted on each side with i
 It treats each donor in turn as if it had opened in week 40, builds that donor's synthetic control from the other units, and divides the donor's post-period RMSPE by its pre-period RMSPE.
 
 - Computed from: synthetic control
+- A kind of: https://rollingedition.com/concepts/experimentation/permutation-test
 - Defined in: [Placebo zones and rank](build-a-synthetic-control-for-one-zone.md#placebo-zones-and-rank)
 - Address: https://rollingedition.com/concepts/causal-inference/placebo-test
 
@@ -581,6 +644,8 @@ It treats each donor in turn as if it had opened in week 40, builds that donor's
 Positivity holds when every kind of unit has some chance of each treatment.
 
 - Measured from: overlap
+- Comes before: g-computation
+- Comes before: doubly robust estimator
 - Defined in: [The assumptions behind an estimate](draw-the-graph-before-the-data.md#the-assumptions-behind-an-estimate)
 - Address: https://rollingedition.com/concepts/causal-inference/positivity
 
@@ -588,6 +653,7 @@ Positivity holds when every kind of unit has some chance of each treatment.
 
 Each lead is a pre-trend: how far the treated zones' orders moved from week 43 to that week, less how far the comparison zones' orders moved.
 
+- A kind of: difference in differences
 - Defined in: [The event study](compare-before-and-after-against-zones-that-waited.md#the-event-study)
 - Address: https://rollingedition.com/concepts/causal-inference/pre-trend
 
@@ -619,6 +685,7 @@ A Qini curve plots the orders gained against the share of test users offered.
 The R-learner works with residuals, in two steps from Nie and Wager (2021): the first predicts the outcome and the pass choice, as chapter 3 did for the choice, and the second fits the effect to what those predictions leave over.
 
 - A kind of: meta-learner
+- Computed from: propensity score
 - Defined in: [Meta-learners by hand](find-who-the-pass-helps-and-whom-to-offer-it.md#meta-learners-by-hand)
 - Address: https://rollingedition.com/concepts/causal-inference/r-learner
 
@@ -626,6 +693,7 @@ The R-learner works with residuals, in two steps from Nie and Wager (2021): the 
 
 A refuter reruns an estimate with one thing changed and reports the new value.
 
+- Implemented by: dowhy 0.14
 - Defined in: [Refuters, and what they miss](test-the-answer-against-what-could-break-it.md#refuters-and-what-they-miss)
 - Address: https://rollingedition.com/concepts/causal-inference/refuter
 
@@ -649,6 +717,7 @@ an estimate of the effect at a threshold of a running variable, from the units o
 
 the minimum strength of association that unobserved confounding would need to have, with both the treatment and the outcome, to change the research conclusions
 
+- Contrasts with: refuter
 - Defined in: [Bound the bias from what was not logged](test-the-answer-against-what-could-break-it.md#bound-the-bias-from-what-was-not-logged)
 - Address: https://rollingedition.com/concepts/causal-inference/robustness-value
 
@@ -665,6 +734,8 @@ The S-learner fits one model to all users with the pass as an ordinary feature, 
 The bound is the interval the partially linear estimate could move across if a confounder of the stated strength were present, with a confidence interval around that.
 
 - True for: doubleml 0.11.5
+- Computed from: partially linear model
+- Implemented by: doubleml 0.11.5
 - Defined in: [Bound the bias from what was not logged](test-the-answer-against-what-could-break-it.md#bound-the-bias-from-what-was-not-logged)
 - Address: https://rollingedition.com/concepts/causal-inference/sensitivity-bound
 
@@ -689,6 +760,7 @@ Zones that open in different weeks make a staggered adoption design.
 the weighted difference of the two groups' means, divided by the pooled standard deviation of the covariate without weights
 
 - Also: SMD
+- Computed from: inverse probability weighting
 - Defined in: [Balance before and after](match-and-weight-the-users-who-chose.md#balance-before-and-after)
 - Address: https://rollingedition.com/concepts/causal-inference/standardised-mean-difference
 
@@ -697,6 +769,9 @@ the weighted difference of the two groups' means, divided by the pooled standard
 SUTVA, the stable-unit-treatment-value assumption, holds when each unit's outcome depends only on its own treatment, and each treatment has one version.
 
 - Also: stable-unit-treatment-value assumption
+- Comes before: meta-learner
+- Comes before: difference in differences
+- Comes before: synthetic control gap
 - Defined in: [The assumptions behind an estimate](draw-the-graph-before-the-data.md#the-assumptions-behind-an-estimate)
 - Address: https://rollingedition.com/concepts/causal-inference/sutva
 
@@ -704,6 +779,10 @@ SUTVA, the stable-unit-treatment-value assumption, holds when each unit's outcom
 
 A synthetic control is a weighted average of untreated units, with non-negative weights summing to one, chosen to track the treated unit before treatment.
 
+- A kind of: counterfactual
+- Contrasts with: https://rollingedition.com/concepts/time-series-forecasting/forecast
+- Contrasts with: difference in differences
+- Implemented by: pysyncon 1.7.1
 - Defined in: [Why an average of donors fails](build-a-synthetic-control-for-one-zone.md#why-an-average-of-donors-fails)
 - Address: https://rollingedition.com/concepts/causal-inference/synthetic-control
 
@@ -736,6 +815,7 @@ Two-stage least squares (2SLS) does the Wald calculation with regression.
 
 - Also: 2SLS
 - Computed from: first stage
+- Implemented by: linearmodels 7.1
 - Defined in: [Two-stage least squares, by hand](use-a-randomised-nudge-as-an-instrument.md#two-stage-least-squares)
 - Address: https://rollingedition.com/concepts/causal-inference/two-stage-least-squares
 
@@ -745,6 +825,8 @@ orders on zone effects, week effects and an indicator that is 1 for a zone-week 
 
 - Also: TWFE
 - Contrasts with: group-time effect
+- Computed from: difference in differences
+- Implemented by: pyfixest 0.70.1
 - Defined in: [Staggered adoption and two-way fixed effects](estimate-a-rollout-that-came-in-waves.md#staggered-adoption-and-two-way-fixed-effects)
 - Address: https://rollingedition.com/concepts/causal-inference/two-way-fixed-effects
 
@@ -752,6 +834,7 @@ orders on zone effects, week effects and an indicator that is 1 for a zone-week 
 
 A unit's uplift is the change in its outcome that the treatment causes, used to rank whom to treat.
 
+- Measured from: meta-learner
 - Defined in: [Uplift on the discount offer](find-who-the-pass-helps-and-whom-to-offer-it.md#uplift-on-the-discount-offer)
 - Address: https://rollingedition.com/concepts/causal-inference/uplift
 
@@ -769,6 +852,8 @@ Dividing one by the other gives the Wald ratio.
 
 A weak instrument moves buying so little that the ratio divides a small and noisy number by another small number.
 
+- A kind of: instrument
+- Measured from: first stage
 - Defined in: [Weak instruments](use-a-randomised-nudge-as-an-instrument.md#weak-instruments)
 - Address: https://rollingedition.com/concepts/causal-inference/weak-instrument
 
@@ -777,5 +862,6 @@ A weak instrument moves buying so little that the ratio divides a small and nois
 The X-learner imputes each user's effect from the other arm's model, fits a model to those imputed effects in each arm, and combines the two.
 
 - A kind of: meta-learner
+- Computed from: propensity score
 - Defined in: [Meta-learners by hand](find-who-the-pass-helps-and-whom-to-offer-it.md#meta-learners-by-hand)
 - Address: https://rollingedition.com/concepts/causal-inference/x-learner

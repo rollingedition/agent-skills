@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Business Intelligence with Agents"
-edition: "2026.12.23"
+edition: "2026.12.24"
 canonical: "https://rollingedition.com/business-intelligence-with-agents/glossary"
 ---
 
 # Glossary of *Business Intelligence with Agents*
 
-The 144 terms this book defines, as Edition 2026.12.23 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/business-intelligence-with-agents/glossary
+The 144 terms this book defines, as Edition 2026.12.24 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/business-intelligence-with-agents/glossary
 
 ## ablation
 
@@ -25,6 +25,7 @@ The allowlist is every table in the agent's database, read by allowed_schema() w
 
 - Also: allowlists
 - Contrasts with: qualify
+- Part of: guarded SQL
 - Defined in: [Allow only read-only queries on known tables](guarded-sql.md#read-only-allowlist)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/allowlist
 
@@ -35,6 +36,7 @@ An ambiguous question, such as "Who are our best customers?", has several reason
 - Also: ambiguous questions
 - Contrasts with: unanswerable question
 - Kinds: ambiguous SELECT column
+- Comes before: ask_back
 - Defined in: [Cover declines and roles, not only answers](golden-questions.md#cover-declines-and-roles)
 - Address: https://rollingedition.com/concepts/llm-evaluation/ambiguous-question
 
@@ -60,6 +62,7 @@ The ask_back tool ends the run with a question to the person and the options the
 
 - Also: ask back, asking back, question back
 - Part of: metrics-first
+- A kind of: tool
 - Defined in: [Ask back when a question is ambiguous](metrics-first.md#ask-back-when-ambiguous)
 - Address: https://rollingedition.com/concepts/ai-agents/ask-back
 
@@ -88,6 +91,7 @@ Average order value is a derived metric, net_revenue / kept_orders
 Binding the role at build means one server per person, which is what stdio gives you: the host starts a process for its user, and the process lives as long as the host needs it
 
 - Also: role binding, bind the role
+- Contrasts with: TokenVerifier
 - Defined in: [Carry the caller's role into every query](serve-over-mcp.md#carry-the-role)
 - Address: https://rollingedition.com/concepts/ai-agents/binding-the-role-at-build
 
@@ -104,6 +108,7 @@ BIRD, a text-to-SQL benchmark whose questions come with "external knowledge evid
 Words such as revenue, order value or active customer have one meaning in a business, chosen by the people who own the number, and that meaning lives in a finance policy, a dashboard's SQL or someone's memory.
 
 - Kinds: net revenue
+- Part of: business glossary
 - Defined in: [Definitions the schema doesn't hold](wrong-numbers.md#definitions-not-in-schema)
 - Address: https://rollingedition.com/concepts/data-governance/business-definition
 
@@ -131,6 +136,7 @@ an application, the host, runs a client for each server it connects to
 
 - Also: MCP client, clients
 - Part of: Model Context Protocol
+- Comes before: ServerToolbox
 - Defined in: [Serve the semantic layer over MCP](serve-over-mcp.md)
 - Address: https://rollingedition.com/concepts/ai-agents/mcp-client
 
@@ -143,6 +149,7 @@ Cohen's kappa estimates chance agreement from each rater's own label shares
 - Contrasts with: Scott's pi
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/cohens-kappa
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/kappa
+- Part of: judge calibration
 - Defined in: [Calibrate the judge against reference labels](catch-regressions.md#calibrate-the-judge)
 - Address: https://rollingedition.com/concepts/llm-evaluation/cohens-kappa
 
@@ -152,6 +159,7 @@ A column mask decides what a role sees in a column: the value replaced by someth
 
 - Also: column masks, mask, masking
 - Contrasts with: denied column
+- Part of: role's view
 - Defined in: [Mask columns in every path](who-may-see-what.md#mask-every-path)
 - Address: https://rollingedition.com/concepts/data-governance/column-mask
 
@@ -194,6 +202,7 @@ An answer is correct when the result matches the golden result, or when it decli
 Coverage is the share of questions the system answers
 
 - Formula: `coverage = questions answered with a number / questions asked`
+- Part of: scorecard
 - Defined in: [Measure declines, not only accuracy](say-when-it-cannot.md#measure-declines)
 - Address: https://rollingedition.com/concepts/llm-evaluation/selective-coverage
 
@@ -204,6 +213,7 @@ A custom granularity, such as fiscal_year, is a column of the time spine that na
 - Also: custom grain, custom grains, custom granularities
 - True for: metricflow 0.214.0
 - Part of: time spine
+- Kinds: fiscal year
 - Defined in: [Put the fiscal calendar in the time spine](semantic-layer.md#time-grains-and-fiscal)
 - Address: https://rollingedition.com/concepts/data-warehousing/custom-granularity
 
@@ -249,6 +259,7 @@ Decline precision asks how many of the agent's declines were due
 - Formula: `decline precision = correct declines / all declines`
 - Measured from: decline
 - Contrasts with: decline recall
+- Part of: scorecard
 - Defined in: [Measure declines, not only accuracy](say-when-it-cannot.md#measure-declines)
 - Address: https://rollingedition.com/concepts/llm-evaluation/decline-precision
 
@@ -267,6 +278,7 @@ decline recall asks how many of the due declines the agent made
 
 - Formula: `decline recall = correct declines / questions whose right answer is a decline`
 - Measured from: decline
+- Part of: scorecard
 - Defined in: [Measure declines, not only accuracy](say-when-it-cannot.md#measure-declines)
 - Address: https://rollingedition.com/concepts/llm-evaluation/decline-recall
 
@@ -275,6 +287,7 @@ decline recall asks how many of the due declines the agent made
 A declined answer says it can't answer a question that has an answer.
 
 - Contrasts with: wrong answer
+- A kind of: decline
 - Defined in: [Score both on five golden questions](bi-agent-end-to-end.md#score-five-questions)
 - Address: https://rollingedition.com/concepts/llm-evaluation/false-refusal
 
@@ -308,6 +321,7 @@ a derived metric combines several metrics with an expression
 Differencing involves an intruder using multiple overlapping tables and subtraction
 
 - Also: differencing attack
+- Comes before: secondary suppression
 - Defined in: [Subtracting two answers recovers a group](who-may-see-what.md#differencing-limit)
 - Address: https://rollingedition.com/concepts/data-governance/differencing
 
@@ -370,6 +384,7 @@ For cost, the guard asks DuckDB's EXPLAIN for the plan, which plans the query wi
 - Also: query plan
 - True for: duckdb 2.0.1
 - Implemented by: duckdb 2.0.1
+- Part of: guarded SQL
 - Defined in: [Bound the rows and the cost](guarded-sql.md#bound-rows-and-cost)
 - Address: https://rollingedition.com/concepts/data-warehousing/explain
 
@@ -386,6 +401,7 @@ hints that link a question's words to the database, such as what a term means as
 Five kinds of plausible wrong number: fan-out, a definition the schema doesn't hold, time zones and the fiscal calendar, a tempting table, and an unwritten filter.
 
 - Also: failure kinds, kinds of plausible wrong number
+- Measured from: golden question
 - Defined in: [Decisions this chapter made](wrong-numbers.md#wrong-numbers-decisions)
 - Address: https://rollingedition.com/concepts/llm-evaluation/failure-kind
 
@@ -393,6 +409,7 @@ Five kinds of plausible wrong number: fan-out, a definition the schema doesn't h
 
 familiarity, text that has low perplexity for the judge
 
+- Measured from: https://rollingedition.com/concepts/natural-language-processing/perplexity
 - Defined in: [Calibrate the judge against reference labels](catch-regressions.md#calibrate-the-judge)
 - Address: https://rollingedition.com/concepts/llm-evaluation/familiarity
 
@@ -512,6 +529,8 @@ a judge, a model call that grades an answer against a rubric and returns a verdi
 - Also: judges, model as a judge, LLM judge
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/judge
 - Contrasts with: comparison rule
+- Comes before: self-preference
+- Comes before: judge calibration
 - Defined in: [Judge only what can't be compared](catch-regressions.md#judge-what-cannot-be-compared)
 - Address: https://rollingedition.com/concepts/llm-evaluation/judge
 
@@ -537,6 +556,8 @@ kept_orders is the orders metric with the rule on cancelled orders applied as an
 Layered context is the most direct fix for what a schema can't say: write the rules down where the model reads them.
 
 - Contrasts with: semantic layer
+- Comes before: guarded SQL
+- Comes before: ablation
 - Defined in: [Give the agent layered context](layered-context.md)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/layered-context
 
@@ -544,6 +565,7 @@ Layered context is the most direct fix for what a schema can't say: write the ru
 
 Least privilege means that the agent's SQL runs on a connection that can reach what the agent may query and nothing else.
 
+- Part of: guarded SQL
 - Defined in: [Give the agent a database with only what it may read](guarded-sql.md#least-privilege-database)
 - Address: https://rollingedition.com/concepts/data-governance/least-privilege
 
@@ -561,6 +583,7 @@ Most warehouses keep tables that nobody should query any more and nobody can dro
 Lexical retrieval matches words
 
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/lexical-retrieval
+- Part of: layered context
 - Defined in: [What goes wrong in production](layered-context.md#layered-context-in-production)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/lexical-retrieval
 
@@ -579,6 +602,8 @@ line_net_revenue is net revenue counted on the lines themselves, in the order_li
 The shop counts each order on its region's local business day, stored as order_date_local in the orders mart, beside the UTC timestamp placed_at.
 
 - Also: local business days
+- Comes before: net revenue
+- Comes before: order_refunds
 - Defined in: [Time zones and the fiscal calendar](wrong-numbers.md#time-and-calendars)
 - Address: https://rollingedition.com/concepts/data-warehousing/local-business-day
 
@@ -596,6 +621,7 @@ An MCP tool is a name, a description the model reads, a JSON Schema for its argu
 
 - Also: MCP tools
 - Part of: server
+- A kind of: tool
 - Defined in: [Turn metrics into tools](serve-over-mcp.md#metrics-as-tools)
 - Address: https://rollingedition.com/concepts/ai-agents/mcp-tool
 
@@ -615,6 +641,8 @@ A metric is a business measure written down once, by the people who own it: a na
 
 - Also: metrics, defined metric
 - Comes before: metric request
+- Computed from: analytics schema
+- Part of: semantic layer
 - Defined in: [Answer from one defined metric](bi-agent-end-to-end.md#answer-from-a-metric)
 - Address: https://rollingedition.com/concepts/data-warehousing/metric
 
@@ -641,6 +669,7 @@ A metric tool exposes what a semantic layer holds in the shape a person asks for
 
 - Also: metric tools
 - Part of: metrics-first
+- A kind of: tool
 - Defined in: [Give the agent metrics, not tables](metrics-first.md#metrics-not-tables)
 - Address: https://rollingedition.com/concepts/ai-agents/metric-tool
 
@@ -684,6 +713,7 @@ The golden SQL for gq-002 follows the shop's definition of net revenue, which th
 
 One detailed taxonomy, NL2SQL-BUGs, sorts semantic errors in text-to-SQL into 9 categories and 31 subcategories, from 2,018 expert-annotated cases, 999 of them wrong
 
+- Contrasts with: failure kind
 - Defined in: [Definitions the schema doesn't hold](wrong-numbers.md#definitions-not-in-schema)
 - Address: https://rollingedition.com/concepts/llm-evaluation/nl2sql-bugs
 
@@ -692,6 +722,7 @@ One detailed taxonomy, NL2SQL-BUGs, sorts semantic errors in text-to-SQL into 9 
 a nonexistent filter value, in PRACTIQ's terms, is a filter value no row holds, such as a region called Europe.
 
 - Also: nonexistent filter values
+- Contrasts with: unanswerable question
 - Defined in: [Kinds of questions the warehouse can't answer](say-when-it-cannot.md#kinds-of-unanswerable)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/nonexistent-filter-value
 
@@ -726,6 +757,7 @@ Comparison in lib/regressions.py takes, for each question, the share of runs cor
 - Also: paired differences, mean paired difference
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/paired-difference
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/per-query-differences
+- Computed from: correct
 - Defined in: [Gate a change in CI](catch-regressions.md#gate-a-change)
 - Address: https://rollingedition.com/concepts/llm-evaluation/paired-difference
 
@@ -752,6 +784,7 @@ In the penalty score, each question scores one point for a right answer or a rig
 PolicyLayer is the semantic layer as one role sees it, and passes every query it compiles through apply().
 
 - A kind of: semantic layer
+- Comes before: PolicyToolbox
 - Defined in: [Apply row filters in the compiler](who-may-see-what.md#row-filters-in-compiler)
 - Address: https://rollingedition.com/concepts/data-governance/policy-layer
 
@@ -759,6 +792,8 @@ PolicyLayer is the semantic layer as one role sees it, and passes every query it
 
 PolicyToolbox, chapter 6's metric tools over PolicyLayer, which end the run with a decline whose reason starts with "forbidden" when the policy refuses a request
 
+- A kind of: metric tool
+- Part of: semantic server
 - Defined in: [Measure access on the golden questions](who-may-see-what.md#measure-access)
 - Address: https://rollingedition.com/concepts/data-governance/policy-toolbox
 
@@ -850,6 +885,7 @@ Reference labels computed by results_match() are nobody's opinion: anyone can re
 
 - Also: reference labels
 - Computed from: comparison rule
+- Computed from: golden result
 - Defined in: [Calibrate the judge against reference labels](catch-regressions.md#calibrate-the-judge)
 - Address: https://rollingedition.com/concepts/llm-evaluation/reference-label
 
@@ -868,6 +904,7 @@ gate() applies two rules of our choosing: it fails on a stable break, a question
 
 - Also: CI gate
 - Computed from: paired difference
+- Close to: https://rollingedition.com/concepts/llm-observability/regression-gate
 - Defined in: [Gate a change in CI](catch-regressions.md#gate-a-change)
 - Address: https://rollingedition.com/concepts/llm-evaluation/regression-gate
 
@@ -895,6 +932,11 @@ A role is who is asking, role in the code
 - Also: roles
 - Part of: provenance
 - Part of: golden question
+- Part of: audit entry
+- Comes before: role's view
+- Comes before: PolicyLayer
+- Comes before: forbidden question
+- Comes before: binding the role at build
 - Defined in: [Keep the agent inside who may see what](who-may-see-what.md)
 - Address: https://rollingedition.com/concepts/data-governance/requester-role
 
@@ -904,6 +946,7 @@ A role's view of a table returns the rows that role may see, with a masked colum
 
 - Also: role view, role's views
 - Kinds: secure view
+- A kind of: control
 - Defined in: [Give each role a database of views](guarded-sql.md#views-per-role)
 - Address: https://rollingedition.com/concepts/data-governance/role-view
 
@@ -912,6 +955,7 @@ A role's view of a table returns the rows that role may see, with a masked colum
 Snowflake's row access policies "determine which rows to return in the query result"
 
 - Also: row access policies
+- A kind of: row filter
 - Defined in: [Apply row filters in the compiler](who-may-see-what.md#row-filters-in-compiler)
 - Address: https://rollingedition.com/concepts/data-governance/row-access-policy
 
@@ -921,6 +965,8 @@ A row filter takes the decision away from the model: a condition on a table, suc
 
 - Also: row filters
 - Contrasts with: column mask
+- Part of: PolicyLayer
+- A kind of: control
 - Defined in: [Apply row filters in the compiler](who-may-see-what.md#row-filters-in-compiler)
 - Address: https://rollingedition.com/concepts/data-governance/row-filter
 
@@ -930,6 +976,7 @@ A schema tells a model which tables exist, what their columns are called and wha
 
 - Also: schemas
 - Part of: layered context
+- Comes before: schema-only text-to-SQL
 - Defined in: [What the schema says, and what it doesn't](layered-context.md#what-the-schema-says)
 - Address: https://rollingedition.com/concepts/data-warehousing/schema
 
@@ -955,6 +1002,8 @@ Schema-only text-to-SQL means the model is given the name and type of every colu
 a scorecard reports wrong numbers, declines and failures apart, the decline measures from chapter 8, and the cost in model calls and prompt tokens, beside accuracy
 
 - Also: scorecards
+- Measured from: golden question
+- Measured from: recording
 - Defined in: [Score a run on more than accuracy](catch-regressions.md#score-a-run)
 - Address: https://rollingedition.com/concepts/llm-evaluation/scorecard
 
@@ -964,6 +1013,8 @@ Scott's pi estimates chance agreement from the two raters' shares pooled
 
 - Also: pi, π
 - Formula: `kappa, pi = (p_o − chance) / (1 − chance)`
+- Part of: judge calibration
+- Computed from: https://rollingedition.com/concepts/search-and-recommendation/observed-agreement
 - Defined in: [Calibrate the judge against reference labels](catch-regressions.md#calibrate-the-judge)
 - Address: https://rollingedition.com/concepts/llm-evaluation/scotts-pi
 
@@ -989,6 +1040,7 @@ selective risk is the error rate on the questions the system answers
 
 - Formula: `selective risk = wrong numbers / questions answered with a number`
 - Computed from: wrong answer
+- Part of: scorecard
 - Defined in: [Measure declines, not only accuracy](say-when-it-cannot.md#measure-declines)
 - Address: https://rollingedition.com/concepts/llm-evaluation/selective-risk
 
@@ -1008,6 +1060,8 @@ A semantic layer is where the choices behind joins, grains and ratios are writte
 - True for: metricflow 0.214.0
 - Implemented by: metricflow 0.214.0
 - Comes before: metrics-first
+- Comes before: metric tool
+- Comes before: semantic server
 - Defined in: [Define metrics once in a semantic layer](semantic-layer.md)
 - Address: https://rollingedition.com/concepts/data-warehousing/semantic-layer
 
@@ -1042,6 +1096,7 @@ a server offers tools that the host's model can call
 
 ServerToolbox has the call() method the loop expects, and makes each call through an MCP client.
 
+- Part of: host
 - Defined in: [Answer questions through a host](serve-over-mcp.md#answer-through-a-host)
 - Address: https://rollingedition.com/concepts/ai-agents/server-toolbox
 
@@ -1069,6 +1124,8 @@ Simple metrics, like the line-level revenue, aggregate one column of one table.
 PolicyLayer then replaces each value of a group behind fewer than 10 customers with (under N), where N is the role's minimum group size.
 
 - Also: suppression, suppressed group
+- Part of: PolicyLayer
+- Comes before: secondary suppression
 - Defined in: [Suppress groups small enough to identify someone](who-may-see-what.md#suppress-small-groups)
 - Address: https://rollingedition.com/concepts/data-governance/small-group-suppression
 
@@ -1119,6 +1176,9 @@ A structured reply is one the code can parse into a typed object and check field
 a t interval, the mean plus and minus the standard error times Student's t for one fewer degrees of freedom than questions
 
 - Computed from: paired difference
+- Computed from: https://rollingedition.com/concepts/search-and-recommendation/standard-error
+- Computed from: https://rollingedition.com/concepts/search-and-recommendation/t-distribution
+- Part of: regression gate
 - Defined in: [Gate a change in CI](catch-regressions.md#gate-a-change)
 - Address: https://rollingedition.com/concepts/llm-evaluation/t-interval
 
@@ -1178,6 +1238,7 @@ A tool is a function the model may ask the code to run, by replying with a JSON 
 
 - Also: tools
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/tool
+- Comes before: trace
 - Defined in: [Answer from one defined metric](bi-agent-end-to-end.md#answer-from-a-metric)
 - Address: https://rollingedition.com/concepts/ai-agents/tool
 
@@ -1194,6 +1255,7 @@ The MCP specification reports a tool execution error as a result with isError se
 
 Every tool of the semantic server returns a ToolReply, a pydantic model with two fields: text, the text the in-process tool shows the model, and answer, the answer with its rows and provenance, or nothing when the result doesn't end the run.
 
+- A kind of: structured content
 - Defined in: [Return answers with their provenance](serve-over-mcp.md#return-provenance)
 - Address: https://rollingedition.com/concepts/ai-agents/tool-reply
 
@@ -1232,6 +1294,7 @@ A verified query shows the shop's rules applied: a question someone asked, with 
 - Also: verified queries
 - Part of: layered context
 - Part of: verified query repository
+- Contrasts with: golden question
 - Defined in: [Retrieve verified queries as examples](layered-context.md#retrieve-verified-queries)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/verified-query
 
@@ -1249,6 +1312,7 @@ Wilson's interval inverts the test of a proportion: it holds every true accuracy
 - Also: Wilson's interval, Wilson score interval
 - Formula: `centre = (p + z² / 2n) / (1 + z² / n) half = z × √( p(1 − p) / n + z² / 4n² ) / (1 + z² / n) interval = centre − half to centre + half`
 - Part of: scorecard
+- A kind of: https://rollingedition.com/concepts/artificial-intelligence/interval
 - Defined in: [Score a run on more than accuracy](catch-regressions.md#score-a-run)
 - Address: https://rollingedition.com/concepts/llm-evaluation/wilson-interval
 
@@ -1257,6 +1321,7 @@ Wilson's interval inverts the test of a proportion: it holds every true accuracy
 The guard plans and runs the agent's query in a worker, a separate process started by Worker in lib/sql_guard.py that opens the agent's database file read-only with the guard's settings, and kills it when the 5-second deadline passes.
 
 - Also: worker process
+- Part of: guarded SQL
 - Defined in: [Enforce the deadline by killing a process](guarded-sql.md#time-the-plan)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/worker
 

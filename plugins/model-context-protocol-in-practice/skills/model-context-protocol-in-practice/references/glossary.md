@@ -1,18 +1,21 @@
 ---
 title: "Glossary"
 book: "Model Context Protocol in Practice"
-edition: "2026.12.30"
+edition: "2026.12.31"
 canonical: "https://rollingedition.com/model-context-protocol-in-practice/glossary"
 ---
 
 # Glossary of *Model Context Protocol in Practice*
 
-The 69 terms this book defines, as Edition 2026.12.30 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/model-context-protocol-in-practice/glossary
+The 69 terms this book defines, as Edition 2026.12.31 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/model-context-protocol-in-practice/glossary
 
 ## access token
 
 In MCP, an access token is a bearer credential, so whoever holds it can present it.
 
+- Comes before: token passthrough
+- Comes before: step-up
+- Comes before: https://rollingedition.com/concepts/ai-agents/token-audience
 - Defined in: [Bind each token to one server](authorization.md#token-audience)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/access-token
 
@@ -27,6 +30,7 @@ The specification calls resources application-driven: hosts decide how to use th
 
 Argument completion lets the host ask the server for suggestions for an argument of a prompt or a resource template while the user types.
 
+- Implemented by: mcp 2.4.1
 - Defined in: [Complete arguments for the user](resources-and-prompts.md#argument-completion)
 - Address: https://rollingedition.com/concepts/model-context-protocol/argument-completion
 
@@ -34,6 +38,11 @@ Argument completion lets the host ask the server for suggestions for an argument
 
 an authorization server issues the tokens, either beside the MCP server or apart from it
 
+- Comes before: access token
+- Comes before: Protected Resource Metadata
+- Comes before: Client ID Metadata Document
+- Comes before: PKCE
+- Comes before: mix-up attack
 - Defined in: [Authorize clients with OAuth](authorization.md)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/authorization-server
 
@@ -42,6 +51,7 @@ an authorization server issues the tokens, either beside the MCP server or apart
 cacheScope, either "public", which a cache may share across callers, or "private", which it MUST NOT share across authorization contexts
 
 - Also: cacheScope
+- Implemented by: mcp 2.4.1
 - Defined in: [Cache list results](what-mcp-adds.md#cache-list-results)
 - Address: https://rollingedition.com/concepts/model-context-protocol/cache-scope
 
@@ -64,6 +74,8 @@ Capability laundering is dangerous behaviour in a tool's code that its descripti
 A client is the host's connection to one server
 
 - The same as: https://rollingedition.com/concepts/ai-agents/mcp-client
+- Part of: host
+- Comes before: elicitation
 - Defined in: [Separate the host, the client and the server](what-mcp-adds.md#host-client-server)
 - Address: https://rollingedition.com/concepts/model-context-protocol/client
 
@@ -86,6 +98,7 @@ In the classic sense, a confused deputy is a program that holds authority of its
 
 Consent is the host asking the user before a call, especially one changing something
 
+- Contrasts with: elicitation
 - Defined in: [Shape tools around tasks, not endpoints](design-tools.md#tasks-not-endpoints)
 - Address: https://rollingedition.com/concepts/ai-agents/consent
 
@@ -117,6 +130,8 @@ With DNS rebinding, an attacker's domain can be made to resolve to 127.0.0.1, or
 
 a dual-era server, which serves both eras, on the same endpoint or in the same process
 
+- A kind of: server
+- Implemented by: mcp 2.4.1
 - Defined in: [Serve old and new clients through the window](migrate-from-2025.md#serve-both-revisions)
 - Address: https://rollingedition.com/concepts/model-context-protocol/dual-era
 
@@ -134,6 +149,7 @@ elicitation: a request for input that a server sends and the client puts to the 
 - Kinds: form mode
 - Kinds: URL mode
 - Implemented by: mcp 2.4.1
+- A kind of: input request
 - Defined in: [Ask the user in the middle of a call](multi-round-trip-requests.md)
 - Address: https://rollingedition.com/concepts/model-context-protocol/elicitation
 
@@ -141,6 +157,7 @@ elicitation: a request for input that a server sends and the client puts to the 
 
 A client still learns its server's era: the pinned revision's, or legacy, the initialize-based revisions up to 2025-11-25.
 
+- Comes before: dual-era
 - Defined in: [Connect one client per server](build-a-host.md#one-client-per-server)
 - Address: https://rollingedition.com/concepts/model-context-protocol/era
 
@@ -149,6 +166,8 @@ A client still learns its server's era: the pinned revision's, or legacy, the in
 Tasks is an extension, an optional addition to the protocol that both sides must agree to use.
 
 - Implemented by: mcp 2.4.1
+- A kind of: capability
+- Comes before: extension identifier
 - Defined in: [Run long work as tasks](tasks-and-extensions.md)
 - Address: https://rollingedition.com/concepts/model-context-protocol/extension
 
@@ -204,6 +223,7 @@ idempotentHint: calling the tool again with the same arguments has no further ef
 
 In implicit poisoning, one tool's metadata steers the agent to a different, more privileged tool, and the poisoned tool is never called.
 
+- A kind of: tool poisoning
 - Defined in: [Catch poisoned tool descriptions](mcp-security.md#tool-poisoning)
 - Address: https://rollingedition.com/concepts/ai-agents/implicit-poisoning
 
@@ -218,6 +238,7 @@ Indirect prompt injection is the general name for data that carries instructions
 
 The server answers the call with input requests instead of a result, and the client calls again with the answers.
 
+- Part of: Multi Round-Trip Request
 - Defined in: [Ask the user in the middle of a call](multi-round-trip-requests.md)
 - Address: https://rollingedition.com/concepts/model-context-protocol/input-request
 
@@ -226,6 +247,7 @@ The server answers the call with input requests instead of a result, and the cli
 MCP Apps is an official extension that shows a result as an interactive interface.
 
 - A kind of: extension
+- Contrasts with: elicitation
 - Defined in: [Know what MCP Apps add](tasks-and-extensions.md#mcp-apps)
 - Address: https://rollingedition.com/concepts/model-context-protocol/mcp-apps
 
@@ -281,6 +303,9 @@ A server's three primitives are its tools, resources and prompts
 - Kinds: tool
 - Kinds: resource
 - Kinds: prompt
+- Kinds: https://rollingedition.com/concepts/ai-agents/mcp-tool
+- Part of: server
+- A kind of: capability
 - Defined in: [Put each capability in the right primitive](what-mcp-adds.md#choose-a-primitive)
 - Address: https://rollingedition.com/concepts/model-context-protocol/primitive
 
@@ -304,6 +329,7 @@ progressive discovery, which gives the model a small search tool and loads defin
 A prompt is a template of messages, with optional arguments, that the server defines and the user picks
 
 - Also: prompts, MCP prompt
+- Comes before: argument completion
 - Defined in: [Prompts are templates the user chooses](what-mcp-adds.md#prompts-user-chooses)
 - Address: https://rollingedition.com/concepts/model-context-protocol/prompt
 
@@ -337,6 +363,7 @@ readOnlyHint: the tool doesn't change its environment
 
 requestState is an opaque string the client must send back.
 
+- Part of: Multi Round-Trip Request
 - Defined in: [Return an input request instead of a result](multi-round-trip-requests.md#return-an-input-request)
 - Address: https://rollingedition.com/concepts/model-context-protocol/request-state
 
@@ -346,6 +373,8 @@ A resource is data a server exposes under a URI, and the application decides whe
 
 - Also: resources
 - Contrasts with: tool
+- Comes before: resource template
+- Comes before: application-driven
 - Defined in: [Resources are data the application chooses](what-mcp-adds.md#resources-application-chooses)
 - Address: https://rollingedition.com/concepts/model-context-protocol/resource
 
@@ -354,6 +383,7 @@ A resource is data a server exposes under a URI, and the application decides whe
 A resource's annotations are three hints the host may use or ignore
 
 - Also: resource annotations
+- Part of: resource
 - Defined in: [Expose the policies as resources](resources-and-prompts.md#policies-as-resources)
 - Address: https://rollingedition.com/concepts/model-context-protocol/resource-annotation
 
@@ -361,6 +391,8 @@ A resource's annotations are three hints the host may use or ignore
 
 A resource template names many resources with one URI template, written in the syntax of RFC 6570
 
+- Comes before: argument completion
+- Implemented by: mcp 2.4.1
 - Defined in: [Address records with resource templates](resources-and-prompts.md#resource-templates)
 - Address: https://rollingedition.com/concepts/model-context-protocol/resource-template
 
@@ -377,6 +409,8 @@ a rug pull, where a server changes a definition after the user approved it
 A server exposes capabilities, such as tools, and knows about the host only what its requests tell it.
 
 - The same as: https://rollingedition.com/concepts/ai-agents/mcp-server
+- Comes before: client
+- Comes before: token passthrough
 - Defined in: [Separate the host, the client and the server](what-mcp-adds.md#host-client-server)
 - Address: https://rollingedition.com/concepts/model-context-protocol/server
 
@@ -418,6 +452,7 @@ Step-up is the 403 from Scope tools by what the token allows and the client's an
 sticky sessions, which route every request carrying the same Mcp-Session-Id to the replica that held the session
 
 - Also: sticky routing
+- Contrasts with: handle
 - Defined in: [Run replicas without sticky sessions](streamable-http.md#scale-without-sessions)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/sticky-sessions
 
@@ -426,6 +461,9 @@ sticky sessions, which route every request carrying the same Mcp-Session-Id to t
 The server listens at one HTTP endpoint, and each message a client sends is a POST of its own
 
 - Also: Streamable HTTP transport
+- Part of: Model Context Protocol
+- Contrasts with: stdio
+- Implemented by: mcp 2.4.1
 - Defined in: [Serve over Streamable HTTP](streamable-http.md)
 - Address: https://rollingedition.com/concepts/model-context-protocol/streamable-http
 
@@ -443,6 +481,10 @@ structuredContent: the result's data as JSON that a program can read without par
 a task: the call's work, whose status the client asks for as often as the server suggests, and whose result waits on the server until the client fetches it or its lifetime runs out
 
 - Contrasts with: progress
+- Part of: Tasks extension
+- Comes before: task handle
+- Comes before: task lifetime
+- Comes before: terminal status
 - Defined in: [Run long work as tasks](tasks-and-extensions.md)
 - Address: https://rollingedition.com/concepts/model-context-protocol/task
 
@@ -479,6 +521,7 @@ The completed, failed and cancelled statuses are terminal, and once a task reach
 
 a server accepts a token without checking that it was issued to that server, and forwards it to the API behind it
 
+- Contrasts with: https://rollingedition.com/concepts/ai-agents/token-audience
 - Defined in: [Never pass a client's token through](mcp-security.md#no-token-passthrough)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/token-passthrough
 
@@ -489,6 +532,11 @@ A tool is a named action with a description and an input schema, and the model d
 - Also: tools
 - Contrasts with: resource
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/tool
+- Comes before: handle
+- Comes before: tool execution error
+- Comes before: structured content
+- Comes before: tool-selection accuracy
+- Comes before: capability laundering
 - Defined in: [Tools are actions the model chooses](what-mcp-adds.md#tools-model-chooses)
 - Address: https://rollingedition.com/concepts/ai-agents/tool
 
@@ -499,6 +547,7 @@ A tool's annotations hint to the host what a call will do before it's made
 - Also: tool annotations, ToolAnnotations
 - Part of: tool definition
 - The same as: https://rollingedition.com/concepts/ai-agents/tool-annotation
+- Contrasts with: https://rollingedition.com/concepts/ai-agents/allow-list
 - Defined in: [Mark what a tool changes with annotations](design-tools.md#tool-annotations)
 - Address: https://rollingedition.com/concepts/model-context-protocol/tool-annotation
 
@@ -506,6 +555,9 @@ A tool's annotations hint to the host what a call will do before it's made
 
 A tool's definition is its server's text that the host passes to the model: its name, description, input schema and annotations.
 
+- Part of: tool
+- Comes before: tool poisoning
+- Comes before: progressive discovery
 - Defined in: [Catch poisoned tool descriptions](mcp-security.md#tool-poisoning)
 - Address: https://rollingedition.com/concepts/ai-agents/tool-definition
 
@@ -545,6 +597,7 @@ A trust boundary is a place where data or authority passes from one party to ano
 ttlMs, how many milliseconds the result stays fresh, like HTTP's max-age
 
 - Also: ttlMs
+- Implemented by: mcp 2.4.1
 - Defined in: [Cache list results](what-mcp-adds.md#cache-list-results)
 - Address: https://rollingedition.com/concepts/model-context-protocol/ttl
 
@@ -553,5 +606,6 @@ ttlMs, how many milliseconds the result stays fresh, like HTTP's max-age
 In URL mode, the user answers on a web page, outside the client
 
 - A kind of: elicitation
+- Contrasts with: form mode
 - Defined in: [Ask for structured input with elicitation](multi-round-trip-requests.md#elicitation-forms)
 - Address: https://rollingedition.com/concepts/model-context-protocol/url-mode

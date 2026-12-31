@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Observability for LLM Applications"
-edition: "2026.12.32"
+edition: "2026.12.33"
 canonical: "https://rollingedition.com/observability-for-llm-applications/glossary"
 ---
 
 # Glossary of *Observability for LLM Applications*
 
-The 78 terms this book defines, as Edition 2026.12.32 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/observability-for-llm-applications/glossary
+The 78 terms this book defines, as Edition 2026.12.33 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/observability-for-llm-applications/glossary
 
 ## agent-invocation span
 
@@ -21,6 +21,12 @@ An agent-invocation span is the span of one invocation of an agent.
 
 An attribute is a key and a value recorded on a span or a resource, such as gen_ai.request.model.
 
+- Part of: span
+- Part of: resource
+- Comes before: semantic convention
+- Comes before: requirement level
+- Comes before: cardinality
+- Comes before: redaction
 - Defined in: [Spans by hand](trace-a-request.md#spans-by-hand)
 - Address: https://rollingedition.com/concepts/llm-observability/attribute
 
@@ -35,6 +41,7 @@ automatic instrumentation collects telemetry with no change to the application's
 
 A backend stores spans and answers queries over them.
 
+- Comes before: retention
 - Defined in: [The exporter sends each span over OTLP](send-to-a-backend.md#otlp-over-http)
 - Address: https://rollingedition.com/concepts/llm-observability/backend
 
@@ -51,6 +58,7 @@ Baggage is a set of key-value pairs that travels with the context into every lat
 the burn rate is how fast failures spend it, where 1 spends it exactly by the period's end
 
 - Computed from: error budget
+- Computed from: failed message
 - Defined in: [Service-level objectives](alerts-on-metrics.md#service-level-objectives)
 - Address: https://rollingedition.com/concepts/llm-observability/burn-rate
 
@@ -58,6 +66,7 @@ the burn rate is how fast failures spend it, where 1 spends it exactly by the pe
 
 cached input tokens are the part its cache held
 
+- Part of: input tokens
 - Defined in: [Three counts for each call](tokens-and-cost.md#three-token-counts)
 - Address: https://rollingedition.com/concepts/llm-observability/cached-input-tokens
 
@@ -83,6 +92,7 @@ A collector is a separate process that receives, processes and exports telemetry
 Content capture is the instrumentation's switch for recording prompts and replies themselves, and it is off, NO_CONTENT, unless set.
 
 - True for: opentelemetry-instrumentation-genai-openai 1.3b0
+- Part of: instrumentation library
 - Defined in: [The capture switch](client-library-instrumentation.md#the-capture-switch)
 - Address: https://rollingedition.com/concepts/llm-observability/content-capture
 
@@ -99,6 +109,9 @@ Context propagation carries the context, the span's identity and any baggage, to
 A call's cost is its tokens priced by a named, dated price table
 
 - Contrasts with: https://rollingedition.com/concepts/ai-agents/cost
+- Contrasts with: https://rollingedition.com/concepts/artificial-intelligence/machine-cost-per-message
+- Computed from: token count
+- Computed from: price table
 - Defined in: [Cost by route and step](tokens-and-cost.md#cost-per-route)
 - Address: https://rollingedition.com/concepts/llm-observability/cost
 
@@ -106,6 +119,7 @@ A call's cost is its tokens priced by a named, dated price table
 
 cost attribution assigns each call's cost to the step, route and user that caused it
 
+- Computed from: cost
 - Defined in: [Cost by route and step](tokens-and-cost.md#cost-per-route)
 - Address: https://rollingedition.com/concepts/llm-observability/cost-attribution
 
@@ -129,6 +143,7 @@ The critical path is the chain of spans that sets a message's end time; shorteni
 
 A span that starts a trace of its own this way is a detached root: a span whose context was lost, so it starts a new trace and sits outside the message's trace.
 
+- A kind of: span
 - Defined in: [Context is lost at a thread boundary](across-processes.md#lost-context)
 - Address: https://rollingedition.com/concepts/llm-observability/detached-root
 
@@ -162,6 +177,7 @@ the error budget is the share it lets fail
 error.type names the error: the class name the package writes, or a registry value where one exists, so failures can be counted by kind.
 
 - Also: error type
+- A kind of: attribute
 - Defined in: [How a span records failure](find-the-failure.md#how-a-span-records-failure)
 - Address: https://rollingedition.com/concepts/llm-observability/error-type
 
@@ -170,6 +186,7 @@ error.type names the error: the class name the package writes, or a registry val
 Scaling a head sample's total by the inverse of its ratio estimates the whole, because every trace has the same chance of being kept: the kept total, times the inverse of the ratio, estimates the day.
 
 - Computed from: sampling ratio
+- Contrasts with: counter
 - Defined in: [Estimate the day's totals from a sample](choose-what-to-keep.md#estimating-totals-from-a-sample)
 - Address: https://rollingedition.com/concepts/llm-observability/estimate-from-a-sample
 
@@ -178,6 +195,7 @@ Scaling a head sample's total by the inverse of its ratio estimates the whole, b
 A span processor is called when each span starts and when it ends, and on end it hands the span to an exporter, which sends it somewhere: to memory, a file or an OTLP endpoint.
 
 - True for: opentelemetry-sdk 1.46.2
+- Implemented by: opentelemetry-exporter-otlp-proto-http 1.46.2
 - Defined in: [Spans by hand](trace-a-request.md#spans-by-hand)
 - Address: https://rollingedition.com/concepts/llm-observability/exporter
 
@@ -186,6 +204,8 @@ A span processor is called when each span starts and when it ends, and on end it
 An external content reference puts a pointer in the span, a *_ref attribute, and the content itself in a store with its own access rules.
 
 - Also: content reference
+- Contrasts with: redaction
+- Implemented by: opentelemetry-instrumentation-genai-openai 1.3b0
 - Defined in: [Keep content by reference](keep-private-data-out.md#keep-content-by-reference)
 - Address: https://rollingedition.com/concepts/llm-observability/external-content-reference
 
@@ -220,6 +240,7 @@ The finish reason says why the model stopped: on its own (stop) or at the token 
 generation is it writing the reply, one token at a time
 
 - Contrasts with: prefill
+- Close to: https://rollingedition.com/concepts/large-language-models/decoding
 - Defined in: [Prefill against generation](latency-sources.md#prefill-against-generation)
 - Address: https://rollingedition.com/concepts/llm-observability/generation
 
@@ -229,6 +250,8 @@ Head sampling decides whether to keep a trace when it starts, before any span ha
 
 - True for: opentelemetry-sdk 1.46.2
 - Contrasts with: tail sampling
+- Comes before: parent-based sampling
+- Implemented by: opentelemetry-sdk 1.46.2
 - Defined in: [Head sampling decides before the trace runs](choose-what-to-keep.md#head-sampling)
 - Address: https://rollingedition.com/concepts/llm-observability/head-sampling
 
@@ -261,6 +284,8 @@ An inference span is the span of one client call to a generative model that answ
 
 Input tokens are the whole prompt the model read, cached part included
 
+- A kind of: token count
+- Close to: https://rollingedition.com/concepts/large-language-models/prompt-count
 - Defined in: [Three counts for each call](tokens-and-cost.md#three-token-counts)
 - Address: https://rollingedition.com/concepts/llm-observability/input-tokens
 
@@ -268,6 +293,7 @@ Input tokens are the whole prompt the model read, cached part included
 
 An instrumentation library is a package that makes the telemetry for another library's calls
 
+- Implemented by: opentelemetry-instrumentation-genai-openai 1.3b0
 - Defined in: [A call through the client](client-library-instrumentation.md#a-call-through-the-client)
 - Address: https://rollingedition.com/concepts/llm-observability/instrumentation-library
 
@@ -284,6 +310,10 @@ An interval says how far a number would move had the day brought other messages 
 
 - Also: intervals
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/interval
+- Close to: https://rollingedition.com/concepts/document-parsing/interval
+- Close to: https://rollingedition.com/concepts/model-evaluation/bootstrap-interval
+- Computed from: message
+- A kind of: https://rollingedition.com/concepts/artificial-intelligence/percentile-bootstrap
 - Defined in: [Tail percentiles with intervals](latency-sources.md#tail-percentiles-with-intervals)
 - Address: https://rollingedition.com/concepts/llm-observability/interval
 
@@ -293,6 +323,8 @@ A keyed pseudonym replaces a user ID with an HMAC-SHA256 of it under a key, kept
 
 - Also: keyed pseudonyms
 - Close to: https://rollingedition.com/concepts/data-governance/keyed-pseudonym
+- Part of: redaction
+- Computed from: https://rollingedition.com/concepts/data-engineering/hmac
 - Defined in: [Keyed user pseudonyms](keep-private-data-out.md#keyed-user-pseudonyms)
 - Address: https://rollingedition.com/concepts/llm-observability/keyed-pseudonym
 
@@ -309,6 +341,7 @@ Manual instrumentation is spans your code makes
 once an utterance is in the traffic it is a message
 
 - Also: messages
+- Comes before: trace
 - Defined in: [One message, one trace](trace-a-request.md#one-message-one-trace)
 - Address: https://rollingedition.com/concepts/llm-observability/message
 
@@ -318,6 +351,7 @@ A metric is a measurement the SDK aggregates over many operations and exports wi
 
 - Also: metrics
 - True for: opentelemetry-sdk 1.46.2
+- Contrasts with: trace
 - Defined in: [Summing spans double counts](tokens-and-cost.md#totals-from-metrics-not-spans)
 - Address: https://rollingedition.com/concepts/llm-observability/metric
 
@@ -334,6 +368,7 @@ An objective is the share of messages that must succeed, or finish within a time
 An orphan is a span whose parent ID names a span the store does not hold.
 
 - Contrasts with: detached root
+- A kind of: span
 - Defined in: [Context is lost at a thread boundary](across-processes.md#lost-context)
 - Address: https://rollingedition.com/concepts/llm-observability/orphan
 
@@ -341,6 +376,7 @@ An orphan is a span whose parent ID names a span the store does not hold.
 
 OTLP is OpenTelemetry's protocol for sending telemetry to a receiver.
 
+- Implemented by: opentelemetry-exporter-otlp-proto-http 1.46.2
 - Defined in: [The exporter sends each span over OTLP](send-to-a-backend.md#otlp-over-http)
 - Address: https://rollingedition.com/concepts/llm-observability/otlp
 
@@ -348,6 +384,8 @@ OTLP is OpenTelemetry's protocol for sending telemetry to a receiver.
 
 output tokens are what it wrote
 
+- A kind of: token count
+- Close to: https://rollingedition.com/concepts/large-language-models/completion-count
 - Defined in: [Three counts for each call](tokens-and-cost.md#three-token-counts)
 - Address: https://rollingedition.com/concepts/llm-observability/output-tokens
 
@@ -356,6 +394,10 @@ output tokens are what it wrote
 A paired comparison runs two releases on the same messages and summarises, for each message, the release's value minus the baseline's.
 
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/paired-comparison
+- Close to: https://rollingedition.com/concepts/prompt-engineering/paired-comparison
+- Close to: https://rollingedition.com/concepts/model-evaluation/paired-comparison
+- Comes before: regression gate
+- Contrasts with: https://rollingedition.com/concepts/artificial-intelligence/unpaired-comparison
 - Defined in: [Paired comparison on messages](catch-a-regression.md#paired-comparison-on-messages)
 - Address: https://rollingedition.com/concepts/llm-observability/paired-comparison
 
@@ -363,6 +405,9 @@ A paired comparison runs two releases on the same messages and summarises, for e
 
 A span's parent is the span whose work it is part of
 
+- A kind of: span
+- Comes before: orphan
+- Comes before: parent-based sampling
 - Defined in: [Spans by hand](trace-a-request.md#spans-by-hand)
 - Address: https://rollingedition.com/concepts/llm-observability/parent-span
 
@@ -371,6 +416,7 @@ A span's parent is the span whose work it is part of
 Parent-based sampling makes each span follow its parent's decision.
 
 - True for: opentelemetry-sdk 1.46.2
+- Implemented by: opentelemetry-sdk 1.46.2
 - Defined in: [Children follow the root's decision](choose-what-to-keep.md#parent-based-sampling)
 - Address: https://rollingedition.com/concepts/llm-observability/parent-based-sampling
 
@@ -388,6 +434,7 @@ A personal-looking value is a person, place or relation name in a request's text
 
 - Also: personal-looking values
 - Close to: https://rollingedition.com/concepts/data-governance/personal-data
+- Part of: utterance
 - Defined in: [What leaks when capture is on](keep-private-data-out.md#what-leaks-when-capture-is-on)
 - Address: https://rollingedition.com/concepts/llm-observability/personal-looking-value
 
@@ -396,6 +443,7 @@ A personal-looking value is a person, place or relation name in a request's text
 Prefill is the model reading the prompt
 
 - Part of: time to first chunk
+- The same as: https://rollingedition.com/concepts/prompt-engineering/prefill
 - Defined in: [Prefill against generation](latency-sources.md#prefill-against-generation)
 - Address: https://rollingedition.com/concepts/llm-observability/prefill
 
@@ -411,6 +459,8 @@ The price table is a dated, versioned file of rates per million tokens, read at 
 A release is marked by service.version on the resource and gen_ai.prompt.version on the inference span, so a query can split traces by release.
 
 - Comes before: paired comparison
+- Part of: release marker
+- A kind of: attribute
 - Defined in: [Release markers in the spans](catch-a-regression.md#release-markers-in-the-spans)
 - Address: https://rollingedition.com/concepts/llm-observability/prompt-version
 
@@ -419,6 +469,7 @@ A release is marked by service.version on the resource and gen_ai.prompt.version
 Redaction replaces a personal value in a span's attributes or events with a placeholder before the span is stored: in the process that made it, or where every service's spans pass.
 
 - Also: redact, redacting
+- Contrasts with: https://rollingedition.com/concepts/data-governance/redact
 - Defined in: [Redaction is defence in depth](keep-private-data-out.md#redaction-as-defence-in-depth)
 - Address: https://rollingedition.com/concepts/llm-observability/redaction
 
@@ -426,6 +477,8 @@ Redaction replaces a personal value in a span's attributes or events with a plac
 
 A regression is a release's change that makes a trace-derived number worse than its limit allows, judged by the end of its interval nearest the limit.
 
+- Computed from: interval
+- Comes before: regression gate
 - Defined in: [The CI gate](catch-a-regression.md#the-ci-gate)
 - Address: https://rollingedition.com/concepts/llm-observability/regression
 
@@ -434,6 +487,9 @@ A regression is a release's change that makes a trace-derived number worse than 
 A regression gate is a check in CI that stops a release from merging when a number read from its traces has moved past its threshold, judged against its paired interval.
 
 - Close to: https://rollingedition.com/concepts/llm-evaluation/gate
+- Contrasts with: https://rollingedition.com/concepts/llm-evaluation/regression-gate
+- Contrasts with: https://rollingedition.com/concepts/llm-evaluation/naive-gate
+- Contrasts with: https://rollingedition.com/concepts/llm-evaluation/code-check
 - Defined in: [The CI gate](catch-a-regression.md#the-ci-gate)
 - Address: https://rollingedition.com/concepts/llm-observability/regression-gate
 
@@ -441,6 +497,7 @@ A regression gate is a check in CI that stops a release from merging when a numb
 
 A release is marked by service.version on the resource and gen_ai.prompt.version on the inference span
 
+- Comes before: paired comparison
 - Defined in: [Release markers in the spans](catch-a-regression.md#release-markers-in-the-spans)
 - Address: https://rollingedition.com/concepts/llm-observability/release-marker
 
@@ -449,6 +506,7 @@ A release is marked by service.version on the resource and gen_ai.prompt.version
 A requirement level says when an attribute must appear: required, conditionally required, recommended or opt-in
 
 - Also: requirement levels
+- Part of: semantic convention
 - Defined in: [Which attributes a span must carry](name-spans.md#requirement-levels)
 - Address: https://rollingedition.com/concepts/llm-observability/requirement-level
 
@@ -457,6 +515,7 @@ A requirement level says when an attribute must appear: required, conditionally 
 The resource describes what made the telemetry and is the same on every span one tracer provider makes: service.name, service.version, service.instance.id.
 
 - True for: opentelemetry-sdk 1.46.2
+- Comes before: release marker
 - Defined in: [Spans by hand](trace-a-request.md#spans-by-hand)
 - Address: https://rollingedition.com/concepts/llm-observability/resource
 
@@ -504,6 +563,8 @@ A schema URL names a published telemetry schema, a release of the semantic conve
 A semantic convention is a published name, type and meaning for a span, attribute or metric, so that any backend reads the same name the same way.
 
 - Also: semantic conventions
+- Comes before: Development status
+- Comes before: schema URL
 - Defined in: [The standard at a Development version](name-spans.md#the-standard-at-v0-1-0)
 - Address: https://rollingedition.com/concepts/llm-observability/semantic-convention
 
@@ -514,6 +575,11 @@ A span is a named, timed operation with attributes and a parent, except the root
 - True for: opentelemetry-sdk 1.46.2
 - Part of: trace
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/span
+- Comes before: span processor
+- Comes before: instrumentation scope
+- Comes before: manual instrumentation
+- Comes before: backend
+- Comes before: exporter
 - Defined in: [One message, one trace](trace-a-request.md#one-message-one-trace)
 - Address: https://rollingedition.com/concepts/llm-observability/span
 
@@ -521,6 +587,8 @@ A span is a named, timed operation with attributes and a parent, except the root
 
 its span context, chiefly the trace ID, span ID and trace flags, is what lets other code and other processes name it
 
+- Part of: span
+- Comes before: context propagation
 - Defined in: [Spans by hand](trace-a-request.md#spans-by-hand)
 - Address: https://rollingedition.com/concepts/llm-observability/span-context
 
@@ -529,6 +597,7 @@ its span context, chiefly the trace ID, span ID and trace flags, is what lets ot
 a span ID is the number of one span
 
 - Part of: span context
+- Part of: traceparent
 - Defined in: [Spans by hand](trace-a-request.md#spans-by-hand)
 - Address: https://rollingedition.com/concepts/llm-observability/span-id
 
@@ -537,6 +606,7 @@ a span ID is the number of one span
 A span's kind says where its work ran: CLIENT for a call out of the process, SERVER for one received, INTERNAL for work inside
 
 - Also: span kinds
+- Part of: span
 - Defined in: [The span kind follows the process](name-spans.md#span-kind-follows-the-process)
 - Address: https://rollingedition.com/concepts/llm-observability/span-kind
 
@@ -553,6 +623,7 @@ A span processor is called when each span starts and when it ends, and on end it
 
 A span's status is unset, ok or error.
 
+- Part of: span
 - Defined in: [How a span records failure](find-the-failure.md#how-a-span-records-failure)
 - Address: https://rollingedition.com/concepts/llm-observability/span-status
 
@@ -561,6 +632,7 @@ A span's status is unset, ok or error.
 the tail is the slowest few percent of messages
 
 - Also: the tail
+- Measured from: message
 - Defined in: [Tail percentiles with intervals](latency-sources.md#tail-percentiles-with-intervals)
 - Address: https://rollingedition.com/concepts/llm-observability/tail-latency
 
@@ -568,6 +640,7 @@ the tail is the slowest few percent of messages
 
 Tail sampling decides once the whole trace is in, by what it holds.
 
+- Computed from: trace
 - Defined in: [Tail sampling reads the whole trace](choose-what-to-keep.md#tail-sampling)
 - Address: https://rollingedition.com/concepts/llm-observability/tail-sampling
 
@@ -584,6 +657,7 @@ Time to first chunk is the time from sending a model call to receiving the first
 A token count is the number of tokens a model reads or writes for one call, in that model's own vocabulary.
 
 - Also: token counts
+- Computed from: https://rollingedition.com/concepts/large-language-models/token
 - Defined in: [Three counts for each call](tokens-and-cost.md#three-token-counts)
 - Address: https://rollingedition.com/concepts/llm-observability/token-count
 
@@ -602,6 +676,7 @@ A trace is the record of one user message's work: every span made for it, sharin
 
 - True for: opentelemetry-sdk 1.46.2
 - Close to: https://rollingedition.com/concepts/ai-agents/trace
+- Close to: https://rollingedition.com/concepts/search-and-recommendation/trace
 - Defined in: [One message, one trace](trace-a-request.md#one-message-one-trace)
 - Address: https://rollingedition.com/concepts/llm-observability/trace
 
@@ -610,6 +685,7 @@ A trace is the record of one user message's work: every span made for it, sharin
 A trace ID is the number every span of one trace carries
 
 - Part of: span context
+- Part of: traceparent
 - Defined in: [Spans by hand](trace-a-request.md#spans-by-hand)
 - Address: https://rollingedition.com/concepts/llm-observability/trace-id
 
@@ -626,5 +702,6 @@ traceparent is the W3C field for the span's part: the trace ID, the parent's spa
 A row of the dataset is an utterance
 
 - Also: utterances
+- Comes before: message
 - Defined in: [One message, one trace](trace-a-request.md#one-message-one-trace)
 - Address: https://rollingedition.com/concepts/llm-observability/utterance
