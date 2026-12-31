@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Data Governance as Code"
-edition: "2026.12.12"
+edition: "2026.12.13"
 canonical: "https://rollingedition.com/data-governance-as-code/glossary"
 ---
 
 # Glossary of *Data Governance as Code*
 
-The 151 terms this book defines, as Edition 2026.12.12 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/data-governance-as-code/glossary
+The 151 terms this book defines, as Edition 2026.12.13 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/data-governance-as-code/glossary
 
 ## access log
 
@@ -32,6 +32,7 @@ An access review compares what each person may read with what they use.
 The curve's approximate threshold is (1/b)^(1/r).
 
 - Formula: `(1/b)^(1/r)`
+- Computed from: locality-sensitive hashing
 - Defined in: [Tune LSH for recall, then confirm every pair](governing-data-for-ai.md#tune-lsh-then-confirm)
 - Address: https://rollingedition.com/concepts/data-engineering/approximate-threshold
 
@@ -39,6 +40,7 @@ The curve's approximate threshold is (1/b)^(1/r).
 
 A REST catalog commit can carry AssertCurrentSchemaId, which requires the table's current schema ID to match the one the requirement names
 
+- Part of: https://rollingedition.com/concepts/data-engineering/commit
 - Defined in: [Report what a schema change reaches](governance-in-ci.md#report-what-a-schema-change-reaches)
 - Address: https://rollingedition.com/concepts/data-warehousing/assert-current-schema-id
 
@@ -47,6 +49,7 @@ A REST catalog commit can carry AssertCurrentSchemaId, which requires the table'
 an attribute is any other fact a rule reads, about the principal, the data or the request
 
 - Also: attributes
+- Comes before: attribute-based access control
 - Defined in: [Access policies as code](access-policies-as-code.md)
 - Address: https://rollingedition.com/concepts/data-governance/attribute
 
@@ -70,6 +73,7 @@ an audit log is a record of who did what, when, and with what outcome, kept so t
 
 GitHub's branch protection can require that every required status check pass before collaborators can merge changes into the protected branch
 
+- Comes before: gate
 - Defined in: [Gate the pull request, not the commit](governance-in-ci.md#gate-the-pull-request)
 - Address: https://rollingedition.com/concepts/data-engineering/branch-protection
 
@@ -103,6 +107,8 @@ labels, metadata such as ownership or classification that a catalog returns with
 
 - Also: labels
 - Contrasts with: table property
+- A kind of: metadata
+- Part of: https://rollingedition.com/concepts/data-engineering/rest-catalog
 - Defined in: [Write descriptions into the table's schema](a-catalog-you-can-test.md#write-descriptions-into-the-schema)
 - Address: https://rollingedition.com/concepts/data-warehousing/catalog-label
 
@@ -145,6 +151,8 @@ A classification is one of four values, ordered from least to most protected
 GitHub requests code owners' review automatically when a pull request modifies code they own
 
 - Also: code owners, CODEOWNERS
+- Contrasts with: owner rule
+- Computed from: metadata
 - Defined in: [Route each domain's reviews by path](governance-in-ci.md#a-folder-and-a-code-owner-per-domain)
 - Address: https://rollingedition.com/concepts/data-engineering/code-owner
 
@@ -153,6 +161,7 @@ GitHub requests code owners' review automatically when a pull request modifies c
 Column lineage says which input columns each output column came from, and that is what governance needs
 
 - Contrasts with: run event
+- A kind of: lineage
 - Defined in: [Trace each output column to its sources](lineage-from-pipelines.md#trace-output-columns)
 - Address: https://rollingedition.com/concepts/data-pipelines/column-lineage
 
@@ -185,6 +194,9 @@ Saltzer and Schroeder's principle of complete mediation holds that "every access
 
 Consent is a person's agreement to one use of their data, such as marketing email, which they can withdraw.
 
+- A kind of: attribute
+- Contrasts with: erasure
+- Contrasts with: retention
 - Defined in: [Retention, consent and erasure](retention-consent-erasure.md)
 - Address: https://rollingedition.com/concepts/data-governance/consent
 
@@ -209,6 +221,9 @@ lib.pii adds a third measure, coverage: whether every character of a labelled sp
 
 The coverage check is the catalog check, lib.metadata.problems with lib.metadata.dropped, run on the branch's platform, and for each column nobody classified it adds what a rule on column names suggests, from the rules chapter 3 writes, and it flags a column classified less strictly than its name suggests.
 
+- A kind of: gate
+- Computed from: metadata
+- Computed from: scratch platform
 - Defined in: [Fail the pull request that adds an unclassified column](governance-end-to-end.md#fail-the-pull-request)
 - Address: https://rollingedition.com/concepts/data-governance/coverage-check
 
@@ -235,6 +250,7 @@ Audited.check_engine_log matches each query in DuckDB's log, by keyed digest, ag
 - Also: cross-check against the query log
 - True for: duckdb 2.0.1
 - Computed from: rewritten digest
+- Computed from: engine query log
 - Defined in: [Cross-check the log against DuckDB's query log](audit-and-evidence.md#cross-check-the-query-log)
 - Address: https://rollingedition.com/concepts/data-governance/cross-check
 
@@ -243,6 +259,7 @@ Audited.check_engine_log matches each query in DuckDB's log, by keyed digest, ag
 Everything else a rule needs besides the request, such as each user's groups and each column's classification, comes from a second document, which OPA calls data.
 
 - Contrasts with: input
+- Computed from: metadata
 - Defined in: [Generate the data the policy reads](access-policies-as-code.md#generate-the-data-the-policy-reads)
 - Address: https://rollingedition.com/concepts/data-governance/data-document
 
@@ -251,6 +268,7 @@ Everything else a rule needs besides the request, such as each user's groups and
 A dataset is any discrete body of data, such as a table or file, named by a namespace and a name that together identify it.
 
 - Also: datasets
+- Comes before: job
 - Defined in: [Send a run event from every pipeline](lineage-from-pipelines.md#send-run-events)
 - Address: https://rollingedition.com/concepts/data-pipelines/dataset
 
@@ -259,6 +277,7 @@ A dataset is any discrete body of data, such as a table or file, named by a name
 A dataset card tells whoever trains or audits a model what's in its data, where it came from and what was done to it.
 
 - Also: dataset cards
+- Computed from: run
 - Defined in: [Generate the dataset card from the run](governing-data-for-ai.md#generate-the-dataset-card)
 - Address: https://rollingedition.com/concepts/data-governance/dataset-card
 
@@ -267,6 +286,11 @@ A dataset card tells whoever trains or audits a model what's in its data, where 
 A decision is a policy's answer.
 
 - Also: decisions
+- Computed from: policy
+- Computed from: input
+- Computed from: data document
+- Comes before: enforcement layer
+- Part of: decision record
 - Defined in: [Access policies as code](access-policies-as-code.md)
 - Address: https://rollingedition.com/concepts/data-governance/decision
 
@@ -292,6 +316,7 @@ The platform's audit log holds one decision record per query.
 A decision table is one row per request, saying who reads which table and what they must get back, in the terms of their job.
 
 - Also: who-sees-what table
+- Contrasts with: policy test
 - Defined in: [Check who sees what from a decision table](access-policies-as-code.md#check-who-sees-what)
 - Address: https://rollingedition.com/concepts/data-governance/decision-table
 
@@ -301,6 +326,7 @@ With default allow := false, a request that no allow rule matches is denied, who
 
 - Also: default deny
 - A kind of: fail-safe defaults
+- Part of: policy
 - Defined in: [Deny by default, then allow by role](access-policies-as-code.md#deny-by-default-then-allow-by-role)
 - Address: https://rollingedition.com/concepts/data-governance/deny-by-default
 
@@ -310,6 +336,7 @@ a Presidio deny list of the names the platform knows: every word of every instru
 
 - Also: deny lists
 - True for: presidio-analyzer 2.2.366
+- Contrasts with: PII model
 - Defined in: [Replace personal data in the text, then measure what's left](governing-data-for-ai.md#replace-personal-data)
 - Address: https://rollingedition.com/concepts/data-governance/deny-list
 
@@ -317,6 +344,7 @@ a Presidio deny list of the names the platform knows: every word of every instru
 
 the deploy, which writes the metadata into the catalog and sets every table's generated properties
 
+- Comes before: scratch platform
 - Defined in: [Governance in CI](governance-in-ci.md)
 - Address: https://rollingedition.com/concepts/data-governance/deploy
 
@@ -324,6 +352,7 @@ the deploy, which writes the metadata into the catalog and sets every table's ge
 
 Any element of a contract, a schema object or a property, nested ones included, may set the optional deprecated boolean to signal that it is no longer recommended for use
 
+- Comes before: deprecation rule
 - Defined in: [Deprecate a column before removing it](governance-in-ci.md#deprecate-before-removing)
 - Address: https://rollingedition.com/concepts/data-governance/odcs-deprecated
 
@@ -331,6 +360,8 @@ Any element of a contract, a schema object or a property, nested ones included, 
 
 Our second rule makes the deprecation warning a required step: a column may leave a table only once the main branch has marked it deprecated.
 
+- A kind of: gate
+- Contrasts with: breaking-change checker
 - Defined in: [Deprecate a column before removing it](governance-in-ci.md#deprecate-before-removing)
 - Address: https://rollingedition.com/concepts/data-governance/deprecation-rule
 
@@ -356,6 +387,8 @@ DIRECT means the output value is derived from the input value, through IDENTITY,
 each column can carry a doc, an optional comment that travels with the schema
 
 - True for: pyiceberg 0.12.0
+- Part of: catalog
+- Contrasts with: classification
 - Defined in: [Write descriptions into the table's schema](a-catalog-you-can-test.md#write-descriptions-into-the-schema)
 - Address: https://rollingedition.com/concepts/data-warehousing/doc
 
@@ -364,6 +397,7 @@ each column can carry a doc, an optional comment that travels with the schema
 a domain, the part of the business the table belongs to
 
 - Part of: metadata
+- Comes before: domain rule
 - Defined in: [Keep the metadata in a reviewed file](a-catalog-you-can-test.md#keep-metadata-in-a-reviewed-file)
 - Address: https://rollingedition.com/concepts/data-governance/domain
 
@@ -373,6 +407,7 @@ Each domain has a package of its own, owned by its team
 
 - Also: domain rules
 - Contrasts with: global rule
+- Part of: federated computational governance
 - Defined in: [Layer domain rules on the global rules](governance-in-ci.md#run-global-and-domain-rules)
 - Address: https://rollingedition.com/concepts/data-governance/domain-rule
 
@@ -380,6 +415,7 @@ Each domain has a package of its own, owned by its team
 
 Google's Tricorder authors define an effective false positive as any report that a user chooses not to act on
 
+- Comes before: noise
 - Defined in: [Count waived findings per check](governance-in-ci.md#count-waived-findings)
 - Address: https://rollingedition.com/concepts/data-governance/effective-false-positive
 
@@ -406,6 +442,8 @@ equality deletes, which mark it by the values of one or more columns
 
 - Also: equality deletes
 - Contrasts with: position delete
+- Part of: merge-on-read
+- A kind of: https://rollingedition.com/concepts/data-engineering/delete-file
 - Defined in: [Delete expired rows with row deletes](retention-consent-erasure.md#delete-expired-rows)
 - Address: https://rollingedition.com/concepts/data-warehousing/equality-delete
 
@@ -413,6 +451,7 @@ equality deletes, which mark it by the values of one or more columns
 
 Erasure is removing a person's data on request.
 
+- Comes before: erasure register
 - Defined in: [Retention, consent and erasure](retention-consent-erasure.md)
 - Address: https://rollingedition.com/concepts/data-governance/erasure
 
@@ -428,6 +467,7 @@ an erasure register: for each request, its ID and a keyed hash (HMAC-SHA256) of 
 
 lib.retention.scan reads every file under the catalog's warehouse, each with its own format's reader, and looks for the learner's traces.
 
+- Part of: erasure
 - Defined in: [Prove the erasure by reading every file](retention-consent-erasure.md#verify-the-erasure)
 - Address: https://rollingedition.com/concepts/data-governance/erasure-scan
 
@@ -437,6 +477,11 @@ Evidence is a report that shows a control works, generated from records rather t
 
 - Computed from: audit log
 - Computed from: policy
+- Computed from: access review
+- Computed from: cross-check
+- Computed from: hash chain
+- Computed from: policy test
+- Computed from: decision table
 - Defined in: [Audit and evidence](audit-and-evidence.md)
 - Address: https://rollingedition.com/concepts/data-governance/evidence
 
@@ -454,6 +499,7 @@ Exact matching, from the CoNLL-2003 shared task, counts an entity "correct only 
 A facet is OpenLineage's name for a block of metadata attached to a run, a job or a dataset
 
 - Also: facets
+- Part of: run event
 - Defined in: [Send a run event from every pipeline](lineage-from-pipelines.md#send-run-events)
 - Address: https://rollingedition.com/concepts/data-pipelines/facet
 
@@ -478,6 +524,7 @@ Iceberg gives every column a field ID, an integer unique within the table's sche
 - Also: field IDs
 - True for: pyiceberg 0.12.0
 - The same as: https://rollingedition.com/concepts/data-engineering/field-id
+- Comes before: catalog label
 - Defined in: [Key column metadata by field ID](a-catalog-you-can-test.md#key-column-metadata-by-field-id)
 - Address: https://rollingedition.com/concepts/data-warehousing/field-id
 
@@ -494,6 +541,8 @@ A finding already on main is reported on every run, counted and named with the t
 A violation's subject and the rule's name make the finding's ID.
 
 - Also: finding IDs
+- Comes before: finding already on main
+- Comes before: waiver
 - Defined in: [Layer domain rules on the global rules](governance-in-ci.md#run-global-and-domain-rules)
 - Address: https://rollingedition.com/concepts/data-governance/finding-id
 
@@ -511,6 +560,7 @@ On a pull request, a check is a gate: it runs on every change, before the change
 
 - Also: gates
 - The same as: https://rollingedition.com/concepts/llm-evaluation/gate
+- Comes before: finding already on main
 - Defined in: [Run every check as one job](governance-in-ci.md#run-every-rule-as-one-job)
 - Address: https://rollingedition.com/concepts/data-governance/gate
 
@@ -528,6 +578,7 @@ The platform team keeps one package of global rules, which the domains agree on
 The script decodes greedily, taking the most likely next token
 
 - The same as: https://rollingedition.com/concepts/large-language-models/greedy-decoding
+- Contrasts with: https://rollingedition.com/concepts/large-language-models/sampling
 - Defined in: [Draft metadata with a local model](a-catalog-you-can-test.md#draft-descriptions-with-a-local-model)
 - Address: https://rollingedition.com/concepts/data-engineering/greedy-decoding
 
@@ -536,6 +587,7 @@ The script decodes greedily, taking the most likely next token
 A hash chain detects a change to a log that's still growing: every record carries a sequence number, seq, and the SHA-256 of the line before it, prev_hash, so changing a record breaks the link to the next one, and removing one leaves a gap.
 
 - Also: chain
+- Part of: audit log
 - Defined in: [Chain the records so an edit shows](audit-and-evidence.md#chain-the-records)
 - Address: https://rollingedition.com/concepts/data-governance/hash-chain
 
@@ -609,6 +661,8 @@ lib.ai_data.pseudonym computes an HMAC with SHA-256 of the entity type and the c
 
 - Also: keyed pseudonyms
 - Computed from: HMAC
+- A kind of: pseudonym
+- Contrasts with: pseudonymize
 - Defined in: [Keep pseudonyms consistent with a keyed hash](governing-data-for-ai.md#consistent-pseudonyms)
 - Address: https://rollingedition.com/concepts/data-governance/keyed-pseudonym
 
@@ -624,6 +678,7 @@ last4 keeps the last four digits of a card number, after removing anything that 
 
 Lineage is where each table's and each column's data came from, and where it goes.
 
+- Contrasts with: catalog
 - Defined in: [Lineage from pipelines](lineage-from-pipelines.md)
 - Address: https://rollingedition.com/concepts/data-pipelines/lineage
 
@@ -632,6 +687,7 @@ Lineage is where each table's and each column's data came from, and where it goe
 With column lineage in every COMPLETE event, the platform has a graph: columns, and tables fed as a whole, are nodes, and each transformation of an input field is an edge to the column or table it feeds.
 
 - Computed from: column lineage
+- Computed from: run event
 - Defined in: [Find what a column change breaks](lineage-from-pipelines.md#impact-of-a-column-change)
 - Address: https://rollingedition.com/concepts/data-pipelines/lineage-graph
 
@@ -652,6 +708,8 @@ a manifest lists data or delete files, with each file's column statistics
 
 - Also: manifests
 - The same as: https://rollingedition.com/concepts/data-engineering/manifest
+- Comes before: metrics mode
+- Comes before: trace
 - Defined in: [Remove the files no snapshot references](retention-consent-erasure.md#remove-unreferenced-files)
 - Address: https://rollingedition.com/concepts/data-warehousing/manifest
 
@@ -659,6 +717,7 @@ a manifest lists data or delete files, with each file's column statistics
 
 OpenLineage's masking flag says only that a value was obfuscated, such as by a hash
 
+- Part of: columnLineage facet
 - Defined in: [Propose classifications from lineage](lineage-from-pipelines.md#classifications-from-lineage)
 - Address: https://rollingedition.com/concepts/data-pipelines/masking-flag
 
@@ -675,6 +734,7 @@ Merge-on-read leaves the data file alone and writes a delete file beside it.
 
 Beyond the schema, a catalog's metadata is what you know about each table that the data doesn't say: who owns it, which part of the business it belongs to, what it holds, and how each column must be protected.
 
+- Comes before: deploy
 - Defined in: [Keep the metadata in a reviewed file](a-catalog-you-can-test.md#keep-metadata-in-a-reviewed-file)
 - Address: https://rollingedition.com/concepts/data-governance/metadata
 
@@ -684,6 +744,8 @@ Iceberg lets a table choose, per column, what its manifests keep, with the prope
 
 - Also: metrics modes
 - True for: pyiceberg 0.12.0
+- A kind of: table property
+- Computed from: classification
 - Defined in: [Keep personal values out of manifests](retention-consent-erasure.md#keep-values-out-of-manifests)
 - Address: https://rollingedition.com/concepts/data-warehousing/metrics-mode
 
@@ -691,6 +753,7 @@ Iceberg lets a table choose, per column, what its manifests keep, with the prope
 
 A schema change on the platform is a migration, an alter table statement in a file in the branch's migrations/ folder.
 
+- Part of: scratch platform
 - Defined in: [Fail the pull request that adds an unclassified column](governance-end-to-end.md#fail-the-pull-request)
 - Address: https://rollingedition.com/concepts/data-warehousing/migration
 
@@ -725,6 +788,8 @@ a model's draft is a proposal that a person accepts, corrects or rejects in the 
 A confirmed pair at 0.8 or more is a near-duplicate, unless it differs only in a name
 
 - Also: near-duplicates
+- Computed from: resemblance
+- Computed from: candidate pair
 - Defined in: [Find near-duplicates with MinHash](governing-data-for-ai.md#near-duplicates-with-minhash)
 - Address: https://rollingedition.com/concepts/data-engineering/near-duplicate
 
@@ -740,6 +805,8 @@ The NLP engine does two jobs, named-entity recognition and feature extraction fo
 
 measure each check's noise by the findings nobody acts on
 
+- Measured from: waiver
+- Measured from: finding already on main
 - Defined in: [Governance in CI](governance-in-ci.md)
 - Address: https://rollingedition.com/concepts/data-governance/noise
 
@@ -749,6 +816,7 @@ lib.audit.normalized keeps the query's shape and drops its values: sqlglot parse
 
 - Also: normalized text
 - True for: sqlglot 30.41.0
+- Part of: decision record
 - Defined in: [Keep values out of the record](audit-and-evidence.md#keep-values-out-of-the-record)
 - Address: https://rollingedition.com/concepts/data-governance/normalized-query
 
@@ -756,6 +824,7 @@ lib.audit.normalized keeps the query's shape and drops its values: sqlglot parse
 
 the not-useful rate: an analyzer's Not useful clicks as a share of its Not useful, Please fix and Apply fix clicks
 
+- Contrasts with: effective false positive
 - Defined in: [Count waived findings per check](governance-in-ci.md#count-waived-findings)
 - Address: https://rollingedition.com/concepts/data-governance/not-useful-rate
 
@@ -772,6 +841,8 @@ Overlap matching asks only for one shared character, with a label of its type
 an owner, the team answerable for the table, never a person
 
 - Part of: metadata
+- Comes before: platform team
+- Comes before: owner rule
 - Defined in: [Keep the metadata in a reviewed file](a-catalog-you-can-test.md#keep-metadata-in-a-reviewed-file)
 - Address: https://rollingedition.com/concepts/data-governance/owner
 
@@ -780,6 +851,7 @@ an owner, the team answerable for the table, never a person
 We add a first rule of our own: lowering a column's classification, changing a table's owner, or moving a table to another domain needs the approval of the team that owns the table on the main branch.
 
 - Contrasts with: breaking-change checker
+- A kind of: gate
 - Defined in: [Ask the owner before lowering a classification](governance-in-ci.md#ask-the-owner-before-lowering)
 - Address: https://rollingedition.com/concepts/data-governance/owner-rule
 
@@ -795,6 +867,9 @@ Cedar's experimental partial evaluation, which returns residual policies for the
 
 The GDPR defines personal data as "any information relating to an identified or identifiable natural person"
 
+- Comes before: truth
+- Comes before: recognizer
+- Comes before: storage limitation
 - Defined in: [Keep values out of the record](audit-and-evidence.md#keep-values-out-of-the-record)
 - Address: https://rollingedition.com/concepts/data-governance/personal-data
 
@@ -826,6 +901,8 @@ the platform team, the team answerable for tables without an owner
 A policy is code that answers whether a request may go ahead, and on what terms.
 
 - Also: policies
+- Comes before: policy test
+- Comes before: policy validation
 - Defined in: [Access policies as code](access-policies-as-code.md)
 - Address: https://rollingedition.com/concepts/data-governance/policy
 
@@ -862,6 +939,8 @@ position deletes, which mark a row by its data file and its position
 
 - Also: position deletes
 - Contrasts with: equality delete
+- Part of: merge-on-read
+- A kind of: https://rollingedition.com/concepts/data-engineering/delete-file
 - Defined in: [Delete expired rows with row deletes](retention-consent-erasure.md#delete-expired-rows)
 - Address: https://rollingedition.com/concepts/data-warehousing/position-delete
 
@@ -887,6 +966,7 @@ precision, the share of each label's detections matching a labelled span of its 
 The principal is who asks
 
 - Also: principals
+- Comes before: role
 - Defined in: [Access policies as code](access-policies-as-code.md)
 - Address: https://rollingedition.com/concepts/data-governance/principal
 
@@ -894,6 +974,7 @@ The principal is who asks
 
 ODCS defines a property's id as "A unique identifier for the element used to create stable, refactor-safe references"
 
+- Computed from: field ID
 - Defined in: [Route each domain's reviews by path](governance-in-ci.md#a-folder-and-a-code-owner-per-domain)
 - Address: https://rollingedition.com/concepts/data-governance/odcs-property-id
 
@@ -902,6 +983,7 @@ ODCS defines a property's id as "A unique identifier for the element used to cre
 the tables the pipeline's own SQL reads, which the values come from, as prov:wasDerivedFrom
 
 - Contrasts with: prov:wasInfluencedBy
+- Part of: dataset card
 - Defined in: [Generate the dataset card from the run](governing-data-for-ai.md#generate-the-dataset-card)
 - Address: https://rollingedition.com/concepts/data-governance/prov-was-derived-from
 
@@ -910,6 +992,7 @@ the tables the pipeline's own SQL reads, which the values come from, as prov:was
 the table the enforcement layer's rewrite adds, which only decides which rows exist, as prov:wasInfluencedBy
 
 - Contrasts with: prov:wasDerivedFrom
+- Part of: dataset card
 - Defined in: [Generate the dataset card from the run](governing-data-for-ai.md#generate-the-dataset-card)
 - Address: https://rollingedition.com/concepts/data-governance/prov-was-influenced-by
 
@@ -942,6 +1025,8 @@ pseudonymize is a keyed hash, SHA-256 over the key followed by the value
 
 - Also: keyed hash
 - A kind of: column mask
+- A kind of: pseudonymization
+- Contrasts with: HMAC
 - Defined in: [Write each mask as SQL in one place](enforcing-policies-on-queries.md#write-masks-as-sql)
 - Address: https://rollingedition.com/concepts/data-governance/pseudonymize
 
@@ -994,6 +1079,7 @@ Presidio's analyzer runs recognizers, entity finders: regular expressions with c
 
 The recording's manifest names the model, its revision, a hash of the prompts and settings, and the date, so anyone can record again and compare.
 
+- Part of: https://rollingedition.com/concepts/artificial-intelligence/recording
 - Defined in: [Draft metadata with a local model](a-catalog-you-can-test.md#draft-descriptions-with-a-local-model)
 - Address: https://rollingedition.com/concepts/data-governance/recording-manifest
 
@@ -1042,6 +1128,7 @@ A retention rule says how long one kind of data is kept, from which date the tim
 The SQL the layer hands DuckDB is kept only as rewritten_digest, an HMAC-SHA256 under a key only the layer holds, which the cross-check matches against DuckDB's own log.
 
 - Computed from: HMAC
+- Computed from: table rewrite
 - Part of: decision record
 - Defined in: [Keep values out of the record](audit-and-evidence.md#keep-values-out-of-the-record)
 - Address: https://rollingedition.com/concepts/data-governance/rewritten-digest
@@ -1052,6 +1139,7 @@ a role is a group of principals with the same job
 
 - Also: roles
 - A kind of: attribute
+- Comes before: role-based access control
 - Defined in: [Access policies as code](access-policies-as-code.md)
 - Address: https://rollingedition.com/concepts/data-governance/role
 
@@ -1068,6 +1156,7 @@ The alternative, a role for every combination, is what NIST's guide calls "role 
 Role-based access control, first formalized by Ferraiolo and Kuhn in 1992, grants access by the job a principal holds rather than by who they are.
 
 - Also: RBAC
+- Contrasts with: attribute-based access control
 - Defined in: [Deny by default, then allow by role](access-policies-as-code.md#deny-by-default-then-allow-by-role)
 - Address: https://rollingedition.com/concepts/data-governance/role-based-access-control
 
@@ -1077,6 +1166,8 @@ A row filter limits which rows a query returns
 
 - Also: row filters
 - Part of: decision document
+- Computed from: attribute
+- Comes before: security barrier
 - Defined in: [Access policies as code](access-policies-as-code.md)
 - Address: https://rollingedition.com/concepts/data-governance/row-filter
 
@@ -1086,6 +1177,8 @@ A run is one occurrence of a job, identified by a UUID the client generates, and
 
 - Also: runs
 - Part of: job
+- Comes before: run event
+- Comes before: provenance
 - Defined in: [Send a run event from every pipeline](lineage-from-pipelines.md#send-run-events)
 - Address: https://rollingedition.com/concepts/data-pipelines/run
 
@@ -1103,6 +1196,7 @@ lib.ci.build builds a scratch platform the way the platform runs: the source tab
 
 - Also: scratch platforms
 - A kind of: catalog
+- Computed from: checkout
 - Defined in: [Governance in CI](governance-in-ci.md)
 - Address: https://rollingedition.com/concepts/data-governance/scratch-platform
 
@@ -1118,6 +1212,7 @@ In PostgreSQL, a view marked security_barrier keeps "maliciously-chosen function
 
 a semi-join, a test that the review's learner_id is among the learners who consented
 
+- A kind of: row filter
 - Defined in: [Build row filters from the decision's data](enforcing-policies-on-queries.md#build-row-filters-from-data)
 - Address: https://rollingedition.com/concepts/data-engineering/semi-join
 
@@ -1152,6 +1247,7 @@ PyIceberg's expiry removes snapshots, not files.
 - Also: expiry
 - True for: pyiceberg 0.12.0
 - The same as: https://rollingedition.com/concepts/data-engineering/expiry
+- Part of: erasure
 - Defined in: [Remove the files no snapshot references](retention-consent-erasure.md#remove-unreferenced-files)
 - Address: https://rollingedition.com/concepts/data-warehousing/snapshot-expiry
 
@@ -1184,6 +1280,7 @@ A table also has properties, a map of strings
 Enforcer.rewrite replaces each catalog table in the query, under the query's own alias for it, with a subquery built from the user's decision
 
 - Part of: enforcement layer
+- Computed from: decision document
 - Defined in: [Replace each table with a filtered, masked subquery](enforcing-policies-on-queries.md#replace-each-table)
 - Address: https://rollingedition.com/concepts/data-governance/table-rewrite
 
@@ -1222,6 +1319,7 @@ The spec's valid primitive type promotions are int to long, float to double, and
 
 A rule whose body never evaluates to true has no value, which Rego calls undefined
 
+- Comes before: deny by default
 - Defined in: [Deny by default, then allow by role](access-policies-as-code.md#deny-by-default-then-allow-by-role)
 - Address: https://rollingedition.com/concepts/data-governance/undefined
 
