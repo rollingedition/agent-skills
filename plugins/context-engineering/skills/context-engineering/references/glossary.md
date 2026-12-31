@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Context Engineering"
-edition: "2026.12.4"
+edition: "2026.12.5"
 canonical: "https://rollingedition.com/context-engineering/glossary"
 ---
 
 # Glossary of *Context Engineering*
 
-The 47 terms this book defines, as Edition 2026.12.4 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/context-engineering/glossary
+The 47 terms this book defines, as Edition 2026.12.5 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/context-engineering/glossary
 
 ## adapter
 
@@ -41,7 +41,7 @@ BM25 scores each clause by the words it shares with the question, giving rarer w
 - The same as: https://rollingedition.com/concepts/retrieval-augmented-generation/bm25
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/bm25
 - Comes before: recall at k
-- Implemented by: bm25s 0.3.17
+- Implemented by: bm25s 0.3.18
 - Defined in: [Rank the clauses with BM25](place-retrieved-passages.md#rank-the-clauses)
 - Address: https://rollingedition.com/concepts/prompt-engineering/bm25
 
