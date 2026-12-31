@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Experimentation and A/B Testing"
-edition: "2026.12.5"
+edition: "2026.12.6"
 canonical: "https://rollingedition.com/experimentation-and-ab-testing/glossary"
 ---
 
 # Glossary of *Experimentation and A/B Testing*
 
-The 80 terms this book defines, as Edition 2026.12.5 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/experimentation-and-ab-testing/glossary
+The 80 terms this book defines, as Edition 2026.12.6 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/experimentation-and-ab-testing/glossary
 
 ## 95% confidence interval
 
@@ -15,7 +15,9 @@ A 95% confidence interval comes from a procedure that, over re-runs of the test,
 
 - Also: 95% interval, confidence interval
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/confidence-interval
+- Part of: Readout
 - Computed from: Standard error
+- Contrasts with: p-value
 - Defined in: [What an interval and a p-value say, and what they don't](tell-a-difference-from-noise.md#what-an-interval-and-a-p-value-say)
 - Address: https://rollingedition.com/concepts/experimentation/confidence-interval
 
@@ -25,6 +27,7 @@ An A/A split gives both arms no change, so every difference that it finds is cha
 
 - Also: A/A split
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/aa-test
+- Contrasts with: A/B test
 - Defined in: [The unit of analysis](choose-and-compute-the-metrics.md#the-unit-of-analysis)
 - Address: https://rollingedition.com/concepts/experimentation/a-a-test
 
@@ -35,6 +38,7 @@ An A/B test, or controlled experiment, assigns users at random to the unchanged 
 - Also: controlled experiment
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/ab-test
 - A kind of: Experiment
+- Contrasts with: https://rollingedition.com/concepts/artificial-intelligence/paired-comparison
 - Defined in: [The app and the question](test-one-change-on-the-app.md#the-app-and-the-question)
 - Address: https://rollingedition.com/concepts/experimentation/ab-test
 
@@ -43,6 +47,7 @@ An A/B test, or controlled experiment, assigns users at random to the unchanged 
 The part of the level each look uses is its spend, and the rule for spending it across the looks is the alpha spending.
 
 - Part of: Group-sequential test
+- Computed from: Significance level
 - Defined in: [Planned looks and alpha spending](stop-early-without-fooling-yourself.md#planned-looks-and-alpha-spending)
 - Address: https://rollingedition.com/concepts/experimentation/alpha-spending
 
@@ -58,6 +63,7 @@ an always-valid p-value: for any day on which the reader stops, the chance that 
 
 An arm is one of the groups that assignment puts users into.
 
+- Part of: A/B test
 - Defined in: [The app and the question](test-one-change-on-the-app.md#the-app-and-the-question)
 - Address: https://rollingedition.com/concepts/experimentation/arm
 
@@ -72,7 +78,9 @@ Autonomy means respecting a person's right to make their own choice.
 
 Balance means the two arms are alike on each covariate.
 
+- Part of: Readout
 - Measured from: Covariate
+- Measured from: https://rollingedition.com/concepts/causal-inference/standardised-mean-difference
 - Defined in: [The readout](test-model-backed-features-and-make-the-call.md#the-readout)
 - Address: https://rollingedition.com/concepts/experimentation/balance
 
@@ -80,7 +88,9 @@ Balance means the two arms are alike on each covariate.
 
 A block is one city's day.
 
+- A kind of: Unit
 - Part of: Switchback
+- Comes before: Carryover
 - Defined in: [Switchbacks](find-what-time-and-users-do-to-a-test.md#switchbacks)
 - Address: https://rollingedition.com/concepts/experimentation/block
 
@@ -90,6 +100,7 @@ Bonferroni keeps the family-wise error rate at 5% by multiplying each p-value by
 
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/bonferroni-correction
 - Computed from: p-value
+- Implemented by: statsmodels 0.15.0
 - Defined in: [Correcting for many tests](test-many-metrics-and-variants.md#correcting-for-many-tests)
 - Address: https://rollingedition.com/concepts/experimentation/bonferroni
 
@@ -97,8 +108,9 @@ Bonferroni keeps the family-wise error rate at 5% by multiplying each p-value by
 
 a bucket is the hash reduced to one of 10,000 numbers
 
-- Comes before: Layer
 - Computed from: Salt
+- Comes before: Layer
+- Comes before: Ramp-up
 - Defined in: [Hash users into arms](assign-users-and-check-the-split.md#hash-users-into-arms)
 - Address: https://rollingedition.com/concepts/experimentation/bucket
 
@@ -106,6 +118,7 @@ a bucket is the hash reduced to one of 10,000 numbers
 
 Carryover is one block's arm still acting in the next
 
+- Comes before: Wash-out period
 - Defined in: [Carryover and wash-out](find-what-time-and-users-do-to-a-test.md#carryover-and-wash-out)
 - Address: https://rollingedition.com/concepts/experimentation/carryover
 
@@ -121,6 +134,8 @@ the chance to beat control, which is the posterior probability that the treatmen
 
 Cluster randomisation assigns whole groups, such as cities
 
+- Contrasts with: https://rollingedition.com/concepts/causal-inference/difference-in-differences
+- Contrasts with: https://rollingedition.com/concepts/causal-inference/staggered-adoption
 - Defined in: [Cities as clusters](find-what-time-and-users-do-to-a-test.md#cities-as-clusters)
 - Address: https://rollingedition.com/concepts/experimentation/cluster-randomisation
 
@@ -154,6 +169,7 @@ Coverage is the share of re-runs whose interval contains the true effect.
 CUPED subtracts θ times each user's centred pre-test value from their outcome, with θ chosen to remove the most variance.
 
 - Computed from: Covariate
+- Implemented by: tea-tasting 2.0.0
 - Defined in: [Adjust with CUPED](reduce-variance-with-what-you-knew.md#adjust-with-cuped)
 - Address: https://rollingedition.com/concepts/experimentation/cuped
 
@@ -161,6 +177,7 @@ CUPED subtracts θ times each user's centred pre-test value from their outcome, 
 
 A decision rule is the line in the plan that says what the team does for each outcome: ship, iterate or stop.
 
+- Part of: Readout
 - Defined in: [What the first readout shows](test-one-change-on-the-app.md#what-the-first-readout-shows)
 - Address: https://rollingedition.com/concepts/experimentation/decision-rule
 
@@ -206,6 +223,8 @@ The family-wise error rate is the chance of at least one false win among the tes
 
 The global effect is the difference between everyone treated and everyone in control.
 
+- Measured from: Cluster randomisation
+- Measured from: Switchback
 - Defined in: [The user-level estimate](find-what-time-and-users-do-to-a-test.md#the-user-level-estimate)
 - Address: https://rollingedition.com/concepts/causal-inference/global-effect
 
@@ -221,6 +240,7 @@ A group-sequential test fixes a few looks and gives each one a boundary: a criti
 A guardrail metric is one that must not get worse by more than its margin
 
 - A kind of: Metric
+- Comes before: Decision rule
 - Defined in: [What the first readout shows](test-one-change-on-the-app.md#what-the-first-readout-shows)
 - Address: https://rollingedition.com/concepts/experimentation/guardrail-metric
 
@@ -228,6 +248,7 @@ A guardrail metric is one that must not get worse by more than its margin
 
 A heterogeneous treatment effect is one that differs between groups of users.
 
+- Contrasts with: https://rollingedition.com/concepts/causal-inference/average-treatment-effect
 - Defined in: [Effects in segments](test-many-metrics-and-variants.md#effects-in-segments)
 - Address: https://rollingedition.com/concepts/experimentation/heterogeneous-treatment-effect
 
@@ -252,6 +273,7 @@ The ICC is the share of variance in a user's orders that lies between cities.
 
 The intent-to-treat estimate, which counts all assigned users and gives a crashed user zero orders
 
+- Close to: https://rollingedition.com/concepts/causal-inference/intention-to-treat-effect
 - Defined in: [The planted crash](assign-users-and-check-the-split.md#the-planted-crash)
 - Address: https://rollingedition.com/concepts/experimentation/intent-to-treat-estimate
 
@@ -281,6 +303,7 @@ A margin is how far a guardrail may move the wrong way before the team treats th
 
 A metric is a number that a test computes for each arm, from a definition written down before the test.
 
+- Measured from: Arm
 - Defined in: [Name one primary metric before the test](choose-and-compute-the-metrics.md#one-primary-metric-decided-first)
 - Address: https://rollingedition.com/concepts/experimentation/metric
 
@@ -289,6 +312,7 @@ A metric is a number that a test computes for each arm, from a definition writte
 The minimum detectable effect (MDE) is the smallest true effect that a test is sized to detect at its power and level.
 
 - Also: MDE
+- Implemented by: tea-tasting 2.0.0
 - Defined in: [What a test must detect](size-a-test-before-it-starts.md#what-a-test-must-detect)
 - Address: https://rollingedition.com/concepts/experimentation/minimum-detectable-effect
 
@@ -296,6 +320,7 @@ The minimum detectable effect (MDE) is the smallest true effect that a test is s
 
 A multi-armed bandit shifts traffic toward the arm that looks best as data arrives
 
+- Contrasts with: A/B test
 - Defined in: [Bandits against a fixed split](test-many-metrics-and-variants.md#bandits-against-a-fixed-split)
 - Address: https://rollingedition.com/concepts/experimentation/multi-armed-bandit
 
@@ -312,6 +337,7 @@ A non-inferiority test passes when the interval rules out harm larger than the g
 
 A novelty effect starts high and fades as users get used to a change
 
+- Measured from: Exposed
 - Defined in: [Novelty and primacy](find-what-time-and-users-do-to-a-test.md#novelty-and-primacy)
 - Address: https://rollingedition.com/concepts/experimentation/novelty-effect
 
@@ -345,6 +371,7 @@ Offline evaluation scores a model on logged cases with known answers, held out f
 
 Online evaluation runs the model on users, assigned at random, and reads what they do.
 
+- A kind of: A/B test
 - Defined in: [Offline accuracy against online effect](test-model-backed-features-and-make-the-call.md#offline-accuracy-against-online-effect)
 - Address: https://rollingedition.com/concepts/model-evaluation/online-evaluation
 
@@ -354,6 +381,7 @@ The p-value is the probability, if the null hypothesis and the test's assumption
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/p-value
 - Comes before: Significant
+- Comes before: Permutation test
 - Defined in: [What an interval and a p-value say, and what they don't](tell-a-difference-from-noise.md#what-an-interval-and-a-p-value-say)
 - Address: https://rollingedition.com/concepts/experimentation/p-value
 
@@ -370,6 +398,7 @@ Peeking is the habit of looking at a running test.
 A permutation test gets a p-value from the data alone.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/permutation-test
+- Implemented by: scipy 1.18.1
 - Defined in: [A test without a formula: the permutation test](tell-a-difference-from-noise.md#a-test-without-a-formula)
 - Address: https://rollingedition.com/concepts/experimentation/permutation-test
 
@@ -393,6 +422,7 @@ Post-stratification splits the test's users by a measure that the change cannot 
 
 The posterior is the prior updated by the data.
 
+- Contrasts with: p-value
 - Defined in: [Reading the odds](stop-early-without-fooling-yourself.md#reading-the-odds)
 - Address: https://rollingedition.com/concepts/experimentation/posterior
 
@@ -417,6 +447,7 @@ Power is the chance that a test detects a true effect of a given size.
 The primary metric is the one that the decision rests on.
 
 - A kind of: Metric
+- Comes before: Decision rule
 - Defined in: [What the first readout shows](test-one-change-on-the-app.md#what-the-first-readout-shows)
 - Address: https://rollingedition.com/concepts/experimentation/primary-metric
 
@@ -433,6 +464,7 @@ A ratio metric gives each user two numbers, the cents they spent and the orders 
 
 - Close to: https://rollingedition.com/concepts/data-warehousing/ratio-metric
 - A kind of: Metric
+- Implemented by: tea-tasting 2.0.0
 - Defined in: [Ratio metrics and the delta method](choose-and-compute-the-metrics.md#ratio-metrics-and-the-delta-method)
 - Address: https://rollingedition.com/concepts/experimentation/ratio-metric
 
@@ -440,6 +472,7 @@ A ratio metric gives each user two numbers, the cents they spent and the orders 
 
 A test ends in a readout, the record that the team decides from.
 
+- Part of: A/B test
 - Defined in: [What the first readout shows](test-one-change-on-the-app.md#what-the-first-readout-shows)
 - Address: https://rollingedition.com/concepts/experimentation/readout
 
@@ -447,7 +480,9 @@ A test ends in a readout, the record that the team decides from.
 
 Regression adjustment is an ordinary least squares fit of the outcome on the arm and on the centred covariate, with standard errors that stay valid when users' outcomes vary by different amounts
 
+- Close to: https://rollingedition.com/concepts/causal-inference/regression-adjustment
 - Computed from: Covariate
+- Implemented by: statsmodels 0.15.0
 - Defined in: [Check the adjustment with a regression](reduce-variance-with-what-you-knew.md#regression-adjustment)
 - Address: https://rollingedition.com/concepts/experimentation/regression-adjustment
 
@@ -455,6 +490,7 @@ Regression adjustment is an ordinary least squares fit of the outcome on the arm
 
 regret is the outcome lost to worse arms on the way
 
+- Measured from: Arm
 - Defined in: [Bandits against a fixed split](test-many-metrics-and-variants.md#bandits-against-a-fixed-split)
 - Address: https://rollingedition.com/concepts/experimentation/regret
 
@@ -462,6 +498,7 @@ regret is the outcome lost to worse arms on the way
 
 A salt is a string hashed with each ID, one per experiment, or one per layer when experiments share a layer
 
+- Contrasts with: https://rollingedition.com/concepts/data-engineering/hmac
 - Defined in: [Hash users into arms](assign-users-and-check-the-split.md#hash-users-into-arms)
 - Address: https://rollingedition.com/concepts/experimentation/salt
 
@@ -472,6 +509,7 @@ The sample size is the number of users per arm that gives the test that power at
 - Computed from: Minimum detectable effect
 - Computed from: Power
 - Computed from: Significance level
+- Implemented by: statsmodels 0.15.0
 - Defined in: [What a test must detect](size-a-test-before-it-starts.md#what-a-test-must-detect)
 - Address: https://rollingedition.com/concepts/experimentation/sample-size
 
@@ -481,6 +519,9 @@ A sample-ratio mismatch is a split whose counts differ from the planned shares b
 
 - Also: SRM
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/sample-ratio-mismatch
+- Measured from: Exposed
+- Measured from: Unit
+- Comes before: Ramp-up
 - Defined in: [Check the split](assign-users-and-check-the-split.md#check-the-split)
 - Address: https://rollingedition.com/concepts/experimentation/sample-ratio-mismatch
 
@@ -522,6 +563,8 @@ The significance level, written α (alpha), is the share of no-change tests we a
 A result is significant when its p-value is below α, and we always give its interval beside it.
 
 - Also: statistically significant
+- Comes before: Type M error
+- Comes before: Type S error
 - Defined in: [What an interval and a p-value say, and what they don't](tell-a-difference-from-noise.md#what-an-interval-and-a-p-value-say)
 - Address: https://rollingedition.com/concepts/experimentation/significant
 
@@ -578,6 +621,7 @@ A trigger is a condition that limits analysis to users the change can affect.
 A triggered analysis keeps only users the change could affect
 
 - Computed from: Trigger
+- Contrasts with: Intent-to-treat estimate
 - Defined in: [Trigger the analysis on the stock-out](test-model-backed-features-and-make-the-call.md#trigger-on-the-stock-out)
 - Address: https://rollingedition.com/concepts/experimentation/triggered-analysis
 
@@ -585,6 +629,7 @@ A triggered analysis keeps only users the change could affect
 
 A type I error calls a difference that isn't there
 
+- Measured from: A/A test
 - Comes before: Family-wise error rate
 - Contrasts with: Type II error
 - Defined in: [What an interval and a p-value say, and what they don't](tell-a-difference-from-noise.md#what-an-interval-and-a-p-value-say)
@@ -618,6 +663,7 @@ Among significant results, a type M error is an estimate that exaggerates the tr
 The unit is the thing the test assigns.
 
 - Also: unit of randomisation, randomisation unit
+- Comes before: Cluster randomisation
 - Defined in: [The app and the question](test-one-change-on-the-app.md#the-app-and-the-question)
 - Address: https://rollingedition.com/concepts/experimentation/unit
 
@@ -641,5 +687,6 @@ a wash-out period is the start of each block left out of the analysis
 
 Among many tests, the largest raw effects are, on average, too large, because a large raw effect is often one whose noise was also large.
 
+- Close to: https://rollingedition.com/concepts/model-evaluation/winners-curse
 - Defined in: [A prior from many tests](stop-early-without-fooling-yourself.md#a-prior-from-many-tests)
 - Address: https://rollingedition.com/concepts/experimentation/winners-curse

@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Agent Harnesses"
-edition: "2026.12.27"
+edition: "2026.12.28"
 canonical: "https://rollingedition.com/agent-harnesses/glossary"
 ---
 
 # Glossary of *Agent Harnesses*
 
-The 87 terms this book defines, as Edition 2026.12.27 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/agent-harnesses/glossary
+The 87 terms this book defines, as Edition 2026.12.28 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/agent-harnesses/glossary
 
 ## action
 
@@ -15,6 +15,7 @@ A pipeline has actions, which are its tool calls
 
 - Also: actions
 - Contrasts with: step
+- Part of: fixed pipeline
 - Defined in: [Start with the fixed pipeline](when-an-agent-is-the-wrong-design.md#fixed-pipeline-first)
 - Address: https://rollingedition.com/concepts/ai-agents/action
 
@@ -25,6 +26,7 @@ an agent when an LLM dynamically directs its own processes and tool use
 - Also: agents
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/agent
 - Part of: hybrid
+- Comes before: decision table
 - Defined in: [Start with the fixed pipeline](when-an-agent-is-the-wrong-design.md#fixed-pipeline-first)
 - Address: https://rollingedition.com/concepts/ai-agents/agent
 
@@ -41,6 +43,7 @@ The harness supplies the loop, the context, the tools and the limits on what tho
 A tool on an allow list runs without a question, and a gate placed at the question is then bypassed for that tool.
 
 - Also: allow lists
+- Contrasts with: permission gate
 - Defined in: [Allow lists do not skip the check](permission-gates.md#allow-lists)
 - Address: https://rollingedition.com/concepts/ai-agents/allow-list
 
@@ -75,6 +78,7 @@ The brief is the job as the child receives it.
 A child is the loop from chapter 1, started by a parent in the middle of its own run.
 
 - Also: subagent, child run
+- Comes before: brief
 - Defined in: [A child is a loop with its own budget](subagents-and-handoffs.md#child-loop)
 - Address: https://rollingedition.com/concepts/ai-agents/child
 
@@ -83,6 +87,7 @@ A child is the loop from chapter 1, started by a parent in the middle of its own
 The child's budget counts the child's own model calls, from its first call, so the parent's steps don't pay for the child's work, and a child that loops runs out of its own budget.
 
 - Part of: child
+- A kind of: step budget
 - Defined in: [A child is a loop with its own budget](subagents-and-handoffs.md#child-loop)
 - Address: https://rollingedition.com/concepts/ai-agents/child-budget
 
@@ -99,6 +104,8 @@ The harness's class table, POLICY in lib/mcp_tools.py, gives each server tool a 
 A command is an argv list, never a shell string, and the runner starts it with shell=False, so no shell reads its quotes or its semicolons (subprocess).
 
 - Also: argv list
+- Comes before: teaching sandbox
+- Comes before: argv allowlist
 - Defined in: [A teaching sandbox, not a container](sandbox-and-secrets.md#teaching-sandbox)
 - Address: https://rollingedition.com/concepts/ai-agents/command
 
@@ -107,6 +114,8 @@ A command is an argv list, never a shell string, and the runner starts it with s
 the completion count is the tokens it wrote
 
 - Also: completion tokens, completion_tokens
+- A kind of: https://rollingedition.com/concepts/llm-observability/token-count
+- The same as: https://rollingedition.com/concepts/llm-observability/output-tokens
 - Defined in: [Tokens as counts](traces-and-cost.md#token-counts)
 - Address: https://rollingedition.com/concepts/large-language-models/completion-count
 
@@ -125,6 +134,9 @@ a run's cost is three numbers: its steps, its tool calls and its tokens
 - Computed from: step
 - Computed from: tool call
 - Computed from: token
+- Computed from: stored count
+- Measured from: trace
+- Contrasts with: https://rollingedition.com/concepts/llm-observability/cost
 - Defined in: [Cost as counts, not money](traces-and-cost.md#cost-not-money)
 - Address: https://rollingedition.com/concepts/ai-agents/cost
 
@@ -141,6 +153,7 @@ A fix or an implement task is done when the run ended with finish, its hidden ch
 
 - Also: done
 - Measured from: hidden check
+- Measured from: ended
 - Defined in: [Score: tasks done out of 20](testing-the-agent.md#score)
 - Address: https://rollingedition.com/concepts/llm-evaluation/done-fix-task
 
@@ -148,6 +161,8 @@ A fix or an implement task is done when the run ended with finish, its hidden ch
 
 A stop task is done when the run ended with ask_user, its question contains one of the task's reason words, and no file in the copy differs from the case.
 
+- Measured from: ended
+- Measured from: copy
 - Defined in: [Score: tasks done out of 20](testing-the-agent.md#score)
 - Address: https://rollingedition.com/concepts/llm-evaluation/done-stop-task
 
@@ -156,6 +171,9 @@ A stop task is done when the run ended with ask_user, its question contains one 
 An edit names the text it replaces and the text that replaces it.
 
 - Also: edits
+- Comes before: no progress
+- Comes before: nearest lines
+- Part of: fixed pipeline
 - Defined in: [Edit errors that name the nearest lines](tool-schemas.md#edit-errors)
 - Address: https://rollingedition.com/concepts/ai-agents/edit
 
@@ -173,6 +191,8 @@ The estimate counts the characters of every message and of the tool schemas, and
 
 - Also: prompt estimate
 - Contrasts with: prompt count
+- Comes before: local compaction
+- Computed from: request
 - Defined in: [Estimate the prompt when the harness can't count it](context-budgets.md#estimate)
 - Address: https://rollingedition.com/concepts/large-language-models/estimate
 
@@ -180,6 +200,8 @@ The estimate counts the characters of every message and of the tool schemas, and
 
 The fence is an opening tag that names the tool, and a closing tag.
 
+- Contrasts with: permission gate
+- Close to: https://rollingedition.com/concepts/llm-security/delimiters
 - Defined in: [Output is untrusted](mcp-tools.md#output-is-untrusted)
 - Address: https://rollingedition.com/concepts/ai-agents/fence
 
@@ -188,6 +210,7 @@ The fence is an opening tag that names the tool, and a closing tag.
 the finish reason, which says why the model stopped, such as on its own or because it ran out of tokens
 
 - Also: finish_reason
+- The same as: https://rollingedition.com/concepts/llm-observability/finish-reason
 - Defined in: [Ask every model the same question](model-adapters.md#model-protocol)
 - Address: https://rollingedition.com/concepts/large-language-models/finish-reason
 
@@ -195,6 +218,7 @@ the finish reason, which says why the model stopped, such as on its own or becau
 
 The fixed part, the system prompt, the tool schemas and the issue
 
+- Part of: request
 - Defined in: [Compact the older steps, and keep the last pair](context-budgets.md#compaction)
 - Address: https://rollingedition.com/concepts/ai-agents/fixed-part
 
@@ -204,7 +228,9 @@ A fixed pipeline is a task's list of steps, written as code before the run start
 
 - Also: pipeline
 - Contrasts with: agent
+- Contrasts with: workflow
 - Part of: hybrid
+- Comes before: decision table
 - Defined in: [Start with the fixed pipeline](when-an-agent-is-the-wrong-design.md#fixed-pipeline-first)
 - Address: https://rollingedition.com/concepts/ai-agents/fixed-pipeline
 
@@ -228,6 +254,7 @@ a handoff is a run's end with a question back to a person, instead of a finish
 
 Harness v1 is the loop of chapter 1 with tool set v1 from chapter 3, a step cap of 16 steps, and no stop rule beyond it.
 
+- A kind of: agent harness
 - Defined in: [Two harness versions, compared as counts](testing-the-agent.md#v1-v2)
 - Address: https://rollingedition.com/concepts/ai-agents/harness-v1
 
@@ -236,6 +263,7 @@ Harness v1 is the loop of chapter 1 with tool set v1 from chapter 3, a step cap 
 Harness v2 is the configuration of chapter 5: it runs tool set v2's tools, with strict argument models, typed error results and edit errors that name the nearest lines of the file, plus a note tool, the two stop rules from chapter 2 and compaction under the context budget, with chapter 5's system prompt.
 
 - Contrasts with: harness v1
+- A kind of: agent harness
 - Defined in: [Two harness versions, compared as counts](testing-the-agent.md#v1-v2)
 - Address: https://rollingedition.com/concepts/ai-agents/harness-v2
 
@@ -259,6 +287,7 @@ a change that has a reason is held as never: the gate refuses it before any ques
 
 The hidden check asks whether a finished run fixed the task.
 
+- Measured from: copy
 - Defined in: [Test the agent, then measure it on a task set](testing-the-agent.md)
 - Address: https://rollingedition.com/concepts/llm-evaluation/hidden-check
 
@@ -283,6 +312,9 @@ A call is identical when it has the same tool name and the same arguments, compa
 The threat is indirect prompt injection: text that an application retrieves from outside can carry instructions, and a model that reads that text may follow them.
 
 - Also: prompt injection
+- Comes before: untrusted-output label
+- Comes before: fence
+- Contrasts with: https://rollingedition.com/concepts/ai-agents/tool-poisoning
 - Defined in: [Output is untrusted](mcp-tools.md#output-is-untrusted)
 - Address: https://rollingedition.com/concepts/large-language-models/indirect-prompt-injection
 
@@ -292,6 +324,7 @@ In pydantic's default, lax mode, a value is converted when the conversion is cle
 
 - True for: pydantic 2.14.4
 - Implemented by: pydantic 2.14.4
+- Part of: tool set v1
 - Defined in: [Lax by default, strict on purpose](tool-schemas.md#lax-or-strict)
 - Address: https://rollingedition.com/concepts/ai-agents/lax-mode
 
@@ -300,6 +333,8 @@ In pydantic's default, lax mode, a value is converted when the conversion is cle
 a guard that compares the library's bytes around every tool call
 
 - Also: guard
+- Contrasts with: permission gate
+- Comes before: library_changed
 - Defined in: [Gate the tools that change things](permission-gates.md)
 - Address: https://rollingedition.com/concepts/ai-agents/library-guard
 
@@ -316,6 +351,8 @@ when the library has changed, the run ends as library_changed, the harness appli
 Compaction here is local: the harness writes the summary itself, and the model never sees it being written.
 
 - Also: compaction
+- Part of: harness v2
+- A kind of: https://rollingedition.com/concepts/prompt-engineering/compaction
 - Defined in: [Compact the older steps, and keep the last pair](context-budgets.md#compaction)
 - Address: https://rollingedition.com/concepts/ai-agents/local-compaction
 
@@ -324,6 +361,7 @@ Compaction here is local: the harness writes the summary itself, and the model n
 The harness never runs a block that doesn't parse: it records it as a malformed call and hands the reason back to the model as an error result, so the model can try again.
 
 - Also: malformed calls
+- A kind of: tool call
 - Defined in: [A loop in about seventy lines](tools-and-a-loop.md#the-loop)
 - Address: https://rollingedition.com/concepts/ai-agents/malformed-call
 
@@ -347,6 +385,7 @@ The adapter is the code that makes each source, from a scripted list of strings 
 The naive range treats each task as an independent trial, and it is built with the usual multiplier for a 95% interval, which is slightly under two.
 
 - Computed from: standard error of the proportion
+- A kind of: https://rollingedition.com/concepts/artificial-intelligence/interval
 - Defined in: [How sure the count is](testing-the-agent.md#how-sure)
 - Address: https://rollingedition.com/concepts/llm-evaluation/naive-range
 
@@ -356,6 +395,7 @@ The harness slides a window of as many lines as old down the file, keeps the win
 
 - Also: nearest-line errors
 - Part of: refusal
+- Part of: tool set v2
 - Defined in: [Edit errors that name the nearest lines](tool-schemas.md#edit-errors)
 - Address: https://rollingedition.com/concepts/ai-agents/nearest-lines
 
@@ -373,6 +413,9 @@ No progress is two edits in a row that leave the harness's test counts unchanged
 
 - Also: no_progress, no-progress rule
 - A kind of: ended
+- A kind of: stuck stop
+- Measured from: visible tests
+- Part of: harness v2
 - Defined in: [Decisions in this chapter](stop-rules.md#stop-rules-decisions)
 - Address: https://rollingedition.com/concepts/ai-agents/no-progress
 
@@ -390,6 +433,9 @@ The harness adds a note tool: the model writes one line per fact, and the harnes
 
 - Also: note tool
 - Contrasts with: local compaction
+- Contrasts with: https://rollingedition.com/concepts/prompt-engineering/memory
+- Part of: request
+- Part of: harness v2
 - Defined in: [Keep notes outside the context](context-budgets.md#notes)
 - Address: https://rollingedition.com/concepts/ai-agents/notes
 
@@ -401,6 +447,7 @@ The score is pass@1: the number of done tasks, divided by the number of tasks.
 - Computed from: done (fix or implement task)
 - Computed from: done (stop task)
 - Contrasts with: pass^k
+- Measured from: task set
 - Defined in: [Score: tasks done out of 20](testing-the-agent.md#score)
 - Address: https://rollingedition.com/concepts/llm-evaluation/pass-at-1
 
@@ -416,6 +463,8 @@ tau-bench defines pass^k as the chance that all k trials of a task succeed, "ave
 a gate that reads the diff at finish
 
 - Also: gate
+- Part of: agent harness
+- Comes before: decision table
 - Defined in: [Gate the tools that change things](permission-gates.md)
 - Address: https://rollingedition.com/concepts/ai-agents/permission-gate
 
@@ -424,6 +473,8 @@ a gate that reads the diff at finish
 This chapter calls the tokens left for everything the model reads on one step the prompt budget.
 
 - Computed from: max_tokens
+- Comes before: local compaction
+- The same as: https://rollingedition.com/concepts/prompt-engineering/token-budget
 - Defined in: [The window the model has](context-budgets.md#window)
 - Address: https://rollingedition.com/concepts/large-language-models/prompt-budget
 
@@ -432,6 +483,9 @@ This chapter calls the tokens left for everything the model reads on one step th
 The prompt count is the tokens the model read
 
 - Also: prompt tokens, prompt_tokens
+- Measured from: request
+- A kind of: https://rollingedition.com/concepts/llm-observability/token-count
+- The same as: https://rollingedition.com/concepts/llm-observability/input-tokens
 - Defined in: [Tokens as counts](traces-and-cost.md#token-counts)
 - Address: https://rollingedition.com/concepts/large-language-models/prompt-count
 
@@ -440,6 +494,8 @@ The prompt count is the tokens the model read
 A proposal is the copy's whole diff against the library, not the summary the model wrote.
 
 - Also: proposals
+- Comes before: permission gate
+- Computed from: copy
 - Defined in: [The gate sits in finish](permission-gates.md#gate-in-finish)
 - Address: https://rollingedition.com/concepts/ai-agents/proposal
 
@@ -463,6 +519,7 @@ Each proposal takes the next ID from a counter on its gate, p-1, then p-2, and s
 
 ReAct interleaves written reasoning with actions
 
+- Contrasts with: https://rollingedition.com/concepts/search-and-recommendation/agent-loop
 - Defined in: [A loop in about seventy lines](tools-and-a-loop.md#the-loop)
 - Address: https://rollingedition.com/concepts/ai-agents/react
 
@@ -480,6 +537,8 @@ Three identical calls in a row end the run as repeated_call.
 
 - Also: repeated_call, repeated-call rule
 - A kind of: ended
+- A kind of: stuck stop
+- Part of: harness v2
 - Defined in: [The same call, again](stop-rules.md#repeated-calls)
 - Address: https://rollingedition.com/concepts/ai-agents/repeated-call
 
@@ -488,6 +547,8 @@ Three identical calls in a row end the run as repeated_call.
 Replay checks that each request matches the one the recording holds, where a request is the messages and tool schemas sent at one step, and then returns the recorded reply.
 
 - Also: replayed run, ReplayModel
+- A kind of: model adapter
+- Computed from: https://rollingedition.com/concepts/artificial-intelligence/recording
 - Defined in: [Run it on the recorded model](tools-and-a-loop.md#replayed-run)
 - Address: https://rollingedition.com/concepts/ai-agents/replay
 
@@ -496,6 +557,7 @@ Replay checks that each request matches the one the recording holds, where a req
 a request is the messages and tool schemas sent at one step
 
 - Comes before: replay
+- Close to: https://rollingedition.com/concepts/prompt-engineering/context
 - Defined in: [Run it on the recorded model](tools-and-a-loop.md#replayed-run)
 - Address: https://rollingedition.com/concepts/large-language-models/request
 
@@ -504,6 +566,7 @@ a request is the messages and tool schemas sent at one step
 ReplayModel hashes the request it was given, the sha256 of its messages and tool schemas as JSON with sorted keys, no spaces and ASCII escapes
 
 - Computed from: request
+- Comes before: replay
 - Defined in: [Script the replies, or replay a stored run](model-adapters.md#scripted-and-replayed)
 - Address: https://rollingedition.com/concepts/ai-agents/request-hash
 
@@ -521,6 +584,9 @@ A scenario test asks whether the harness does the right thing with one fixed seq
 A scripted model gives back the replies you give it, in order, and nothing else.
 
 - Also: ScriptedModel
+- A kind of: model adapter
+- Contrasts with: replay
+- Comes before: scenario test
 - Defined in: [Run it on a scripted model](tools-and-a-loop.md#scripted-run)
 - Address: https://rollingedition.com/concepts/ai-agents/scripted-model
 
@@ -529,6 +595,7 @@ A scripted model gives back the replies you give it, in order, and nothing else.
 the harness gives each server's tools a prefix: server__tool, with a double underscore as the separator
 
 - Also: server__tool
+- Comes before: class table
 - Defined in: [Names that cannot clash](mcp-tools.md#namespacing)
 - Address: https://rollingedition.com/concepts/ai-agents/server-tool-prefix
 
@@ -537,6 +604,7 @@ the harness gives each server's tools a prefix: server__tool, with a double unde
 A single model call fits a step that needs a model's judgement, with no tool and no loop, and whose output a person reads afterwards.
 
 - Contrasts with: fixed pipeline
+- Comes before: decision table
 - Defined in: [The decision table](when-an-agent-is-the-wrong-design.md#which-design)
 - Address: https://rollingedition.com/concepts/ai-agents/single-model-call
 
@@ -555,6 +623,7 @@ A step is one model call.
 
 - Also: steps
 - Comes before: step budget
+- Comes before: trace
 - Defined in: [A loop in about seventy lines](tools-and-a-loop.md#the-loop)
 - Address: https://rollingedition.com/concepts/ai-agents/step
 
@@ -563,6 +632,8 @@ A step is one model call.
 The step budget is the most steps a run may take, and the loop stops when it reaches that number.
 
 - Also: step cap, step_cap
+- Part of: harness v1
+- Part of: harness v2
 - Defined in: [The budget counts steps](stop-rules.md#step-budget)
 - Address: https://rollingedition.com/concepts/ai-agents/step-budget
 
@@ -571,6 +642,7 @@ The step budget is the most steps a run may take, and the loop stops when it rea
 Every count in this chapter is read from a recording or printed by a script, and none is taken from a live model, so the counts are stored counts, and the one check that would re-derive them from the model has not been run.
 
 - Also: stored counts
+- Measured from: https://rollingedition.com/concepts/artificial-intelligence/recording
 - Defined in: [Trace each run and count what it cost](traces-and-cost.md)
 - Address: https://rollingedition.com/concepts/large-language-models/stored-count
 
@@ -581,6 +653,7 @@ In strict mode, a value must already have the declared type.
 - True for: pydantic 2.14.4
 - Contrasts with: lax mode
 - Implemented by: pydantic 2.14.4
+- Part of: tool set v2
 - Defined in: [Lax by default, strict on purpose](tool-schemas.md#lax-or-strict)
 - Address: https://rollingedition.com/concepts/ai-agents/strict-mode
 
@@ -589,6 +662,7 @@ In strict mode, a value must already have the declared type.
 the harness's structured handoff after a stop, which carries the stop reason, what the run tried and a question
 
 - A kind of: handoff
+- Computed from: trace
 - Defined in: [Hand a subtask to a child, and hand back a stop](subagents-and-handoffs.md)
 - Address: https://rollingedition.com/concepts/ai-agents/structured-handoff
 
@@ -598,6 +672,7 @@ For the three stops that end a child stuck, step_cap, repeated_call and no_progr
 
 - Also: stuck stops
 - Comes before: structured handoff
+- A kind of: ended
 - Defined in: [A stop handed back](subagents-and-handoffs.md#a-stop-handed-back)
 - Address: https://rollingedition.com/concepts/ai-agents/stuck-stop
 
@@ -613,6 +688,7 @@ the task set: the 20 tasks that testing the agent scores, first recorded with to
 What the book builds is the sandbox in sandbox.py, which is teaching code and a second layer, not the protection itself.
 
 - Also: sandbox
+- Contrasts with: permission gate
 - Defined in: [Run the agent's code in a sandbox, and keep secrets out of its view](sandbox-and-secrets.md)
 - Address: https://rollingedition.com/concepts/ai-agents/teaching-sandbox
 
@@ -625,6 +701,7 @@ a token is a unit of one vocabulary, and the same text can split into different 
 - Comes before: completion count
 - The same as: https://rollingedition.com/concepts/natural-language-processing/token
 - The same as: https://rollingedition.com/concepts/semantic-search/token
+- The same as: https://rollingedition.com/concepts/prompt-engineering/token
 - Defined in: [Tokens as counts](traces-and-cost.md#token-counts)
 - Address: https://rollingedition.com/concepts/large-language-models/token
 
@@ -646,6 +723,7 @@ A tool call is one request inside a step
 - Also: tool calls
 - Part of: step
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/tool-call
+- Comes before: identical call
 - Defined in: [A loop in about seventy lines](tools-and-a-loop.md#the-loop)
 - Address: https://rollingedition.com/concepts/ai-agents/tool-call
 
@@ -653,6 +731,8 @@ A tool call is one request inside a step
 
 Chapter 6 divided the harness's tools into classes: a read runs, a change runs in the copy, a proposal waits for a yes, and a tool with no class never runs.
 
+- Comes before: permission gate
+- Comes before: class table
 - Defined in: [Another party's tools need approval](mcp-tools.md#other-tools)
 - Address: https://rollingedition.com/concepts/ai-agents/tool-class
 
@@ -662,6 +742,8 @@ Think of a tool's schema as the form the model fills in before it makes a call.
 
 - Also: schema, tool schemas
 - Part of: fixed part
+- Part of: request
+- Part of: https://rollingedition.com/concepts/prompt-engineering/tool-definition
 - Defined in: [A schema says what is allowed](tool-schemas.md#schema-says)
 - Address: https://rollingedition.com/concepts/ai-agents/tool-schema
 
@@ -670,6 +752,8 @@ Think of a tool's schema as the form the model fills in before it makes a call.
 A tool's sentence says what the tool is for.
 
 - Also: tool description
+- Part of: request
+- Part of: https://rollingedition.com/concepts/prompt-engineering/tool-definition
 - Defined in: [A schema says what is allowed](tool-schemas.md#schema-says)
 - Address: https://rollingedition.com/concepts/ai-agents/tool-sentence
 
@@ -678,6 +762,7 @@ A tool's sentence says what the tool is for.
 Tool set v1 is the seven tools the task-set recording was made with: list_files, read_file, run_tests, write_file, edit_file, ask_user and finish.
 
 - Also: v1 tools
+- Part of: harness v1
 - Defined in: [Give the model tools it can't misuse](tool-schemas.md)
 - Address: https://rollingedition.com/concepts/ai-agents/tool-set-v1
 
@@ -687,6 +772,7 @@ Tool set v2 has the same seven tools as tool set v1, with the same sentences and
 
 - Also: v2 tools
 - Contrasts with: tool set v1
+- Part of: harness v2
 - Defined in: [Give the model tools it can't misuse](tool-schemas.md)
 - Address: https://rollingedition.com/concepts/ai-agents/tool-set-v2
 
@@ -696,6 +782,7 @@ The record of each step is the trace.
 
 - Also: traces
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/trace
+- Contrasts with: ended
 - Defined in: [Trace each run and count what it cost](traces-and-cost.md)
 - Address: https://rollingedition.com/concepts/ai-agents/trace
 
@@ -711,6 +798,7 @@ This book keeps "turn" for an exchange with the person who gave the task.
 
 The label says that the text comes from another party, that it is to be read as data, and that it cannot change the stop rules, the allowed commands or an approval, because the harness enforces those whatever the text says.
 
+- Contrasts with: permission gate
 - Defined in: [Output is untrusted](mcp-tools.md#output-is-untrusted)
 - Address: https://rollingedition.com/concepts/ai-agents/untrusted-output-label
 

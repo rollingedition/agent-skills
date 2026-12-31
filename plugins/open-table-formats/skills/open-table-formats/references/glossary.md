@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Open Table Formats"
-edition: "2026.12.11"
+edition: "2026.12.12"
 canonical: "https://rollingedition.com/open-table-formats/glossary"
 ---
 
 # Glossary of *Open Table Formats*
 
-The 50 terms this book defines, as Edition 2026.12.11 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/open-table-formats/glossary
+The 50 terms this book defines, as Edition 2026.12.12 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/open-table-formats/glossary
 
 ## append
 
@@ -59,6 +59,7 @@ Compaction rewrites many small data files into fewer, larger ones.
 
 A copy reads the rows of one table at one moment and writes them into another table, here in another format.
 
+- Comes before: cutover problem
 - Contrasts with: registered name
 - Defined in: [What a copy keeps and loses](migrating-formats.md#what-a-copy-keeps-and-loses)
 - Address: https://rollingedition.com/concepts/table-formats/copy
@@ -94,6 +95,9 @@ Commits that land after a copy's scan and never reach the copy are the cutover p
 A data file is a file, Parquet in this book, that holds rows of a table.
 
 - Also: data files
+- Comes before: snapshot
+- Comes before: copy-on-write
+- Comes before: compaction
 - Defined in: [Compact the small files that hourly appends leave](compaction.md)
 - Address: https://rollingedition.com/concepts/data-engineering/data-file
 
@@ -110,6 +114,7 @@ The data path, the folder where DuckLake writes Parquet files, is stored in the 
 
 the day transform puts each row under its calendar day
 
+- Part of: partition spec
 - Implemented by: pyiceberg 0.12.0
 - Defined in: [Move from daily to hourly partitions](partition-evolution.md#daily-to-hourly-partitions)
 - Address: https://rollingedition.com/concepts/data-engineering/day-transform
@@ -118,6 +123,7 @@ the day transform puts each row under its calendar day
 
 A delete removes the rows that match a predicate.
 
+- A kind of: commit
 - Comes before: copy-on-write
 - Comes before: merge-on-read
 - Defined in: [Delete rows, and what each format writes](corrections-and-merges.md#delete-rows-iceberg-and-delta)
@@ -128,6 +134,7 @@ A delete removes the rows that match a predicate.
 a delete file that records which rows are gone
 
 - Also: delete files
+- Kinds: https://rollingedition.com/concepts/data-warehousing/position-delete
 - Part of: merge-on-read
 - Defined in: [Delete rows, and what each format writes](corrections-and-merges.md#delete-rows-iceberg-and-delta)
 - Address: https://rollingedition.com/concepts/data-engineering/delete-file
@@ -137,6 +144,7 @@ a delete file that records which rows are gone
 Delta Lake also has deletion vectors, which, like DuckLake's experimental ones, record deleted row positions.
 
 - Also: deletion vectors
+- Contrasts with: https://rollingedition.com/concepts/data-warehousing/position-delete
 - A kind of: merge-on-read
 - Defined in: [Copy-on-write and merge-on-read](corrections-and-merges.md#copy-on-write-and-merge-on-read)
 - Address: https://rollingedition.com/concepts/data-engineering/deletion-vector
@@ -169,6 +177,9 @@ with it on, every column gets a physical name stored in the files, and the name 
 A dry run lists what a real call, such as a vacuum, would delete and deletes none of it.
 
 - True for: deltalake 1.7.0, duckdb 2.0.1
+- Implemented by: deltalake 1.7.0
+- Implemented by: duckdb 2.0.1
+- Contrasts with: vacuum
 - Defined in: [Dry run first](expiry-and-cleanup.md#vacuum-dry-run-first)
 - Address: https://rollingedition.com/concepts/data-engineering/dry-run
 
@@ -177,6 +188,7 @@ A dry run lists what a real call, such as a vacuum, would delete and deletes non
 DuckLake keeps a snapshot for each change to the catalog, and the change includes creating a schema and creating a table.
 
 - True for: duckdb 2.0.1
+- Part of: catalog
 - A kind of: snapshot
 - Implemented by: duckdb 2.0.1
 - Defined in: [Read a commit by its number in each format](snapshots-and-time-travel.md#versions-in-ducklake-and-delta)
@@ -199,6 +211,7 @@ expiry removes snapshots from the metadata, so time travel can't reach them
 Iceberg gives every column an integer field ID when the column is created, and it matches columns by that ID.
 
 - Also: field IDs
+- Part of: metadata
 - The same as: https://rollingedition.com/concepts/data-warehousing/field-id
 - Defined in: [Columns are tracked by ID](evolving-schema.md#columns-tracked-by-id)
 - Address: https://rollingedition.com/concepts/data-engineering/field-id
@@ -207,6 +220,7 @@ Iceberg gives every column an integer field ID when the column is created, and i
 
 the hour transform puts each row under its hour
 
+- Part of: partition spec
 - Implemented by: pyiceberg 0.12.0
 - Defined in: [Move from daily to hourly partitions](partition-evolution.md#daily-to-hourly-partitions)
 - Address: https://rollingedition.com/concepts/data-engineering/hour-transform
@@ -227,6 +241,7 @@ In this book, a row is identified by its key, the columns that name it: for the 
 
 - Comes before: correction
 - Comes before: upsert
+- Comes before: MERGE
 - Defined in: [Late data arrives as a correction](corrections-and-merges.md#late-data-as-correction)
 - Address: https://rollingedition.com/concepts/data-pipelines/key
 
@@ -269,6 +284,8 @@ In merge-on-read, the writer leaves the data file alone and writes a delete file
 
 A table's metadata is a record of the table's schema and of the data files that make up the table at each point in its history.
 
+- Comes before: commit
+- Comes before: catalog
 - Defined in: [What a table format adds to files](first-table.md#what-a-table-format-adds)
 - Address: https://rollingedition.com/concepts/table-formats/metadata
 
@@ -276,6 +293,7 @@ A table's metadata is a record of the table's schema and of the data files that 
 
 An Iceberg table keeps a metadata file that records its schema, its partition specs and its snapshots, and names the current one.
 
+- Comes before: registered name
 - Part of: metadata
 - Defined in: [What a table format adds to files](first-table.md#what-a-table-format-adds)
 - Address: https://rollingedition.com/concepts/data-engineering/metadata-file
@@ -310,6 +328,7 @@ A partition spec says how a table groups its rows, for example one group per day
 
 The Delta Lake protocol defines partitionColumns as an array containing the names of columns by which the data is partitioned.
 
+- Contrasts with: partition spec
 - Defined in: [Partitioning in the other formats](partition-evolution.md#partitioning-in-other-formats)
 - Address: https://rollingedition.com/concepts/data-engineering/partition-columns
 
@@ -325,6 +344,7 @@ with it on, every column gets a physical name stored in the files
 
 A plan count is a count of files, not of bytes.
 
+- Measured from: scan
 - Defined in: [Check what a query scans](partition-evolution.md#check-what-a-query-scans)
 - Address: https://rollingedition.com/concepts/data-engineering/plan-count
 
@@ -354,6 +374,7 @@ A registered name is a second route to the table as it was when registered, not 
 
 A scan is the table's own reading of a snapshot.
 
+- Comes before: cutover problem
 - Implemented by: pyiceberg 0.12.0
 - Defined in: [Query the table with DuckDB](first-table.md#query-with-duckdb)
 - Address: https://rollingedition.com/concepts/data-engineering/scan
@@ -363,6 +384,10 @@ A scan is the table's own reading of a snapshot.
 The Apache Iceberg table spec defines a snapshot as the state of a table at some time, which a reader uses to find every data file in the table.
 
 - Also: snapshots
+- Comes before: scan
+- Comes before: expiry
+- Comes before: orphan
+- Part of: metadata
 - Defined in: [A commit names the table's files](first-table.md#files-metadata-and-commit)
 - Address: https://rollingedition.com/concepts/data-engineering/snapshot
 
@@ -409,6 +434,7 @@ A Delta commit that removes or replaces a file adds a remove action to the log, 
 An upsert updates the row whose key matches and inserts the row whose key does not.
 
 - Also: upserts
+- Contrasts with: append
 - Implemented by: pyiceberg 0.12.0
 - Defined in: [Upsert a corrected hour](corrections-and-merges.md#upsert-corrected-hour)
 - Address: https://rollingedition.com/concepts/data-pipelines/upsert
@@ -428,6 +454,7 @@ Vacuum deletes the files whose tombstones are older than the retention, and the 
 Delta Lake calls each commit a version
 
 - Also: versions, Delta version
+- A kind of: commit
 - Contrasts with: snapshot ID
 - Defined in: [Every data commit leaves a snapshot](snapshots-and-time-travel.md#every-commit-is-a-snapshot)
 - Address: https://rollingedition.com/concepts/table-formats/version
