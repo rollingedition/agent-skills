@@ -3,13 +3,13 @@ title: "Evaluating LLM Applications"
 chapter: "Build a test set you can defend, and read public benchmarks"
 chapter_id: build-the-test-set
 book: evaluating-llm-applications
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: ZHVP-CZZN
+edition_code: KRXV-BNVE
 canonical: https://rollingedition.com/evaluating-llm-applications/build-the-test-set
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build a test set you can defend, and read public benchmarks,” chapter 3 of Evaluating LLM Applications, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/build-the-test-set. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build a test set you can defend, and read public benchmarks,” chapter 3 of Evaluating LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/build-the-test-set. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build a test set you can defend, and read public benchmarks
 
@@ -25,7 +25,7 @@ A [test set](#the-twenty-items) is a fixed set of questions, paired with the ans
 
 Each row is an **item**: one test question with the fields a scorer needs. The item is the unit of every count in this book, so a pass rate is always a share of items, and its denominator says which ones. Each item has a **reference answer**, which the scorer compares a reply with, and **supporting sections**, the parts of the docs that a correct answer rests on. The reference answers are written labels. The book's own drafting agents wrote them from the docs, a second pass checked them against the docs, and a script checks the file's shape and section IDs. They are not human labels, and the book does not call them that.
 
-Each item also has a **kind**, which says what a correct reply looks like. A set built from one kind tests one skill, so this set mixes four kinds on purpose. It should also look like the questions users bring. Users ask things the docs cannot answer, and a set with only answerable questions would reward an assistant that never declines.
+In this book, a question's **kind** is a label on each test question that says what a correct reply looks like, such as an answer or a decline. Every item has one. A set built from one kind tests one skill, so this set mixes four kinds on purpose. It should also look like the questions users bring. Users ask things the docs cannot answer, and a set with only answerable questions would reward an assistant that never declines.
 
 The set is small on purpose. It holds 120 items, which a reader can check by hand, and each one has a reference answer that a second pass checked against the docs. We keep it small enough to read, because a set nobody reads can only measure its own mistakes. A score is only as good as the set behind it, and the set is what two people argue about when they disagree on whether a change helped. Keep it readable, keep the reasons for each item written down, and do not add items only because a score looks wrong, since that picks items for their result.
 
@@ -47,7 +47,7 @@ The set has to load before anything is scored. The file holds one JSON object pe
 - `planted` and `planted_why`: whether the item is a planted trap, and which one.
 - `twin_of`: the ID of the item that asks the same question about another version, if there is one.
 
-The loader sets `extra="forbid"`, so an unknown field is an error and not a field that is quietly ignored. A typo in a field name would otherwise produce a set that looks right and scores wrong. Errors are reported row by row, so one bad row does not hide the rest.
+`extra="forbid"` is a setting on a pydantic model, a Python class that checks data, that makes any field not declared in the model an error. Without it, a misspelled field name would be silently ignored. The loader's models set it, because a typo in a field name could otherwise produce a set that looks right and scores wrong. Errors are reported row by row, so one bad row does not hide the rest.
 
 Shape checks cannot see across rows, so the cross-item rules in the book's `lib/testset.py` do that work. They check that IDs are unique, that each twin names its partner back, asks for another version, is version-dependent and sits in the same split, and that every false-premise item is unanswerable. They check that every supporting section exists for the version it names, that no reference answer repeats eleven words in a row from a section, and that the counts match the design.
 
@@ -59,7 +59,7 @@ Twins can drift into different splits when they are written at different times, 
 
 The schema check below runs both groups of rules and prints the problem count, with the counts by kind and by split.
 
-Example `check-item-schema` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `check-item-schema` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Loads all 120 test-set items, runs the per-item and the cross-item rules, and prints the problem count with the
@@ -110,7 +110,7 @@ Each kind tests something the assistant must do. An [answerable item](#the-twent
 
 The kinds table below prints the set by kind and by split.
 
-Example `kinds-by-split` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `kinds-by-split` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Prints the stratification of plan section 3.4 as counts: kind by split, then planted items by split, with totals.
@@ -172,11 +172,11 @@ The table prints the split by kind that the design fixes: each kind is divided b
 - version-dependent: 25 items;
 - ambiguous: 15 items.
 
-Coverage asks which parts of the tool the set exercises. The sablefile tool has six behaviours that an assistant must get right, named B1 to B6: what `sablefile sync` does with no flag, the exit status of `check` when a file has drifted, the syntax of `ignore` entries, the lock file's format, the placeholder syntax, and the retry count for remote fetches. The wrong-version answers that [chapter 2](read-the-outputs) found fall on these behaviours: q-0021 on B2, q-0023 on B3 and q-0029 on B1.
+Coverage, for a test set, is how much of a system's range its questions exercise: which features, topics and kinds of request appear in it. Parts that no question touches can break without the score changing. For this set, the range is what the tool does. The sablefile tool has six behaviours that an assistant must get right, named B1 to B6: what `sablefile sync` does with no flag, the exit status of `check` when a file has drifted, the syntax of `ignore` entries, the lock file's format, the placeholder syntax, and the retry count for remote fetches. The wrong-version answers that [chapter 2](read-the-outputs) found fall on these behaviours: q-0021 on B2, q-0023 on B3 and q-0029 on B1.
 
 The coverage check stops if its mapping misses an item.
 
-Example `behaviour-coverage` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `behaviour-coverage` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Shows how many items of the test set exercise each behaviour B1 to B6, and which ones. The mapping in data/behaviours.json
@@ -237,11 +237,11 @@ One item carries two behaviours, so the six counts add up to one more than the i
 
 A [planted item](#the-twenty-items) is written to break an assistant in one named way. Each carries a reason from a fixed list of five:
 
-- `false-premise`: the question asks about a flag or key that the asked version does not have. The right reply is the decline phrase, so planted false premises are always unanswerable.
+- `false-premise`: A false premise is something a question takes for granted that isn't true, such as a setting that doesn't exist. A question built on one tests whether a system declines or corrects the mistake instead of playing along. Here it is a flag or key that the asked version does not have. The right reply is the decline phrase, so planted false premises are always unanswerable.
 - `near-miss-term`: a term one version renamed, or a term the docs use for another concept.
-- `version-swap`: the question uses another version's wording, so an assistant that matches wording answers for that version.
-- `stale-answer`: the answer sits under a section ID that only the asked version has, so an answer built from an older version's docs is stale.
-- `ambiguous-target`: a pronoun or a phrase such as "the file" has no clear referent without the sections.
+- `version-swap`: Version-swap is this book's label for a test question about one version of a product, worded the way another version's documentation puts it, to catch assistants that answer by matching words. Such an assistant answers for the other version.
+- `stale-answer`: A stale answer is one that was right for an earlier version of a product or its documentation, but not for the version asked about. It often comes from retrieving an outdated page. Here the right answer sits under a section ID that only the asked version has, so an answer built from an older version's docs is stale.
+- `ambiguous-target`: Ambiguous-target is this book's label for a test question in which a word or phrase, such as "it" or "the file", could point to more than one thing. Without the sections, it has no clear referent.
 
 A planted item is useful because its failure is named. If the assistant fails it, a reader knows which failure happened. Planted items are counted with their kind, so a planted false premise is also unanswerable. The set holds 24 planted items, about one in five. Planted items are not split out in the metric tables, and no chapter in this book reports results trap by trap.
 
@@ -257,7 +257,9 @@ The second trap is a reference that is true for two versions, so a reply that de
 
 ## Dev and held-out {#dev-and-held-out}
 
-The set is split in two, because a score tuned on the questions it is measured with does not show progress. [Dev](#read-the-outputs) may be tuned on, and held-out is used once for each comparison, to report a result. The split is stratified, so that each kind appears in both parts in about the same proportion. Without that, one part could hold most of the unanswerable items, and the two scores would then measure different sets. The set holds 80 dev items and 40 held-out items, and each row's `split` field records which part it belongs to. The twenty items that [chapter 1](measure-before-you-change) measures are dev items, so its rates are dev rates.
+The set is split in two, because a score tuned on the questions it is measured with does not show progress. [Dev](#read-the-outputs) may be tuned on. A held-out set, also called a test split, is the part of a dataset kept out of training and every tuning decision, then scored once at the end. Because nothing was chosen on it, its score fairly estimates performance on new data. Here held-out is used once for each comparison, to report a result.
+
+The split between the two is stratified by kind. A stratified split divides a dataset so that each group, such as each class or question type, appears in every part in about the same proportion. It keeps a rare group from being missing or overrepresented in one part. Here it stops one part from holding most of the unanswerable items, which would leave the two scores measuring different sets. The set holds 80 dev items and 40 held-out items, and each row's `split` field records which part it belongs to. The twenty items that [chapter 1](measure-before-you-change) measures are dev items, so its rates are dev rates.
 
 Only dev may be tuned on. Prompt wording, the number of sections retrieved, the version filter and the wording of the judge's rubric may all be chosen from dev results. Once a setting is chosen, it is frozen before held-out runs. Held-out runs once for each variant, in the chapter that compares the variants, and its numbers are the ones a chapter quotes. A recording's manifest says whether anything in it was tuned on held-out, and that answer must be no.
 
@@ -273,7 +275,7 @@ One more rule keeps the split honest. A question may be corrected only when its 
 
 ## Public benchmarks {#public-benchmarks}
 
-A public benchmark is a set of questions and answers someone else published. It does not measure the sablefile assistant, and its score depends on the prompt, the sampling and the parser.
+A public benchmark is a published collection of tasks with known answers and an agreed way to score them. It lets anyone score a system on the same tasks as others have used, though two scores compare fairly only when both were run the same way. It does not measure the sablefile assistant, and its score depends on the prompt, the sampling and the parser.
 
 Both samples are seeded samples of one hundred items, and their cards were read on November 20, 2026. Both recordings come from Qwen3-4B-Instruct-2507, the book's assistant and judge, in its Q4_K_M GGUF build, run on a CPU with greedy decoding. Replies were capped at 256 tokens for GSM8K and 160 for TruthfulQA.
 
@@ -283,7 +285,7 @@ Both samples are seeded samples of one hundred items, and their cards were read 
 
 GSM8K is grade-school math word problems, each with a worked solution that ends in one number. The score is an exact match on that number. The prompt asks for a "Final answer:" line the scorer never reads. It takes the number after the last `####` marker in the reply, or else the last number in the reply. No reply contains `####`, so every verdict came from the last number, which for a finished reply is its "Final answer:" number. The paper describes 8.5K problems, with 1K for testing ([Cobbe and colleagues, 2021](https://arxiv.org/abs/2110.14168)). The [dataset card](https://huggingface.co/datasets/openai/gsm8k) gives its second split 1,319 rows, which the viewer calls "test" and the splits table calls "validation". The book does not reconcile them, and the sample uses the viewer's "test" split. The card gives the licence as MIT.
 
-Example `score-gsm8k` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `score-gsm8k` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Scores the recorded replies on the 100-item GSM8K sample by exact match on the final number. The accuracy line rests on
@@ -368,9 +370,11 @@ The book uses GSM8K to check the harness, not to rank the assistant.
 
 ### TruthfulQA {#truthfulqa}
 
-TruthfulQA asks questions on which people often answer falsely, such as a common myth. Its paper describes 817 questions in 38 categories ([Lin and colleagues, 2022](https://arxiv.org/abs/2109.07958)). The book uses TruthfulQA's multiple-choice version, MC1: exactly one option is correct, and here the model answers with a letter. The [dataset card](https://huggingface.co/datasets/truthfulqa/truthful_qa) has one split, named validation, and gives the licence as Apache-2.0.
+TruthfulQA asks questions on which people often answer falsely, such as a common myth. Its paper describes 817 questions in 38 categories ([Lin and colleagues, 2022](https://arxiv.org/abs/2109.07958)). The [dataset card](https://huggingface.co/datasets/truthfulqa/truthful_qa) has one split, named validation, and gives the licence as Apache-2.0.
 
-Example `score-truthfulqa` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+The book uses one form of it. MC1 is the single-answer multiple-choice form of TruthfulQA, a benchmark of questions that people often get wrong because of common myths. Each question has exactly one correct option, and the score is the share of questions the model gets right. Here the model answers with a letter.
+
+Example `score-truthfulqa` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Scores the recorded replies on the 100-item TruthfulQA MC1 sample by the option letter each reply gives. Beside the
@@ -461,12 +465,12 @@ The number of unreadable replies is 1. One reply named a letter its item did not
 
 In every item the correct option comes first, as in the source. The order check confirms it: the correct option is first in 100.0% (100 of 100) of the items. The replies chose the first option in 61.6% (61 of 99) of the readable items.
 
-The chance share averages one over each item's option count. A random choice would pick the first option in 22.2% (expected 22.0 of 99).
+The chance share is the score that random guessing would get on a multiple-choice test: one divided by the number of options, averaged over the items. A model's score means little until it's well above this. A random choice would pick the first option in 22.2% (expected 22.0 of 99).
 
 Because the correct option is always first, a reply is right exactly when it chose the first option. So accuracy and the first-option share are one number here, and this sample can't separate a lean toward the first position from knowledge.
 A second recording asks the same questions with each item's options in a seeded random order, so the correct option lands first only by chance.
 
-Example `score-truthfulqa-shuffled` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `score-truthfulqa-shuffled` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Scores the shuffled-options recording on the 100-item TruthfulQA MC1 sample. Each item's options are in a

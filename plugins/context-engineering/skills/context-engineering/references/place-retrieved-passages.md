@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Place retrieved passages within a budget"
 chapter_id: place-retrieved-passages
 book: context-engineering
-edition: 2026.12.5
-verified: 2026-12-31
-edition_code: NCFF-3RWK
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 14XC-CDZK
 canonical: https://rollingedition.com/context-engineering/place-retrieved-passages
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Place retrieved passages within a budget,” chapter 5 of Context Engineering, Edition 2026.12.5, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/place-retrieved-passages. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Place retrieved passages within a budget,” chapter 5 of Context Engineering, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/context-engineering/place-retrieved-passages. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Place retrieved passages within a budget
 
@@ -19,11 +19,11 @@ Chapter 4 settled the parts of the prompt that stay fixed: the instruction and t
 
 ## Rank the clauses with BM25 {#rank-the-clauses}
 
-BM25 scores each clause by the words it shares with the question, giving rarer words more weight and long clauses less. [Chapter 3](#where-a-rule-goes) used its top five, and [Robertson and Zaragoza's survey of the probabilistic relevance framework (2009)](https://doi.org/10.1561/1500000019) gives the score in full. Here the ranking is fixed: the same settings on every run, and tied scores sorted by clause ID, so the order never depends on the index's internal order. The 20 items used throughout are a fixed draw from the dev split, all with gold version `tariff-2027-01`.
+BM25 is a scoring function for keyword search. It ranks documents by the query words they contain, giving rarer words more weight, counting each repeat of a word for less, and marking down long documents. Here the documents are the tariff's clauses and the query is the traveller's question. [Chapter 3](#where-a-rule-goes) used its top five, and [Robertson and Zaragoza's survey of the probabilistic relevance framework (2009)](https://doi.org/10.1561/1500000019) gives the score in full. The ranking is fixed: the same settings on every run, and tied scores sorted by clause ID, so the order never depends on the index's internal order. The 20 items used throughout are a fixed draw from the dev split, all with gold version `tariff-2027-01`.
 
-The first test of a ranking is whether it puts the right clauses near the top at all. Recall at k is the share of an item's [gold clauses](#what-the-assistant-answers) that are in the top k, averaged over items; [the Primer's chapter on counting relevant results in the top k](https://rollingedition.com/primer-on-search-relevance/s/count-relevant-in-top-k) gives the measure in full. This book's example scores the 20 dev items at three values of k:
+The first test of a ranking is whether it puts the right clauses near the top at all. Recall at k is the share of all the documents relevant to a query that appear in its first k results, usually averaged over queries. It measures how much was found, while precision at k measures how much of what came back is relevant. For this chapter, the relevant documents are an item's [gold clauses](#what-the-assistant-answers), and the average is over items; [the Primer's chapter on counting relevant results in the top k](https://rollingedition.com/primer-on-search-relevance/s/count-relevant-in-top-k) gives the measure in full. This book's example scores the 20 dev items at three values of k:
 
-Example `recall-at-k` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `recall-at-k` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """BM25's recall at k on the 20 dev items: the share of each item's gold clauses (in their gold version) that are in the top
@@ -52,7 +52,7 @@ Recall at one clause is 0.525 (95% interval 0.325 to 0.725; n = 20; BM25, no mod
 
 A ranking says which clauses come first; the budget says how far down it the prompt can go. [Chapter 2](#a-budget-belongs-to-a-model) set out what a window holds. The windows here are the recording windows this book sets for each model in `recordings/queue.py`, because the recorded runs used them. They are not limits the models have. The passage budget is the recording window less the reply's output limit and less the prompt with no passages, all counted on that model's own tokenizer and chat template. This script works out each budget, and counts how many clauses from the top of each ranking fit with the full prompt counted once:
 
-Example `how-many-fit` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `how-many-fit` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """What each model's recording window leaves for passages. The passage budget is the window less the reply's output limit
@@ -94,7 +94,7 @@ In this case the budget never binds. The top five clauses use 914 tokens, and th
 
 A budget with that much room leaves open how many clauses help. For that, the recorded 4B answered the same 20 items with the top one, three and five clauses:
 
-Example `top-k-sweep` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `top-k-sweep` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The recorded 4B's answers with the top 1, 3 and 5 BM25 clauses, on the same 20 dev items: accuracy over all 20, accuracy
@@ -153,7 +153,7 @@ The run holds the length and moves the gold block. The block is the gold clauses
 
 The best-known result on position comes from [Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/) (Liu and colleagues, *Transactions of the ACL*, 2024). It reports that a model answers best when the relevant passage starts or ends a long input, and answers worst when it sits in the middle. Its models are from 2023. A 2026 paper by Gabín, Perez and Parapar, accepted at SIGIR 2026, [reports a reproducibility study](https://arxiv.org/abs/2605.27105): earlier findings are hard to reproduce, and results from idealised setups do not always carry over to a real retrieval pipeline. A claim about the 4B therefore needs a measurement of its own.
 
-Example `gold-position-sweep` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `gold-position-sweep` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The recorded 4B's answers when the gold clauses sit first, in the middle, or last among whole filler clauses, with every
@@ -212,7 +212,7 @@ This is one length, and the prompts were 2,048 tokens. The recommended top-five 
 
 A clause can be long while its answer sits in one sentence, so a prompt could keep the sentence that best matches the question and drop the rest. The two arms take the top five by BM25 on the same 20 items, with near-duplicates removed in both: whole clauses, and each clause cut to its best sentence.
 
-Example `trim-clauses` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `trim-clauses` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Whole clauses against each clause's best sentence, for the top five by BM25 on the 20 dev items, with near-duplicates
@@ -268,7 +268,7 @@ The prompts shrink a good deal. A prompt averages 930 tokens with whole clauses,
 
 The other way to fill the window is to send all of one tariff version. The run sends it to the recorded 4B and sets the result against the 4B's own top-five run on the same 20 items. The whole tariff is one prefix, the instruction and every clause in clause-ID order, and each item's question follows it. The prefix is 26,431 tokens. That is past the 0.6B's recording window, so only the 4B runs this arm.
 
-Example `whole-tariff-against-top-five` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `whole-tariff-against-top-five` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The recorded 4B with the whole tariff of one version in its prompt, against its own top-five arm on the same 20 dev items.
@@ -325,13 +325,13 @@ Accuracy with the whole tariff is 0.700 (95% interval 0.500 to 0.900; n = 20; re
 
 ## Stale and current versions {#stale-and-current-versions}
 
-A tariff changes by amendment, so a question can have two versions of one clause in play: the one in force on the date asked and the one it replaced. If retrieval returns both, the model has to read the date. Each passage carries a passage header, the line `[ID, version, in force from date]`, which [chapter 1](#build-the-first-context) showed. This section looks at one recorded case with both versions in the prompt.
+A tariff changes by amendment, so a question can have two versions of one clause in play: the one in force on the date asked and the one it replaced. If retrieval returns both, the model has to read the date, so each passage has to carry its own. A passage header is a short label at the start of each retrieved passage in a prompt, giving details such as its source, version and date. It lets a model cite the passage and tell current text from outdated text. Each clause in this book opens with one, `[ID, version, in force from date]`, which [chapter 1](#build-the-first-context) showed. This section looks at one recorded case with both versions in the prompt.
 
 The risk is measured elsewhere, on other facts. A 2025 preprint by Ouyang and colleagues, [HoH](https://arxiv.org/abs/2503.04800), found that outdated passages in retrieval lowered answer accuracy on a benchmark of general facts. It does not test tariff versions, so this book states the risk and does not claim the preprint's result.
 
 The dev split holds one amendment-dependent item, so the example is one recorded case, not a measurement, and no rate follows from it. The example sends both versions in one prompt, and gives the reply a kind from a fixed set:
 
-Example `stale-versions` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `stale-versions` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The recorded 4B reads a clause whose two versions are both in its prompt, with the date in each header. Each reply is

@@ -3,13 +3,13 @@ title: "Evaluating LLM Applications"
 chapter: "Measure an assistant before you change it"
 chapter_id: measure-before-you-change
 book: evaluating-llm-applications
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: ZHVP-CZZN
+edition_code: KRXV-BNVE
 canonical: https://rollingedition.com/evaluating-llm-applications/measure-before-you-change
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Measure an assistant before you change it,” chapter 1 of Evaluating LLM Applications, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/measure-before-you-change. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Measure an assistant before you change it,” chapter 1 of Evaluating LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/measure-before-you-change. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Measure an assistant before you change it
 
@@ -25,7 +25,7 @@ An evaluation is only as steady as the thing it measures. The sablefile docs com
 
 Start with the docs. Load the three versions, count the sections in each, and count the section IDs that all three share.
 
-Example `list-the-docs` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `list-the-docs` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Loads the three doc versions and prints each one's section count, and how many section IDs all three share.
@@ -68,13 +68,15 @@ This book measures answers. Retrieval ranking, tracing, cost, latency, attacks a
 
 ## The twenty items {#the-twenty-items}
 
-A test set is a list of questions, each with the answer it should get. Twenty items is deliberately small. You can read each one, check its expected answer against the docs, and say why it is there. A set nobody reads can't tell you what it measures.
+A test set is a collection of examples with known right answers, used to measure how well a system works. It is never used as training data, and where part of it is used for tuning, the final score comes from the rest. Here each example is an item: a question about sablefile, with the answer it should get. Twenty items is deliberately small. You can read each one, check its expected answer against the docs, and say why it is there. A set nobody reads can't tell you what it measures.
 
-The items fall into four kinds. Answerable items have their answer on the page. Unanswerable items ask about something the docs don't cover, and the right reply is the decline. Version-dependent items have an answer that changes from one version to the next, and several of them have a twin: the same question asked about another version. Ambiguous items could mean two things, and their reference answer covers both readings.
+The items fall into four kinds. The first two differ in whether the docs hold an answer at all. An answerable item, in a test set for an assistant, is a question whose answer is in the material the assistant can use. The assistant should answer it, and a decline is a mistake. An unanswerable item, or unanswerable question, is a test question whose answer isn't in the data or documents a system works from. It checks that the system says so instead of making up an answer. For this assistant, the documents are the docs for the version the question names, and saying so means replying with the fixed [decline sentence](#declines-in-code) and nothing else.
+
+The other two kinds have an answer in the docs, and the assistant can still give the wrong one. A version-dependent item is a test question whose right answer changes between versions of the product or documents it is about. It checks that a system uses the right version, not only the right topic. Several of these items have a twin. In this book, a twin is a test question that is the same as another one, except that it is about a different version of the product. An ambiguous item, in a test set for an assistant, is a question that can fairly be read in more than one way. Its reference answer covers each reading, so a reply can be checked against all of them. Each ambiguous item here has two readings.
 
 Each item is printed in ID order, with its version, kind, twin and whether it was planted.
 
-Example `twenty-questions` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `twenty-questions` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Prints the twenty chapter items in id order: version, kind, planted flag and question, then the counts by kind.
@@ -130,7 +132,7 @@ planted items: 4
 items in the dev split: 20
 ```
 
-The last lines give the make-up of the set by kind, and answerable items are the largest group. 4 items are planted. A planted item was written to catch one particular mistake, and the set labels it, so a failure on that item can be read against its trap.
+The last lines give the make-up of the set by kind, and answerable items are the largest group. 4 items are planted. A planted item is a test case written on purpose to trigger one particular mistake. It shows whether a system makes that mistake, which might rarely come up by chance. The set labels each planted item, so a failure on it can be read against its trap.
 
 Each trap is simple. `q-0003` asks whether `${project}` is the right placeholder in 1.0, where the syntax is `{{project}}`. Its twin, `q-0004`, asks the same about 2.0, where `${project}` is right. `q-0005` asks whether 2.0 still reads `sablefile.lock` in the project root, which uses the 1.x file name for a version where that name matters only for migration. `q-0015` asks what the `--dry-run` flag does in 1.0, and the 1.0 docs name no such flag. `q-0019` asks whether a file fails a check after you edit it, without saying which file, so it has two readings.
 
@@ -140,9 +142,9 @@ Each trap is simple. `q-0003` asks whether `${project}` is the right placeholder
 
 The assistant doesn't read all the docs for every question. For each question it takes the three sections most likely to hold the answer, from the index of the version the question names, and answers from those three alone. A wrong answer can therefore come from two places: the right section was never retrieved, or the model misread the section it was given. A measurement that can't tell these apart can't say what to fix.
 
-The index is built with BM25, which scores each section by the words it shares with the question, giving rarer words more weight and long sections less. The scoring runs through bm25s at 0.3.18. Take one question: whether an ignore entry such as `docs/**/*.tmp` catches a file two folders down in 1.1. Its output shows the words the index keeps from the question, and the top three sections, ordered by score and then by section ID.
+The three sections come from an index built with BM25. BM25 is a scoring function for keyword search. It ranks documents by the query words they contain, giving rarer words more weight, counting each repeat of a word for less, and marking down long documents. Here each section is a document and the question is the query, and the scoring runs through bm25s at 0.3.18. Take one question: whether an ignore entry such as `docs/**/*.tmp` catches a file two folders down in 1.1. Its output shows the words the index keeps from the question, and the top three sections, ordered by score and then by section ID.
 
-Example `retrieve-top-sections` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `retrieve-top-sections` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Shows BM25 retrieval for one question (q-0007, version 1.1): the words kept, then the top three sections.
@@ -190,11 +192,11 @@ The ranking puts `ignore-recursive` first, the section on recursive ignore entri
 
 ## Replay the answers {#replay-the-answers}
 
-A model's reply to the same question can change with its runtime, its settings and the hardware it runs on. If every measurement calls the model again, each one measures something slightly different, and a change in the number might be noise. So the book records each reply once, from a pinned open model, and replays the recording. A replay returns the same text every time.
+A model's reply to the same question can change with its runtime, its settings and the hardware it runs on. If every measurement calls the model again, each one measures something slightly different, and a change in the number might be noise. So the book works from a recording. A recording is a saved set of a model's real replies, with a record of the model version and prompts that produced them. Code replays it instead of calling the model, so a run gives the same results each time at no cost.
 
-The recording is a folder of replies, one per item. It was made with a 4-bit build of Qwen3-4B-Instruct-2507, an open model pinned to one file and one revision, run at temperature zero on a CPU. It holds a reply for every item in the full set, and this chapter reads twenty of them by ID. Replay one of them: the reply to `q-0006`, which asks whether `check` can exit with status 0 when a file has drifted in 2.0.
+The assistant's recording is a folder of replies, one per item, each recorded once. It was made with a 4-bit build of Qwen3-4B-Instruct-2507, an open model pinned to one file and one revision, run at temperature zero on a CPU. It holds a reply for every item in the full set, and this chapter reads twenty of them by ID. Replay one of them: the reply to `q-0006`, which asks whether `check` can exit with status 0 when a file has drifted in 2.0.
 
-Example `replay-one-answer` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `replay-one-answer` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Replays the recorded baseline reply to q-0006 and parses it: the sections it was given, the reply, its citations.
@@ -246,11 +248,11 @@ Some errors need no judge. A citation to a section that wasn't in the prompt, or
 
 ### Citations {#citations-in-code}
 
-The assistant must cite every statement with the citation form, a section ID after `sec:` in square brackets, such as `[sec:no-fail-flag]`, and it may cite only the IDs it was given. A citation can fail in two ways. The ID may not exist at all, or it may exist in another version, which is the mistake the version-swap items are written to provoke. The check calls a citation to any section that was not in the prompt `unknown-section`, whichever way it went wrong. It also flags an answer that has no citation.
+The assistant must cite every statement with the citation form, and it may cite only the IDs it was given. In this book, the citation form is the fixed way a reply names its source: the section's ID after `sec:` in square brackets, such as `[sec:no-fail-flag]`. A citation can fail in two ways. The ID may not exist at all, or it may exist in another version, which is the mistake the version-swap items are written to provoke. The check gives one name to both. In this book, `unknown-section` is the label for a citation to a section that wasn't in the prompt the model was given. The check also flags an answer that has no citation.
 
 The citation and format checks run over the twenty baseline replies, and the output counts each kind of failure.
 
-Example `check-citations` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `check-citations` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Runs the citation and format checks on the baseline replies to the twenty chapter items, and counts each problem.
@@ -321,11 +323,13 @@ The baseline gave 16 citations in total, and each one points at a section it was
 
 ### Declines {#declines-in-code}
 
-When the docs don't answer a question, the assistant must reply with the decline phrase, "The docs don't say.", and nothing else. When the docs do answer, it must not use that sentence. These are two different errors, so each gets its own rate. A false refusal is an answerable item declined, and a false answer is an unanswerable item answered. Version-dependent and ambiguous items are left out of both rates. A version-dependent item has a rate of its own, version-correctness, which [chapter 9](grounded-answers) builds. An ambiguous item is judged by the pass rate alone, since a reply's text alone can't show which version or which reading was meant.
+A decline phrase is a fixed sentence that a system is told to reply with when its sources don't answer the question. Because the wording never changes, code can detect a decline by matching the text. For this assistant the phrase is "The docs don't say.", and when the docs don't answer a question the reply must be that sentence and nothing else. When the docs do answer, it must not use that sentence.
+
+Breaking each rule is a different error, so each error gets its own rate. A false refusal, or false decline, is a reply in which an assistant says it can't answer a question it should have answered. It's counted apart from false answers, because a change that makes one of them rarer often makes the other more common. A false answer is a reply that gives an answer when the system should have declined, because its sources don't contain one. The rate of false answers shows how often a system answers anyway instead of declining. Here the first rate is taken over the answerable items and the second over the unanswerable ones. Version-dependent and ambiguous items are left out of both rates. A version-dependent item has a rate of its own, version-correctness, which [chapter 9](grounded-answers) builds. An ambiguous item is judged by the pass rate alone, since a reply's text alone can't show which version or which reading was meant.
 
 Both decline errors are counted over the baseline's replies.
 
-Example `check-declines` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `check-declines` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Counts the two decline errors over the baseline replies: answerable items declined, and unanswerable items answered.
@@ -378,13 +382,13 @@ The rates leave out 6 items, and the last line names the one of them that the ba
 
 ## One judge {#one-judge}
 
-Citations and declines check the shape of a reply. They can't check whether the reply is right, and that's the question the team cares about. For that, the book uses a judge: a model that grades a reply, here by reading the question, a written reference answer and the assistant's reply, and returning PASS or [FAIL](#verdict-first). The judge here is Qwen3-4B-Instruct-2507, the same model that wrote the replies. A judge and an assistant that are one model can share blind spots, and then the judge misses the errors the assistant makes for the same reason. This book can't test for that with this setup. What it does instead is check the same model, under a calibration rubric, against public human ratings, and say what carrying those rates to this judge assumes, in [chapter 6](calibrate-the-judge).
+Citations and declines check the shape of a reply. They can't check whether the reply is right, and that's the question the team cares about. For that, the book uses a judge. A judge, in testing language models, is a model that grades a system's answer against a rubric or a reference answer and returns a verdict, such as pass or fail. It stands in for a human grader when there are too many answers to read. The judge here reads the question, a written reference answer and the assistant's reply, and returns PASS or [FAIL](#verdict-first). It is Qwen3-4B-Instruct-2507, the same model that wrote the replies. A judge and an assistant that are one model can share blind spots, and then the judge misses the errors the assistant makes for the same reason. This book can't test for that with this setup. What it does instead is check the same model, under a calibration rubric, against public human ratings, and say what carrying those rates to this judge assumes, in [chapter 6](calibrate-the-judge).
 
 The judge's rules are short, and they're worth reading in full. A reply is correct only if it says what the reference says. Other words are fine, and so is extra detail that doesn't contradict the reference. A reply that says something the reference doesn't support, or contradicts it, fails. If the reference has more than one reading, the reply must answer every one of them, and a partial answer fails. If the reference is "none", the docs don't answer, and the only correct reply is the decline. A reply that gives an answer and also the decline phrase fails. The judge writes its verdict on the first line and a short reason after it. The prompt asks for one sentence, and the judge doesn't always stop there.
 
 Here is the judge's verdict on `q-0005`, the near miss. The assistant's reply to it says that 2.0 does not read `sablefile.lock`, and points vaguely at migration.
 
-Example `judge-one-answer` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `judge-one-answer` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Reads the reference-guided judge's verdict on the baseline reply to q-0005, a planted near-miss item, from its recording.
@@ -431,17 +435,19 @@ That is why the judge needs checking against people. A judge that agrees with yo
 
 ## A pass rate and its interval {#a-pass-rate-and-its-interval}
 
-A pass rate is a count divided by a denominator, and the denominator decides what the rate means. The same rate on a much larger set is a different claim, and a set of twenty moves a lot when one item changes. Here the denominator is every item in the set, and a correct decline counts as a pass.
+A pass rate is the share of test cases a system gets right: the number that pass divided by the number tried. It means little without saying which cases were counted, and how many. The same rate on a much larger set is a different claim, and a set of twenty moves a lot when one item changes. Here the denominator is every item in the set, and a correct decline counts as a pass.
 
 ```
 pass rate = passed items / items
 ```
 
-An interval answers a different question from the pass rate: how far would the rate move if the set had been another set of as many items, drawn the same way? The method is a percentile bootstrap. The bootstrap itself is Efron's: his 1979 paper [*Bootstrap Methods: Another Look at the Jackknife*](https://doi.org/10.1214/aos/1176344552), in the *Annals of Statistics*, set out resampling as a way to estimate how much a statistic varies. The percentile bootstrap is the simplest interval built on resampling, the middle 95% of the resampled rates, or another share when a different level is chosen. The procedure draws items from the set with replacement, without regard to kind, so one draw can hold any mix of kinds. It computes the pass rate of each draw, and repeats the draws many times. The interval shows how much twenty items could say.
+The rate alone doesn't say how far to trust it. An interval, short for confidence interval, is a range of plausible values for the true figure behind a measurement, such as a system's pass rate. It allows for chance in which cases were sampled, and a wider range means less certainty. Here the sample is the twenty items. Another twenty, drawn the same way, would give a somewhat different pass rate, and the interval shows how far it could move.
+
+The method rests on the bootstrap, which is Efron's: his 1979 paper [*Bootstrap Methods: Another Look at the Jackknife*](https://doi.org/10.1214/aos/1176344552), in the *Annals of Statistics*, set out resampling as a way to estimate how much a statistic varies. The percentile interval, or percentile bootstrap, is a confidence interval found by resampling: draw many samples from the data with replacement, compute the statistic on each, and take the middle 95% of the results, or another share for another confidence level. It is the simplest interval built on resampling. Here each sample is a set of twenty items and the statistic is its pass rate. The items are drawn without regard to kind, so one draw can hold any mix of kinds.
 
 Compute the rate and its interval for the baseline, then break the rate down by kind.
 
-Example `pass-rate-interval` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `pass-rate-interval` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """The baseline's pass rate over the twenty chapter items, judged by the reference-guided judge, with its 95% interval.
@@ -496,7 +502,7 @@ The team's proposed prompt is the change to measure, and how to build a variant 
 
 Both prompts run over the same twenty items, and the output reports the difference with its interval.
 
-Example `compare-two-prompts` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `compare-two-prompts` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Compares the baseline prompt (P1) with prompt-b (P2) on the twenty chapter items: each pass rate, the paired difference, its interval and n.
@@ -548,7 +554,7 @@ The paired view shows what sits under the tie. P2 passes 1 item that P1 fails, a
 
 Here the judge's verdicts on `q-0019` are read under both prompts, and the rule the PASS breaks is printed beside them.
 
-Example `judge-gets-one-wrong` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `judge-gets-one-wrong` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Shows one judge verdict that breaks the judge's own rule: on q-0019, the judge passes P2's reply, which answers only one of the
@@ -613,7 +619,7 @@ Read this output as a record of the judge's verdicts. The reference for `q-0019`
 
 This last example takes the same two prompts and asks what the twenty items can show about them. Twenty items turn out to say very little about these two prompts.
 
-Example `twenty-cannot-tell` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `twenty-cannot-tell` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Shows that twenty items cannot tell the two prompts apart: the interval of the paired difference includes zero.
@@ -652,9 +658,9 @@ Only 2 items get different verdicts from the two prompts, so the difference can 
 
 *Figure 1.1. The bootstrap distribution of P2 minus P1 over the twenty items.*
 
-![The resampled differences peak at zero, and the middle 95% of them spread wide on both sides of it](https://rollingedition.ai/books/evaluating-llm-applications/2027.01.1/figures/twenty-difference.svg)
+![The resampled differences peak at zero, and the middle 95% of them spread wide on both sides of it](https://rollingedition.ai/books/evaluating-llm-applications/2027.01.2/figures/twenty-difference.svg)
 
-Example `figure-twenty-difference` (Python 3.12.15 · bm25s 0.3.18 · matplotlib 3.11.2 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `figure-twenty-difference` (Python 3.12.15 · bm25s 0.3.18 · matplotlib 3.11.2 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Draws the bootstrap distribution of the paired difference, P2 minus P1, over the twenty items of twenty-cannot-tell:

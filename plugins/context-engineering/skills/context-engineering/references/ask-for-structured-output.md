@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Ask for structured output and count what it costs"
 chapter_id: ask-for-structured-output
 book: context-engineering
-edition: 2026.12.5
-verified: 2026-12-31
-edition_code: NCFF-3RWK
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 14XC-CDZK
 canonical: https://rollingedition.com/context-engineering/ask-for-structured-output
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Ask for structured output and count what it costs,” chapter 8 of Context Engineering, Edition 2026.12.5, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/ask-for-structured-output. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Ask for structured output and count what it costs,” chapter 8 of Context Engineering, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/context-engineering/ask-for-structured-output. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Ask for structured output and count what it costs
 
@@ -17,7 +17,7 @@ A program can use only an answer it can parse, so you can ask a model for its an
 
 The travel assistant's answer doesn't stay in the chat window. The railway's code reads it. A scorer takes the value and compares it with the gold answer, and a program that stores a fare takes one field out of the reply. [Chapter 1](#where-the-first-version-breaks) showed how that goes wrong. The small model in chapter 1 sometimes opened a reply with a clause's header, its ID, version and date, where only the value belonged. The scorer marked those replies wrong.
 
-So this chapter fixes the answer's form. Each form has a validity rate, which is how often a reply parses and has the form that was asked for, and a cost, which is the schema the model reads on every call and the tokens each reply takes. Neither is accuracy. A reply can parse and still be wrong, and the chapter keeps the two questions apart.
+So this chapter fixes the answer's form, and measures each form's validity and its cost. Validity, for structured output from a language model, is how often its replies can be parsed and have the format that was asked for, such as JSON with the right fields. It says nothing about whether the content is right. The cost is the schema the model reads on every call and the tokens each reply takes. Accuracy is a separate question, because a reply can parse and still be wrong, and the chapter keeps it apart from both.
 
 ## Four output formats {#four-output-formats}
 
@@ -27,7 +27,7 @@ Every form runs on the same 20 answerable dev policy items, the same in every ar
 
 Validity here is a count of form. A free-text reply is valid when it is one non-empty line. A JSON or grammar reply is valid when it parses as an object with the right key and a string answer, and an XML-style reply is valid when it holds exactly one `answer` element. A reply that stops at the token limit is counted as cut off in any form, and the example counts those apart. A cut-off JSON, grammar or XML reply is invalid. A cut-off free-text reply is still valid when it is one line, so the example counts it as stopped at the limit but valid. Running all four forms on the 0.6B, and the three on the 4B, over the same items, gives an invalid count and a cut-off count for each arm.
 
-Example `four-formats-validity` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `four-formats-validity` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Validity of each format's replies: the 0.6B on all four formats, the 4B on three, on the same 20 dev items. Validity is
@@ -131,7 +131,7 @@ On the 0.6B, a JSON reply averaged 23 output tokens. Free text averaged 6, the g
 
 On the 4B, free text averaged 2 output tokens, JSON 8 and grammar 8.
 
-Example `schema-tokens` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `schema-tokens` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """What the schema costs on each side of the call: its tokens in the prompt, and the output tokens each format's replies
@@ -186,7 +186,7 @@ The literature puts the question in a sharper form. A 2024 study, [Tam and colle
 
 We expect this run to detect no difference at n = 20. Twenty items can't show a difference of a few items, so that is the result to expect, and it isn't a failure of the run. Accuracy here is the normalised match on the parsed value, and an invalid reply counts as wrong.
 
-Example `validity-against-accuracy` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `validity-against-accuracy` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The 4B's accuracy under each format on the same 20 dev items, scored by the normalised match on the parsed value. An
@@ -231,7 +231,7 @@ Chapter 3 ran a different comparison, and its result says nothing about this one
 
 Whatever counts as right is set by the scorer, so the scorer gets a check of its own. The next example scores the recorded 4B's replies to the dev policy items that chapter 1 scored, with two scorers. Exact match compares the parsed value with the gold answer character for character. Normalised match accepts a value that differs only in form, such as the case of a yes or no, or `2.0` for `2`. IDs and dates must still match exactly.
 
-Example `scorer-exact-against-parsed` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `scorer-exact-against-parsed` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Exact match against the parsed value, and the normalised match, on recorded replies to chapter 1's 25 dev policy items.
@@ -304,7 +304,7 @@ A reasoning field lets the model work from the clauses before it writes the answ
 
 The 0.6B gets the same 20 items in two orders, once with the reasoning field first and once with the answer field first. The run counts each arm's invalid replies, the reason each one fails, and the mean output tokens. The reason comes from the same check the retry uses, so it names what the reply got wrong.
 
-Example `reason-then-answer` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `reason-then-answer` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The 0.6B's validity with the reasoning field first against the answer field first, on the same 20 dev items, and what
@@ -377,7 +377,7 @@ The reasoning costs output. The reasoning-first replies averaged 69 output token
 
 A failed reply can sometimes be repaired by asking once more. A retry sends the bad reply back with its reason, so the model sees what it wrote wrong, and asks again. Each retry costs a second call whose prompt is longer than the first, because it holds the first prompt, the bad reply and the reason. Pricing comes first, before any retry runs, and then the run counts how many replies a retry made valid.
 
-Example `retry-counts` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `retry-counts` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """How many of the 0.6B's invalid JSON replies a retry makes valid. The retry is priced first: one call per invalid reply,

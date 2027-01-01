@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Keep long conversations and memories useful"
 chapter_id: keep-conversations-and-memory-useful
 book: context-engineering
-edition: 2026.12.5
-verified: 2026-12-31
-edition_code: NCFF-3RWK
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 14XC-CDZK
 canonical: https://rollingedition.com/context-engineering/keep-conversations-and-memory-useful
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Keep long conversations and memories useful,” chapter 7 of Context Engineering, Edition 2026.12.5, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/keep-conversations-and-memory-useful. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Keep long conversations and memories useful,” chapter 7 of Context Engineering, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/context-engineering/keep-conversations-and-memory-useful. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Keep long conversations and memories useful
 
@@ -31,7 +31,7 @@ The rest of the chapter takes the question in order of cost. The first test look
 
 The first test checks whether the 4B loses an early change as the conversation grows, and it keeps every prompt under the 4,096-token ceiling. The probe builds five dev conversations at two lengths, 2,048 and 4,096 tokens of full prompt. The traveller changes a fact in the second turn, so every later turn sits between the change and the question.
 
-Example `history-probe` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `history-probe` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Whether the recorded 4B still recalls a changed travel detail in five dev conversations, at 2,048 and at 4,096 tokens.
@@ -111,11 +111,15 @@ Five conversations are a probe, not a measurement. The chapter reports the count
 
 [The probe](#recall-against-history-length) read a change that came early. This section moves the change late, after a summary has been written, and compares three history policies on the same conversations. In the probe, the new date appeared a mean of 8.00 times after the change in its date conversations, and the new railcard appeared a mean of 0.00 times after the change in its railcard conversations.
 
-Each policy trades a cost against a loss. The full policy sends the whole transcript and the question. It keeps every value, the current one included, but the newest value has to stand out among older ones. The running summary policy sends a summary and the question, with no transcript. The 4B writes the summary once, at a checkpoint of 2,048 tokens. A summary is a form of compaction, which replaces older turns with a shorter record of them. It is short, but lossy and dated: it holds what its writer kept when it was written, so a change after that moment is missing from it. The trip state policy sends a short record of the trip's fields and the question, with no transcript. It is the shortest, and it holds only the fields it names, so it holds a changed fact only when code has recorded that change.
+Each policy trades a cost against a loss. The full policy sends the whole transcript and the question. It keeps every value, the current one included, but the newest value has to stand out among older ones.
+
+The running summary policy is a form of compaction. Compaction, in a language model application, is replacing the older part of a conversation with something shorter, such as a summary. It keeps the whole within the model's context window and makes each call cheaper. In this policy the prompt holds the summary and the question, with no transcript at all, and the 4B writes the summary once, at a checkpoint of 2,048 tokens. A summary is short, but lossy and dated: it holds what its writer kept when it was written, so a change after that moment is missing from it.
+
+The trip state policy drops the transcript too, and keeps named fields instead of prose. In this book, the structured trip state is a short record of a trip's details, sent to the model with each question in place of the whole conversation. It is the shortest of the three, and it holds only the fields it names, so it holds a changed fact only when code has recorded that change.
 
 The traveller changes the fact after the checkpoint, and one chat exchange follows the change, before the question. All three policies answer the same 20 late dev conversations, and each difference is paired with the full policy.
 
-Example `history-policies` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `history-policies` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Three history policies on the same 20 dev conversations, in which the traveller changes a fact late, after a
@@ -233,11 +237,11 @@ This section measures one planted change per conversation. It does not count wha
 
 ## What memory keeps across sessions {#what-memory-keeps}
 
-Memory is what outlives a conversation: facts that a traveller stated in one session and that the assistant should read in the next. It is not the notes a harness keeps within one run. The store here holds three keys: the seat, the railcard and whether the traveller travels with a bicycle. In the second session, ten of the twenty dev travellers change the key their question names.
+Memory, in an AI assistant, is information kept outside the model and carried from one conversation to the next, such as a user's stated preferences. The assistant saves it and adds the relevant parts to later prompts. For the travel assistant, it is the facts that a traveller stated in one session and that the assistant should read in the next. It is not the notes a harness keeps within one run. The store here holds three keys: the seat, the railcard and whether the traveller travels with a bicycle. In the second session, ten of the twenty dev travellers change the key their question names.
 
 The store keeps one value for each key, the value written last, and the prompt holds one line per key. Each traveller's question names one key.
 
-Example `memory-across-sessions` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `memory-across-sessions` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """A memory store written across sessions, read by key by the recorded 4B. The store keeps the value written last for
@@ -274,7 +278,7 @@ This is one arm and a rate on ten changed keys. Nothing here compares it with a 
 
 A store that keeps one value per key is not the only design. Some stores keep every statement a traveller made, and then the question is which statement to read. Ranking every statement against the question with BM25, and no model, shows where the statement that states the current value lands.
 
-Example `retrieve-memories` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `retrieve-memories` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """BM25 over every statement a traveller made across sessions, with no model. The statement that states the current value

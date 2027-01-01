@@ -3,13 +3,13 @@ title: "Evaluating LLM Applications"
 chapter: "Find where a judge's verdict stops being reliable"
 chapter_id: when-the-judge-stops-being-reliable
 book: evaluating-llm-applications
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: ZHVP-CZZN
+edition_code: KRXV-BNVE
 canonical: https://rollingedition.com/evaluating-llm-applications/when-the-judge-stops-being-reliable
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Find where a judge's verdict stops being reliable,” chapter 7 of Evaluating LLM Applications, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/when-the-judge-stops-being-reliable. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Find where a judge's verdict stops being reliable,” chapter 7 of Evaluating LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/when-the-judge-stops-being-reliable. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Find where a judge's verdict stops being reliable
 
@@ -19,7 +19,11 @@ By the end of this chapter you can test a judge for two biases that this book's 
 
 Two cautions hold for the whole chapter, so they are said once, here. The judge is Qwen3-4B-Instruct-2507, and every rate in this chapter is measured on that model. The published figures the chapter cites come from other judges, and they show what can happen to a judge, not what this judge does. The second caution is size. The human-rated pairs and the dev items are small sets, so every rate comes with its count, and every comparison comes with an interval.
 
-The chapter takes three limits in turn. The first is position: whether a pairwise verdict depends on which answer was shown first. The second is length: whether the pass rate rises with the length of a reply that says no more. The third is self-preference: whether the judge favours answers written by its own model over answers of equal quality. The book can test the first two on its own recordings, because the recordings hold what the tests need: every human-rated pair judged in both orders, and every reply with a length that can be counted. It cannot test the third, and the section on it says why. The last section turns the three limits into rules a reader can apply, each tied to a count.
+The chapter takes three limits in turn, and the first is position. Position, or position bias, is a judge's tendency to prefer an answer because of where it appears, such as first of two, rather than for its quality. It is tested by showing the same pair in both orders.
+
+The second limit is length. Length bias, or verbosity bias, is a judge's tendency to score a longer reply higher even when it says nothing more. It can be tested by padding a reply without adding content and seeing whether the score rises. This book has no padded replies, so it runs a simpler test: whether the pass rate rises with the length of the reply.
+
+The third is self-preference: whether the judge favours answers written by its own model over answers of equal quality. The book can test the first two on its own recordings, because the recordings hold what the tests need: every human-rated pair judged in both orders, and every reply with a length that can be counted. It cannot test the third, and the section on it says why. The last section turns the three limits into rules a reader can apply, each tied to a count.
 
 ## Position {#position}
 
@@ -27,9 +31,9 @@ Ask the judge which of two replies is better, and its answer can depend on which
 
 The test is simple to state. Judge each pair twice, once with the replies in one order and once swapped. A verdict that follows the reply it prefers is consistent. A verdict that follows the position changes when the order changes, which means the judge's choice depends on where a reply sat as well as on what it says. A judge can lean toward the first reply it reads or toward the second. The test shows that lean only as order changes. It can't say what causes the lean, and it doesn't need to, because an order-changed verdict is one a reader should not use as it stands. [Chapter 5](a-judge-with-a-rubric) sets up the two orders and the verdicts, and [Chapter 6](calibrate-the-judge) checks the judge's choices against human ratings.
 
-Each human-rated pair is judged in both orders, and each pair lands in one of four kinds: consistent, order-changed, tie or unreadable. The example's output calls the order-changed pairs flipped. An unreadable pair has a missing verdict in either order. For the order-changed pairs, the question is which position won both orders.
+Each human-rated pair is judged in both orders, and each pair lands in one of four kinds: consistent, order-changed, tie or unreadable. The example's output calls the order-changed pairs flipped. In this book, an unreadable pair is a comparison of two replies, judged once in each order, in which the judge failed at least once to give a usable verdict. For the order-changed pairs, the question is which position won both orders.
 
-Example `position-flips` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `position-flips` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """How the pairwise judge's verdict follows the position it was shown in, on the HelpSteer2 pairs. Each pair is judged in both
@@ -124,7 +128,7 @@ Length asks a different question. Position is about which reply the judge sees f
 
 The test is simpler than the attack. It takes the dev replies that the baseline assistant answered, sorts them into three bands by word count, and prints the judge's pass rate for each band. The edges that set the bands are fixed in the example. Other edges would make other bands, and the picture could change with them.
 
-Example `length-and-verdicts` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `length-and-verdicts` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """The reference-guided judge's PASS rate by the length of the assistant's reply, on the dev items the baseline answered. The
@@ -207,7 +211,7 @@ A report that describes the judge as fair to its own model has to say that the t
 
 The limits are useful only as rules a reader can apply, and each rule needs a count to check it against. A reader who checks only the table has the limits, not the reasons for them, and the sections above give the reason for each line. The limits table prints them as labelled lines, in groups: the order-change rate; the length gap, with its method; the unreadable verdicts; the same-model count; and the second-model comparison. The order-change rate leaves out pairs unreadable in either order, while the position example above counts every pair in its split. Read the table from the top, because each line answers one question and no line answers another.
 
-Example `verdict-limits` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `verdict-limits` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """The judge's limits as one table, one labelled line per limit, each computed as in position-flips and length-and-verdicts.

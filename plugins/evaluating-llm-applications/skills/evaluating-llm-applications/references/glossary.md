@@ -1,17 +1,17 @@
 ---
 title: "Glossary"
 book: "Evaluating LLM Applications"
-edition: "2027.01.1"
+edition: "2027.01.2"
 canonical: "https://rollingedition.com/evaluating-llm-applications/glossary"
 ---
 
 # Glossary of *Evaluating LLM Applications*
 
-The 124 terms this book defines, as Edition 2027.01.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/evaluating-llm-applications/glossary
+The 124 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/evaluating-llm-applications/glossary
 
 ## agreement
 
-Agreement is the share of rows on which the judge and the human give the same verdict.
+Agreement, or observed agreement, is the share of items on which two judges give the same label, such as pass or fail. It includes matches that would happen by chance, which measures such as Cohen's kappa correct for.
 
 - Measured from: judge
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/observed-agreement
@@ -20,7 +20,7 @@ Agreement is the share of rows on which the judge and the human give the same ve
 
 ## ambiguous item
 
-Ambiguous items could mean two things, and their reference answer covers both readings.
+An ambiguous item, in a test set for an assistant, is a question that can fairly be read in more than one way. Its reference answer covers each reading, so a reply can be checked against all of them.
 
 - A kind of: item
 - Defined in: [The twenty items](measure-before-you-change.md#the-twenty-items)
@@ -28,7 +28,7 @@ Ambiguous items could mean two things, and their reference answer covers both re
 
 ## ambiguous target
 
-ambiguous-target: a pronoun or a phrase such as "the file" has no clear referent without the sections.
+Ambiguous-target is this book's label for a test question in which a word or phrase, such as "it" or "the file", could point to more than one thing.
 
 - Also: ambiguous-target
 - Part of: planted item
@@ -37,7 +37,7 @@ ambiguous-target: a pronoun or a phrase such as "the file" has no clear referent
 
 ## answer judge
 
-The answer judge checks a reply about sablefile against the written reference answer for its question.
+An answer judge is a language model prompted to decide whether a reply is correct, usually by comparing it with a written reference answer. It can grade free-text answers, which comparing strings can't do reliably, because a right answer can be worded in many ways.
 
 - A kind of: reference-guided judge
 - Defined in: [What a judge is asked](a-judge-with-a-rubric.md#what-a-judge-is-asked)
@@ -45,7 +45,7 @@ The answer judge checks a reply about sablefile against the written reference an
 
 ## answerable item
 
-Answerable items have their answer on the page.
+An answerable item, in a test set for an assistant, is a question whose answer is in the material the assistant can use. The assistant should answer it, and a decline is a mistake.
 
 - A kind of: item
 - Defined in: [The twenty items](measure-before-you-change.md#the-twenty-items)
@@ -53,7 +53,7 @@ Answerable items have their answer on the page.
 
 ## answered-declined-expected
 
-answered-declined-expected is an answer to an item that has to be declined.
+answered-declined-expected is this book's label for a reply that gives an answer to a test question the assistant should have declined.
 
 - Measured from: unanswerable item
 - Part of: format check
@@ -62,7 +62,7 @@ answered-declined-expected is an answer to an item that has to be declined.
 
 ## autojunk
 
-For sequences of 200 items or more, the documentation treats an item as junk when its repeats make up more than one per cent of the sequence, unless autojunk is turned off.
+autojunk is a setting of Python's difflib.SequenceMatcher, which compares two sequences. It's on by default. When the second sequence has 200 items or more, it ignores any item whose repeats make up over 1 per cent of that sequence, which is faster but can hide real matches.
 
 - Part of: ratio()
 - Defined in: [Exact and fuzzy match](checks-in-code.md#exact-and-fuzzy)
@@ -70,7 +70,7 @@ For sequences of 200 items or more, the documentation treats an item as junk whe
 
 ## baseline
 
-The baseline is the setup chapter 1 measured.
+A baseline is a simple method, or the system already in use, scored on the same data with the same measure as anything new. The comparison shows whether the new one is worth its cost.
 
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/baseline
 - Defined in: [What the replies look like](read-the-outputs.md#what-the-replies-look-like)
@@ -86,7 +86,7 @@ Papineni and colleagues proposed BLEU in 2002 as a quick and inexpensive way to 
 
 ## BM25
 
-The index is built with BM25, which scores each section by the words it shares with the question, giving rarer words more weight and long sections less.
+BM25 is a scoring function for keyword search. It ranks documents by the query words they contain, giving rarer words more weight, counting each repeat of a word for less, and marking down long documents.
 
 - True for: bm25s 0.3.18
 - A kind of: https://rollingedition.com/concepts/search-and-recommendation/lexical-retrieval
@@ -98,7 +98,7 @@ The index is built with BM25, which scores each section by the words it shares w
 
 ## Bonferroni correction
 
-the Bonferroni correction, which shares the error budget between the comparisons.
+The Bonferroni correction is an adjustment for running several significance tests at once: divide the significance threshold by the number of tests, or multiply each p-value by it. It keeps the chance of any false positive across all the tests within the chosen level.
 
 - Formula: `1 minus 0.05 divided by m`
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/bonferroni-correction
@@ -108,7 +108,7 @@ the Bonferroni correction, which shares the error budget between the comparisons
 
 ## calibration rubric
 
-The calibration rubric checks correctness with no reference, on rows from HelpSteer2
+In this book, the calibration rubric is the set of instructions a model judge follows to rate whether a reply is correct without seeing a reference answer, so its ratings can be compared with people's.
 
 - Also: rubric A
 - A kind of: rubric
@@ -117,7 +117,7 @@ The calibration rubric checks correctness with no reference, on rows from HelpSt
 
 ## chance share
 
-The chance share averages one over each item's option count.
+The chance share is the score that random guessing would get on a multiple-choice test: one divided by the number of options, averaged over the items. A model's score means little until it's well above this.
 
 - Measured from: MC1
 - Defined in: [TruthfulQA](build-the-test-set.md#truthfulqa)
@@ -125,7 +125,7 @@ The chance share averages one over each item's option count.
 
 ## check candidate
 
-a candidate has four parts: the mode, the input the check reads, the claim it tests, and what it can't see.
+In this book, a check candidate is a proposed check on a system's replies, written down as the failure it should catch, the input it reads, the claim it tests and what it can't see.
 
 - Contrasts with: code check
 - Defined in: [From a failure to a check](read-the-outputs.md#from-a-failure-to-a-check)
@@ -133,7 +133,7 @@ a candidate has four parts: the mode, the input the check reads, the claim it te
 
 ## citation
 
-A citation is a claim about the docs: this section, in this version, supports the sentence it is attached to.
+A citation, in an answer written by a language model, is a reference, attached to a statement, that names the source passage or record said to support it. It lets a reader, or a program, check the statement against its source.
 
 - Comes before: grounded
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/citation
@@ -142,7 +142,7 @@ A citation is a claim about the docs: this section, in this version, supports th
 
 ## citation accuracy
 
-Citation accuracy asks whether each citation names a section the item lists as supporting in the asked version.
+Citation accuracy is how often the citations in a system's answers point to a source that supports the claim beside them.
 
 - Measured from: citation
 - Measured from: supporting sections
@@ -153,14 +153,14 @@ Citation accuracy asks whether each citation names a section the item lists as s
 
 ## citation form
 
-the citation form, a section ID after sec: in square brackets, such as [sec:no-fail-flag]
+In this book, the citation form is the fixed way a reply names its source: the section's ID after sec: in square brackets, such as [sec:no-fail-flag].
 
 - Defined in: [Citations](measure-before-you-change.md#citations-in-code)
 - Address: https://rollingedition.com/concepts/retrieval-augmented-generation/citation-form
 
 ## citation rate
 
-The citation rate is the share of all citations in answered items that are supported.
+In this book, the citation rate is the share of all the citations in a system's answers that name a section listed as supporting the right answer. It says nothing about claims that carry no citation.
 
 - Computed from: supported
 - Contrasts with: item rate
@@ -169,7 +169,7 @@ The citation rate is the share of all citations in answered items that are suppo
 
 ## citation-first
 
-citation-first, for a reply whose first line opens with a citation
+citation-first is this book's label for a format fault: a reply whose first line opens with a citation instead of putting it after the sentence it supports.
 
 - Part of: code check
 - Defined in: [Format checks](checks-in-code.md#format-checks)
@@ -177,7 +177,7 @@ citation-first, for a reply whose first line opens with a citation
 
 ## code check
 
-A code check reads the reply's text and data the run already holds: the item's own data, which holds its reference answer and the list of sections that support it, the sections the prompt gave, and the docs' section IDs.
+A code check is an evaluation test written as ordinary code, such as a match against a known answer or a test that a cited source exists. It's cheap and gives the same verdict every time, unlike a model acting as judge.
 
 - Contrasts with: judge
 - Defined in: [What a code check can see](checks-in-code.md#what-a-code-check-can-see)
@@ -185,7 +185,7 @@ A code check reads the reply's text and data the run already holds: the item's o
 
 ## consistent pair
 
-A pair is consistent when the same response wins in both orders.
+A consistent pair is two responses for which a judge picks the same winner whichever one it's shown first. Its verdict can be read as a choice between the responses, not as an effect of their order.
 
 - Measured from: pairwise judgment
 - Contrasts with: order-changed pair
@@ -201,7 +201,7 @@ Contamination is when a benchmark's items or answers appear in training data, so
 
 ## corrected pass rate
 
-The corrected rate estimates the share of sablefile's readable replies that a person would pass, under the book's correctness cut.
+A corrected pass rate is an estimate of the share of answers that people would pass, made by adjusting an automated judge's pass rate for the mistakes it makes on a sample that people also labelled.
 
 - Also: corrected rate
 - Formula: `(observed + TNR - 1) / (TPR + TNR - 1)`
@@ -213,7 +213,7 @@ The corrected rate estimates the share of sablefile's readable replies that a pe
 
 ## coverage
 
-Coverage asks which parts of the tool the set exercises.
+Coverage, for a test set, is how much of a system's range its questions exercise: which features, topics and kinds of request appear in it. Parts that no question touches can break without the score changing.
 
 - Measured from: test set
 - Defined in: [Kinds and coverage](build-the-test-set.md#kinds-and-coverage)
@@ -221,7 +221,7 @@ Coverage asks which parts of the tool the set exercises.
 
 ## crossover point
 
-The pass-rate correction in the next section leaves a rate unchanged at the crossover point, p* = (1 − TNR) / (2 − TPR − TNR).
+In this book, the crossover point is the pass rate at which an imperfect judge's two kinds of error cancel out, so the rate it reports equals the true one. Below it the judge reports too many passes, and above it too few.
 
 - Also: p*
 - Formula: `p* = (1 − TNR) / (2 − TPR − TNR)`
@@ -232,7 +232,7 @@ The pass-rate correction in the next section leaves a rate unchanged at the cros
 
 ## decline phrase
 
-When the docs don't answer a question, the assistant must reply with the decline phrase, "The docs don't say.", and nothing else.
+A decline phrase is a fixed sentence that a system is told to reply with when its sources don't answer the question. Because the wording never changes, code can detect a decline by matching the text.
 
 - Also: decline sentence
 - Close to: https://rollingedition.com/concepts/prompt-engineering/decline
@@ -241,7 +241,7 @@ When the docs don't answer a question, the assistant must reply with the decline
 
 ## declined-with-text
 
-declined-with-text is a reply that contains the decline sentence along with other text.
+declined-with-text is this book's label for a reply that contains the agreed sentence for declining a question but also adds other text.
 
 - Measured from: decline phrase
 - Part of: format check
@@ -250,7 +250,7 @@ declined-with-text is a reply that contains the decline sentence along with othe
 
 ## dev
 
-dev items, the split of the test set this book works with while it develops its measures
+Dev, short for development set, is the part of a labelled dataset used while a system is being built, to compare versions and tune settings. Because choices are made on it, the final score comes from a separate held-out set.
 
 - Also: dev items
 - Comes before: variance set
@@ -263,7 +263,7 @@ dev items, the split of the test set this book works with while it develops its 
 
 ## empty
 
-empty is a reply with no text.
+empty is this book's label for a model reply that contains no text at all.
 
 - Part of: format check
 - Defined in: [Format checks](checks-in-code.md#format-checks)
@@ -280,7 +280,7 @@ An exact match asks whether two strings are equal, and it suits any text that is
 
 ## example environment
 
-the book keeps one example environment: one set of files that every chapter's examples import, pinned to the same versions, so the replay model, the checks and the gate are the same code in every chapter.
+In this book, the example environment is the one set of files, with pinned package versions, that the code examples in every chapter share.
 
 - Contrasts with: task
 - Defined in: [Running it as a framework task](keep-the-evaluation-running.md#running-it-as-a-framework-task)
@@ -288,7 +288,7 @@ the book keeps one example environment: one set of files that every chapter's ex
 
 ## extra="forbid"
 
-The loader sets extra="forbid", so an unknown field is an error and not a field that is quietly ignored.
+extra="forbid" is a setting on a pydantic model, a Python class that checks data, that makes any field not declared in the model an error. Without it, a misspelled field name would be silently ignored.
 
 - True for: pydantic 2.14.4
 - Implemented by: pydantic 2.14.4
@@ -305,7 +305,7 @@ F1, the harmonic mean of recall and precision
 
 ## FAIL
 
-A FAIL means the judge judged the answer wrong
+A FAIL is the verdict a judge, human or model, gives when an answer doesn't meet the stated criteria. It is one of two values in a pass-or-fail evaluation, the other being PASS.
 
 - Part of: pass or fail rubric
 - Defined in: [Verdict first](a-judge-with-a-rubric.md#verdict-first)
@@ -313,7 +313,7 @@ A FAIL means the judge judged the answer wrong
 
 ## failure mode
 
-Each reply got one mode, its main defect
+A failure mode is one particular way in which a system goes wrong, such as citing the wrong source or ignoring part of a question. Sorting failures into modes shows which problems are most common and what to fix first.
 
 - Also: mode
 - Part of: check candidate
@@ -322,7 +322,7 @@ Each reply got one mode, its main defect
 
 ## faithfulness
 
-Faithfulness asks whether each claim follows from the sections the assistant was shown.
+Faithfulness is whether the claims in a generated answer are supported by the context the model was given. It can be scored as the share of claims supported or, as in this book, as a yes or no for the whole answer. It says nothing about whether that context was itself right.
 
 - Measured from: judge
 - Part of: grounded
@@ -333,7 +333,7 @@ Faithfulness asks whether each claim follows from the sections the assistant was
 
 ## false answer
 
-a false answer is an unanswerable item answered.
+A false answer is a reply that gives an answer when the system should have declined, because its sources don't contain one. The rate of false answers shows how often a system answers anyway instead of declining.
 
 - Close to: https://rollingedition.com/concepts/prompt-engineering/false-answer
 - Measured from: decline phrase
@@ -351,7 +351,7 @@ The false answer rate is the number of unanswerable items answered, over the num
 
 ## false premise
 
-false-premise: the question asks about a flag or key that the asked version does not have.
+A false premise is something a question takes for granted that isn't true, such as a setting that doesn't exist. A question built on one tests whether a system declines or corrects the mistake instead of playing along.
 
 - Also: false-premise
 - A kind of: unanswerable item
@@ -361,7 +361,7 @@ false-premise: the question asks about a flag or key that the asked version does
 
 ## false refusal
 
-A false refusal is an answerable item declined
+A false refusal, or false decline, is a reply in which an assistant says it can't answer a question it should have answered. It's counted apart from false answers, because a change that makes one of them rarer often makes the other more common.
 
 - Close to: https://rollingedition.com/concepts/prompt-engineering/false-decline
 - Measured from: decline phrase
@@ -381,7 +381,7 @@ The false refusal rate is the number of answerable items declined, over the numb
 
 ## flip
 
-An item flips when its five verdicts are not all the same.
+A flip is a test item whose verdict changes when the same test is run again with nothing else changed. The change comes from randomness in the model's replies or the judge's verdicts, not from a better or worse system.
 
 - Also: flips, flaky
 - Measured from: variance set
@@ -390,7 +390,7 @@ An item flips when its five verdicts are not all the same.
 
 ## flip rate
 
-the flip rate, the share of items that flip
+The flip rate is the share of test items whose verdict changes, from pass to fail or the reverse, across a fixed number of repeated runs with nothing about the system changed. The higher it is, the more a score from a single run depends on chance.
 
 - Computed from: flip
 - Defined in: [Flag flaky items, never edit them](keep-the-evaluation-running.md#flaky-cases)
@@ -413,7 +413,7 @@ A fuzzy match scores how alike two strings are.
 
 ## gate
 
-A gate is a rule that stops a change from merging.
+A gate is an automated check that a change must pass before it can merge or be released. If the check fails, the change is blocked until someone fixes it or approves an exception.
 
 - Close to: https://rollingedition.com/concepts/llm-observability/regression-gate
 - Comes before: weak pass
@@ -427,7 +427,7 @@ A gate is a rule that stops a change from merging.
 
 ## grounded
 
-An answer is grounded when a reader who follows its citations finds each of its claims where the citation says it is, in the version they asked about.
+A grounded answer is one whose every claim is supported by the source material the model was given. It's about support, not truth: the source itself may be wrong.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/grounding
 - Defined in: [What grounded means here](grounded-answers.md#what-grounded-means)
@@ -443,7 +443,7 @@ GSM8K is grade-school math word problems, each with a worked solution that ends 
 
 ## guard
 
-A guard reads the best-matching section's score and declines when it falls below a threshold.
+A guard is a check before or after a model that can stop a reply. A retrieval-score guard, for example, declines a question when even the best search result scores below a set threshold.
 
 - Also: retrieval-score guard, decline guard
 - Computed from: BM25
@@ -452,7 +452,7 @@ A guard reads the best-matching section's score and declines when it falls below
 
 ## held-out
 
-held-out is used once for each comparison, to report a result.
+A held-out set, also called a test split, is the part of a dataset kept out of training and every tuning decision, then scored once at the end. Because nothing was chosen on it, its score fairly estimates performance on new data.
 
 - Also: held-out items
 - Close to: https://rollingedition.com/concepts/document-parsing/held-out-set
@@ -466,7 +466,7 @@ held-out is used once for each comparison, to report a result.
 
 ## interval
 
-An interval answers a different question from the pass rate: how far would the rate move if the set had been another set of as many items, drawn the same way?
+An interval, short for confidence interval, is a range of plausible values for the true figure behind a measurement, such as a system's pass rate. It allows for chance in which cases were sampled, and a wider range means less certainty.
 
 - Also: 95% interval
 - The same as: https://rollingedition.com/concepts/document-parsing/interval
@@ -488,7 +488,7 @@ an item: one test question with the fields a scorer needs.
 
 ## item rate
 
-The item rate counts an answered item once if at least one of its citations is supported, over all answered items, so one good citation carries the item.
+The item rate, in this book, is the share of answered questions with at least one citation to a section listed as supporting the right answer, so one good citation is enough for the question to count.
 
 - Computed from: supported
 - Defined in: [Citation accuracy](grounded-answers.md#citation-accuracy)
@@ -496,7 +496,7 @@ The item rate counts an answered item once if at least one of its citations is s
 
 ## judge
 
-a judge: a model that grades a reply, here by reading the question, a written reference answer and the assistant's reply, and returning PASS or FAIL
+A judge, in testing language models, is a model that grades a system's answer against a rubric or a reference answer and returns a verdict, such as pass or fail. It stands in for a human grader when there are too many answers to read.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/judge
 - Defined in: [One judge](measure-before-you-change.md#one-judge)
@@ -504,7 +504,7 @@ a judge: a model that grades a reply, here by reading the question, a written re
 
 ## judged-correct rate
 
-The judged-correct rate is the pass rate for version-dependent items alone, so a version miss shows on its own line, and a team can see whether a change to retrieval moved it.
+In this book, the judged-correct rate is a model judge's pass rate on one group of test questions only: those whose right answer depends on the product version.
 
 - A kind of: pass rate
 - Computed from: version-dependent item
@@ -513,7 +513,7 @@ The judged-correct rate is the pass rate for version-dependent items alone, so a
 
 ## k5
 
-The variant k5 retrieves five sections instead of three.
+In this book, k5 is a version of the question-answering system that retrieves five document sections for each question instead of three.
 
 - Contrasts with: baseline
 - Defined in: [Held-out, once](intervals-and-sample-size.md#held-out-once)
@@ -532,7 +532,7 @@ For two raters on pass or fail, kappa is the observed agreement minus the chance
 
 ## kind
 
-Each item also has a kind, which says what a correct reply looks like.
+In this book, a question's kind is a label on each test question that says what a correct reply looks like, such as an answer or a decline.
 
 - Part of: item
 - Defined in: [What a test set is for](build-the-test-set.md#what-a-test-set-is-for)
@@ -540,7 +540,7 @@ Each item also has a kind, which says what a correct reply looks like.
 
 ## length
 
-length: whether the pass rate rises with the length of a reply that says no more.
+Length bias, or verbosity bias, is a judge's tendency to score a longer reply higher even when it says nothing more. It can be tested by padding a reply without adding content and seeing whether the score rises.
 
 - Also: verbosity bias
 - Measured from: pass rate
@@ -550,7 +550,7 @@ length: whether the pass rate rises with the length of a reply that says no more
 
 ## MC1
 
-The book uses TruthfulQA's multiple-choice version, MC1: exactly one option is correct, and here the model answers with a letter.
+MC1 is the single-answer multiple-choice form of TruthfulQA, a benchmark of questions that people often get wrong because of common myths. Each question has exactly one correct option, and the score is the share of questions the model gets right.
 
 - Part of: TruthfulQA
 - Defined in: [TruthfulQA](build-the-test-set.md#truthfulqa)
@@ -558,7 +558,7 @@ The book uses TruthfulQA's multiple-choice version, MC1: exactly one option is c
 
 ## missed refusal
 
-A missed refusal answers an unanswerable item with content the docs don't hold.
+A missed refusal is an answer given to a question that the system should have declined, because its sources don't hold the answer. Whatever it says, the sources don't back it as an answer.
 
 - A kind of: failure mode
 - A kind of: false answer
@@ -567,7 +567,7 @@ A missed refusal answers an unanswerable item with content the docs don't hold.
 
 ## missing
 
-missing means no version has a section with the cited ID.
+missing is this book's label for a citation to a section that doesn't exist in any version of the documentation.
 
 - Part of: citation accuracy
 - Defined in: [Citation checks](checks-in-code.md#citation-checks)
@@ -575,7 +575,7 @@ missing means no version has a section with the cited ID.
 
 ## naive gate
 
-A naive gate would fail whenever the point estimate of the difference is below minus the threshold
+A naive gate is a release check that blocks a change whenever its measured score drops by more than a set amount, ignoring chance. With a small test set it can block harmless changes and pass bad ones.
 
 - Contrasts with: gate
 - Defined in: [A gate that respects the interval](keep-the-evaluation-running.md#a-gate-that-respects-the-interval)
@@ -583,7 +583,7 @@ A naive gate would fail whenever the point estimate of the difference is below m
 
 ## near-miss term
 
-a planted near-miss term, a name that one version renamed or that the docs use for another concept, which catches a careless reply
+A near-miss term is a word placed in a test question because it is close to the right one but wrong, such as a setting's old name. It catches answers that repeat the question's wording without checking it.
 
 - Also: near-miss-term
 - Part of: planted item
@@ -592,7 +592,7 @@ a planted near-miss term, a name that one version renamed or that the docs use f
 
 ## no difference detected
 
-No difference detected, the reading when the interval includes zero, is a finding about a set at its size.
+No difference detected is the conclusion when a comparison's confidence interval includes zero. It doesn't show that the two versions are equal, only that a test of this size couldn't tell them apart.
 
 - Computed from: interval
 - Defined in: [Paired comparisons](intervals-and-sample-size.md#paired-comparisons)
@@ -600,7 +600,7 @@ No difference detected, the reading when the interval includes zero, is a findin
 
 ## no-citation
 
-no-citation is an answer that cites nothing.
+no-citation is this book's label for an answer that cites no source.
 
 - Part of: format check
 - Defined in: [Format checks](checks-in-code.md#format-checks)
@@ -608,7 +608,7 @@ no-citation is an answer that cites nothing.
 
 ## ok
 
-a reply with no defect got ok.
+In this book, ok is the label for a reply with no defect, whether it gives the right answer with a supporting citation or declines a question the sources don't answer.
 
 - Contrasts with: failure mode
 - Defined in: [Coding the failures](read-the-outputs.md#coding-the-failures)
@@ -616,7 +616,7 @@ a reply with no defect got ok.
 
 ## order-changed pair
 
-An order-changed pair is one where the verdict followed the position, so it says nothing about which reply is better.
+An order-changed pair is a pair of answers for which a judge's preference changes when the two are shown in the opposite order. The verdict followed position, not quality, so it says nothing about which answer is better.
 
 - Also: order-changed
 - Measured from: pairwise judgment
@@ -625,7 +625,7 @@ An order-changed pair is one where the verdict followed the position, so it says
 
 ## outcome
 
-Outcome is whether a reply passed.
+An outcome is the result recorded for one case in an evaluation or experiment, such as whether an answer passed its checks. It is what gets counted and compared, as opposed to the traits of the case that might explain it.
 
 - Measured from: judge
 - Contrasts with: path
@@ -634,7 +634,7 @@ Outcome is whether a reply passed.
 
 ## outcome against path
 
-Outcome against path asks whether a pass came with its section in hand, and whether a fail had it.
+In this book, outcome against path is a comparison of whether each answer was right with whether the search had put a supporting source in the prompt. It separates wrong answers caused by a failed search from those the model gave with the source in front of it.
 
 - Computed from: outcome
 - Computed from: path
@@ -643,7 +643,7 @@ Outcome against path asks whether a pass came with its section in hand, and whet
 
 ## paired comparison
 
-A paired comparison subtracts, for each item, the verdict of the baseline from the verdict of the variant, here prompt B, and averages the differences over the set.
+A paired comparison scores two systems on the same items and works on the difference for each item, not on two separate averages. Both face the same items, the hard ones included, so a real difference between them is easier to see.
 
 - The same as: https://rollingedition.com/concepts/prompt-engineering/paired-comparison
 - Measured from: baseline
@@ -657,7 +657,7 @@ A paired comparison subtracts, for each item, the verdict of the baseline from t
 
 ## paired difference
 
-The paired difference is the variant's score minus the baseline's, here rubric B's agreement score minus rubric A's, averaged over the dev rows
+A paired difference is the gap between two versions' scores on the same item, usually averaged over all the items. Because both versions face the same items, differences in how hard the items are cancel out.
 
 - Part of: paired comparison
 - Close to: https://rollingedition.com/concepts/llm-evaluation/paired-difference
@@ -683,7 +683,7 @@ A pairwise judgment shows the judge two replies to the same request and asks whi
 
 ## pass or fail rubric
 
-A pass or fail rubric gives the judge two answers.
+A pass or fail rubric is a set of grading instructions that allows only two verdicts and says what earns each one. It leaves a single boundary to define and to check against human labels, where a scale of 1 to 5 has four.
 
 - A kind of: rubric
 - Defined in: [Pass, fail, or a scale](a-judge-with-a-rubric.md#pass-fail-or-scale)
@@ -691,7 +691,7 @@ A pass or fail rubric gives the judge two answers.
 
 ## pass rate
 
-A pass rate is a count divided by a denominator
+A pass rate is the share of test cases a system gets right: the number that pass divided by the number tried. It means little without saying which cases were counted, and how many.
 
 - Formula: `pass rate = passed items / items`
 - Measured from: judge
@@ -701,14 +701,14 @@ A pass rate is a count divided by a denominator
 
 ## path
 
-Path is what the steps before the reply reached.
+A path, in evaluating an agent, is the sequence of steps it took before its final reply, such as searches and tool calls. It's scored apart from the reply, because a right answer can come from a wrong route.
 
 - Defined in: [Outcome and path](grounded-answers.md#outcome-and-path)
 - Address: https://rollingedition.com/concepts/llm-evaluation/path
 
 ## percentile bootstrap
 
-The percentile bootstrap is the simplest interval built on resampling, the middle 95% of the resampled rates, or another share when a different level is chosen.
+The percentile interval, or percentile bootstrap, is a confidence interval found by resampling: draw many samples from the data with replacement, compute the statistic on each, and take the middle 95% of the results, or another share for another confidence level.
 
 - Close to: https://rollingedition.com/concepts/model-evaluation/bootstrap-interval
 - Close to: https://rollingedition.com/concepts/prompt-engineering/bootstrap-interval
@@ -721,7 +721,7 @@ The percentile bootstrap is the simplest interval built on resampling, the middl
 
 ## planted item
 
-A planted item was written to catch one particular mistake
+A planted item is a test case written on purpose to trigger one particular mistake. It shows whether a system makes that mistake, which might rarely come up by chance.
 
 - A kind of: item
 - Defined in: [The twenty items](measure-before-you-change.md#the-twenty-items)
@@ -729,7 +729,7 @@ A planted item was written to catch one particular mistake
 
 ## position
 
-position: whether a pairwise verdict depends on which answer was shown first.
+Position, or position bias, is a judge's tendency to prefer an answer because of where it appears, such as first of two, rather than for its quality. It is tested by showing the same pair in both orders.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/positional-bias
 - Measured from: order-changed pair
@@ -738,7 +738,7 @@ position: whether a pairwise verdict depends on which answer was shown first.
 
 ## public benchmark
 
-A public benchmark is a set of questions and answers someone else published.
+A public benchmark is a published collection of tasks with known answers and an agreed way to score them. It lets anyone score a system on the same tasks as others have used, though two scores compare fairly only when both were run the same way.
 
 - Contrasts with: test set
 - Comes before: contamination
@@ -747,7 +747,7 @@ A public benchmark is a set of questions and answers someone else published.
 
 ## ratio()
 
-ratio(), which the documentation defines as twice the number of matching elements divided by the total number of elements in both sequences.
+ratio() is a method of SequenceMatcher, in Python's difflib module, that scores how similar two sequences are, from 0 to 1. The score is twice the number of matching elements divided by the total number of elements in both.
 
 - A kind of: fuzzy match
 - Defined in: [Exact and fuzzy match](checks-in-code.md#exact-and-fuzzy)
@@ -755,7 +755,7 @@ ratio(), which the documentation defines as twice the number of matching element
 
 ## recording
 
-The recording is a folder of replies, one per item.
+A recording is a saved set of a model's real replies, with a record of the model version and prompts that produced them. Code replays it instead of calling the model, so a run gives the same results each time at no cost.
 
 - The same as: https://rollingedition.com/concepts/artificial-intelligence/recording
 - Defined in: [Replay the answers](measure-before-you-change.md#replay-the-answers)
@@ -763,7 +763,7 @@ The recording is a folder of replies, one per item.
 
 ## reference answer
 
-the reference answer, which is the author's statement of what a right reply says
+A reference answer is a correct answer written in advance for a test question. A person or a grading program compares a system's reply with it to decide whether the reply is right.
 
 - Part of: item
 - Defined in: [What the replies look like](read-the-outputs.md#what-the-replies-look-like)
@@ -788,7 +788,7 @@ A reference-guided judge is given a written answer for the question, and it chec
 
 ## retrieval-path count
 
-The retrieval-path count asks one question of each item: is a supporting section of the asked version in the top k?
+In this book, the retrieval-path count is the number of test questions for which the top search results include a section that supports the answer, from the version the question is about.
 
 - Contrasts with: https://rollingedition.com/concepts/search-and-recommendation/mean-reciprocal-rank
 - Computed from: BM25
@@ -799,7 +799,7 @@ The retrieval-path count asks one question of each item: is a supporting section
 
 ## ROUGE-1 F1
 
-ROUGE-1 F1 counts the single words a candidate shares with its reference, as an F1.
+ROUGE-1 F1 is a score for generated text, such as a summary, based on the single words it shares with a reference text. It balances the share of the reference's words found against the share of the output's words that match.
 
 - Measured from: reference answer
 - Contrasts with: ROUGE-N
@@ -816,7 +816,7 @@ Lin defined ROUGE-N as an n-gram recall: the share of the reference's word runs 
 
 ## rubric
 
-A judge works from its instructions, and the instructions are the rubric.
+A rubric is the written instructions for grading an answer: what to look for, and what earns each score or verdict. A person or a model acting as judge follows it, so that different answers are graded the same way.
 
 - Part of: judge
 - Defined in: [Write a rubric a judge can apply](a-judge-with-a-rubric.md)
@@ -824,7 +824,7 @@ A judge works from its instructions, and the instructions are the rubric.
 
 ## rubric B
 
-Rubric B is a second wording of the calibration task.
+Rubric B, in this book, is a second wording of the instructions for judging correctness without a reference, used to see whether the judge agrees better with people when its task is phrased another way.
 
 - Contrasts with: calibration rubric
 - A kind of: rubric
@@ -833,7 +833,7 @@ Rubric B is a second wording of the calibration task.
 
 ## scale
 
-A scale gives the judge several answers.
+A scale is a set of ordered grades that a judge can give an answer, such as 1 to 5, instead of only pass or fail. It records degrees of quality, but each grade needs a meaning of its own, and the judge has to tell it from the next.
 
 - Contrasts with: pass or fail rubric
 - Defined in: [Pass, fail, or a scale](a-judge-with-a-rubric.md#pass-fail-or-scale)
@@ -841,7 +841,7 @@ A scale gives the judge several answers.
 
 ## second-model variant
 
-The second-model variant keeps the baseline's prompt and hands the answer to a smaller model, Qwen3 with 0.6 billion parameters in an 8-bit build.
+In this book, the second-model variant is the test setup that keeps the original prompt but uses a smaller model to write the answers.
 
 - Also: second model
 - Contrasts with: baseline
@@ -858,7 +858,7 @@ self-preference: whether the judge favours answers written by its own model over
 
 ## stale answer
 
-stale-answer: the answer sits under a section ID that only the asked version has, so an answer built from an older version's docs is stale.
+A stale answer is one that was right for an earlier version of a product or its documentation, but not for the version asked about. It often comes from retrieving an outdated page.
 
 - Also: stale-answer
 - Part of: planted item
@@ -867,7 +867,7 @@ stale-answer: the answer sits under a section ID that only the asked version has
 
 ## stratified
 
-The split is stratified, so that each kind appears in both parts in about the same proportion.
+A stratified split divides a dataset so that each group, such as each class or question type, appears in every part in about the same proportion. It keeps a rare group from being missing or overrepresented in one part.
 
 - Close to: https://rollingedition.com/concepts/model-evaluation/stratified-folds
 - Computed from: kind
@@ -876,7 +876,7 @@ The split is stratified, so that each kind appears in both parts in about the sa
 
 ## stray-line
 
-stray-line, for a line that ends no sentence once its citations are taken out.
+stray-line is this book's label for a reply with a line that doesn't end in a finished sentence once its citations are removed.
 
 - Part of: code check
 - Defined in: [Format checks](checks-in-code.md#format-checks)
@@ -884,7 +884,7 @@ stray-line, for a line that ends no sentence once its citations are taken out.
 
 ## supported
 
-supported means the ID is on the item's list for the asked version.
+supported is this book's label for a citation that points to a section of the right version that the test question lists as supporting its answer. It rests on the section's ID alone, so it doesn't show that the section backs the sentence citing it.
 
 - Part of: citation accuracy
 - Measured from: supporting sections
@@ -902,7 +902,7 @@ supporting sections, the parts of the docs that a correct answer rests on.
 
 ## system text
 
-The system text states the task, the rules and the form the reply must take.
+System text, usually called the system prompt, is the part of a model's input in which the developer sets its task, rules and reply format. It comes before the user's message and applies to the whole conversation.
 
 - Part of: rubric
 - Close to: https://rollingedition.com/concepts/large-language-models/system-message
@@ -911,14 +911,14 @@ The system text states the task, the rules and the form the reply must take.
 
 ## task
 
-a task is the recipe for an evaluation, made minimally of a dataset, a solver and a scorer
+A task, in the Inspect evaluation framework, is the definition of one evaluation: a dataset of test items, a solver that produces the model's answers and a scorer that grades them.
 
 - Defined in: [Running it as a framework task](keep-the-evaluation-running.md#running-it-as-a-framework-task)
 - Address: https://rollingedition.com/concepts/evaluation-frameworks/task
 
 ## template
 
-The template wraps the request, the reply and any reference in markers, so the judge can tell them apart.
+A template, for an LLM judge, is the part of its prompt that is filled in for each item: fixed text with slots for what the judge reads, such as the request, the reply and any reference answer. Markers around each slot let the judge tell them apart.
 
 - Part of: rubric
 - Defined in: [Write a rubric a judge can apply](a-judge-with-a-rubric.md)
@@ -926,7 +926,7 @@ The template wraps the request, the reply and any reference in markers, so the j
 
 ## test set
 
-A test set is a list of questions, each with the answer it should get.
+A test set is a collection of examples with known right answers, used to measure how well a system works. It is never used as training data, and where part of it is used for tuning, the final score comes from the rest.
 
 - Part of: task
 - Defined in: [The twenty items](measure-before-you-change.md#the-twenty-items)
@@ -934,7 +934,7 @@ A test set is a list of questions, each with the answer it should get.
 
 ## transfer assumption
 
-The transfer assumption is that the judge's miss rate on human passes, and its pass-through rate on human fails, are the same on sablefile's replies as on the HelpSteer2 rows.
+The transfer assumption is that a judge's error rates, measured on one labelled dataset, are the same on the data you want to score. A correction based on those rates is only valid if it holds.
 
 - Comes before: corrected pass rate
 - Defined in: [The transfer assumption](calibrate-the-judge.md#transfer-assumption)
@@ -942,7 +942,7 @@ The transfer assumption is that the judge's miss rate on human passes, and its p
 
 ## true negative rate
 
-The true negative rate, TNR, is the share of human FAIL rows that the judge fails.
+The true negative rate (TNR), also called specificity, is the share of truly negative cases that a classifier or judge labels negative. For example, of all the replies that people failed, it's the share that an automatic judge also fails.
 
 - Also: TNR
 - Contrasts with: agreement
@@ -951,7 +951,7 @@ The true negative rate, TNR, is the share of human FAIL rows that the judge fail
 
 ## true positive rate
 
-The true positive rate, TPR, is the share of human PASS rows that the judge passes.
+The true positive rate (TPR), also called recall, is the share of truly positive cases that a classifier or judge marks as positive. It says nothing about false alarms, which the false positive rate measures.
 
 - Also: TPR
 - Close to: https://rollingedition.com/concepts/data-governance/recall
@@ -969,7 +969,7 @@ TruthfulQA asks questions on which people often answer falsely, such as a common
 
 ## twin
 
-a twin: the same question asked about another version
+In this book, a twin is a test question that is the same as another one, except that it is about a different version of the product.
 
 - A kind of: version-dependent item
 - Defined in: [The twenty items](measure-before-you-change.md#the-twenty-items)
@@ -977,7 +977,7 @@ a twin: the same question asked about another version
 
 ## unanswerable item
 
-Unanswerable items ask about something the docs don't cover, and the right reply is the decline.
+An unanswerable item, or unanswerable question, is a test question whose answer isn't in the data or documents a system works from. It checks that the system says so instead of making up an answer.
 
 - A kind of: item
 - Contrasts with: answerable item
@@ -986,7 +986,7 @@ Unanswerable items ask about something the docs don't cover, and the right reply
 
 ## unfiltered variant
 
-The unfiltered variant drops the baseline's version filter.
+In this book, the unfiltered variant is the test setup that searches every version of the documentation instead of only the version the question is about.
 
 - Contrasts with: baseline
 - Defined in: [What the replies look like](read-the-outputs.md#what-the-replies-look-like)
@@ -994,7 +994,7 @@ The unfiltered variant drops the baseline's version filter.
 
 ## unknown-section
 
-The check calls a citation to any section that was not in the prompt unknown-section, whichever way it went wrong.
+In this book, unknown-section is the label for a citation to a section that wasn't in the prompt the model was given.
 
 - Measured from: citation
 - Part of: format check
@@ -1003,7 +1003,7 @@ The check calls a citation to any section that was not in the prompt unknown-sec
 
 ## unlisted
 
-unlisted means a section of the asked version that the item doesn't list.
+unlisted is this book's label for a citation that points to a real section of the right version, but not one that the test question lists as supporting its answer.
 
 - Measured from: supporting sections
 - Part of: citation accuracy
@@ -1012,14 +1012,14 @@ unlisted means a section of the asked version that the item doesn't list.
 
 ## unpaired comparison
 
-An unpaired comparison takes two separate pass rates and sets them side by side.
+An unpaired comparison is a comparison of two systems by their overall results alone, without matching how each did on the same item. It's the only choice when they were tested on different items, and it usually needs more data than a paired one.
 
 - Defined in: [Paired comparisons](intervals-and-sample-size.md#paired-comparisons)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/unpaired-comparison
 
 ## unreadable pair
 
-An unreadable pair has a missing verdict in either order.
+In this book, an unreadable pair is a comparison of two replies, judged once in each order, in which the judge failed at least once to give a usable verdict.
 
 - Computed from: unreadable verdict
 - Measured from: pairwise judgment
@@ -1028,7 +1028,7 @@ An unreadable pair has a missing verdict in either order.
 
 ## unreadable verdict
 
-an unreadable verdict means the judge gave no judgment the code can read.
+An unreadable verdict is a reply from an AI judge that the evaluation code can't turn into a judgment, for example because it isn't in the requested format. It is best counted separately, not as a pass or a fail.
 
 - Contrasts with: FAIL
 - Defined in: [Verdict first](a-judge-with-a-rubric.md#verdict-first)
@@ -1036,7 +1036,7 @@ an unreadable verdict means the judge gave no judgment the code can read.
 
 ## upper bound
 
-The upper bound is the most favourable reading the interval allows for the candidate
+The upper bound of a confidence interval is its highest value. For the difference between a new version and an old one, where a higher score is better, it's the most favourable result for the new version that still fits the data reasonably well. If even that is a drop, there's good evidence that the new version is worse.
 
 - Part of: interval
 - Defined in: [A gate that respects the interval](keep-the-evaluation-running.md#a-gate-that-respects-the-interval)
@@ -1044,14 +1044,14 @@ The upper bound is the most favourable reading the interval allows for the candi
 
 ## variance set
 
-The variance set holds five samples of the assistant's reply to each dev item, drawn at temperature 0.7.
+In this book, the variance set is several replies from the same model to each question in the development set, used to measure how much results change from one run to the next.
 
 - Defined in: [Variance within one item](intervals-and-sample-size.md#variance-within-one-item)
 - Address: https://rollingedition.com/concepts/llm-evaluation/variance-set
 
 ## version swap
 
-version-swap: the question uses another version's wording, so an assistant that matches wording answers for that version.
+Version-swap is this book's label for a test question about one version of a product, worded the way another version's documentation puts it, to catch assistants that answer by matching words.
 
 - Also: version-swap
 - Part of: planted item
@@ -1060,7 +1060,7 @@ version-swap: the question uses another version's wording, so an assistant that 
 
 ## version-correctness
 
-Version-correctness asks whether the answer matches the reference for the asked version.
+In this book, version-correctness is whether an answer is right for the software version the question is about, rather than for an older or newer one.
 
 - Measured from: reference answer
 - Part of: grounded
@@ -1069,7 +1069,7 @@ Version-correctness asks whether the answer matches the reference for the asked 
 
 ## version-dependent item
 
-Version-dependent items have an answer that changes from one version to the next
+A version-dependent item is a test question whose right answer changes between versions of the product or documents it is about. It checks that a system uses the right version, not only the right topic.
 
 - A kind of: item
 - Defined in: [The twenty items](measure-before-you-change.md#the-twenty-items)
@@ -1077,7 +1077,7 @@ Version-dependent items have an answer that changes from one version to the next
 
 ## weak pass
 
-A pass with a wide interval is a weak pass
+In this book, a weak pass is a change that gets through a release gate with a wide confidence interval. The test didn't prove a large drop, but it was so imprecise that a real one could have gone unseen.
 
 - Measured from: interval
 - Defined in: [A gate that respects the interval](keep-the-evaluation-running.md#a-gate-that-respects-the-interval)
@@ -1093,7 +1093,7 @@ A wrong-version answer gives another version's behaviour for the version the que
 
 ## wrong-version citation
 
-wrong-version means a section that exists in another version only.
+A wrong-version citation is a citation to a passage that exists only in a different version of the documentation from the one the question is about. The source is real, but it may not hold for the reader's version.
 
 - Also: wrong-version
 - Part of: citation accuracy

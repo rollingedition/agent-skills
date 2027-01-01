@@ -3,13 +3,13 @@ title: "Evaluating LLM Applications"
 chapter: "Check that answers rest on the cited docs, in the asked version"
 chapter_id: grounded-answers
 book: evaluating-llm-applications
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: ZHVP-CZZN
+edition_code: KRXV-BNVE
 canonical: https://rollingedition.com/evaluating-llm-applications/grounded-answers
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Check that answers rest on the cited docs, in the asked version,” chapter 9 of Evaluating LLM Applications, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/grounded-answers. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Check that answers rest on the cited docs, in the asked version,” chapter 9 of Evaluating LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/grounded-answers. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Check that answers rest on the cited docs, in the asked version
 
@@ -17,11 +17,17 @@ By the end of this chapter you can count whether an answer's citations support w
 
 A correct answer can still be a poor one. The assistant in this book answers questions about sablefile from its documentation, and a reply passes when it matches the reference answer for the version the question asks about. A reply can pass that test and still cite a section that doesn't say what its sentence says, add a detail that no section gives, or take its facts from another version of the docs. A pass rate sees none of these. A reader who checks the citation beside a claim can, which is why the assistant is asked to cite at all.
 
-Four checks sit beside the pass rate, and each has its own count over its own denominator. Citation accuracy asks whether each citation names a section the item lists as supporting in the asked version. Faithfulness asks whether each claim follows from the sections the assistant was shown. Version-correctness asks whether the answer matches the reference for the asked version. Outcome against path asks whether a pass came with its section in hand, and whether a fail had it. Citation accuracy and faithfulness leave declines out, since a decline makes no claim to check. Version-correctness and the retrieval table keep the declines, as the pass rate does, and each prints how many declines it holds.
+Four checks sit beside the pass rate, and each has its own count over its own denominator. The first looks at the citations. Citation accuracy is how often the citations in a system's answers point to a source that supports the claim beside them. This book checks it by matching each cited section against a list of the sections that support the right answer, without reading the section itself. Each item carries that list for its asked version.
+
+The second looks at the claims, cited or not. Faithfulness is whether the claims in a generated answer are supported by the context the model was given. It can be scored as the share of claims supported or, as in this book, as a yes or no for the whole answer. It says nothing about whether that context was itself right. Here the context is the sections the assistant was shown. Citation accuracy and faithfulness leave declines out, since a decline makes no claim to check.
+
+The third looks at the version. In this book, version-correctness is whether an answer is right for the software version the question is about, rather than for an older or newer one. The judge settles it against the reference for the asked version.
+
+The fourth looks at the step before the reply. In this book, outcome against path is a comparison of whether each answer was right with whether the search had put a supporting source in the prompt. It separates wrong answers caused by a failed search from those the model gave with the source in front of it. Version-correctness and the retrieval table keep the declines, as the pass rate does, and each prints how many declines it holds.
 
 ## What grounded means here {#what-grounded-means}
 
-An answer is grounded when a reader who follows its [citations](#citation-accuracy) finds each of its claims where the citation says it is, in the version they asked about. Three things have to hold for that. The citation must exist in that version and support the sentence it is attached to. Every claim in the answer must follow from the sections the assistant read. And the answer must be right for that version, not merely right for some other version that uses the same words.
+A grounded answer is one whose every claim is supported by the source material the model was given. It's about support, not truth: the source itself may be wrong. Here the material is the docs of the version the reader asked about, and the answer has to [cite](#citation-accuracy) it, so that a reader who follows the citations finds each claim there. Three things have to hold for that. The citation must exist in that version and support the sentence it is attached to. Every claim in the answer must follow from the sections the assistant read. And the answer must be right for that version, not merely right for some other version that uses the same words.
 
 Take a reader who asks how long a remote fetch waits before it gives up. Suppose the reply gives a plausible answer and cites the section on fetching remote templates, but that section never says how long the wait is. A reader would take the reply as grounded, and the citation looks right. The reader who opens the section finds nothing to support the number. A pass rate would count that reply as correct if the number happened to match the reference. Faithfulness is the check that reads the sections, through a judge. The citation check reads only IDs, and says so.
 
@@ -31,13 +37,15 @@ These failures are different, and each needs its own count. A reply can have a s
 
 ## Citation accuracy {#citation-accuracy}
 
-A citation is a claim about the docs: this section, in this version, supports the sentence it is attached to. Like any claim, it can be wrong. The section can exist and say something else. It can belong to another version. Or the reply can cite a section the item doesn't list. The Primer covers the sentence-level check, [checking what a cited item supports](https://rollingedition.com/primer-on-search-relevance/s/check-citation-support), and [checking citations against context](https://rollingedition.com/primer-on-search-relevance/s/check-citations-against-context) covers the context a model was given. This book's check is simpler, and [citation checks](checks-in-code#citation-checks) in chapter 4 gives its four outcomes. It matches each cited ID against the item's list of supporting sections for the asked version. It never reads the section, so it says nothing about the sentence.
+A citation, in an answer written by a language model, is a reference, attached to a statement, that names the source passage or record said to support it. It lets a reader, or a program, check the statement against its source. In this book a citation is a claim about the docs: this section, in this version, supports the sentence it is attached to. Like any claim, it can be wrong. The section can exist and say something else. It can belong to another version. Or the reply can cite a section the item doesn't list. The Primer covers the sentence-level check, [checking what a cited item supports](https://rollingedition.com/primer-on-search-relevance/s/check-citation-support), and [checking citations against context](https://rollingedition.com/primer-on-search-relevance/s/check-citations-against-context) covers the context a model was given. This book's check is simpler, and [citation checks](checks-in-code#citation-checks) in chapter 4 gives its four outcomes. It matches each cited ID against the item's list of supporting sections for the asked version. It never reads the section, so it says nothing about the sentence.
 
-The code prints two counts from the same replies. The citation rate is the share of all citations in answered items that are supported. The item rate counts an answered item once if at least one of its citations is supported, over all answered items, so one good citation carries the item. A citation to a section of the asked version that the item does not list is printed as unlisted. That section may well be right, so the check does not call it wrong, and it does not open the section to find out. Reading an unlisted citation is a hand decision. If the section supports the sentence, the item's list of supporting sections is incomplete, and the test set's owner should add it. If it does not, the citation is wrong, and the reply should be read as a failed citation.
+The code prints two counts from the same replies. In this book, the citation rate is the share of all the citations in a system's answers that name a section listed as supporting the right answer. It says nothing about claims that carry no citation.
+
+The item rate, in this book, is the share of answered questions with at least one citation to a section listed as supporting the right answer, so one good citation is enough for the question to count. The output labels such a citation supported. A citation to a section of the asked version that the item does not list is printed as unlisted. That section may well be right, so the check does not call it wrong, and it does not open the section to find out. Reading an unlisted citation is a hand decision. If the section supports the sentence, the item's list of supporting sections is incomplete, and the test set's owner should add it. If it does not, the citation is wrong, and the reply should be read as a failed citation.
 
 Run it on both splits, and read the item line before the citation line.
 
-Example `citation-accuracy-counts` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `citation-accuracy-counts` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Counts the baseline's answered items that cite a supporting section of the asked version, dev and held-out apart.
@@ -139,7 +147,7 @@ The difference from citation accuracy shows up in the middle of an answer. Suppo
 
 Nobody has checked this judge's verdicts against a person's, so every faithfulness rate here is uncalibrated. The judge is also the assistant's own model, Qwen3-4B-Instruct-2507, so it grades answers that model wrote. [Self-preference](when-the-judge-stops-being-reliable#self-preference) explains why that matters, and why this book cannot test it. Calibrating the judge would need human ratings of these replies, which this book doesn't have. [Calibrate the judge](calibrate-the-judge) describes the method, which compares the judge with ratings made by hand. Because these rates are not calibrated, there is nothing for the [transfer assumption](calibrate-the-judge#transfer-assumption) to carry over, and the limits in [where to stop](when-the-judge-stops-being-reliable#where-to-stop) apply to them in full.
 
-Example `faithfulness-rate` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `faithfulness-rate` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """The faithfulness rate of assistant-baseline's answered items, as judged in judge-faithfulness-baseline, dev and held-out apart.
@@ -225,7 +233,7 @@ The two checks print their own lists. The citation output names the items with n
 
 sablefile has three versions of its docs, 1.0, 1.1 and 2.0, and some questions have different answers in each. A reply can be grounded in a section of 1.1 and still be wrong for a reader on 2.0. The book calls these [version-dependent items](#the-twenty-items). Each has a reference answer for the version the reader asked about, and its check asks whether the reply matches that reference. There are 17 of them on dev and 8 on held-out.
 
-Version-dependent items count in the pass rate with every other item, and they also get their own count, beside it. A reply to one of them is judged against the reference for the asked version, so a correct answer for another version fails. That miss would look like a weak assistant if it were only mixed into the general rate. The judged-correct rate is the pass rate for version-dependent items alone, so a version miss shows on its own line, and a team can see whether a change to retrieval moved it. Declines stay in that denominator, as they do in the pass rate, and each split prints how many it holds.
+Version-dependent items count in the pass rate with every other item, and they also get their own count, beside it. A reply to one of them is judged against the reference for the asked version, so a correct answer for another version fails. That miss would look like a weak assistant if it were only mixed into the general rate. In this book, the judged-correct rate is a model judge's pass rate on one group of test questions only: those whose right answer depends on the product version. A version miss then shows on its own line, and a team can see whether a change to retrieval moved it. Declines stay in that denominator, as they do in the pass rate, and each split prints how many it holds.
 
 A wrong-version citation is a separate count. It is a citation to a section that exists only in another version. A reply can be right for the asked version and still cite another version's section, and a reader who copies that citation lands in the wrong docs.
 
@@ -233,7 +241,7 @@ This check sees only what the ID tells it. A citation carries an ID, not a versi
 
 Two variants are read here. The baseline retrieves from the index of the asked version only. The unfiltered variant retrieves from the indexes of every version together, and shows each section's version in its header, so the model can see where a section comes from. The unfiltered variant is the one that could cite another version, since it is shown them.
 
-Example `version-correct-answers` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `version-correct-answers` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Reads the 25 version-dependent items for two variants: whether the judge passed the answer for the asked version, and whether a
@@ -318,7 +326,7 @@ items where the wrong-version flag differs: 0
 
 Across every version-dependent item, the wrong-version share is 0.0% (0 of 25) for the baseline and 0.0% (0 of 25) for the unfiltered variant. A zero says only that the check flagged no ID. The next example shows how few IDs it could have flagged.
 
-Example `version-check-detail` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `version-check-detail` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """The two counts behind the version check, and the version-dependent items where the variants' verdicts differ, by split.
@@ -386,7 +394,11 @@ No interval is computed for these differences, and a dev split of this size is s
 
 ## Outcome and path {#outcome-and-path}
 
-Outcome is whether a reply passed. Path is what the steps before the reply reached. In this book the path is short: one retrieval, then one reply. Two combinations need both counts. A pass whose supporting section never reached the model came from somewhere else, perhaps the model's own knowledge, and that is a warning even when the verdict is right. A fail with the section retrieved is the case the other checks exist to explain.
+An outcome is the result recorded for one case in an evaluation or experiment, such as whether an answer passed its checks. It is what gets counted and compared, as opposed to the traits of the case that might explain it. Here the outcome is whether the reply passed, and what might explain it is the path.
+
+A path, in evaluating an agent, is the sequence of steps it took before its final reply, such as searches and tool calls. It's scored apart from the reply, because a right answer can come from a wrong route. This book's assistant is simpler than an agent, and its path is short: one retrieval, then one reply. What gets scored is whether that retrieval reached a supporting section.
+
+Two combinations need both counts. A pass whose supporting section never reached the model came from somewhere else, perhaps the model's own knowledge, and that is a warning even when the verdict is right. A fail with the section retrieved is the case the other checks exist to explain.
 
 Runs with several steps have longer paths. [Agent Harnesses](https://rollingedition.com/agent-harnesses/s/t18-path) counts a task through its path, and that book is the place to read about it. This chapter scores the one step the assistant has.
 
@@ -396,7 +408,7 @@ Retrieval is BM25 over the sections of the asked version. It is deterministic: t
 
 Dev items with no supporting section of the asked version are left out of the table. Those are the unanswerable items, since no section of their asked version exists for retrieval to find. Their count is 13.
 
-Example `retrieval-path` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `retrieval-path` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """Sets the baseline's judge verdict against whether a supporting section reached the top k, for each dev item that has one.
@@ -480,7 +492,7 @@ Read the PASS row first. The cell for passes with the section in the top k holds
 
 The FAIL row is where the other checks come in. Of the failures with the section in the top k, 5 are declines, and the rest are answers. [Declining when the docs don't say](declining-when-the-docs-dont-say) covers what a decline means when the docs hold the answer. The example below splits the cell.
 
-Example `fail-with-section` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.1:
+Example `fail-with-section` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
 
 ```python
 """The dev items the baseline failed although a listed section of the asked version was in its top k, split into declines and answers.
@@ -563,7 +575,7 @@ When a task takes several steps, each one may call a tool and change what the ne
 
 How well retrieval orders the sections, and how much of the context it fills, is a question about ranking, and it belongs to *A Primer on Search Relevance*. Its [choosing a ranking metric](https://rollingedition.com/primer-on-search-relevance/s/choose-a-ranking-metric) section covers recall at k, mean reciprocal rank and nDCG, and how to choose among them. [Measuring the context](https://rollingedition.com/primer-on-search-relevance/s/measure-the-context) covers the context a model is given. Read both before you pick a metric for this assistant.
 
-The retrieval-path count asks one question of each item: is a supporting section of the asked version in the top k? It returns yes or no, so it is not a ranking metric. It cannot say how far down the list that section sits, and that is what a ranking metric is for. Its k is read from the baseline's manifest and is not chosen in this chapter, so a change to k moves the table, and the table has to be read again.
+In this book, the retrieval-path count is the number of test questions for which the top search results include a section that supports the answer, from the version the question is about. Each item gets a yes or a no: is a supporting section of the asked version in the top k? So the count is not a ranking metric. It cannot say how far down the list that section sits, and that is what a ranking metric is for. Its k is read from the baseline's manifest and is not chosen in this chapter, so a change to k moves the table, and the table has to be read again.
 
 Taken together, the four checks say that a pass rate on this assistant hides three different ways of being wrong. The reply can cite the wrong thing, state what no section says, or answer for the wrong version. Each one needs its own count, its own denominator and its own word for what it found. The decisions that follow from the results are these:
 

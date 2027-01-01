@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Count every token and set a budget"
 chapter_id: count-tokens-and-set-a-budget
 book: context-engineering
-edition: 2026.12.5
-verified: 2026-12-31
-edition_code: NCFF-3RWK
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 14XC-CDZK
 canonical: https://rollingedition.com/context-engineering/count-tokens-and-set-a-budget
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Count every token and set a budget,” chapter 2 of Context Engineering, Edition 2026.12.5, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/count-tokens-and-set-a-budget. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Count every token and set a budget,” chapter 2 of Context Engineering, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/context-engineering/count-tokens-and-set-a-budget. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Count every token and set a budget
 
@@ -25,7 +25,7 @@ A token is the unit a model reads and writes: whatever its [tokenizer](#count-wi
 
 To see the cut on something from the case, take one sentence that a traveller might send, with a traveller ID in it. Count its words the way a person would, by spaces, and then look at the pinned tokenizer's own pieces for the same sentence:
 
-Example `tokens-by-hand` (Python 3.13.16 · jinja2 3.1.6 · numpy 2.6.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `tokens-by-hand` (Python 3.13.16 · jinja2 3.1.6 · numpy 2.6.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """A token is not a word. This splits one sentence by the rule a reader would use by hand (a space ends a word), then
@@ -70,7 +70,7 @@ A tokenizer is the fixed procedure that cuts text into a model's tokens, and ano
 
 A count made in code is still a claim about what the runtime will charge, and the recorded replies let you test it. Each recorded reply carries the runtime's own count of its prompt, as `prompt_tokens`. To test the count, the next script rebuilds the prompts of the recorded runs it lists, counts each one with the model's tokenizer and template, and compares the count with the runtime's figure for the same call:
 
-Example `counts-match-recordings` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `counts-match-recordings` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The book's token count equals the recorded runtime's prompt_tokens for every recorded call. Each call's prompt is
@@ -112,11 +112,11 @@ The check covers the recorded prompts of those runs only. A prompt that no check
 
 ## Overhead from the chat template {#overhead-from-the-chat-template}
 
-A chat model reads more than the text of its messages. Each message arrives inside special tokens that mark its role, the reply opens with a marker of its own, and a template can render the tools a prompt offers as a block of its own. The chat template is the layout that a tuned model learned, with special tokens around each message, and its tokens count against the budget like any word of the text. Your code never writes these markers: the template adds them, which is why chapter 1's token bill kept a template row apart.
+A chat model reads more than the text of its messages. A chat template is the text layout that a chat model was trained on: special tokens that mark where each system, user and assistant message begins and ends. Prompts that don't follow it tend to get worse replies. With the wrong special tokens the loss can be drastic, as Hugging Face's [guide to chat templates](https://huggingface.co/docs/transformers/main/en/chat_templating) warns. The template also opens the reply with a marker of its own, and it can render the tools a prompt offers as a separate block. Your code never writes these markers: the template adds them, and their tokens count against the budget like any word of the text, which is why chapter 1's token bill kept a template row apart.
 
 The script counts an empty system and user pair first, then adds one part at a time, so most figures are what that part adds to the count before it. The empty pair's count already includes the reply opening, which is listed for reference and is not added again:
 
-Example `template-overhead` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `template-overhead` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """What the Qwen3 chat template adds around the content: a fixed amount for the chat, a few tokens for each message, a
@@ -195,7 +195,7 @@ Two models can read the same words and cut them differently, so the number of to
 
 Here one text, the travel assistant's instructions, is counted under three tokenizers: Qwen3's, which both recorded Qwen3 models use, SmolLM2's and Phi-4-mini's.
 
-Example `three-tokenizers` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `three-tokenizers` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """One text, three tokenizers: the same instructions give three different counts under Qwen3, SmolLM2 and Phi-4-mini. A
@@ -235,13 +235,13 @@ This chapter's budget counts the prompt alone and keeps no reserve for the reply
 
 ## Pack a context to its budget {#pack-a-context-to-its-budget}
 
-Packing fills a budget by priority. The most important parts go in first, a part that would take the prompt over the budget is dropped whole, and no part is cut in half. The unit of packing is the whole clause, turn or tool line, because a half-clause is not a clause the model can use. Packing is a choice about what to leave out, and the same rule makes that choice for every item.
+In building a prompt, packing is choosing what goes in when not everything fits the token limit. The most important parts are added first, and a part that would go over the limit is left out whole. This chapter's limit is the budget, and a part is a whole clause, turn or tool line. None is cut in half, because a half-clause is not a clause the model can use. To choose what goes in is also to choose what to leave out, and the same rule makes that choice for every item.
 
 The packer used here ranks the parts in a fixed order. The instructions and the question always go in. Then come the clauses, in the order that chapter 1's keyword filter gives them. The clauses come first because the answer is taken from them. The conversation comes next, from its newest turn backwards, because the turns nearest the question are the ones it refers to. The tools come last, in the order of the list, because a tool is used only when the question calls for one.
 
 A tier stops at the first unit that doesn't fit, so the units after it in that tier are dropped even when they are shorter. The alternative is to skip the unit that doesn't fit and keep going with the shorter ones. This packer doesn't, because a tier then stays a prefix of its order: a unit is kept only when every unit above it is kept, so no dropped unit is outranked by one that was kept. Each dev pilot item is packed to a budget of 4,096 tokens, and the counts show what each tier kept:
 
-Example `pack-to-budget` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `pack-to-budget` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """What a 4,096-token budget keeps of chapter 1's v0 prompts, and what it drops, by priority: the instructions and the
@@ -337,15 +337,15 @@ The failure this section answers is the one that the first version shows. Withou
 
 ## Intervals over items {#intervals-over-items}
 
-A score on a set of items is a rate with a margin. Rerun the same system on other items and the rate would move, so one rate tells you less than it seems to. A bootstrap interval estimates the margin of a rate from the items you have. It draws the items again, with replacement, so an item can appear twice and another can be left out. It computes the rate on that draw and repeats the draw 2,000 times. The middle 95 of every 100 rates is the interval. The method is set out in [Evaluating LLM Applications, chapter 8](https://rollingedition.com/evaluating-llm-applications/s/bootstrap-over-items), and this chapter summarises it. This book seeds each figure from its label: each printed figure draws from its own generator, seeded by a fixed label that names the chapter, the example and the figure, so a rerun prints the same interval.
+A score on a set of items is a rate with a margin. Rerun the same system on other items and the rate would move, so one rate tells you less than it seems to. You can estimate that margin from the items you have. A bootstrap interval is a confidence interval found by resampling: draw many samples from your own data with replacement, recompute the score on each, and keep the middle 95%. It shows how much a score could move by chance, without a formula. In this book the data is the items. Each draw takes as many as the set holds, so an item can appear twice and another can be left out, and the interval comes from the rates of 2,000 draws. The method is set out in [Evaluating LLM Applications, chapter 8](https://rollingedition.com/evaluating-llm-applications/s/bootstrap-over-items), and this chapter summarises it. This book seeds each figure from its label: each printed figure draws from its own generator, seeded by a fixed label that names the chapter, the example and the figure, so a rerun prints the same interval.
 
-A difference between two systems is measured on the same items, which is what a paired comparison does. A paired comparison subtracts, item by item, the baseline's verdict from the variant's. Its interval resamples the items once and uses each resample for both systems, so every draw compares the two on the same items. The rates draw their own resamples. Because both systems answer the same questions, the pairing removes the part of the variation that both systems share through the items.
+Two systems, each with its own interval, still leave open whether one is better. A paired comparison scores two systems on the same items and works on the difference for each item, not on two separate averages. Both face the same items, the hard ones included, so a real difference between them is easier to see. Each item's difference is the variant's verdict minus the baseline's, so the variation that both share through the items drops out. The interval on the mean difference resamples the items once and uses each resample for both systems, so every draw compares the two on the same items. The rates draw their own resamples.
 
 From this chapter on, every score in the book carries its interval, and every difference is paired. Where a difference's interval covers zero, the book prints "no difference this run can detect at n = N", and says no more than that.
 
 Next, the interval goes on v0's dev pilot items. The same items are then run with v0 packed to 4,096 tokens, as in [the previous section](#pack-a-context-to-its-budget), and measured against v0:
 
-Example `v0-with-interval` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `v0-with-interval` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """v0's accuracy on the 40 dev pilot items, with its 95% interval, and the effect of packing v0 to 4,096 tokens on the same

@@ -3,13 +3,13 @@ title: "Context Engineering"
 chapter: "Build a context and score what it gets right"
 chapter_id: build-a-context
 book: context-engineering
-edition: 2026.12.5
-verified: 2026-12-31
-edition_code: NCFF-3RWK
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 14XC-CDZK
 canonical: https://rollingedition.com/context-engineering/build-a-context
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build a context and score what it gets right,” chapter 1 of Context Engineering, Edition 2026.12.5, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/build-a-context. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build a context and score what it gets right,” chapter 1 of Context Engineering, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/context-engineering/build-a-context. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build a context and score what it gets right
 
@@ -23,11 +23,15 @@ Ostrell Rail is generated, not copied. Its data comes from one seed, and no real
 
 The generator writes each clause from a template, with variation in its wording. It also plants near misses: pairs of clauses on the same topic under different conditions, such as delay compensation on day lines against night lines, or refunds before departure against refunds after it. A [context](#build-the-first-context) that holds the wrong member of a pair answers a question about the wrong conditions. The tariff is also large. Counted with the [tokenizer](#count-with-the-pinned-tokenizer) of the recorded 4B (Qwen3-4B-Instruct-2507), a model whose replies were recorded once, so the examples replay them and run no model, its text runs to 26,299 tokens in the first version and 26,302 in the second.
 
-The items the chapter scores come in four kinds. A `policy` item is a question the tariff answers, given as a value, a yes or no, or a clause ID; its correct reply may be a [decline](#score-the-answers) when the tariff is silent. An item's gold clauses are the clauses that its answer rests on. A `tools` item calls for the assistant to do something through one of its tools. A `history` item concerns something said earlier in the conversation. A `memory` item concerns facts kept across sessions. Chapter 1 uses the first three kinds, and only the dev split. Dev items are the ones a builder may read while choosing a context. Held-out items are kept out of every choice and read once, to report a result.
+The items the chapter scores come in four kinds. A `policy` item is a question the tariff answers, given as a value, a yes or no, or a clause ID; its correct reply may be a [decline](#score-the-answers) when the tariff is silent. A `tools` item calls for the assistant to do something through one of its tools. A `history` item concerns something said earlier in the conversation. A `memory` item concerns facts kept across sessions. Chapter 1 uses the first three kinds.
+
+A policy item that the tariff answers also names its evidence. A gold clause is a clause of a document marked, in a test set, as holding the evidence for a question's right answer. Search is scored by whether it finds the gold clauses. In the tariff, they are the clauses that the item's answer rests on: one for most items, and two for a question that compares two fares or rules.
+
+The items are divided into three splits: train, dev and held-out. The train items supply [chapter 4's examples](#shots-and-what-they-cost), since the book trains no model. A dev split, or validation split, is the part of a dataset used to compare versions and choose settings while a system is being built. It's kept apart from the training data and from the test split, which gives the final score. So the dev items are the ones you may read while choosing a context, and they're the only ones this chapter scores. No reply to a held-out item is scored until [chapter 10](#dev-gain-and-held-out). A held-out set, also called a test split, is the part of a dataset kept out of training and every tuning decision, then scored once at the end. Because nothing was chosen on it, its score fairly estimates performance on new data.
 
 Start with the case's counts: how many clauses each version holds, how long the tariff is in tokens, how many tools the first context offers, and how the items split. Every later example draws on these counts.
 
-Example `load-the-railway` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `load-the-railway` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The railway case as the book ships it: how many tariff clauses there are, how long each tariff text is in tokens, how
@@ -99,11 +103,11 @@ The markers are tokens with fixed IDs in that tokenizer, so they count against t
 
 ## Count what each part costs {#count-what-each-part-costs}
 
-A [token](#what-a-token-is) is the unit a tokenizer cuts text into, and a count is how many of those units a text takes. Chapter 2 compares tokenizers; here a count is what the recorded 4B's tokenizer returns for a whole prompt, chat template included. We call the count of each part of one prompt its token bill, and the bill for the whole prompt is the sum of its parts.
+A [token](#what-a-token-is) is the unit a tokenizer cuts text into, and a count is how many of those units a text takes. Chapter 2 compares tokenizers; here a count is what the recorded 4B's tokenizer returns for a whole prompt, chat template included. In this book, the token bill is the number of tokens that each part of a prompt takes up, such as the instructions, the tools and the conversation, together with their total.
 
 The pilot is the 40 dev items that the recording covers: policy, tools and history items. The next example counts one item's prompt part by part, then the total for every item in the pilot. It runs no model, so its numbers are the same on every run.
 
-Example `context-v0-token-bill` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `context-v0-token-bill` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Context v0's token bill: the tokens in each part of one item's prompt, then the median and largest prompt over the 40
@@ -166,13 +170,17 @@ The pilot shows that the size is not fixed. Across its forty items the median pr
 
 ## Score the answers in code {#score-the-answers}
 
-A token count says what a context costs. It says nothing about whether the model answered well. For that, each reply is compared with the item's gold answer in code, and the matches are counted. A decline is the fixed reply `NOT IN TARIFF`, and it is an answer like any other. A policy reply is right only when, trimmed of spaces and a final full stop, it equals the gold answer. Numbers are compared as numbers, and yes or no ignores case. A clause ID must match exactly (`examples/lib/score.py`). A tool item is right only when the tool name is right and every gold argument matches.
+A token count says what a context costs. It says nothing about whether the model answered well. For that, each reply is compared with the item's gold answer in code, and the matches are counted. A policy reply is right only when, trimmed of spaces and a final full stop, it equals the gold answer. Numbers are compared as numbers, and yes or no ignores case. A clause ID must match exactly (`examples/lib/score.py`). A tool item is right only when the tool name is right and every gold argument matches.
 
-Declines are scored two ways, each over its own denominator. A false decline is `NOT IN TARIFF` on an item the tariff does answer. A false answer is any reply but the decline on an item the tariff doesn't answer.
+Some questions have no answer in the tariff, and the right reply says so. A decline is a reply in which a system says it can't answer from what it has, instead of guessing. Also called abstention, it's the right result for a question its data doesn't cover. The travel assistant has one fixed form for it, `NOT IN TARIFF`, and it is scored as an answer like any other.
+
+An assistant that may decline can go wrong in two ways, and each is counted over its own denominator. A false decline, or false refusal, is a reply in which an assistant says it can't answer a question it should have answered. It's counted apart from false answers, because a change that makes one of them rarer often makes the other more common. Here a false decline is `NOT IN TARIFF` on an item the tariff does answer.
+
+The opposite error is an answer where there is none to give. A false answer is a reply that gives an answer when the system should have declined, because its sources don't contain one. The rate of false answers shows how often a system answers anyway instead of declining. Here a false answer is any reply but the decline on an item the tariff doesn't answer.
 
 The replies come from a recording made earlier. The recorded 4B was run on each exact prompt that [v0](#build-the-first-context) sends, and the example looks each prompt up, so it reads the replies and runs no model.
 
-Example `score-v0-recorded` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `score-v0-recorded` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Context v0's answers from the recorded 4B, scored in code: correct out of the 40 dev pilot items, by kind, with the two
@@ -266,7 +274,7 @@ One result needs its own reading, because it comes from a different model. The l
 
 The four items are the four smallest dev policy items, by prompt size, whose kept clauses include the gold clause. A context without the gold clause gives the model nothing to answer from, so the example skips those items. It decodes greedily, so each run gives the same replies. The example runs four questions, because the run must finish in under 90 seconds on a small machine.
 
-Example `live-small-model` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2026.12.5:
+Example `live-small-model` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """The live 0.6B answers four dev policy questions with no tools offered and the one-line instructions. Each reply is
@@ -341,7 +349,7 @@ near ties, first answer token under 0.2 logits apart, out of 4: 0
 
 The live 0.6B got 0 of its four right. That is the result, and this chapter didn't tune the four to change it. Two of the replies open with a clause's header, with its ID, version and date, and then add words, where only the value belongs. Two are a bare `yes`: one where the gold answer is `no`, and one where it is `46`. None of the four is right. The header replies can't match, because the scorer takes only the bare value. Each prompt held the gold clause, which favours the model, and the near ties count is 0, so the model was not torn between answers either. The largest of the four prompts runs to 2,175 tokens.
 
-Example `score-small-recorded` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `score-small-recorded` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The recorded 0.6B with no tools and the instructions without the tool rule, on the 25 dev pilot policy items: correct
@@ -381,7 +389,7 @@ The recorded 0.6B, given the instructions without the tool rule and no tools, ge
 
 Put the bill beside the scores. The next run takes the same forty items, counts each part's mean bill, and prints the means. Its figure follows the table.
 
-Example `rough-token-bill` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · matplotlib 3.11.2 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `rough-token-bill` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · matplotlib 3.11.2 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """A rough view of chapter 1's token bill and accuracy in one figure: where v0's tokens go, on average over the 40 dev
@@ -463,7 +471,7 @@ The clauses are the largest part on average, and the tools are the second. The f
 
 *Figure 1.1. The mean token bill per prompt, and the recorded 4B's accuracy by kind.*
 
-![Clauses are the tallest band of the mean token bill, and no tool item is answered right beside it](https://rollingedition.ai/books/context-engineering/2026.12.5/figures/token-bill-and-accuracy.svg)
+![Clauses are the tallest band of the mean token bill, and no tool item is answered right beside it](https://rollingedition.ai/books/context-engineering/2027.01.1/figures/token-bill-and-accuracy.svg)
 
 Read Figure 1.1 from left to right. In the right-hand panel the tool bar is at zero, beside the tallest band of the bill, which matches the zero right-argument count above.
 

@@ -3,25 +3,25 @@ title: "Context Engineering"
 chapter: "Choose the examples in the prompt"
 chapter_id: choose-the-examples
 book: context-engineering
-edition: 2026.12.5
-verified: 2026-12-31
-edition_code: NCFF-3RWK
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 14XC-CDZK
 canonical: https://rollingedition.com/context-engineering/choose-the-examples
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Choose the examples in the prompt,” chapter 4 of Context Engineering, Edition 2026.12.5, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/choose-the-examples. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Choose the examples in the prompt,” chapter 4 of Context Engineering, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/context-engineering/choose-the-examples. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Choose the examples in the prompt
 
 Each example in a prompt costs tokens on every call and changes the replies, so this chapter says what each one costs in tokens on each model, and measures what the examples do to the replies. You'll count the small model's replies at none, one, three and eight examples, check whether the recorded 4B (Qwen3-4B-Instruct-2507)'s accuracy moves with none and with three, and decide which examples to keep.
 
-In chapter 1, the small model copied a clause's header where a value was wanted. The usual remedy is a shot: one solved question, a traveller's question about the tariff with the answer it should get, sent as an earlier turn of the conversation. A shot costs tokens on every call, so it has to fit the budget that [chapter 2](#a-budget-belongs-to-a-model) set. It can also change the replies in ways that accuracy doesn't show. This chapter measures what the shots buy and what they do to the replies.
+In chapter 1, the small model copied a clause's header where a value was wanted. The usual remedy is to put solved questions in the prompt. A shot is one worked example, an input with the output it should get, placed in a prompt to show a model how to do a task. A few-shot prompt has several; a zero-shot prompt has none. Here each shot is a traveller's question about the tariff with the answer it should get, sent as an earlier turn of the conversation. A shot costs tokens on every call, so it has to fit the budget that [chapter 2](#a-budget-belongs-to-a-model) set. It can also change the replies in ways that accuracy doesn't show. This chapter measures what the shots buy and what they do to the replies.
 
 ## Shots and what they cost {#shots-and-what-they-cost}
 
 Few-shot prompting, in the sense [Brown et al. (2020)](https://arxiv.org/abs/2005.14165) use, is in-context learning: the model using examples in its prompt, with no training on them and no change to its weights. In their GPT-3 experiments they typically used 10 to 100 examples, as many as fit the context window, and they note that more examples are usually but not always better. This chapter's shots are drawn at random from the train split, with a fixed seed. The draws nest: the one-shot set is inside the three-shot set, and the three-shot set inside the eight-shot set. Each shot is sent as an earlier turn of the conversation, so the model reads it as a past exchange, not as part of its instructions. None of the dev items that the arms are scored on is ever a shot.
 
-Example `shots-and-tokens` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `shots-and-tokens` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """What each shot adds to the prompt on both models, counted from the same prompts the shots queues hold. The 0-to-3 shot
@@ -89,7 +89,7 @@ We did not compare random shots with the nearest ones, those most similar to the
 
 The recorded 0.6B was run on the pilot's 25 dev policy items, the same items as its floor run, at none, one, three and eight shots. Each prompt has the chapter 3 instruction without tools, the five clauses that [BM25](#rank-the-clauses) ranks highest for each question, the shots, and the question. Its replies were counted in code. The 0.6B is below [the floor](#where-a-rule-goes) in every arm: 4 of 25 with none, 4 with one, 5 with three and 4 with eight. So this section claims no accuracy difference for the 0.6B. It counts the form of its replies instead, which the floor does not limit.
 
-Example `shot-form-counts` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `shot-form-counts` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The 0.6B's replies to the 25 dev policy items at 0, 1, 3 and 8 shots, with each form error counted in code: a decline,
@@ -192,7 +192,7 @@ These are counts from one draw in one order, and on 25 items most cannot show a 
 
 The small model's accuracy is below the floor, so the question of whether shots raise accuracy goes to the recorded 4B (Qwen3-4B-Instruct-2507). The 4B carries every accuracy result in this chapter. It was run on 20 of the 25 dev policy items, drawn at random with a fixed seed, so every run picks the same 20, and both arms answer the same 20. Its comparisons are 20 paired items; the 0.6B ran 25. Twenty items is a small set, so every 4B rate below carries its interval and names its subset.
 
-Example `shots-accuracy-4b` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `shots-accuracy-4b` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The 4B's replies to 20 of the 25 dev policy items with no shots and with three shots, the same three the 0.6B's floor
@@ -277,9 +277,9 @@ The 4B did not start declining when it saw the same three shots, decline shot in
 The three-shot arm adds 42 tokens per shot to each prompt. So each shot costs the 4B that much on every call, and this run shows nothing that the three shots bought. The largest prompt in either arm is 1,170 tokens. The 4,096 ceiling is the prompt limit this book sets for the 4B in [chapter 2](#a-budget-belongs-to-a-model).
 ## Copied values {#copied-values}
 
-A copied value is a reply that is wrong, is not a decline, and gives the same value as one of the arm's shots. The count covers the 0.6B's 25 dev items, from the same calls as the [form table above](#what-shots-do-to-the-small-model), so it reads the same replies. With no shots there is nothing to copy, and the count is zero by construction.
+In this book, a copied value is a wrong reply that repeats the value from one of the worked examples in the prompt instead of answering the question asked. The scorer looks for one by checking each reply against the answers of the arm's shots: it counts a reply that is wrong, is not a decline, and gives the same value as one of them. The count covers the 0.6B's 25 dev items, from the same calls as the [form table above](#what-shots-do-to-the-small-model), so it reads the same replies. With no shots there is nothing to copy, and the count is zero by construction.
 
-The 0.6B gave a shot's value as a wrong answer 5 times in 25 at one shot, 1 times at three shots and 3 times at eight. The count does not climb with the number of shots. The caveat on 25 items in the [section above](#what-shots-do-to-the-small-model) applies here too. The claim is only that copying happened, at these counts, on this model. A match on a common value, such as 2, may be a coincidence, so these counts are an upper bound on copying. The scorer checks each wrong reply against the answers of the arm's shots, and that is how the counts were made.
+The 0.6B gave a shot's value as a wrong answer 5 times in 25 at one shot, 1 times at three shots and 3 times at eight. The count does not climb with the number of shots. The caveat on 25 items in the [section above](#what-shots-do-to-the-small-model) applies here too. The claim is only that copying happened, at these counts, on this model. A match on a common value, such as 2, may be a coincidence, so these counts are an upper bound on copying.
 
 ## Order sensitivity {#order-sensitivity}
 

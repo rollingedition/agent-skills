@@ -13,11 +13,11 @@ This repository is generated from the books, so changes made here are overwritte
 | [Agent Harnesses](https://rollingedition.com/agent-harnesses) | `agent-harnesses` | 2027.01.1 | 68 of 68 examples pass |
 | [Business Intelligence with Agents](https://rollingedition.com/business-intelligence-with-agents) | `business-intelligence-with-agents` | 2027.01.1 | 87 of 87 examples pass |
 | [Causal Inference for Data Scientists](https://rollingedition.com/causal-inference-for-data-scientists) | `causal-inference-for-data-scientists` | 2026.12.5 | 58 of 58 examples pass |
-| [Context Engineering](https://rollingedition.com/context-engineering) | `context-engineering` | 2026.12.5 | 57 of 57 examples pass |
+| [Context Engineering](https://rollingedition.com/context-engineering) | `context-engineering` | 2027.01.1 | 57 of 57 examples pass |
 | [Data Governance as Code](https://rollingedition.com/data-governance-as-code) | `data-governance-as-code` | 2026.12.13 | 112 of 112 examples pass |
 | [Data Pipelines](https://rollingedition.com/data-pipelines) | `data-pipelines` | 2027.01.1 | 56 of 56 examples pass |
 | [Document Parsing and Extraction](https://rollingedition.com/document-parsing-and-extraction) | `document-parsing-and-extraction` | 2027.01.1 | 58 of 58 examples pass |
-| [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications) | `evaluating-llm-applications` | 2027.01.1 | 58 of 58 examples pass |
+| [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications) | `evaluating-llm-applications` | 2027.01.2 | 58 of 58 examples pass |
 | [Experimentation and A/B Testing](https://rollingedition.com/experimentation-and-ab-testing) | `experimentation-and-ab-testing` | 2027.01.1 | 55 of 55 examples pass |
 | [Language Models from the Ground Up](https://rollingedition.com/language-models-from-the-ground-up) | `language-models-from-the-ground-up` | 2027.01.1 | 100 of 100 examples pass |
 | [Machine Learning with Tabular Data](https://rollingedition.com/machine-learning-with-tabular-data) | `machine-learning-with-tabular-data` | 2026.12.10 | 65 of 65 examples pass |

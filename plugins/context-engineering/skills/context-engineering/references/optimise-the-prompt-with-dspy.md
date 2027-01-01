@@ -3,19 +3,19 @@ title: "Context Engineering"
 chapter: "Optimise the prompt with DSPy, and check it on held-out items"
 chapter_id: optimise-the-prompt-with-dspy
 book: context-engineering
-edition: 2026.12.5
-verified: 2026-12-31
-edition_code: NCFF-3RWK
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 14XC-CDZK
 canonical: https://rollingedition.com/context-engineering/optimise-the-prompt-with-dspy
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Optimise the prompt with DSPy, and check it on held-out items,” chapter 10 of Context Engineering, Edition 2026.12.5, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/context-engineering/optimise-the-prompt-with-dspy. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Optimise the prompt with DSPy, and check it on held-out items,” chapter 10 of Context Engineering, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/context-engineering/optimise-the-prompt-with-dspy. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Optimise the prompt with DSPy, and check it on held-out items
 
 The travel assistant's task can be written as a DSPy program with a metric, and a small optimiser run over train and dev items shows what the optimiser spends in tokens. You will also see what a library's default adapter does to the prompt's shape and to the replies the program can read.
 
-The problem is the one that [chapter 1](#where-the-first-version-breaks) left open. Its instruction was written by hand and never measured. Each chapter since has changed one part of the context by a choice the book measured. This chapter tests whether an optimiser can make such choices instead. An optimiser needs a metric and some items. It searches for a better instruction or better examples, and it reports a gain on the items it searched. That gain matters only if it holds on items the search never saw. So the chapter does three things in order. It writes the task as a program with a metric. It runs two optimisers on small budgets. It then compares the final spec with the hand-tuned program on held-out items, which are read once.
+The problem is the one that [chapter 1](#where-the-first-version-breaks) left open. Its instruction was written by hand and never measured. Each chapter since has changed one part of the context by a choice the book measured. This chapter tests whether an optimiser can make such choices instead. An optimiser, for prompts, is a program that searches for better instructions or examples by trying versions and scoring each with a metric on a set of sample items. The gain it reports is on the items it searched, so it needs confirming on others. So the chapter does three things in order. It writes the task as a program with a metric. It runs two optimisers on small budgets. It then compares the final spec with the hand-tuned program on held-out items, which are read once.
 
 The held-out read does not test what the optimiser produced. At 40 metric calls GEPA made no change to the instruction, so its output is the hand-tuned program: DSPy's build of chapter 3's instruction and the same context, rendered by DSPy's default adapter. The held-out read therefore compares two builds of the same choices. One is the final spec, the book's build of them through `lib.spec`. The other is the hand-tuned program, DSPy's build. The read is reported as it came out, and it is the chapter's one held-out result.
 
@@ -23,7 +23,7 @@ Every accuracy figure here is the recorded 4B's (Qwen3-4B-Instruct-2507), on a s
 
 ## The task as a DSPy program {#the-task-as-a-dspy-program}
 
-DSPy describes a language model pipeline as a program whose calls to a model go through declared modules, and whose parameters a compiler can change to raise a metric, as [the DSPy paper](https://arxiv.org/abs/2310.03714) describes. For this book the program has one module. A signature declares a module's inputs and outputs by name, and it carries the instruction as text. This module's signature names two inputs, `context` and `question`, and one output, `answer`. The module sends the prompt to the model, and the metric scores the reply.
+DSPy describes a language model pipeline as a program whose calls to a model go through declared modules, and whose parameters a compiler can change to raise a metric, as [the DSPy paper](https://arxiv.org/abs/2310.03714) describes. For this book the program has one module. What the module does is set by its signature. A signature, in the DSPy library, is a short declaration of what a language model call takes in and gives back, by name, with an instruction in plain text. DSPy builds the prompt from it, so the prompt can change without rewriting the program. This module's signature names two inputs, `context` and `question`, and one output, `answer`. The module sends the prompt to the model, and the metric scores the reply.
 
 The hand-tuned program is this module with chapter 3's instruction and the same context that the final spec sends. DSPy renders it with its default adapter, which [the adapters section](#adapters-and-library-updates) describes.
 
@@ -31,7 +31,7 @@ The metric is chapter 1's check for the answer's type. A number is correct when 
 
 Below, the program's inputs and the metric run on three answers whose correctness is settled by hand. Nothing in them calls a model, so they need no recording.
 
-Example `program-and-metric` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `program-and-metric` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Chapter 10's DSPy program and its metric, shown on the dev items with no model: what the program's inputs are, how
@@ -92,7 +92,7 @@ This chapter runs GEPA and BootstrapFewShot. MIPROv2 is described and not run, a
 
 The run that matters here is GEPA on the recorded 4B, with a budget of 40 metric calls, seed 0 and one thread. It replays from the recording, so the reader sees what GEPA changed and what it scored without any model call.
 
-Example `gepa-replayed` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `gepa-replayed` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Chapter 10's optimiser, replayed: GEPA on the 4B with 40 metric calls, seed 0, one thread, from its recording
@@ -136,7 +136,7 @@ Read this as a small-budget result. Forty metric calls is one run of a small sea
 
 The second optimiser run is a trace, not a result. `BootstrapFewShot` runs on the 0.6B over the train items. It keeps up to two demonstrations whose trace passes the metric.
 
-Example `bootstrap-replayed` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `bootstrap-replayed` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Chapter 10's bootstrap, replayed: BootstrapFewShot on the 0.6B over the train items, from its recording
@@ -179,7 +179,7 @@ Dev items are the items on which the book's choices were made. Chapters 3 to 9 s
 
 The dev comparison comes first. It runs the final spec and v0 on the same pilot items, from their recordings on the 4B. Five of the forty pilot items are history items, and no final-spec reply was recorded for them, so the comparison covers 35 items.
 
-Example `final-against-v0-dev` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `final-against-v0-dev` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The final spec against v0 on chapter 1's pilot items, dev and not held-out: the final spec's recorded replies
@@ -240,7 +240,7 @@ Held-out is the test that counts for the spec, and it has one read. The 4B's rea
 
 v0 was not run on the 4B held-out, because its prompts are long. Its held-out cost appears only as tokens, further down this section.
 
-Example `final-spec-against-v0` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · matplotlib 3.11.2 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `final-spec-against-v0` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · matplotlib 3.11.2 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Chapter 10's final spec against the hand-tuned program on held-out, and its figure: the 4B's accuracy on 20 answerable
@@ -346,7 +346,7 @@ The read was made once, and the held-out log records it. The same claim cannot b
 
 Dev is the other half of the comparison. The final spec and the hand-tuned program were also run on the same 20 dev policy items: the hand-tuned program from its recording on dev, and the final spec from its recording on those items.
 
-Example `final-against-hand-tuned-dev` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `final-against-hand-tuned-dev` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Chapter 10's paired dev comparison of the final spec and the hand-tuned program on the same 20 dev policy items: the
@@ -392,11 +392,11 @@ Figure 10.1 draws the four accuracies in these two sections: the hand-tuned prog
 
 *Figure 10.1. Accuracy on the 4B, dev and held-out, for the hand-tuned program and the final spec.*
 
-![Accuracy with 95% intervals for the hand-tuned program and the final spec, on dev and on held-out; each context's dev and held-out counts are on its axis label](https://rollingedition.ai/books/context-engineering/2026.12.5/figures/dev-and-held-out-by-context.svg)
+![Accuracy with 95% intervals for the hand-tuned program and the final spec, on dev and on held-out; each context's dev and held-out counts are on its axis label](https://rollingedition.ai/books/context-engineering/2027.01.1/figures/dev-and-held-out-by-context.svg)
 
 The token bill needs no model, so it covers every held-out policy item and not only the 20 the 4B read.
 
-Example `token-bill-final-against-v0` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `token-bill-final-against-v0` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The final spec's token bill against v0's, on every held-out policy item, by part. Counts only: no model runs, and
@@ -466,11 +466,11 @@ On every eligible held-out policy item (n = 50), the final spec's whole prompt r
 
 ## Adapters and library updates {#adapters-and-library-updates}
 
-An adapter sits between a DSPy signature and the model. It turns the signature's inputs and outputs into messages, and it parses the reply back into the output fields. A reply the adapter cannot parse counts as wrong in this chapter's runs. `ChatAdapter` writes its output fields with field markers. `XMLAdapter` writes each output field as an XML-style element.
+An adapter, in the DSPy library, is the component that turns a signature, a declared set of inputs and outputs, into the prompt a model receives, then parses the reply back into those outputs. The prompt it writes is a list of chat messages. A reply the adapter cannot parse counts as wrong in this chapter's runs. `ChatAdapter` writes its output fields with field markers. `XMLAdapter` writes each output field as an XML-style element.
 
 With no adapter set, DSPy's default adapter, at version 3.5.1, is `XMLAdapter` with native function calling on. The pinned source shows this in its implicit default, in the adapter utilities, and DSPy's adapters may adjust that for the model they call. [The 3.5.0 release notes](https://github.com/stanfordnlp/dspy/releases/tag/3.5.0) record the same change. This is the default that [chapter 8](#format-decisions) names. The run below prints the default's name, and then the start of the prompt each of the two adapters renders for one dev item. Rendering is local, so no model is called.
 
-Example `adapter-swap` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2026.12.5:
+Example `adapter-swap` (Python 3.13.16 · bm25s 0.3.18 · dspy 3.5.1 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """Chapter 10's adapter swap: the hand-tuned program under DSPy's ChatAdapter and under its XMLAdapter, on the same 20 dev
@@ -580,7 +580,7 @@ The hand-tuned program and the final spec share the instruction words and differ
 
 ## A gate for the spec {#a-gate-for-the-spec}
 
-A gate is a rule that stops a change from merging. For the spec, a gate should stop a change only when the evidence says the change is measurably worse. That means reading the interval of the paired difference, not the point estimate. A gap of a few tenths on 20 items can come from chance, and the interval shows which gaps chance can explain.
+A gate is an automated check that a change must pass before it can merge or be released. If the check fails, the change is blocked until someone fixes it or approves an exception. For the spec, a gate should stop a change only when the evidence says the change is measurably worse. That means reading the interval of the paired difference, not the point estimate. A gap of a few tenths on 20 items can come from chance, and the interval shows which gaps chance can explain.
 
 The gate works in five steps. When a change to `spec-1` is proposed, it runs the old spec and the changed spec on the same dev items, with the same recording or the same live model. It pairs the answers item by item, and it computes the mean difference with its interval, using the bootstrap over items that the book's intervals use. The gate rejects the change only when the whole interval lies below zero. When the interval includes zero, it passes the change and prints the line the examples print: no difference this run can detect at the stated n. It never reads held-out items, because held-out is read once, for one claim, and logged. A change that passes is still a dev result until a fresh held-out read.
 
