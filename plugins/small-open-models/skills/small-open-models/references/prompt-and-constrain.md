@@ -3,13 +3,13 @@ title: "Small Open Models"
 chapter: "Prompt a small model and constrain its answers to the teams"
 chapter_id: prompt-and-constrain
 book: small-open-models
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: YY4R-EXV1
+edition_code: 02VM-GAXC
 canonical: https://rollingedition.com/small-open-models/prompt-and-constrain
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Prompt a small model and constrain its answers to the teams,” chapter 4 of Small Open Models, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/small-open-models/prompt-and-constrain. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Prompt a small model and constrain its answers to the teams,” chapter 4 of Small Open Models, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/small-open-models/prompt-and-constrain. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Prompt a small model and constrain its answers to the teams
 
@@ -27,7 +27,7 @@ The list of teams in the prompt is the same list the constraint uses. The trie i
 
 The same router prompt can reach the model in two forms. In this book, the raw form is the prompt's text passed to the model exactly as written, without the markers that a chat template adds around each message. The chat form, in this book, is a prompt wrapped in the model's chat template, the markers for system, user and assistant turns that the model was tuned on, as opposed to the same text sent plain. This model's template also adds a default system prompt. To see what the template changes, run the chat form on the same six messages:
 
-Example `constrained-decode-135m-chat` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
+Example `constrained-decode-135m-chat` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.2:
 
 ```python
 """Route the first 6 messages of test_40 with the 135M model through its chat template, decoding only team names.
@@ -121,7 +121,7 @@ Two details of that code shape the callback. The processor calls it as `self._pr
 
 First, the 135M model with the trie, on those six messages.
 
-Example `constrained-decode-135m` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
+Example `constrained-decode-135m` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.2:
 
 ```python
 """Route the first 6 messages of test_40 with the 135M model, decoding only team names, and count how many right answers that gives.
@@ -203,7 +203,7 @@ The [live examples](#a-token-trie-allows-only-team-names) cover six messages. Th
 
 The 360M run is the same program with the larger model.
 
-Example `constrained-decode-360m` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
+Example `constrained-decode-360m` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.2:
 
 ```python
 """Decode team names for the first 6 messages of test_40 with the 360M model, and count how many of them are right.
@@ -273,7 +273,7 @@ For the comparison, each variant answered 200 messages. The recording's counts a
 
 This example reads the table's counts from the recording:
 
-Example `prompting-on-test-200` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
+Example `prompting-on-test-200` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.2:
 
 ```python
 """Compare the three prompting variants on test_200, from the recording only. No model is loaded.
@@ -354,9 +354,9 @@ Figure 4.1 ranks each variant's teams by answers given. Every variant's top team
 
 *Figure 4.1. Share of each variant's 200 answers given to its ten most given teams, ranked from the most given.*
 
-![Every variant's most given team takes far more than an even share of the answers.](https://rollingedition.ai/books/small-open-models/2027.01.1/figures/answers-pile-on-one-team.svg)
+![Every variant's most given team takes far more than an even share of the answers.](https://rollingedition.ai/books/small-open-models/2027.01.2/figures/answers-pile-on-one-team.svg)
 
-Example `figure-answers-pile-on-one-team` (Python 3.12.15 · matplotlib 3.11.2 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
+Example `figure-answers-pile-on-one-team` (Python 3.12.15 · matplotlib 3.11.2 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.2:
 
 ```python
 """Draw how each prompting variant's answers pile onto its most given teams, against the even share over the gold teams of test_200.
@@ -456,7 +456,7 @@ Constrained decoding returns one answer and no scores. Label scoring is a way to
 
 In this book, the top team is the team with the highest total score for a message, and so the model's first choice for where to send it. Run label scoring on three messages and read the top team of each:
 
-Example `label-scoring-prior` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
+Example `label-scoring-prior` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.2:
 
 ```python
 """Score every team for the first 3 messages of test_40 with the 135M model, by the summed log-probability of its tokens.
