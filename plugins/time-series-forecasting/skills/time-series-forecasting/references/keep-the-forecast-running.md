@@ -3,13 +3,13 @@ title: "Time Series Forecasting"
 chapter: "Keep the forecast running"
 chapter_id: keep-the-forecast-running
 book: time-series-forecasting
-edition: 2026.12.17
-verified: 2026-12-31
-edition_code: 4WV2-Y24R
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 1597-9JHX
 canonical: https://rollingedition.com/time-series-forecasting/keep-the-forecast-running
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Keep the forecast running,” chapter 10 of Time Series Forecasting, Edition 2026.12.17, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/time-series-forecasting/keep-the-forecast-running. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Keep the forecast running,” chapter 10 of Time Series Forecasting, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/time-series-forecasting/keep-the-forecast-running. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Keep the forecast running
 
@@ -25,7 +25,7 @@ A forecast says what the readings will do. It does not say why they do it. The l
 
 ## Refit on a schedule {#refit-on-a-schedule}
 
-A refit re-estimates the model's parameters on the history known at a cutoff. Between refits, the model keeps its trees. Each forecast still reads the most recent readings to build its lag inputs, so the forecast reflects the last hours even when the trees do not.
+A refit is fitting a forecasting model again on data that includes newer readings, so that its parameters keep up with change. It's often done on a schedule, such as once a week, and between refits the parameters stay as they are. Here the parameters are the model's trees, estimated again on the history known at a cutoff. Each forecast still reads the most recent readings to build its lag inputs, so the forecast reflects the last hours even when the trees do not.
 
 One detail is often missed. mlforecast 1.1.0 fits each client's scaling again whenever it predicts from a new history: `predict` with `new_df` fits the target transforms on that history (`forecast.py` lines 1374 to 1412, and `core.py` lines 536 to 540 of the pinned release). Each client's mean and spread therefore come from the history known at every cutoff, and only the trees wait for a refit. That is not leakage, because that history is known at the cutoff.
 
@@ -39,7 +39,7 @@ We choose between the cadences on the four ordinary [decision windows](#choose-o
 
 Both cadences run on the four decision windows. Because the weekly model is one or two days old there, a model of each age from 0 to 6 days also forecasts those days.
 
-Example `refit-cadence-decision` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `refit-cadence-decision` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Choose the refit cadence on the four decision days, Nov 25 to Dec 3, 2014: a refit every day or every seven days on
@@ -113,13 +113,15 @@ The rule picks weekly, because its mean is lower. That gap sits inside the sprea
 
 ## Log every forecast before its actuals arrive {#log-every-forecast-before-actuals}
 
-A forecast log is a table with one row for each client and hour. Each row holds the cutoff the forecast was made at, the time the row was written, the client, the hour, the forecast, its lower and upper bounds, the refit day of the model, two arrival times described below, and the count of readings filled for that forecast. The log has one job. It proves what the forecast said at the time, and what the loop could see when it said it. Without it, nobody can tell whether a later report used the forecast that was made, or a forecast rebuilt afterwards from a newer model and the actuals. A rebuilt log is leakage in disguise, because it knows what the forecast should have been.
+A forecast log is a table that stores every forecast as it was made: the time, the model behind it and the predicted value. Once the real values arrive, they are compared with it to track accuracy. The supplier's log has one row for each client and hour. Each row holds the cutoff the forecast was made at, the time the row was written, the client, the hour, the forecast, its lower and upper bounds, the refit day of the model, two arrival times described below, and the count of readings filled for that forecast. The log has one job. It proves what the forecast said at the time, and what the loop could see when it said it. Without it, nobody can tell whether a later report used the forecast that was made, or a forecast rebuilt afterwards from a newer model and the actuals.
+
+In this book, a rebuilt log is a record of past forecasts that was made afterwards, by running a model over old dates, instead of being saved at the time. It can contain information nobody had then, and so make the forecasts look better than they were. That is leakage in disguise, because the answers were already in when it was written.
 
 The band in each row is built the way [Chapter 8](#build-intervals-from-residuals) builds one. It is the forecast plus the scaled residuals of the same hour, taken from the calibration windows, Dec 9 to Dec 20, 2014. They come before every held-out day and are fixed before the week begins. Each hour's residuals are pooled over the thirty clients, so each hour has 360 of them, not twelve. Chapter 8's client bands pool the same residuals and are offered at 95% as well. This loop logs the 80% level only, because the retirement trigger in the last section reads the 80% band, and one level keeps the log and the trigger in step. The band is computed from the logged forecast and the fixed calibration residuals, so it needs no reading from the day it covers.
 
 A log proves less than it appears to unless its checks can fail. The rule is that a model and a forecast read only readings that had arrived by the time they were made. The log therefore records two arrival times for each row. `fit_read_by` is the last arrival among the readings the model was fitted on, and it must be no later than the model's refit day. `read_by` is the last arrival among the readings the forecast read, and it must be no later than the cutoff. A comparison of `written_at` with the arrival of a reading would not test this. The replay writes `written_at` as the cutoff, so that comparison passes for any code. In production, `written_at` would come from the append-only store's clock. A replay can only label it. Both checks run on every row of the held-out week, and the model's check runs again on a deliberately leaky week, which it must catch.
 
-Example `rolling-refit-seven-days` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `rolling-refit-seven-days` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Runs the held-out week, Dec 25 to Dec 31, 2014: one forecast a day from its own midnight cutoff, with the weekly refit
@@ -208,7 +210,9 @@ A check that never fails tells you little, so the week also runs with a leak. In
 
 ## Score the log as actuals arrive {#score-the-log-as-actuals-arrive}
 
-A reading scores the forecast logged for its hour when it arrives. The day's score is its daily MASE. The daily MASE takes each client's mean absolute error over the day's 24 hours, divides it by the client's scale, and averages the results over the thirty clients:
+A reading scores the forecast logged for its hour when it arrives. The day's score is its daily MASE.
+
+Daily MASE is the mean absolute scaled error of one day's forecasts: for each series, the day's average absolute error divided by the average absolute error that a simple baseline made on past data, then averaged over the series. The division makes series of different sizes comparable, and lower is better. Here the series are the thirty clients, the baseline is seasonal naive, and its error is the client's scale:
 
 `daily MASE = mean over clients of (MAE over the day's 24 hours / scale)`
 
@@ -227,9 +231,9 @@ The first option tried was to leave the missing values as they were. The library
 ValueError: y column contains null values.
 ```
 
-There are two ways to fill the gap. Forward fill repeats the last reading that arrived. That flattens the evening, because the lead client's 18:00 to 23:00 values all become the 17:00 value, and lag 24 carries that flat evening into the next day's evening forecast. Filling from the same hour a week earlier keeps the evening's shape. We picked the fill on the decision windows, not the held-out week. There the same six readings are made late before each decision cutoff, and both fills forecast from them.
+There are two ways to fill the gap. Forward fill is a way to handle missing values in a time series: each gap takes the last value seen before it. It uses only the past, so it leaks nothing from the future, but it stays flat through a long gap. Here it repeats the last reading that arrived. That flattens the evening, because the lead client's 18:00 to 23:00 values all become the 17:00 value, and lag 24 carries that flat evening into the next day's evening forecast. Filling from the same hour a week earlier keeps the evening's shape. We picked the fill on the decision windows, not the held-out week. There the same six readings are made late before each decision cutoff, and both fills forecast from them.
 
-Example `late-fill-decision` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `late-fill-decision` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Chooses how a late reading is filled on the decision windows, Nov 25 to Dec 3, 2014: the lead client's last six readings
@@ -282,11 +286,11 @@ A single day's MAE does not say whether the day was bad, because the level of de
 
 ## Flag drift against the backtest {#flag-drift-against-the-backtest}
 
-The daily scores from the [last section](#score-the-log-as-actuals-arrive) need a line that says when a day is out of line. A flag is a question about a day, not a verdict. The rule asks whether a day's daily MASE is out of line with what the model did before. A day is flagged when its daily MASE is above twice a reference. The reference is the median daily MASE of the calibration windows, Dec 9 to Dec 20, 2014. Those days are earlier than every day the flag judges. None of them is a Portuguese holiday, although Dec 9's lag-24 readings reach back to Dec 8, Imaculada Conceição, a national holiday. That echo is one day's worth, and the median damps it.
+The daily scores from the [last section](#score-the-log-as-actuals-arrive) need a line that says when a day is out of line. A flag, in model monitoring, marks a period in which the model's error passed a set limit, such as twice its usual level, so that someone looks into it. Here the period is a day, and the flag is a question about it, not a verdict. The rule asks whether a day's daily MASE is out of line with what the model did before. A day is flagged when its daily MASE is above twice a reference. The reference is the median daily MASE of the calibration windows, Dec 9 to Dec 20, 2014. Those days are earlier than every day the flag judges. None of them is a Portuguese holiday, although Dec 9's lag-24 readings reach back to Dec 8, Imaculada Conceição, a national holiday. That echo is one day's worth, and the median damps it.
 
 The factor of two is the book's rule of thumb. We know of no published threshold for this kind of flag, so the number is ours, and we label it as one. We checked it on the decision windows, where the four ordinary days test whether the flag fires without a known cause.
 
-Example `drift-flag-rolling` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `drift-flag-rolling` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Flags drift against the backtest: a day is flagged when its daily MASE is above FLAG_FACTOR times the reference, the
@@ -345,13 +349,17 @@ One day is not a verdict. A single high day can come from a holiday, a storm or 
 
 ## Know when to retire a model {#know-when-to-retire-a-model}
 
-Retiring a model means stopping its use and replacing it. A refit is the lighter move, and it comes first. This chapter names three triggers for either move, and each one reads a number the loop already logs. The first retirement trigger is sustained drift: flags on consecutive days with no calendar cause. The second retirement trigger is an uncovered band: the 80% band covers well under 80% of readings on several days. The third is a change in a library the model depends on.
+Retiring a model is taking it out of use for good, usually after another has taken over its work. A common reason is that its errors stay high even after it's fitted again on newer data. A refit is the lighter move, and it comes first. This chapter names three triggers for either move, and each one reads a number the loop already logs. They are sustained drift, an uncovered band, and a change in a library the model depends on.
 
-The second trigger needs a sense of what ordinary coverage looks like. On the ordinary days, Dec 27 to Dec 31, coverage at 80% stays between 0.701 and 0.790. Dec 29, when the late readings arrive, and Dec 31, New Year's Eve, count as ordinary days here. Dec 25 is lower, at 0.232, and Dec 26 is at 0.431, for the reason the flags gave. Dec 25 is the holiday, and Dec 26 reads it through lag 24. The bands are a little narrow even on ordinary days, as [Chapter 8](#calibrate-on-earlier-windows) found. So a day between 0.70 and 0.80 is normal here, and a day far below that is not.
+In this book, sustained drift is a rise in a model's error that lasts for several periods in a row, with no passing cause such as a holiday. It is a sign that the data has changed, and that the model needs retraining or replacing. As the first retirement trigger, it means flags on consecutive days with no calendar cause.
+
+The second trigger reads the bands. In this book, an uncovered band is a forecast range that contains far fewer of the real values than it promises, for several days, which is a sign that the model needs refitting or replacing. Here that is the 80% band covering well under 80% of readings on several days.
+
+That trigger needs a sense of what ordinary coverage looks like. On the ordinary days, Dec 27 to Dec 31, coverage at 80% stays between 0.701 and 0.790. Dec 29, when the late readings arrive, and Dec 31, New Year's Eve, count as ordinary days here. Dec 25 is lower, at 0.232, and Dec 26 is at 0.431, for the reason the flags gave. Dec 25 is the holiday, and Dec 26 reads it through lag 24. The bands are a little narrow even on ordinary days, as [Chapter 8](#calibrate-on-earlier-windows) found. So a day between 0.70 and 0.80 is normal here, and a day far below that is not.
 
 To show what the flags and bands do, the chapter stages a change. It is invented for the test, not a fact about the supplier's data. From Dec 27, 2014, every reading of all thirty clients is multiplied by 0.6, as if demand had dropped by 40%. The held-out week then runs on the changed readings, with the same cadence, reference, rule and bands as before.
 
-Example `drift-after-a-change` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `drift-after-a-change` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Shows how a change appears in the flags: a stated test, not a fact about the data, in which every reading from Dec 27,
@@ -416,9 +424,9 @@ Figure 10.1 draws the held-out week's daily MASE twice, as recorded and after th
 
 *Figure 10.1. The daily MASE of the held-out week, as recorded and after the stated test.*
 
-![As recorded, only Dec 25 and Dec 26 are above the flag line; after the stated test, every held-out day is](https://rollingedition.ai/books/time-series-forecasting/2026.12.17/figures/drift-flags.svg)
+![As recorded, only Dec 25 and Dec 26 are above the flag line; after the stated test, every held-out day is](https://rollingedition.ai/books/time-series-forecasting/2027.01.1/figures/drift-flags.svg)
 
-Example `figure-drift-flags` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `figure-drift-flags` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Draw the daily MASE of the held-out week as recorded, and after the stated test in which every reading from Dec 27 is
@@ -479,7 +487,7 @@ A run of flags like this, with coverage that low, is a case for an early refit, 
 
 The third trigger is a library change. Libraries release often, and a later release can change an output even when the code stays the same. The loop depends on 1.1.0 and 4.7.0. Prophet, which Chapter 9 pins at 1.6.0, is not part of this loop, but it is another pinned library, and its release history shows how often such a library moves ([PyPI release history](https://pypi.org/pypi/prophet/json)). A release is a reason to run this chapter's checks again. It is not, by itself, a reason to retire a model.
 
-These checks are the forecast log, the flags and the coverage of the bands. They are not a monitoring system. A monitoring system covers alerts, dashboards, data quality across many feeds and the people who respond. A later book on monitoring models in production can continue this case, and this chapter ends where that book would begin.
+These checks are the forecast log, the flags and the coverage of the bands. They are not a monitoring system. A monitoring system is the set of checks, alerts and dashboards that watch software or data in use, together with the people who respond to them. It's there to catch failures and slow declines before users do. For the supplier it would also cover data quality across many feeds. A later book on monitoring models in production can continue this case, and this chapter ends where that book would begin.
 
 **Working rule:** Refit early when flags run on several days in a row with no calendar cause, or when the 80% band covers far below 80% of readings on several days, and record the trigger with the log. Retire the model when an early refit does not clear the flags. Re-run this chapter's checks when a pinned library is released, and keep the pins until the checks pass on the new version.
 
@@ -487,7 +495,7 @@ These checks are the forecast log, the flags and the coverage of the bands. They
 
 A feed can stop in the middle of a history. The loop does not fill a reading the feed never delivered. A gap in the middle would shift every lag, so the code raises an error instead. Only the clock-change hours are filled, by [Chapter 3's rule](#mark-clock-change-hours-as-missing). A reading still missing at the end of a history is different, and the [late-data rule](#score-the-log-as-actuals-arrive) handles it.
 
-A refit can leak. If a refit reads the readings of the day it is about to forecast, the backtest looks better than the live run will be. You would notice it as live MASE well above the backtest's for the same days. The loop prevents this by its history rule, and that rule is the one thing to keep when the loop is rewritten. Keep the leak checks from [Chapter 3](#check-a-backtest-for-leakage), the shift test, and from [Chapter 7](#split-a-total-by-share), the poisoning check. The poisoning check writes wrong values over every reading from a cutoff on, then confirms that the shares, the total's MASE scale and the start-rule history do not move.
+A refit can leak. If a refit reads the readings of the day it is about to forecast, the backtest looks better than the live run will be. You would notice it as live MASE well above the backtest's for the same days. The loop prevents this by its history rule, and that rule is the one thing to keep when the loop is rewritten. Keep the leak checks from [Chapter 3](#check-a-backtest-for-leakage), the shift test, and from [Chapter 7](#split-a-total-by-share), the poisoning check. In this book, the poisoning check is a test for leakage from the future: it replaces every value from a cutoff on with a wrong one, then confirms that whatever should depend only on earlier data stays the same. Here that means the shares, the total's MASE scale and the start-rule history.
 
 A flag on the mean of thirty clients can hide a change in one client. A large change in one client moves the daily MASE only by the change in that client's daily MASE divided by thirty. The stress example moves every client at once, so the flags fire. We did not test a change in one client alone. You would notice it as that client's own MASE far above its calibration median. That is the first gap we would close, perhaps with a second flag on each client's own MASE.
 

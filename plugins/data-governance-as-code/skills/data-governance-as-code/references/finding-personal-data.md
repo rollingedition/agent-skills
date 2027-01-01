@@ -3,13 +3,13 @@ title: "Data Governance as Code"
 chapter: "Finding personal data"
 chapter_id: finding-personal-data
 book: data-governance-as-code
-edition: 2026.12.13
-verified: 2026-12-25
-edition_code: 74BH-GFBS
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: XJK8-6WM7
 canonical: https://rollingedition.com/data-governance-as-code/finding-personal-data
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Finding personal data,” chapter 3 of Data Governance as Code, Edition 2026.12.13, examples passed Dec 25, 2026. By Rolling Edition, https://rollingedition.com/data-governance-as-code/finding-personal-data. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Finding personal data,” chapter 3 of Data Governance as Code, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-governance-as-code/finding-personal-data. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Finding personal data
 
@@ -17,7 +17,9 @@ By the end of this chapter you can find personal data on a data platform automat
 
 Every column on the platform already has a classification. [Chapter 2](#a-catalog-you-can-test) put one in `governance/metadata.toml`, a file people review, and a reviewed file records what its reviewers believe a column holds. On the platform, the online learning platform whose warehouse this book governs, three of those beliefs have never been checked. `billing.payments.card_number` is a legacy column whose description says it holds full card numbers, and nobody has looked. `crm.learners.notes` is free text that support agents type, so its name says nothing about what's in it. Learners write whatever they like in support tickets and course reviews. No classification of a whole column can protect that text. Before it can be masked, the platform has to find each name, email and phone number in it, span by span, as [chapter 9](#replace-personal-data) does for reviews before the course assistant learns from them.
 
-This chapter builds the book's shared module for the job, `lib.pii`: rules on column names, seeded samples of a column's values, a Presidio detector configured to run offline, and code that scores any detector against labelled data. Every detector in this chapter is measured against one file, which we call the truth: `data/platform/pii_spans.parquet`. The platform's data generator writes it beside the tickets and reviews, with every piece of personal data it placed in their text and its exact start and end. Invoice numbers, order numbers and the date a problem happened stay unlabelled, because the platform doesn't treat them as personal data.
+This chapter builds the book's shared module for the job, `lib.pii`: rules on column names, seeded samples of a column's values, a Presidio detector configured to run offline, and code that scores any detector against labelled data.
+
+Those scores need a reference. Truth, or ground truth, is the set of correct answers that a system's output is scored against, such as text in which people have marked every personal detail. The score can only be as reliable as those answers. Every detector in this chapter is measured against one file, which we call the truth: `data/platform/pii_spans.parquet`. Nobody marked it by hand: the platform's data generator writes it beside the tickets and reviews, with every piece of personal data it placed in their text and its exact start and end. Invoice numbers, order numbers and the date a problem happened stay unlabelled, because the platform doesn't treat them as personal data.
 
 Phone numbers, card numbers and IBANs in this book are random, as [the data card](#governance-end-to-end) says, and no example prints one whole: it masks all but the last four digits.
 
@@ -27,7 +29,7 @@ The cheapest evidence about a column is its schema: its name and its type. A rul
 
 The platform keeps its rules in `governance/pii.toml`, which holds every setting of its detector and is reviewed like the metadata. The rules are 8 regular expressions on lowercased column names, each naming the entity it suggests, and the first match wins. The same file maps each entity to a classification: a phone number to `personal`, a card number or an IBAN to `sensitive`. `lib.pii.by_name` applies the rules. The rules go over every column of the catalog, and the results sit beside the reviewed metadata:
 
-Example `column-name-rules` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `column-name-rules` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Runs the name rules over every column of the catalog and compares each column they mark with the reviewed metadata.
@@ -94,13 +96,15 @@ Name rules are brittle in a known way. The authors of Sherlock, a model for dete
 
 ## Run Presidio offline {#run-presidio-offline}
 
-To read values, the platform uses Presidio, an open-source library for finding and masking personal data. Presidio's analyzer runs **recognizers**, entity finders: regular expressions with checksums, phone-number parsing, and a named-entity model reached through an NLP engine. The NLP engine does two jobs, named-entity recognition and feature extraction for rules, such as the context words that raise a score. Its default model is spaCy's `en_core_web_lg` ([Presidio docs](https://github.com/data-privacy-stack/presidio/blob/2.2.366/docs/analyzer/customizing_nlp_models.md)). At 2.2.366, `AnalyzerEngine()` with no arguments downloads that model when it isn't installed ([source](https://github.com/data-privacy-stack/presidio/blob/2.2.366/presidio-analyzer/presidio_analyzer/nlp_engine/spacy_nlp_engine.py)). So a pipeline without network access fails on its first line, and one with access installs a model of about 400 MB as a side effect ([en_core_web_lg 3.8.0](https://github.com/explosion/spacy-models/releases/tag/en_core_web_lg-3.8.0)).
+To read values, the platform uses Presidio, which finds and masks personal data. Its analyzer does the finding with a set of **recognizers**. A recognizer, in the open-source Presidio library for finding personal data, is a component that detects certain kinds of entity in text, such as phone numbers or names. Some use patterns and checksums, others a trained model. The one for phone numbers parses them, and names come from a model reached through Presidio's NLP engine.
+
+An NLP engine, in a personal-data detector such as Presidio, is the language-processing component beneath its rules. It splits text into words, finds names of people and places, and supplies the nearby words that can raise a match's score. Presidio's default model for it is spaCy's `en_core_web_lg` ([Presidio docs](https://github.com/data-privacy-stack/presidio/blob/2.2.366/docs/analyzer/customizing_nlp_models.md)). At 2.2.366, `AnalyzerEngine()` with no arguments downloads that model when it isn't installed ([source](https://github.com/data-privacy-stack/presidio/blob/2.2.366/presidio-analyzer/presidio_analyzer/nlp_engine/spacy_nlp_engine.py)). So a pipeline without network access fails on its first line, and one with access installs a model of about 400 MB as a side effect ([en_core_web_lg 3.8.0](https://github.com/explosion/spacy-models/releases/tag/en_core_web_lg-3.8.0)).
 
 `lib.pii.detector` configures the engine itself, with `NoOpNlpEngine`, which loads no language model ([source](https://github.com/data-privacy-stack/presidio/blob/2.2.366/presidio-analyzer/presidio_analyzer/nlp_engine/no_op_nlp_engine.py)). What that costs is context. With a model, Presidio raises a pattern's score when a word such as "phone" appears near the match, by comparing the lemma of each nearby word with each recognizer's context terms ([Presidio's tutorial on context](https://github.com/data-privacy-stack/presidio/blob/2.2.366/docs/tutorial/06_context.md)). With no model there are no lemmas, so the engine can't use the text's context words at all. The engine has one more way onto the network. Its [email recognizer](https://github.com/data-privacy-stack/presidio/blob/2.2.366/presidio-analyzer/presidio_analyzer/predefined_recognizers/generic/email_recognizer.py) checks domains with tldextract, which fetches the Public Suffix List the first time it's used ([tldextract 5.4.0's README](https://github.com/john-kurkowski/tldextract/blob/5.4.0/README.md)). Importing Presidio imports tldextract, whose README says an empty `TLDEXTRACT_PUBLIC_SUFFIX_LIST_URLS` turns the fetch off if it's set before the import. So `lib/__init__.py`, which Python runs before any module of the book's `lib`, empties the variable. If an example imported Presidio first, the same file replaces tldextract's [shared extractor](https://github.com/john-kurkowski/tldextract/blob/5.4.0/tldextract/tldextract.py) with one that has no URLs. `lib.pii` refuses to load if any remain, and tldextract uses the copy of the list it ships with, so the same text gives the same answer on every machine.
 
 The defaults are tested on real text: load every predefined recognizer on one of the platform's support tickets, which holds a name, an email, a phone number and a date:
 
-Example `presidio-offline-engine` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · spacy 3.8.21 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `presidio-offline-engine` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · spacy 3.8.21 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Loads Presidio's predefined recognizers on an engine that loads no language model, and runs them on one support
@@ -179,7 +183,7 @@ and the n that gives a 99% chance is ln(0.01) / ln(1 − p). This is a rule of t
 
 Put the formula to work: draw 20 notes from `crm.learners` twice, then compare the chances over every row with those over the notes alone.
 
-Example `seeded-column-sample` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `seeded-column-sample` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Draws the same twenty notes twice from a seeded reservoir sample, then counts the notes that hold personal data, to see
@@ -246,7 +250,7 @@ Strictest is a choice. Presidio's own tool for tables, Presidio structured, give
 
 Proposals for every column of the catalog, from the platform's detector, whose recognizers [a later section](#tune-the-recognizers) chooses, show where each differs from the reviewed metadata:
 
-Example `classify-sampled-columns` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `classify-sampled-columns` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Proposes a classification for every column, the strictest of what its name and its sampled values support, and compares
@@ -340,13 +344,21 @@ Read the evidence, not only the verdict. Some IP addresses are also read as phon
 
 A column-level answer is enough to classify `support.tickets.body`, but not to mask it: masking replaces each span of personal data in each text, and a span the detector misses stays readable. To know what a detector misses, compare its spans with [the truth](#finding-personal-data), the labelled spans of every ticket and review. Two matching rules are standard, and `lib.pii` applies both.
 
-**Exact** matching, from the CoNLL-2003 shared task, counts an entity "correct only if it is an exact match of the corresponding entity in the data file" ([Tjong Kim Sang and De Meulder, 2003](https://aclanthology.org/W03-0419.pdf)). **Overlap** matching asks only for one shared character, with a label of its type, which the SemEval-2013 task on drug interactions calls "Type matching" ([Segura-Bedmar et al., 2013](https://aclanthology.org/S13-2056.pdf)). Neither credits a span hidden under another label, so `lib.pii` adds a third measure, **coverage**: whether every character of a labelled span is inside some detection, whatever its label. Exact asks whether the detector labelled the whole span right, overlap whether it noticed the span as what it is, and coverage whether masking its detections hides the span.
+**Exact matching** is a strict way to score a tool that finds entities in text, such as names or phone numbers: a predicted entity counts as correct only if its start, end and type all match the labelled one. A partly right span is an error. The rule comes from the CoNLL-2003 shared task, where an entity is "correct only if it is an exact match of the corresponding entity in the data file" ([Tjong Kim Sang and De Meulder, 2003](https://aclanthology.org/W03-0419.pdf)).
 
-`lib.pii.score` computes exact and overlap matching as **recall**, the share of labelled spans of each type that a detector finds with a label of that type, and **precision**, the share of each label's detections matching a labelled span of its type. `lib.pii.coverage` gives the share of each type's spans covered. `score` also counts the texts in which every labelled character falls inside some detection, the texts that masking would leave with nothing personal. The Text Anonymization Benchmark protects a person only when all of their mentions are masked ([Pilán et al., 2022](https://aclanthology.org/2022.cl-4.19.pdf)), and the platform counts whole texts, which is stricter. Recall comes first: Presidio's evaluation guide says it often matters more than precision, because missing personal data is the error to avoid ([Presidio docs](https://github.com/data-privacy-stack/presidio/blob/2.2.366/docs/evaluation/index.md)).
+**Overlap matching** is a lenient way to score a text detector: a prediction counts as right if it shares at least one character with a true span of the same type. Exact matching, by contrast, needs both ends to agree. The SemEval-2013 task on drug interactions calls the lenient rule "Type matching" ([Segura-Bedmar et al., 2013](https://aclanthology.org/S13-2056.pdf)).
+
+Neither rule credits a span hidden under another label, so `lib.pii` adds a third measure, **coverage**. In this book, coverage is the share of the labelled pieces of personal data in a body of text that lie wholly inside what a detector found, even where it gave them the wrong label. That is the share that masking the detections would hide completely. Exact asks whether the detector labelled the whole span right, overlap whether it noticed the span as what it is, and coverage whether masking its detections hides the span.
+
+Under either matching rule, two numbers describe a detector, and `lib.pii.score` computes both. **Recall** is the share of all the true cases in a dataset that a model or detector finds. A fraud detector that catches 80 of 100 real frauds has a recall of 80%, however many false alarms it raises. Here the true cases are the labelled spans of each type, and a detector finds one by marking it with a label of that type.
+
+**Precision** is the share of a model's positive predictions that are correct: of everything it flagged, how much was what it said. High precision means few false alarms; it says nothing about the cases the model missed, which recall measures. Here it's counted for each label, as the share of that label's detections matching a labelled span of its type.
+
+`lib.pii.coverage` gives the share of each type's spans covered. `score` also counts the texts in which every labelled character falls inside some detection, the texts that masking would leave with nothing personal. The Text Anonymization Benchmark protects a person only when all of their mentions are masked ([Pilán et al., 2022](https://aclanthology.org/2022.cl-4.19.pdf)), and the platform counts whole texts, which is stricter. Recall comes first: Presidio's evaluation guide says it often matters more than precision, because missing personal data is the error to avoid ([Presidio docs](https://github.com/data-privacy-stack/presidio/blob/2.2.366/docs/evaluation/index.md)).
 
 Presidio's defaults, scored against the labelled spans of every ticket and review, give the baseline the rest of the chapter improves on:
 
-Example `measure-pattern-recognizers` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `measure-pattern-recognizers` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Runs Presidio with its defaults over every ticket and review, and scores its detections against the truth's labelled
@@ -487,7 +499,7 @@ The truth has its own limits, because the text is generated. Every ticket and re
 
 `governance/pii.toml` keeps 6 recognizers, for the identifiers the platform's text can hold, each with its own threshold. The phone regions aren't a setting: `lib.pii.countries` reads the countries the learners live in from `crm.learners`, so the regions follow the data. Four settings are scored against the same truth:
 
-Example `tune-pattern-recognizers` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `tune-pattern-recognizers` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Scores four detector settings against the same truth: Presidio's defaults, one threshold for every recognizer, the kept
@@ -567,9 +579,9 @@ In Figure 3.1, all 387 phone detections score 0.40, under the dotted threshold.
 
 *Figure 3.1. Each entity type's detection scores, against a threshold of 0.5.*
 
-![Every phone detection scores under the 0.5 threshold](https://rollingedition.ai/books/data-governance-as-code/2026.12.13/figures/detection-scores.svg)
+![Every phone detection scores under the 0.5 threshold](https://rollingedition.ai/books/data-governance-as-code/2027.01.1/figures/detection-scores.svg)
 
-Example `figure-detection-scores` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `figure-detection-scores` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Draws the score of every detection Presidio's defaults make on the tickets and reviews, one row per entity type,
@@ -678,7 +690,7 @@ One number goes the wrong way: fewer texts come out fully masked than with the d
 
 [The tuned recognizers](#tune-the-recognizers) score well on totals, and totals hide where they fail. A pattern detector fails in three ways: there's no pattern for the thing at all, its pattern or its validation rejects the value, or it matches something that only looks personal. The platform's tickets plant cases of each kind, as its data card says: names typed in lowercase, initials, first names that are ordinary words, phone numbers typed without separators, and invoice numbers, order numbers and dates of a problem, which [the truth](#finding-personal-data) leaves unlabelled. Count each case with the platform's detector. A case counts as caught when some detection overlaps it, whatever its label:
 
-Example `pattern-hard-cases` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `pattern-hard-cases` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Counts each hard case the tickets and reviews plant, and each look-alike number or date the platform's detector flags,
@@ -764,13 +776,13 @@ Validation causes the other misses. The IBAN recognizer checks each country's fo
 
 ## Compare a PII model {#compare-a-named-entity-model}
 
-[The patterns](#where-patterns-fail) have nothing for names or addresses, and those are most of the personal data in the platform's text: 2,455 names and 210 addresses among the 4,292 labelled spans. Finding them takes a model that reads context, not a general named-entity model. The authors of the SPY dataset define PII as the entities that can identify, contact or locate a specific individual, and found that dedicated named-entity models have limits in PII contexts ([Savkin et al., 2025](https://aclanthology.org/2025.naacl-srw.23.pdf)). We use a PII model, one trained for personally identifiable information: OpenAI's Privacy Filter, an Apache-2.0 model with eight fixed labels, such as `private_person`, `private_address` and `account_number` ([model card](https://huggingface.co/openai/privacy-filter/blob/7ffa9a043d54d1be65afb281eddf0ffbe629385b/README.md)).
+[The patterns](#where-patterns-fail) have nothing for names or addresses, and those are most of the personal data in the platform's text: 2,455 names and 210 addresses among the 4,292 labelled spans. Finding them takes a model that reads context, not a general named-entity model. PII, or personally identifiable information, is information that can be used to identify, contact or locate a particular person, such as a name, an email address or a street address. The authors of the SPY dataset, who define it that way, found that dedicated named-entity models have limits in PII contexts ([Savkin et al., 2025](https://aclanthology.org/2025.naacl-srw.23.pdf)). So we use a model trained for the job. A PII model is a machine learning model trained to find personally identifiable information, such as names, phone numbers and addresses, in text. Unlike a fixed pattern, it reads the words around a value, so it can find a name or an address. The one here is OpenAI's Privacy Filter, an Apache-2.0 model with eight fixed labels, such as `private_person`, `private_address` and `account_number` ([model card](https://huggingface.co/openai/privacy-filter/blob/7ffa9a043d54d1be65afb281eddf0ffbe629385b/README.md)).
 
 The labels are the model's own. OpenAI's card says its label policies can't be set while the model runs ([OpenAI, 2026](https://cdn.openai.com/pdf/c66281ed-b638-456a-8ce1-97e9f5264a90/OpenAI-Privacy-Filter-Model-Card.pdf), section 4.2). We chose it over GLiNER2-PII, the runner-up among open PII models, for those fixed labels. GLiNER2-PII takes the labels to look for at inference time, along with a threshold ([model card](https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi/blob/1cb4166094dc58fa8d836429f060d6c95f62b495/README.md)), so a recording of it would have to pin both. Privacy Filter has 1.5 billion parameters, 50 million of them active, and runs on a CPU.
 
 The book's examples never run a model, so they read a recording of its output. The recording, `data/recorded/pii-entities/`, which this chapter and [chapter 9](#replace-personal-data) use, holds every span the model found in every ticket and review, with its offsets, its text and the model's label. `recordings/pii_entities.py` made it on a CPU with the model's reference decoder, `opf` ([code](https://github.com/openai/privacy-filter/tree/f7f00ca7fb869683eb732c010299d901457f19c3)), which chooses the best sequence of labels for a whole text, so most spans come back in one piece rather than token by token. It used the default operating point, with all six transition biases at 0 ([calibration file](https://huggingface.co/openai/privacy-filter/blob/7ffa9a043d54d1be65afb281eddf0ffbe629385b/original/viterbi_calibration.json)); the model can also be set "for improved recall" (section 2.3.2). The manifest pins the model's revision and the SHA-256 of its weights, so anyone can record it again and compare, and `lib.pii.recorded` refuses spans that don't match the text at their offsets. The recording keeps the model's labels, and the example maps them to the truth's types, so a different mapping never needs a new recording. Score the model, the platform's patterns and both together, masking whatever either finds:
 
-Example `privacy-filter-spans` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `privacy-filter-spans` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Scores the recorded spans of OpenAI's Privacy Filter against the truth, alone and beside the platform's patterns. The
@@ -901,7 +913,7 @@ Together, the two detectors leave 2,120 of 2,586 texts with nothing personal in 
 
 OpenAI's card says where the model fails: it misses rare names, names from other naming traditions, initials, names wrapped in titles and domain-specific identifiers, and it over-masks public entities, locations and common nouns when the local context is unclear ([OpenAI, 2026](https://cdn.openai.com/pdf/c66281ed-b638-456a-8ce1-97e9f5264a90/OpenAI-Privacy-Filter-Model-Card.pdf), section 4.3). Check that list against [the hard cases](#where-patterns-fail) the tickets plant:
 
-Example `privacy-filter-hard-cases` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `privacy-filter-hard-cases` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Counts how many of each hard case the model's recorded spans catch, and reads the names it misses by case and length.
@@ -983,7 +995,7 @@ The card recommends testing the model in your own domain against local policy re
 
 [The comparison with the patterns](#compare-a-named-entity-model) scored the model by exact and overlap matching, which both need a label of the span's type. Masking doesn't read the label: a card number the model labels `private_phone` is still hidden. Classification does, because `governance/pii.toml` maps each entity type to a classification: a phone number to `personal`, a card number to `sensitive`. Measure the model's coverage beside its recall, and the labels it gives the platform's card numbers, phone numbers and addresses:
 
-Example `privacy-filter-labels` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `privacy-filter-labels` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Measures the model's coverage of card numbers, phone numbers and addresses whatever their label, and counts the labels
@@ -1045,7 +1057,7 @@ A classification describes a column at one moment, and [chapter 2](#catch-schema
 
 The support team wants a number to call learners back on for tickets opened by phone, so it adds a column called `callback_number` to `support.tickets`. The change comes in four steps: edit a description, add the column, fill it from the learners' phone numbers, then classify only the field IDs that `governance/metadata.toml` lacks:
 
-Example `reclassify-new-columns` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `reclassify-new-columns` (Python 3.12.15 · duckdb 2.0.1 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Edits the tickets table twice, first a column's description and then a new column, and after each change counts the field

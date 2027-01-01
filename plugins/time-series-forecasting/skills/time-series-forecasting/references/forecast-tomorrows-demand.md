@@ -3,13 +3,13 @@ title: "Time Series Forecasting"
 chapter: "Forecast tomorrow's demand"
 chapter_id: forecast-tomorrows-demand
 book: time-series-forecasting
-edition: 2026.12.17
-verified: 2026-12-31
-edition_code: 4WV2-Y24R
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 1597-9JHX
 canonical: https://rollingedition.com/time-series-forecasting/forecast-tomorrows-demand
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Forecast tomorrow's demand,” chapter 1 of Time Series Forecasting, Edition 2026.12.17, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/time-series-forecasting/forecast-tomorrows-demand. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Forecast tomorrow's demand,” chapter 1 of Time Series Forecasting, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/time-series-forecasting/forecast-tomorrows-demand. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Forecast tomorrow's demand
 
@@ -21,13 +21,19 @@ Tomorrow's electricity has to be bought today, before the day starts, one hour a
 
 This book follows one case throughout: an electricity supplier that buys power a day ahead for its clients, which we call the supplier.
 
-The supplier commits to its purchases before the day starts, and it needs a range as well as a single number, because buying too little costs more than buying too much. This book builds the forecast that such a purchase starts from. A forecast here is the expected demand of one client in each hour, made from readings recorded before the forecast was made.
+The supplier commits to its purchases before the day starts, and it needs a range as well as a single number, because buying too little costs more than buying too much. This book builds the forecast that such a purchase starts from.
 
-Three terms fix what a forecast is. The moment a forecast is made is its cutoff. A forecast uses only the readings before its cutoff, and it reaches forward a fixed number of hours, its horizon. A window is one cutoff with its horizon and the forecast it produces. Here the horizon is 24 hours, so each window covers one day: the 24 hours that start at its cutoff.
+A forecast is a prediction of a future value, made using only what was known when the prediction was made. It may be a single number, such as expected demand, or a range with a stated probability. In this chapter it's a single number: the expected demand of one client in each hour, made from readings recorded before the forecast was made.
+
+Three terms fix what a forecast may read and how far it reaches. A cutoff, in forecasting, is the moment a forecast is made from: the model may use data from before that moment and nothing later. Testing on past data means choosing cutoffs and hiding everything that came after them.
+
+From its cutoff, a forecast reaches forward. The horizon is how far ahead a forecast reaches, counted in time steps, such as the next 24 hours or the next 12 months. Errors [usually grow with it](https://otexts.com/fpp3/prediction-intervals.html), so forecasts should be compared at the same horizon. Here the horizon is 24 hours.
+
+A cutoff and its horizon make one window. A window, in testing forecasts on past data, is one round of the test: the moment to forecast from (the cutoff), the stretch after it to be forecast, and the forecast made from data before the cutoff. Several windows show whether results hold over time. With a 24-hour horizon, each window covers one day: the 24 hours that start at its cutoff.
 
 The timing matters as much as the method. Every window in this book has its cutoff at 00:00 on the day it predicts, so the last reading it can use is the one for 23:00 on the day before. The case buys before the day starts, so a midnight cutoff is a simplification. The book keeps it so that each window needs only the day before. A supplier that buys earlier would cut earlier and forecast further ahead. A forecast that reads one hour past its cutoff would use information the supplier does not have when it buys, and its score would flatter it.
 
-The data is public. It is the ElectricityLoadDiagrams20112014 dataset from the UCI Machine Learning Repository, by Trindade (2015), with the DOI 10.24432/C58C86. It is licensed under CC BY 4.0. The book ships a cut of it, `electricity_hourly.csv.gz`, with the licence beside it in the same folder. The [data card](https://github.com/rollingedition/book-time-series-forecasting/blob/6e8a7b50dbca5c8f98c3012374cba45e6d4c9cc2/examples/data/README.md) gives the source, the cut and its limits.
+The data is public. It is the ElectricityLoadDiagrams20112014 dataset from the UCI Machine Learning Repository, by Trindade (2015), with the DOI 10.24432/C58C86. It is licensed under CC BY 4.0. The book ships a cut of it, `electricity_hourly.csv.gz`, with the licence beside it in the same folder. The [data card](https://github.com/rollingedition/book-time-series-forecasting/blob/2680e1ee6bab9ea8350fd602592bef6b6329b173/examples/data/README.md) gives the source, the cut and its limits.
 
 The raw file holds 370 clients, with a reading every 15 minutes. The cut averages the four readings of each hour, which gives the energy used in that hour in kWh, and it keeps two whole years, 2013 and 2014. One client, `MT_223`, has no non-zero reading in that window, so the cut drops it. The 369 clients that remain are sorted by id, and 30 are kept at evenly spaced positions. A reader who cuts the raw file must drop `MT_223` and take the same 30 evenly spaced positions, or the counts in this book will not match.
 
@@ -43,20 +49,20 @@ A forecast says what demand is likely to be. It does not say why. The data recor
 
 ## Load one client's hourly demand {#load-one-clients-demand}
 
-A time series is a sequence of readings in time order. In the book's file, each row is one client in one hour, and each client's hours are in time order. To load one client, keep that client's rows. The helper `load` in `examples/lib/electricity.py` does that and returns four columns. `unique_id` names the client. `ds` is the hour. `y` is the energy used in that hour, in kWh. `quirk` tells you whether the row needs special handling.
+A time series is a sequence of readings of one quantity in time order, such as a shop's sales each day or a home's electricity use each hour. The order matters, because what comes next often depends on what came before. In the book's file, each row is one client in one hour, and each client's hours are in time order. To load one client, keep that client's rows. The helper `load` in `examples/lib/electricity.py` does that and returns four columns. `unique_id` names the client. `ds` is the hour. `y` is the energy used in that hour, in kWh. `quirk` tells you whether the row needs special handling.
 
 The `ds` column is the start of the hour, in local clock time with no time zone. The data card gives this label, and the book's examples treat the index as one naive hourly index. Each row's `quirk` is one of four labels:
 
 - `normal` is an ordinary hour.
 - `before_first_reading` is an hour before a client's first non-zero reading. Only a late-starting client has these rows.
-- `clock_change_gap` is 01:00 on a March clock-change day. The dataset's note says it reads zero for every client. The data card measures it: of 57 such hours with non-zero neighbours, 55 read below 5% of them.
-- `clock_change_repeat` is 01:00 on an October clock-change day. It holds about two hours of energy under one label.
+- `clock_change_gap` marks a gap hour. A gap hour is the local clock hour that doesn't exist on the day clocks go forward, such as 01:00 to 02:00 in mainland Portugal in March. A series kept in local time has no full hour of data there: the value is usually missing, zero or close to it. In the book's file it's the 01:00 row on a March clock-change day. The dataset's note says it reads zero for every client. The data card measures it: of 57 such hours with non-zero neighbours, 55 read below 5% of them.
+- `clock_change_repeat` marks a repeat hour. A repeat hour is the local clock hour that happens twice on the day clocks go back, such as 01:00 to 02:00 in mainland Portugal in October. A series kept in local time has two readings with the same time there, or one that holds both hours, unless it also keeps the offset from UTC. In the book's file it's one row, 01:00 on an October clock-change day, and it holds about two hours of energy under one label.
 
 The book keeps every value as the meter recorded it. Nothing is filled, smoothed, removed or rescaled. A zero in a gap hour and a doubled October hour are therefore still in the file, flagged but not corrected. Chapter 3 decides what each flagged row means for a model. This chapter only needs to know the labels exist, and to check that none of them falls inside the windows it scores.
 
 The lead client has readings in every hour of the window, so none of its rows are `before_first_reading`. Over the two years it has 17516 ordinary rows. It has 2 gap rows and 2 repeat rows, one of each in each year.
 
-Example `load-lead-client` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `load-lead-client` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Loads the lead client's hourly demand, counts its quirk labels, and checks the eight-week history before each
@@ -127,7 +133,7 @@ The rest of this chapter can leave the clock-change rows alone for that reason. 
 
 The first forecast is the simplest one to make, and every later forecast has to beat it. It uses the case's cutoff and horizon from [the case and its data](#the-case-and-its-data), and the history that [loading one client](#load-one-clients-demand) describes.
 
-Seasonal naive says that each future value equals the last observed value from the same season. Hyndman and Athanasopoulos define it for a season of any length `m`: the forecast for a future value is the value observed one season earlier ([Hyndman and Athanasopoulos, *Forecasting: Principles and Practice*, ch. 5](https://otexts.com/fpp3/toolbox.html#sec-simple-methods)). With hourly data and a daily cycle, the season is 24 hours, so the forecast for an hour of tomorrow is the reading at the same hour today. In this book's notation, the forecast for hour `t` is `y(t - 24)`.
+Seasonal naive is a simple forecast that predicts each future value to be the last one observed at the same point in the season, such as the same hour yesterday. It's used as a baseline that other forecasts have to beat. Hyndman and Athanasopoulos define it for a season of any length `m`: the forecast for a future value is the value observed one season earlier ([Hyndman and Athanasopoulos, *Forecasting: Principles and Practice*, ch. 5](https://otexts.com/fpp3/toolbox.html#sec-simple-methods)). With hourly data and a daily cycle, the season is 24 hours, so the forecast for an hour of tomorrow is the reading at the same hour today. In this book's notation, the forecast for hour `t` is `y(t - 24)`.
 
 Nothing in this rule is fitted. The forecast is a copy of the data, so it needs no estimation step. It never reads ahead of its cutoff, whichever cutoff it is. For each hour from the cutoff to 23 hours after it, `t - 24` falls between 24 hours before the cutoff and the hour before it, so the copy uses only history.
 
@@ -137,7 +143,7 @@ Take the window at 00:00 on Dec 25 as a worked case. Its forecast for 00:00 on D
 
 Why a day and not a week? A season of 168 hours would copy the same hour of the same weekday from the week before, which is another valid baseline for a series with a weekly rhythm. This chapter uses the daily season because the question is the next day, and because the day-ahead forecast is the one the case needs.
 
-Example `seasonal-naive-next-day` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `seasonal-naive-next-day` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Forecasts the lead client's next day with seasonal naive for each day of the held-out week, then scores it.
@@ -217,15 +223,17 @@ Seasonal naive is a baseline, and when a daily cycle dominates the series it can
 
 ## Forecast the next day with one model {#forecast-with-a-statistical-model}
 
-The baseline above answers what a forecast gets with no model at all. The question here is whether a fitted model does better on the same 7 windows, and the model is AutoETS. statsforecast 2.1.1 describes AutoETS as selecting the best ETS (error, trend and seasonality) form with an information criterion (`statsforecast/models.py`, class `AutoETS`). The criterion AutoETS uses is AICc, the Akaike information criterion corrected for small samples. It is set in `ets_f`, in `statsforecast/ets.py`, and `AutoETS` offers no other.
+The baseline above answers what a forecast gets with no model at all. The question here is whether a fitted model does better on the same 7 windows, and the model is AutoETS. AutoETS is a forecasting method that fits several [exponential smoothing](#fit-exponential-smoothing) models, which differ in how they treat error, trend and seasonality (ETS). It keeps the best by an information criterion, a score that rewards a close fit and penalises complexity. The one here comes from statsforecast 2.1.1 (`statsforecast/models.py`, class `AutoETS`).
 
-The `model` string sets which forms the model may take, with one letter each for error, trend and season. `Z` lets AICc choose, and `A` fixes the form to additive. This chapter uses `ZZA`: AICc chooses the error and the trend, and the season is additive, so every candidate has a daily cycle. The default, `ZZZ`, also lets AICc choose the season. On this client and these 7 cutoffs it chose no season in every window, a flat form, ETS(A,N,N), so its forecast is one value repeated for the day. This chapter asks whether a model with the daily cycle beats a copy of yesterday, so it does not use that form. Other seasonal forms score differently on this week, and Chapter 4 looks at the forms and the choice.
+Its criterion is AICc. AICc, the Akaike information criterion corrected for small samples, is a score for choosing between models fitted to the same data, where lower is better. It rewards a close fit and penalises extra parameters, more heavily when there is little data. The criterion is set in `ets_f`, in `statsforecast/ets.py`, and `AutoETS` offers no other.
 
-A fit does three things, and each one matters for what the score means. At a cutoff, AutoETS reads the 1344 hours before it and compares the candidate forms, keeping the one with the lowest AICc. AICc rewards a close fit to the history and charges for each parameter the form uses, so a form with more parameters must fit much better to win. The model then projects that form 24 hours ahead. The held-out week therefore means 7 separate selections, not one. In this week 7 windows chose ETS(A,N,A): additive error, no trend and an additive daily season. The 7 fits still differ in their parameters. The book does not quote them, because each is a detail of one fit, and a reader should not take it as a finding.
+A model string is the short code that sets the form of an ETS (exponential smoothing) forecasting model, with one letter each for error, trend and season. `AAN`, for example, means additive error, additive trend and no season, and a `Z` in any place leaves that part to be chosen from the data. In `AutoETS` it's the `model` argument, and AICc makes the choice. This chapter uses `ZZA`: AICc chooses the error and the trend, and the season is additive, so every candidate has a daily cycle. The default, `ZZZ`, also lets AICc choose the season. On this client and these 7 cutoffs it chose no season in every window, a flat form, ETS(A,N,N), so its forecast is one value repeated for the day. This chapter asks whether a model with the daily cycle beats a copy of yesterday, so it does not use that form. Other seasonal forms score differently on this week, and Chapter 4 looks at the forms and the choice.
+
+A fit does three things, and each one matters for what the score means. At a cutoff, AutoETS reads the 1344 hours before it and compares the candidate forms, keeping the one with the lowest AICc. Because AICc charges for each parameter the form uses, a form with more parameters must fit much better to win. The model then projects that form 24 hours ahead. The held-out week therefore means 7 separate selections, not one. In this week 7 windows chose ETS(A,N,A): additive error, no trend and an additive daily season. The 7 fits still differ in their parameters. The book does not quote them, because each is a detail of one fit, and a reader should not take it as a finding.
 
 The comparison is fair only when nothing else changes. It uses the same 7 cutoffs and the same 1344 hours of history before each one, and it refits the model at every cutoff using only the history before that cutoff. Only the model differs from the baseline.
 
-Example `autoets-next-day` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `autoets-next-day` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Forecasts the lead client's next day with AutoETS for each day of the held-out week, then scores it.
@@ -287,7 +295,13 @@ The counts match the baseline's, so the two scores cover the same 168 hours, and
 
 ## Score both on a held-out week {#score-on-a-held-out-week}
 
-Both examples have now made 7 day-ahead forecasts, from the two sections above. A score turns the errors of a set of forecasts into one number. The error of an hour is the actual demand minus the forecast. This chapter uses two scores. The mean absolute error, MAE, is the average size of the miss: `MAE = mean(abs(actual - forecast))`. The root mean squared error, RMSE, is `RMSE = sqrt(mean((actual - forecast)^2))`. Both are in kWh, and they answer different questions. Hyndman and Athanasopoulos, in [*Forecasting: Principles and Practice*, ch. 5](https://otexts.com/fpp3/toolbox.html#sec-accuracy), note that a forecast minimising MAE is a forecast of the median, and one minimising RMSE is a forecast of the mean. Because RMSE squares each error, a few large misses raise it more than they raise MAE.
+Both examples have now made 7 day-ahead forecasts, from the two sections above. A score, in forecasting, is one number that sums up how good a set of forecasts was against what happened, such as the average size of the misses. Two methods' scores compare fairly only on the same series and periods, forecast equally far ahead. It's computed from the forecasts' errors. A forecast's error is the actual value minus the forecast for the same period. A positive error means the forecast was too low, and a negative one that it was too high. Here each error is one hour's: the actual demand minus the forecast, in kWh. This chapter uses two scores.
+
+Mean absolute error (MAE) is the average distance between predictions and actual values, ignoring whether each was too high or too low. It is in the same unit as the data, and large misses count for less than in squared-error measures. As a formula, `MAE = mean(abs(actual - forecast))`.
+
+The root mean squared error (RMSE) is a measure of forecast error: the square root of the average squared difference between forecast and actual. It's in the data's own units, and squaring makes large misses count for more than in the mean absolute error. As a formula, `RMSE = sqrt(mean((actual - forecast)^2))`.
+
+Both scores are in kWh here, and they answer different questions. Hyndman and Athanasopoulos, in [*Forecasting: Principles and Practice*, ch. 5](https://otexts.com/fpp3/toolbox.html#sec-accuracy), note that a forecast minimising MAE is a forecast of the median, and one minimising RMSE is a forecast of the mean.
 
 Both scores come from utilsforecast (0.2.17). Its `mae` is the mean of the absolute errors, and its `rmse` is the square root of the mean of the squared errors (`utilsforecast/losses.py`, functions `mae` and `rmse`). The scores pool the 168 scored hours. Each hour counts once, and each of the 7 windows contributes 24 of them.
 
@@ -306,9 +320,9 @@ Figure 1.1 draws the lead client's load over the held-out week with both forecas
 
 *Figure 1.1. The held-out week's actual load, with the seasonal naive and AutoETS forecasts for each hour.*
 
-![Seasonal naive copies Christmas Day's lower load into Dec 26, and AutoETS is high on Christmas Day and low the day after](https://rollingedition.ai/books/time-series-forecasting/2026.12.17/figures/held-out-week-forecasts.svg)
+![Seasonal naive copies Christmas Day's lower load into Dec 26, and AutoETS is high on Christmas Day and low the day after](https://rollingedition.ai/books/time-series-forecasting/2027.01.1/figures/held-out-week-forecasts.svg)
 
-Example `figure-held-out-week-forecasts` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `figure-held-out-week-forecasts` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Draw the lead client's actual load over the held-out week, with the seasonal naive and AutoETS forecasts made at each midnight cutoff.

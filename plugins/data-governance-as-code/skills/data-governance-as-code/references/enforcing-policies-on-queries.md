@@ -3,13 +3,13 @@ title: "Data Governance as Code"
 chapter: "Enforcing policies on queries"
 chapter_id: enforcing-policies-on-queries
 book: data-governance-as-code
-edition: 2026.12.13
-verified: 2026-12-25
-edition_code: 74BH-GFBS
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: XJK8-6WM7
 canonical: https://rollingedition.com/data-governance-as-code/enforcing-policies-on-queries
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Enforcing policies on queries,” chapter 6 of Data Governance as Code, Edition 2026.12.13, examples passed Dec 25, 2026. By Rolling Edition, https://rollingedition.com/data-governance-as-code/enforcing-policies-on-queries. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Enforcing policies on queries,” chapter 6 of Data Governance as Code, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-governance-as-code/enforcing-policies-on-queries. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Enforcing policies on queries
 
@@ -17,15 +17,19 @@ By the end of this chapter you can enforce access decisions on every query the p
 
 A policy protects the online learning platform's warehouse only if it holds for every query that reaches it, and that warehouse keeps learners' contact details, their payments and the text they write. [Chapter 5](#access-policies-as-code) wrote the platform's access policy in Rego. Given a user, a table and the columns they want, and optionally why they want them, the policy returns a [**decision**](#access-policies-as-code): whether to `allow` the read, which **row filters** keep the rows the user may see, which **column masks** change how a column is shown (`redact`, `last4`, `pseudonymize` or `redact_contacts`), and the `reasons`. A decision does nothing on its own. A support agent's SQL reaches DuckDB as text, so something between the two must apply the decision to every table that text reads, however the query is written.
 
-The book's shared module `lib.enforce` enforces decisions; we call it the **enforcement layer**. Its `Enforcer` holds a DuckDB connection with a view for each catalog table (`lib.warehouse.connect`), the tables' schema, the policy and a key for [pseudonyms](#consistent-pseudonyms). Users never get the connection. `Enforcer.sql(query, user)` rewrites a user's query and runs the rewrite. A service exposes only `lib.enforce.answer`, which calls it and returns the rows: never the relation, a handle on the connection, or `Enforcer.run`, which executes SQL the layer wrote with the key attached. The code runs sqlglot 30.41.0 and DuckDB 2.0.1.
+That something is an **enforcement layer**. In this book, an enforcement layer is the part of a data platform that applies access decisions. It carries out the policy's answer on each query, by denying the query, filtering its rows or masking its columns.
+
+In this book it's a shared module, `lib.enforce`. Its `Enforcer` holds a DuckDB connection with a view for each catalog table (`lib.warehouse.connect`), the tables' schema, the policy and a key for [pseudonyms](#consistent-pseudonyms). Users never get the connection. `Enforcer.sql(query, user)` rewrites a user's query and runs the rewrite. A service exposes only `lib.enforce.answer`, which calls it and returns the rows: never the relation, a handle on the connection, or `Enforcer.run`, which executes SQL the layer wrote with the key attached. The code runs sqlglot 30.41.0 and DuckDB 2.0.1.
 
 ## Find every table and column a query reads {#find-what-a-query-reads}
 
-A policy can only decide about what it's asked, so the layer has to know every table a query reads and the columns it reads from each. Reading that off SQL text is a parsing problem with traps: `*`, aliases, joins with `USING`, common table expressions (CTEs) and identifiers in any case. sqlglot parses a query into a tree, and its `qualify` step resolves every column against a schema, qualifies it with its table, and expands `*` into the columns it stands for when it has a schema to expand against ([`qualify` at v30.24.0](https://github.com/tobymao/sqlglot/blob/v30.24.0/sqlglot/optimizer/qualify.py)). The layer builds that schema when it starts, listing the catalog's tables and reading each one's columns and types from the view `lib.warehouse.connect` created for it, so a view DuckDB holds for anything else never enters the schema.
+A policy can only decide about what it's asked, so the layer has to know every table a query reads and the columns it reads from each. Reading that off SQL text is a parsing problem with traps: `*`, aliases, joins with `USING`, common table expressions (CTEs) and identifiers in any case.
+
+To qualify a column in SQL is to name it with the table it belongs to, such as `orders.total` instead of `total`. Tools do this by looking each column up in the schema, which also exposes columns that don't exist. sqlglot parses a query into a tree, and its `qualify` step does this for every column and expands `*` into the columns it stands for when it has a schema to expand against ([`qualify` at v30.41.0](https://github.com/tobymao/sqlglot/blob/v30.41.0/sqlglot/optimizer/qualify.py)). The layer builds that schema when it starts, listing the catalog's tables and reading each one's columns and types from the view `lib.warehouse.connect` created for it, so a view DuckDB holds for anything else never enters the schema.
 
 Four queries, each with a trap, show what `Enforcer.reads` returns: the columns the policy is asked about, which must match what each query names.
 
-Example `tables-a-query-reads` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `tables-a-query-reads` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """The columns four queries read from each table, and how each dialect normalizes the quoted name "LEARNERS". The
@@ -81,7 +85,7 @@ The reads follow what a query names, not what it returns. `SELECT *` reads every
 
 `qualify` has one gap that decides the layer's design: it fails on an unknown column of a known table, but it passes over a table that isn't in the schema at all, and leaves that table's `*` unexpanded. Run it on a join with `marketing.audience`, which stands for a table a pipeline wrote after the schema was read, then send that query and five other reads through the layer:
 
-Example `unknown-tables-denied` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `unknown-tables-denied` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Runs sqlglot's qualify on a join with a table the schema lacks, then sends that join and five other reads through
@@ -154,13 +158,15 @@ turning external access back on: Cannot enable external access while database is
 
 [Denying names the catalog doesn't hold](#find-what-a-query-reads) isn't enough on its own, because a query can read data through sources that aren't table names. A table function can sit under `LATERAL`, or in a subquery in the select list. Outside a CTE's scope, or before the CTE is defined, DuckDB resolves its name to whatever else the connection holds under that name. A check that inspects only table names, and accepts any name a CTE uses, passes both.
 
-So the layer checks sources against an allowlist. `Enforcer.check_sources` walks the whole query and requires every `FROM` and `JOIN` source, at every level, to be a catalog table, a CTE in scope or a subquery, and a `LATERAL` to be over a subquery. Everything else is denied, including table functions wherever they appear, `VALUES`, `UNNEST` and joins in parentheses. A CTE is in scope in its own query, below it and in later CTEs, and a recursive one also in its `UNION`'s recursive branch. An allowlist fails closed on a kind of source nobody thought of.
+So the layer checks sources against an allowlist. In this book, a source allowlist is a list of the only kinds of source that a query may read from, such as the catalog's tables. A query that reads from anything else, at any level of nesting, such as a file or a function that returns a table, is denied.
 
-A query through the layer must change nothing. DuckDB's scalar `write_log` writes into the engine's [query log](#cross-check-the-query-log). `duckdb_functions()` marks such functions: `has_side_effects` is "`true` if this function changes the database state" ([DuckDB, `duckdb_functions`](https://duckdb.org/docs/2.0/sql/meta/duckdb_table_functions)). At 2.0.1 it also marks functions that only vary, such as `random` and `uuid`. The layer denies every flagged function, and every macro that calls one, such as `pg_sleep`, reading the list from `duckdb_functions()` when it starts. A list sorted by hand into harmful and harmless can go stale on an upgrade without anyone noticing, and a governed read seldom needs a random number.
+`Enforcer.check_sources` walks the whole query and requires every `FROM` and `JOIN` source to be a catalog table, a CTE in scope or a subquery, and a `LATERAL` to be over a subquery. Everything else is denied, including table functions wherever they appear, `VALUES`, `UNNEST` and joins in parentheses. A CTE is in scope in its own query, below it and in later CTEs, and a recursive one also in its `UNION`'s recursive branch. An allowlist fails closed on a kind of source nobody thought of.
+
+A query through the layer must change nothing. A function with side effects is one that changes something outside its own result, such as writing to a table or advancing a sequence. A query that only appears to read data can change it by calling one. DuckDB's scalar `write_log`, for example, writes into the engine's [query log](#cross-check-the-query-log). `duckdb_functions()` marks such functions: `has_side_effects` is "`true` if this function changes the database state" ([DuckDB, `duckdb_functions`](https://duckdb.org/docs/2.0/sql/meta/duckdb_table_functions)). At 2.0.1 it also marks functions that only vary, such as `random` and `uuid`. The layer denies every flagged function, and every macro that calls one, such as `pg_sleep`, reading the list from `duckdb_functions()` when it starts. A list sorted by hand into harmful and harmless can go stale on an upgrade without anyone noticing, and a governed read seldom needs a random number.
 
 `lib.enforce` keeps the cases as a regression test, `source_cases`, which [chapter 10's CI](#run-every-rule-as-one-job) runs along with [the order test](#gate-columns-on-row-filters) below. Running them shows each denial and whether anything was logged:
 
-Example `catalog-sources-only` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `catalog-sources-only` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Runs the allowlist's regression cases through the layer and prints each denial with its reason; a case passes when it's
@@ -220,7 +226,7 @@ the log function, run directly, query-log entries it leaves: ["select write_log(
 a CTE, a join and a scalar subquery, allowed: 61 rows
 ```
 
-Each case the layer must deny is refused before any policy is asked, with a reason that names the source. The parse has to leave no trace of its own. sqlglot logs any statement it keeps as text, such as a `CALL`, values included ([sqlglot source, v30.24.0](https://github.com/tobymao/sqlglot/blob/v30.24.0/sqlglot/parser.py)), so the layer silences the parser's warnings, and every case checks that nothing was logged. 29 of 29 cases pass.
+Each case the layer must deny is refused before any policy is asked, with a reason that names the source. The parse has to leave no trace of its own. sqlglot logs any statement it keeps as text, such as a `CALL`, values included ([sqlglot source, v30.41.0](https://github.com/tobymao/sqlglot/blob/v30.41.0/sqlglot/parser.py)), so the layer silences the parser's warnings, and every case checks that nothing was logged. 29 of 29 cases pass.
 
 On the layer's own connection, two cases show what their denials prevent. The name used before its CTE reads the scan of the same name, 5,000 rows of raw learners, and `write_log` leaves `["select write_log('an entry', log_type := 'QueryLog')", 'an entry']` in the query log: its own statement, and an entry no query made. Every function with side effects is denied, 19 of 19.
 
@@ -234,7 +240,7 @@ With the columns known, the obvious enforcement rewrites them: wherever the quer
 
 `Enforcer.mask_select_list` does the column rewrite, kept only to show its failure. We test it with five reads aimed at learner 2's email, run as `analyst-1`, a data scientist who may read `crm.learners` with `email` and the other personal columns pseudonymized and free text such as `notes` redacted. The first print is the rewrite of a plain read, with any stored email replaced by a placeholder, since the examples never print one. Predict how many of the five the rewrite stops:
 
-Example `select-list-masks-leak` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `select-list-masks-leak` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Masks the email in the select list only, then runs five reads aimed at one learner's email through that rewrite and
@@ -291,7 +297,7 @@ Masking the column wherever the query names it, in the `WHERE` clause too, would
 
 ## Replace each table with a filtered, masked subquery {#replace-each-table}
 
-[Rewriting column references](#column-masks-leak) leaks because the raw table stays in the query. The fix replaces the table. `Enforcer.rewrite` replaces each catalog table in the query, under the query's own alias for it, with a subquery built from the user's decision:
+[Rewriting column references](#column-masks-leak) leaks because the raw table stays in the query. The fix replaces the table. In this book, a table rewrite is the step that replaces each table named in a user's query with a subquery that returns only the rows that user may see, with the columns they may not see masked. `Enforcer.rewrite` does it, under the query's own alias for each table. It builds the subquery from the user's decision:
 
 - every column of the table, in the table's order, so `*`, a struct or `COLUMNS(...)` sees the shape it expects;
 - each column the query reads, as stored or masked as the decision says, inside a `CASE` on the row filters that [a later section](#gate-columns-on-row-filters) explains;
@@ -302,7 +308,7 @@ Everything the user's query does, from its `WHERE` to its struct reads, then hap
 
 Take `instructor-17`, who reads the low ratings among their courses' reviews. The policy keeps the reviews of their own courses and removes contact details from `body`. The printed rewrite shows how:
 
-Example `table-rewrite` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `table-rewrite` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Rewrites instructor-17's query over the reviews, prints the rewrite and runs it. The prose's point rests on the two
@@ -361,7 +367,7 @@ The query returns 9 reviews, and 0 of them hold an email. The instructor's query
 
 The five reads that defeated the column rewrite, run by `analyst-1` through the table rewrite, and through `lib.enforce.answer`, the function a service calls at its boundary:
 
-Example `table-rewrite-holds` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `table-rewrite-holds` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Sends the five reads from the column rewrite through the table rewrite, and through `answer`, the service's boundary.
@@ -432,7 +438,7 @@ Generating the subquery per query, rather than writing a view per role, is what 
 
 The policy names a mask; the layer decides what SQL it becomes. Keeping that mapping in one place, the `MASKS` table in `lib.enforce` and the typed `NULL` beside it, means a fix to a mask reaches every table that uses it, and the policy never carries SQL, which would be code arriving as data. The [table rewrite](#replace-each-table) calls `lib.enforce.masked` for every masked column, and prints the SQL for the four masks the policy names:
 
-Example `masks-as-sql` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `masks-as-sql` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Prints the SQL the enforcement layer writes for each of the four masks the policy names, and counts DuckDB's functions
@@ -467,14 +473,14 @@ DuckDB functions named like HMAC: 0
 
 Each mask does one job:
 
-- **`redact`** is a `NULL` cast to the column's type, so the column keeps its type for anything the query does with it, such as a union or a date function.
-- **`last4`** keeps the last four digits of a card number, after removing anything that isn't a digit.
-- **`pseudonymize`** is a keyed hash, SHA-256 over the key followed by the value, because DuckDB 2.0.1 has no [HMAC](#consistent-pseudonyms) function: `duckdb_functions()` lists 0 named like it. Where your engine has one, prefer HMAC ([RFC 2104](https://www.rfc-editor.org/rfc/rfc2104)).
-- **`redact_contacts`** replaces emails and long digit runs in free text with `[email]` and `[phone]`.
+- **`redact`** shows nothing. To redact a value is to replace it with nothing, or with a marker that says something was removed, so that none of it is left to read. Unlike a hash, it leaves nothing to match rows on. Here the mask is a `NULL` cast to the column's type, so the column keeps its type for anything the query does with it, such as a union or a date function.
+- **`last4`** is this book's name for a mask that shows only the last four digits of a card number. It first removes anything that isn't a digit.
+- **`pseudonymize`** gives each value a stand-in. To pseudonymize data is to replace names and other identifiers with stand-in values that can be linked back to a person only with information kept separately, such as a secret key or a lookup table. A keyed hash, which mixes a secret key into the hash, is one way to do it. The layer's is SHA-256 over the key followed by the value, because DuckDB 2.0.1 has no [HMAC](#consistent-pseudonyms) function: `duckdb_functions()` lists 0 named like it. Where your engine has one, prefer HMAC ([RFC 2104](https://www.rfc-editor.org/rfc/rfc2104)).
+- **`redact_contacts`** is this book's name for a mask that replaces email addresses and long runs of digits in free text with the placeholders `[email]` and `[phone]`.
 
 Picture someone holding a list of the platform's emails, who hashes each one and looks for it among the pseudonyms `analyst-1` sees in `crm.learners`:
 
-Example `pseudonym-key` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `pseudonym-key` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Hashes a list of emails the way the layer hashes pseudonyms, with and without its key, then rotates the key and counts
@@ -514,7 +520,7 @@ The key is what makes a pseudonym a pseudonym. Without it, the hashes match 0 of
 
 `redact_contacts` is two regular expressions, and it's worth measuring what they remove. The platform's tickets and reviews come with every piece of personal data the generator placed in them, labelled by construction, which [chapter 3](#finding-personal-data) calls [the truth](#measure-against-labelled-spans). Each text goes through the mask here, and the labels count what survives:
 
-Example `redact-contacts-recall` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `redact-contacts-recall` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Applies the redact_contacts mask to every ticket and review, then counts the labelled personal data still left in the
@@ -574,9 +580,9 @@ In the tickets, 0 of 439 phone numbers are left, but the phone pattern makes 1,5
 
 Masks change how a value is shown; row filters decide which rows a user gets. They arrive in a decision as data, in three shapes: a column equal to a value, a column in a list of values, and a consent check on the learner a row belongs to. `lib.enforce.row_filter` turns each into a SQL condition, with the values written as SQL literals by sqlglot, never pasted into SQL text. It denies the query for a shape it doesn't know or a column the table doesn't have, and the layer checks a consent filter's column against `crm.learners` before it builds the check. [Chapter 5](#return-the-decision-as-one-document) made the policy return filters as data for exactly this reason: nothing a request carries can reach a query as code.
 
-The consent shape is the one that needs care. The course assistant, `assistant-1`, may read reviews only by learners who agreed to their text training the platform's AI, and that consent lives in `crm.learners`, which the assistant may not read. The layer turns it into a semi-join, a test that the review's `learner_id` is among the learners who consented, and runs it with the layer's own access to `crm.learners`:
+The consent shape is the one that needs care. The course assistant, `assistant-1`, may read reviews only by learners who agreed to their text training the platform's AI, and that consent lives in `crm.learners`, which the assistant may not read. The layer turns it into a semi-join. A semi-join keeps the rows of one table that have at least one match in another, without adding the other table's columns or repeating rows. In SQL it's often written as an `IN` with a subquery. This one keeps the reviews whose `learner_id` is among the learners who consented, and it runs with the layer's own access to `crm.learners`:
 
-Example `row-filters-from-data` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `row-filters-from-data` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Prints the condition the layer writes for each row filter in three decisions, then the reviews the assistant reads
@@ -637,13 +643,13 @@ The assistant reads 436 of 3,000 reviews, which are the ones whose authors said 
 
 [The row filters](#build-row-filters-from-data) sit in the subquery's `WHERE`, and the user's query wraps the subquery, so it's tempting to assume DuckDB applies the filters first. SQL promises no order, and an optimizer moves conditions wherever they're cheapest. A user's condition that can fail, such as a cast, can then run on rows the filters drop, and a generic error doesn't help: that the query fails says something about a row the user may not see.
 
-PostgreSQL's documentation names this leak: a function that might fail depending on its arguments can reveal significant information about unseen rows if it runs before the view's row filters. In PostgreSQL, a view marked `security_barrier` keeps "maliciously-chosen functions and operators from being passed values from rows until after the view has done its work", and only functions marked `LEAKPROOF` may still run first ([PostgreSQL 18, Rules and Privileges](https://www.postgresql.org/docs/18/rules-privileges.html)). DuckDB has neither.
+PostgreSQL's documentation names this leak: a function that might fail depending on its arguments can reveal significant information about unseen rows if it runs before the view's row filters. A security barrier, in the PostgreSQL database, is an option that makes a view's own row filters run before any condition in a user's query that could reveal a row's values. Without it, such a condition can run first and leak rows the view hides. A view created with `security_barrier` has it, and only functions marked `LEAKPROOF` may still run before the view's filters ([PostgreSQL 18, Rules and Privileges](https://www.postgresql.org/docs/18/rules-privileges.html)). DuckDB has neither.
 
 So the layer makes the order irrelevant. Every column the query reads leaves the subquery as `CASE WHEN <row filters> THEN <value> END`, as in [the instructor's rewrite](#replace-each-table). The user's conditions then depend on the filters' result: whatever DuckDB evaluates first, on a row the filters drop they see `NULL` in every column.
 
 `lib.enforce.order_cases` tests each filter shape the layer writes: the support agent's equality, the instructor's `IN` list and the course assistant's consent semi-join. Each case copies the filtered table, with a `body` that holds digits in the rows the filter keeps and text in the rows it drops, then runs a query that casts `body` to a number. That cast fails only if it sees a dropped row's value:
 
-Example `row-filter-order` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `row-filter-order` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Runs the evaluation-order test for each filter shape the layer writes, with the filter in a WHERE alone and as the layer
@@ -683,7 +689,7 @@ Gating each column keeps the cast away from dropped rows whatever order DuckDB p
 
 [Chapter 5](#check-who-sees-what) checks the policy with a who-sees-what table, `lib.policy.WHO_SEES_WHAT`: a list of requests, each with the decision a reviewer expects for it. That tests the decisions, not what users get, which also depends on the rewrite, the masks' SQL and the data. `lib.enforce.observe` runs each case through the layer as the case's user, and compares what comes back with what's stored: how many rows, and which columns differ. A case agrees with its decision when the user is denied exactly when the case says so, gets fewer rows than stored exactly when the case expects a row filter, and gets changed values in exactly the columns the case expects masked:
 
-Example `who-sees-what-in-queries` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `who-sees-what-in-queries` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Runs chapter 5's who-sees-what cases as queries and compares what each user gets with what is stored, then reads
@@ -742,7 +748,7 @@ What users get agrees with the decision in 12 of 12 cases. The EMEA support agen
 
 The test earns its place on a change. Suppose a pull request adds `analyst-1` to the support group for EMEA, so they can help with tickets. It's a two-line change to `governance/users.toml`, a group and the region support's row filter needs. The code below makes that change in memory and runs the same cases against it:
 
-Example `group-change-caught` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `group-change-caught` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Makes one change to the users file in memory, runs the who-sees-what cases again, and runs chapter 5's decision check
@@ -797,11 +803,11 @@ The change fails 3 of 12 cases, and none of them is about tickets. All three are
 
 ## Hold back small groups in reports {#hold-back-small-groups}
 
-Row filters and masks decide which rows and values a user sees. Aggregates are a second channel: a count or an average over a few people describes those people. The usual defence is a **minimum group size**, below which a reported group is held back. The number is a rule of thumb, not a measurement. One public data-use agreement from the US Centers for Medicare & Medicaid Services sets 11, and adds that "no use of percentages or other mathematical formulas may be used if they result in the display of a cell less than 11" ([CMS-R-0235L](https://www.cms.gov/medicare/cms-forms/cms-forms/downloads/cms-r-0235l.pdf)). The platform uses the same minimum, 11, and keeps it in `governance/enforcement.toml`, where a change is reviewed like a policy change, and `lib.enforce.minimum_group_size` reads it.
+Row filters and masks decide which rows and values a user sees. Aggregates, such as counts and averages, are a second channel, and the usual defence there is a **minimum group size**. A minimum group size is the smallest number of people a group must have before a report shows its values. Smaller groups are held back, because a figure about a handful of people can reveal something about one of them. The number is a rule of thumb, not a measurement. One public data-use agreement from the US Centers for Medicare & Medicaid Services sets 11, and adds that "no use of percentages or other mathematical formulas may be used if they result in the display of a cell less than 11" ([CMS-R-0235L](https://www.cms.gov/medicare/cms-forms/cms-forms/downloads/cms-r-0235l.pdf)). The platform uses the same minimum, 11, and keeps it in `governance/enforcement.toml`, where a change is reviewed like a policy change, and `lib.enforce.minimum_group_size` reads it.
 
 Instructors get a daily course report of learners and average progress per course and learner country, built by a job that reads countries instructors may not read. Instructors may read their own courses' enrollments with each one's progress. Combining those two gives `instructor-17`'s report:
 
-Example `small-groups-difference` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `small-groups-difference` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Builds instructor-17's daily course report, counts its cells under the minimum and its cells of one learner, and matches
@@ -860,9 +866,11 @@ learners whose country the daily report reveals anyway: 92 of 482
 
 A cell of one names its learner's country to anyone who can find that learner, and the instructor can: matching the cell's average progress against their own enrollments names 3 learners exactly. The report has 63 cells, of which 51 are under the minimum and 6 hold one learner each.
 
-With the minimum, 12 cells are shown, and none of those lookups works. The minimum doesn't stop differencing. An enrollment that arrives alone in its course on its day, into a cell that's already shown, raises that cell by one in the next day's report, and the instructor sees which enrollment arrived. That reveals the country of 92 of 482 learners.
+With the minimum, 12 cells are shown, and none of those lookups works.
 
-Differencing subtracts answers for nearly identical groups; Denning, Denning and Schwartz's tracker generalizes it. They showed that "the compromise of small query sets can in fact almost always be accomplished with the help of characteristic formulas called trackers" ([Denning et al., 1979](https://doi.org/10.1145/320064.320069)).
+The minimum doesn't stop differencing. Differencing is an attack on published totals. Someone subtracts the answers for two groups that differ by one person or a few, such as a whole team and the team without one member, and learns the value for those left out, though neither answer shows it. Here the two groups are one cell on two days, and the value is a learner's country. An enrollment that arrives alone in its course on its day, into a cell that's already shown, raises that cell by one in the next day's report, and the instructor sees which enrollment arrived. That reveals the country of 92 of 482 learners.
+
+Denning, Denning and Schwartz's tracker generalizes the attack. They showed that "the compromise of small query sets can in fact almost always be accomplished with the help of characteristic formulas called trackers" ([Denning et al., 1979](https://doi.org/10.1145/320064.320069)).
 
 Snowflake, which enforces a minimum group size in its engine, says its policies "do not guarantee a malicious actor could not use deliberate queries to obtain potentially sensitive data" ([Snowflake aggregation policies](https://docs.snowflake.com/en/user-guide/aggregation-policies)). Against differencing, we recommend noise, as in differential privacy ([Dwork and Roth, 2014](https://doi.org/10.1561/0400000042)), rather than higher thresholds, and *Privacy Engineering for Data Teams* covers it.
 
@@ -870,7 +878,7 @@ Snowflake, which enforces a minimum group size in its engine, says its policies 
 
 ## Hand the same policies to an engine that enforces them {#engine-enforcement}
 
-In production, enforcement belongs in the engine every tool queries through, because Saltzer and Schroeder's principle of complete mediation holds that "every access to every object must be checked for authority" ([Saltzer and Schroeder, 1975](https://web.mit.edu/Saltzer/www/publications/protection/Basic.html)), and a policy enforced in one tool and not another fails it. Trino, an open-source distributed SQL engine, can take its access control from Open Policy Agent (OPA) through a plugin, and [chapter 5](#shape-the-request-like-trinos) shaped the platform's requests like the plugin's so the same policy could serve both. Trino 484 offers file-based, OPA and Ranger access control, and none for Cedar ([Trino 484, Security](https://trino.io/docs/484/security.html)).
+In production, enforcement belongs in the engine every tool queries through. Complete mediation is the security principle that every access to every object must be checked for permission, whatever route it takes. A check in one tool protects nothing that another tool can reach without it. The principle is Saltzer and Schroeder's ([Saltzer and Schroeder, 1975](https://web.mit.edu/Saltzer/www/publications/protection/Basic.html)), and a policy enforced in one tool and not another fails it. Trino, an open-source distributed SQL engine, can take its access control from Open Policy Agent (OPA) through a plugin, and [chapter 5](#shape-the-request-like-trinos) shaped the platform's requests like the plugin's so the same policy could serve both. Trino 484 offers file-based, OPA and Ranger access control, and none for Cedar ([Trino 484, Security](https://trino.io/docs/484/security.html)).
 
 The plugin asks OPA separate questions at separate URIs ([Trino 484, OPA access control](https://trino.io/docs/484/security/opa-access-control.html)):
 
@@ -880,7 +888,7 @@ The plugin asks OPA separate questions at separate URIs ([Trino 484, OPA access 
 
 The operation names and where each request puts its table or column are in the plugin's source at tag 484 ([`OpaAccessControl.java`](https://github.com/trinodb/trino/blob/484/plugin/trino-opa/src/main/java/io/trino/plugin/opa/OpaAccessControl.java), [`OpaHighLevelClient.java`](https://github.com/trinodb/trino/blob/484/plugin/trino-opa/src/main/java/io/trino/plugin/opa/OpaHighLevelClient.java)). The documentation's batch-mask policy reads `filterResources[i].catalogName` where its own request example nests those fields under `.column`, so as printed it wouldn't match. Requests built in those shapes go to its policy:
 
-Example `trino-requests` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `trino-requests` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Builds requests in the shape Trino 484's OPA plugin sends, and runs them through the platform's policy. The prose's
@@ -965,7 +973,7 @@ An assistant that answers questions from the warehouse is one more user of the l
 
 `instructor-17` asks the assistant how their courses' reviews look, and the assistant writes a query. The tool takes the user from the signed-in session, never from the model or the conversation, so no prompt can change who the query runs as:
 
-Example `assistant-on-behalf` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `assistant-on-behalf` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Runs the course assistant's review query as instructor-17 and as assistant-1, through a tool that takes the user from

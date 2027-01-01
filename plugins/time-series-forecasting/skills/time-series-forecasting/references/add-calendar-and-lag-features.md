@@ -3,13 +3,13 @@ title: "Time Series Forecasting"
 chapter: "Add calendar and lag features"
 chapter_id: add-calendar-and-lag-features
 book: time-series-forecasting
-edition: 2026.12.17
-verified: 2026-12-31
-edition_code: 4WV2-Y24R
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 1597-9JHX
 canonical: https://rollingedition.com/time-series-forecasting/add-calendar-and-lag-features
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Add calendar and lag features,” chapter 5 of Time Series Forecasting, Edition 2026.12.17, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/time-series-forecasting/add-calendar-and-lag-features. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Add calendar and lag features,” chapter 5 of Time Series Forecasting, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/time-series-forecasting/add-calendar-and-lag-features. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Add calendar and lag features
 
@@ -19,9 +19,13 @@ The statistical models in [Chapter 4](#fit-exponential-smoothing) see only a ser
 
 ## Turn history into features {#turn-history-into-features}
 
-The table comes first, because every feature in this chapter is a column of it. A feature table has one row for each client and hour that a model learns from or must predict. Each row of a feature table holds the value to predict, which the book calls the target, and the features: the readings and facts the model may use for the row's hour. A gradient-boosting model learns a mapping from the columns to the target, one row at a time, so the table is all the model can know.
+The table comes first, because every feature in this chapter is a column of it. A feature table is a table prepared for a model, with one row for each case to learn from or predict and one column for each input. In forecasting, a row is usually one series at one time. Here it is one client in one hour.
 
-A row's features must be known at the cutoff of the window that forecasts it, because the forecast is made there. The target is the reading at the hour. The model needs two kinds of row. Training rows are the hours of the history before the cutoff, each with its own features and its own reading as the target. Forecast rows are the 24 hours after the cutoff, with features but no target. The model is fitted on the first kind and predicts the second.
+One column holds the answer. A target, or label, is the value that a supervised model learns to predict, known for each row of its training data. The other columns, the features, are what it predicts from. In this table the target is the reading at the row's hour.
+
+A feature is an input value a model reads to make a prediction, such as a customer's age, the hour of the day or a product's price. In a table, each feature is usually one column. The features here are the readings and facts the model may use for the row's hour. A gradient-boosting model learns a mapping from the columns to the target, one row at a time, so the table is all the model can know.
+
+A row's features must be known at the cutoff of the window that forecasts it, because the forecast is made there. That splits the table into two kinds of row. A training row is one example a model learns from: the input features for one case, together with its known answer, called the target. Here those are the hours of the history before the cutoff, each with its own reading as the target. A forecast row is a row for a future time that a model is asked to predict. It holds the inputs known when the forecast is made, such as the hour of the day or the reading a day earlier, but no answer yet. Here those are the 24 hours after the cutoff. The model is fitted on the first kind and predicts the second.
 
 Take the cutoff at 00:00 on Dec 30, 2014. Its forecast rows are the 24 hours of Dec 30, from 00:00 to 23:00, and each has a blank target. Its training rows run back eight weeks, to Nov 4, 2014, one row per client and hour, with the reading as the target. Take the row for Dec 15 at 18:00: its target is the reading at that hour, and its features are readings from earlier hours, such as the reading 24 hours before. No row is a daily total.
 
@@ -33,7 +37,7 @@ For the lags-only set the columns are the two lags and the target `y`; the hour 
 
 ## Add lags the forecast can see {#add-lags-the-forecast-can-see}
 
-Lags are the first columns to add to that table: earlier readings of the same client. The lag of k hours for the hour t is the reading at t minus k. Lags are the cheapest way to give a model the rhythm of a series: a lag of 24 is the reading at the same hour yesterday, and a lag of 168 is the reading at the same hour a week ago. The model learns how much to trust each one. The lag of 168 also reads a whole week back, which is the same weekday, so it carries the weekly pattern without a weekday column.
+Lags are the first columns to add to that table. A lag is the value of a time series a fixed number of steps earlier, such as the reading 24 hours before. Used as input columns, lags let a model predict the next value from past ones. Here each series is one client's, so the lag of k hours for the hour t is that client's reading at t minus k. Lags are the cheapest way to give a model the rhythm of a series: a lag of 24 is the reading at the same hour yesterday, and a lag of 168 is the reading at the same hour a week ago. The model learns how much to trust each one. The lag of 168 also reads a whole week back, which is the same weekday, so it carries the weekly pattern without a weekday column.
 
 Whether a lag is known depends on the horizon. A forecast made at 00:00 covers the 24 hours from the cutoff. Call the hours of that day 0 to 23, counted from the cutoff. A lag of k reads hour j minus k, so for the target hour j it reads a reading before the cutoff only when j minus k is negative. That must hold for every j from 0 to 23, which means k must be 24 or more. A lag of 1 is known for the first hour, because it reads the last reading before the cutoff. For the other 23 hours it reads a reading the forecast does not have.
 
@@ -45,15 +49,15 @@ The table below shows the three kinds of target hour in that day-ahead forecast,
 | 01:00 (hour 1) | 00:00 of the forecast day | no | 01:00 the day before | yes |
 | 23:00 (hour 23) | 22:00 of the forecast day | no | 23:00 the day before | yes |
 
-Both of the supplier's lags, 24 and 168, are known at every hour of the day-ahead forecast, so the model never needs a reading that does not yet exist. [lgbm-feature-sets](https://github.com/rollingedition/book-time-series-forecasting/blob/6e8a7b50dbca5c8f98c3012374cba45e6d4c9cc2/examples/lgbm-feature-sets.py) passes these two lags to `MLForecast`, and the library does the rest.
+Both of the supplier's lags, 24 and 168, are known at every hour of the day-ahead forecast, so the model never needs a reading that does not yet exist. [lgbm-feature-sets](https://github.com/rollingedition/book-time-series-forecasting/blob/2680e1ee6bab9ea8350fd602592bef6b6329b173/examples/lgbm-feature-sets.py) passes these two lags to `MLForecast`, and the library does the rest.
 
-The [clock rule from Chapter 3](#mark-clock-change-hours-as-missing) reaches the lags too: the Mar 30, 2014 gap hour is set to missing, so any feature that reads it is missing as well. In the history of an Apr 1, 2014 cutoff, [lgbm-feature-sets](https://github.com/rollingedition/book-time-series-forecasting/blob/6e8a7b50dbca5c8f98c3012374cba45e6d4c9cc2/examples/lgbm-feature-sets.py) finds 1 masked hour, and 1 row has a lag that reads it: the row 24 hours after the gap. Before each window's model is fitted, its masked hours are filled [as Chapter 3 fills them](#mark-clock-change-hours-as-missing), from that window's own history, and the fill reads nothing after the cutoff. Once filled, the hour is a reading, so the row that reads it keeps its value, and LightGBM never receives a missing value from a lag. The rule is a stated choice, not a measured optimum. The count printed beside it is what a reader should check.
+The [clock rule from Chapter 3](#mark-clock-change-hours-as-missing) reaches the lags too: the Mar 30, 2014 gap hour is set to missing, so any feature that reads it is missing as well. In the history of an Apr 1, 2014 cutoff, [lgbm-feature-sets](https://github.com/rollingedition/book-time-series-forecasting/blob/2680e1ee6bab9ea8350fd602592bef6b6329b173/examples/lgbm-feature-sets.py) finds 1 masked hour, and 1 row has a lag that reads it: the row 24 hours after the gap. Before each window's model is fitted, its masked hours are filled [as Chapter 3 fills them](#mark-clock-change-hours-as-missing), from that window's own history, and the fill reads nothing after the cutoff. Once filled, the hour is a reading, so the row that reads it keeps its value, and LightGBM never receives a missing value from a lag. The rule is a stated choice, not a measured optimum. The count printed beside it is what a reader should check.
 
 **Working rule:** Use only lags at least as long as the horizon. With a 24-hour horizon that means 24 hours or more, and this book uses 24 and 168. A shorter lag needs a reason, and a model that uses one must pass the shift test before anyone trusts its score. Keep the clock rule on the lags, and count the rows whose lags read a masked hour, and the hours filled from history.
 
 ## Add calendar and holiday features {#add-calendar-and-holidays}
 
-Lags are built from readings. Calendar features, unlike lags, are facts about the target hour itself: its hour of day, its day of the week and its month. They are known in advance, because the clock states them before any reading exists. They need no lag and no cutoff rule. Their value at a target hour cannot depend on any reading, so the shift test has nothing to catch.
+Lags are built from readings, and the next columns are not. A calendar feature is a model input taken from the date or time being forecast, such as the hour, the day of the week or whether it's a holiday. Unlike a lag, which is an earlier reading, it's always known in advance. The calendar states it before any reading exists, so it needs no lag and no cutoff rule. Its value at a target hour cannot depend on any reading, so the shift test has nothing to catch. This chapter's calendar set is three facts about the target hour: its hour of day, its day of the week and its month. The holiday flag is tested on top of them.
 
 The supplier's demand follows the day. The hour of day repeats what the lags already carry: the daily rhythm. The weekday adds what they do not. It tells the model that Saturday and Sunday differ from the working days. The month is the third column, and it is a weak one with this history. Eight weeks of history span two or three calendar months, so `month` can only tell a few weeks of the history from the rest, and on the standard cutoffs every forecast hour falls in December. The book uses three mlforecast date features, named by their attribute: `hour`, `dayofweek` and `month`. The weekday column already holds the weekend, so the book adds no separate weekend flag. In pandas, `dayofweek` counts Monday as 0 and Sunday as 6, so Saturday and Sunday are the two values a tree must separate from the rest. A tree can split on that in one step, which is why the weekday is cheap to test.
 
@@ -63,9 +67,9 @@ Figure 5.1 draws the lead client's Dec 25, 2014 hour by hour, beside the average
 
 *Figure 5.1. The lead client's Dec 25, 2014 beside the average Thursday and the average Sunday.*
 
-![On Dec 25, 2014 the lead client's load runs close to the average Sunday, and from 08:00 on it is below the average Thursday in every hour](https://rollingedition.ai/books/time-series-forecasting/2026.12.17/figures/holiday-like-sunday.svg)
+![On Dec 25, 2014 the lead client's load runs close to the average Sunday, and from 08:00 on it is below the average Thursday in every hour](https://rollingedition.ai/books/time-series-forecasting/2027.01.1/figures/holiday-like-sunday.svg)
 
-Example `figure-holiday-like-sunday` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `figure-holiday-like-sunday` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Draw the lead client's Dec 25, 2014 hour by hour beside the average Thursday and the average Sunday of the eight weeks
@@ -126,7 +130,7 @@ The holiday list is a fact known in advance, like the weekday. It comes from a p
 
 ## Choose on decision windows {#choose-on-decision-windows}
 
-Decision windows are the windows the feature set is chosen on, never the standard cutoffs, which are the windows the book reports. There are two kinds. The first is four ordinary cutoffs, Nov 25, Nov 26, Dec 2 and Dec 3, 2014. The second is seven holiday cutoffs: the Portuguese national holidays of 2014 before Dec 25 whose eight-week history is complete, Apr 18, Apr 20, Apr 25, May 1, Jun 10, Aug 15 and Dec 8. The ordinary windows hold no holiday, so a holiday feature could never win on them, and the holiday windows are where it can. The choice therefore uses all the decision windows, because one set holds a holiday feature. The standard cutoffs are scored after the choice and printed beside it. They choose nothing.
+In this book, decision windows are the stretches of past data used to choose a model's inputs and settings, kept apart from the windows used to report its final accuracy. The feature set is chosen on them, never on the standard cutoffs, which are the windows the book reports. There are two kinds. The first is four ordinary cutoffs, Nov 25, Nov 26, Dec 2 and Dec 3, 2014. The second is seven holiday cutoffs: the Portuguese national holidays of 2014 before Dec 25 whose eight-week history is complete, Apr 18, Apr 20, Apr 25, May 1, Jun 10, Aug 15 and Dec 8. The ordinary windows hold no holiday, so a holiday feature could never win on them, and the holiday windows are where it can. The choice therefore uses all the decision windows, because one set holds a holiday feature. The standard cutoffs are scored after the choice and printed beside it. They choose nothing.
 
 The holiday flag acts in two ways. On the decision windows it is on for scored hours, so it can change a forecast. On the standard cutoffs no holiday falls in a scored hour, so the flag changes those scores only through training.
 
@@ -136,9 +140,11 @@ The holiday flag acts in two ways. On the decision windows it is on for scored h
 
 A feature is worth keeping when it lowers the error on windows the model did not train on. To measure one, hold everything else fixed: the same windows, the same history, the same settings. Three feature sets are fitted, one at a time. The first has lags only. The second adds the calendar features. The third adds the holiday feature to them. Each set is fitted once per window, with one model for all eight clients of `SUBSET8`, and each is compared with seasonal naive on the same windows.
 
-Each set gets two scores. The pooled MAE is the MAE over every client-hour in the windows, the single number for the whole supplier. The mean per-client MASE is MASE for each client, averaged over the clients, here the eight clients. [MASE](#scale-errors-with-mase) divides each client's error by a scale: the mean absolute error that seasonal naive makes in sample on that client's own readings. The book uses one scale function everywhere, `scoring.book_scale`. The scale reads every reading before the first scored window of the set, Apr 18, 2014 at 00:00, with clock-change hours masked, so it does not depend on the windows scored and cannot leak. One client needs care. `MT_115` starts reading on Jan 14, 2014, and the zeros before its first reading are left out of its scale, because it is counted from its first reading. [Chapter 4](#meet-the-late-starters) teaches that rule for late starters.
+Each set gets two scores. The pooled MAE is the mean absolute error taken over every forecast of every series together, giving one number for them all. Series with large values dominate it, which an average of each series' scaled error avoids. Here it covers every client-hour in the windows, so it is the single number for the whole supplier.
 
-Example `lgbm-feature-sets` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+The mean per-client MASE is a forecast's mean absolute scaled error, its average absolute error divided by that of a simple forecast on past data, worked out for each client and then averaged. Every client counts equally, however large its values. Here there are eight clients. [MASE](#scale-errors-with-mase) takes its scale from seasonal naive: the mean absolute error that it makes in sample on that client's own readings. The book uses one scale function everywhere, `scoring.book_scale`. The scale reads every reading before the first scored window of the set, Apr 18, 2014 at 00:00, with clock-change hours masked, so it does not depend on the windows scored and cannot leak. One client needs care. `MT_115` starts reading on Jan 14, 2014, and the zeros before its first reading are left out of its scale, because it is counted from its first reading. [Chapter 4](#meet-the-late-starters) teaches that rule for late starters.
+
+Example `lgbm-feature-sets` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Compare three feature sets for the global LightGBM forecast of SUBSET8 on the decision windows (B-5, B-9, B-10): four
@@ -232,7 +238,7 @@ Seasonal naive is the bar here. Its MAE, pooled over 2112 scored hours (eight cl
 
 Without scaling, the lags-only model trails seasonal naive on the per-client view. Its mean per-client MASE is 1.115, worse than seasonal naive's 0.934. The clients differ a great deal in size, so the largest clients' readings are many times the smallest's. A [global model](#one-model-for-many-clients) fits one loss over every client's rows, and here that loss is squared error in kWh, so the largest clients' errors set the splits and the small clients carry little weight. We think the cause is the loss, not the range of any one client. The scaled runs below remove the difference, which supports that reading. It is a judgement from these numbers, not a proof.
 
-The scaled runs standardise each client's target with mlforecast's `LocalStandardScaler` (`mlforecast/target_transforms.py`), which subtracts the client's mean and divides by its standard deviation. Both come from the window's history before the cutoff, fitted inside `fit`, and `predict` only inverts them. No reading after the cutoff sets them, so the scaling passes the same test as the features. `make_forecaster` takes `scaled=True` by default, and Chapter 6 reuses that default.
+The scaled runs standardise each client's target. `LocalStandardScaler` is a transform in the mlforecast library that rescales each time series by its own mean and standard deviation before a shared model is trained, then reverses it on the forecasts. It lets large and small series be learned together. It subtracts the client's mean and divides by its standard deviation (`mlforecast/target_transforms.py`). Both come from the window's history before the cutoff, fitted inside `fit`, and `predict` only inverts them. No reading after the cutoff sets them, so the scaling passes the same test as the features. `make_forecaster` takes `scaled=True` by default, and Chapter 6 reuses that default.
 
 Scaled, the comparison changes, and lags alone beat seasonal naive on the per-client view: a mean MASE of 0.886, against 0.934. Its pooled MAE is 280.57 kWh.
 
@@ -252,13 +258,13 @@ The rule keeps a feature only when it lowers the error of the set it extends. Th
 
 The measurements above assume that each feature is known at its cutoff. A [leak](#keep-the-future-out-of-history) is a feature that uses a reading the forecast cannot have at its cutoff. In the book's view, a leak is a likely reason a backtest looks better than the model will be, and it can be built by accident. One pattern builds the feature table once from the whole series, so each target hour carries its lag, and then scores the table's forecast rows as if they were out of sample. Nothing fails. The score is too good, and nothing in it says so.
 
-The library adds a second trap of its own. `MLForecast` predicts recursively by default. In recursive prediction, for a 24-hour horizon, `MLForecast` forecasts one hour, writes that forecast back as that hour's reading, and repeats for the next hour (`_predict_recursive` in `mlforecast/core.py`). A lag of 1 therefore reads a forecast for every hour after the first, while training read actual readings for that lag. Calling that mismatch a leak is the book's judgement. It is one more reason to choose lags of 24 or more. With lags of 24 and 168, every step of the 24 reads actual readings, so the recursion never feeds this model its own forecasts. With `max_horizon` set, the library trains one model per horizon instead, and predicts with them in `_predict_multi`. The rule does not change with it: a feature must still be known at the cutoff of the window it forecasts.
+The library adds a second trap of its own. Recursive prediction is a way to forecast several steps ahead with a model that predicts only one: each forecast is fed back as if it were a real reading, then used to predict the next. Errors can build up along the way. `MLForecast` works this way by default. For a 24-hour horizon, it forecasts one hour, writes that forecast back as that hour's reading, and repeats for the next hour (`_predict_recursive` in `mlforecast/core.py`). A lag of 1 therefore reads a forecast for every hour after the first, while training read actual readings for that lag. Calling that mismatch a leak is the book's judgement. It is one more reason to choose lags of 24 or more. With lags of 24 and 168, every step of the 24 reads actual readings, so the recursion never feeds this model its own forecasts. With `max_horizon` set, the library trains one model per horizon instead, and predicts with them in `_predict_multi`. The rule does not change with it: a feature must still be known at the cutoff of the window it forecasts.
 
 The [shift test from Chapter 3](#check-a-backtest-for-leakage) carries over with one change: compare the lag at the target hours after the cutoff, not at the history rows. Compute the lag for each target hour twice: once from the history cut at the cutoff, and once from the whole series. Count the hours where the two differ. A lag of 24 agrees on every target hour, because each of the 24 hours reads a reading before the cutoff. A lag of 1 agrees only on the first hour.
 
 Which do you expect to have the lower error, the model with a lag of 1 or the one without it? Both are fitted on the same training rows with the same settings, for each of the three standard cutoffs. The honest model uses lags 24 and 168. The leaky model adds a lag of 1, read from the whole series for the target hours, which is what the table built once would do.
 
-Example `lag-leak-check` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `lag-leak-check` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Shows which lag leaks: a lag of 1 reads the hour before each target hour, which a 24-hour forecast does not have at its
@@ -316,9 +322,9 @@ Figure 5.2 draws the lead client's actual load over the day after each standard 
 
 *Figure 5.2. The actual load and the two forecasts over the day after each standard cutoff.*
 
-![Over the day after each standard cutoff, the forecast with a lag of 1 follows the actual load's rises and falls more closely than the honest forecast does](https://rollingedition.ai/books/time-series-forecasting/2026.12.17/figures/leaky-lag-forecast.svg)
+![Over the day after each standard cutoff, the forecast with a lag of 1 follows the actual load's rises and falls more closely than the honest forecast does](https://rollingedition.ai/books/time-series-forecasting/2027.01.1/figures/leaky-lag-forecast.svg)
 
-Example `figure-leaky-lag-forecast` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `figure-leaky-lag-forecast` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Draw the lead client's actual load over the day after each standard cutoff, with the forecast from honest lags and the
@@ -394,7 +400,7 @@ A lag shorter than the horizon, carried over from an hourly model used for a day
 
 The clock rule can still go wrong in the pipeline. Masked hours make some forecast features missing, and a pipeline can drop those rows, or fill those hours, without saying so. Print the masked hours and the rows they affect every time the history changes.
 
-A pooled score can hide the typical client. In [lgbm-feature-sets](https://github.com/rollingedition/book-time-series-forecasting/blob/6e8a7b50dbca5c8f98c3012374cba45e6d4c9cc2/examples/lgbm-feature-sets.py), the unscaled lags-only model's pooled MAE, 304.03 kWh, is below seasonal naive's 305.21 kWh, but its mean per-client MASE is 1.115, against 0.934. The supplier buys power for each client, so the per-client figure is the one that decides a client's forecast. A supplier that reports only the pooled MAE will sell the wrong forecast to the clients the pooled figure hides. Report the per-client MASE next to the pooled figure, and look at the worst client first.
+A pooled score can hide the typical client. In [lgbm-feature-sets](https://github.com/rollingedition/book-time-series-forecasting/blob/2680e1ee6bab9ea8350fd602592bef6b6329b173/examples/lgbm-feature-sets.py), the unscaled lags-only model's pooled MAE, 304.03 kWh, is below seasonal naive's 305.21 kWh, but its mean per-client MASE is 1.115, against 0.934. The supplier buys power for each client, so the per-client figure is the one that decides a client's forecast. A supplier that reports only the pooled MAE will sell the wrong forecast to the clients the pooled figure hides. Report the per-client MASE next to the pooled figure, and look at the worst client first.
 
 Results can also depend on the machine. LightGBM's [parameter reference](https://lightgbm.readthedocs.io/en/v4.7.0/Parameters.html) says `deterministic` gives stable results for the same data and the same parameters on the CPU device type, and warns that results can differ with other LightGBM versions, with binaries compiled by other compilers, or on other systems. The book sets `deterministic`, row-wise histograms, one thread and a fixed seed, under LightGBM 4.7.0. Those settings make the output repeatable on one machine with one thread count: the output was identical in three runs on the recording machine. They do not promise agreement across machines, and the book has not tested that. The scores are quoted rounded, and rounding does not make two machines agree. If a release machine prints different values, the recorded output needs a fresh recording, and the prose needs the same check.
 

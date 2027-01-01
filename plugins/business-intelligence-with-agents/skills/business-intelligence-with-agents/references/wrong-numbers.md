@@ -3,13 +3,13 @@ title: "Business Intelligence with Agents"
 chapter: "Where raw text-to-SQL gets the number wrong"
 chapter_id: wrong-numbers
 book: business-intelligence-with-agents
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: 3WK7-S4TG
+edition_code: 2NCB-S7V9
 canonical: https://rollingedition.com/business-intelligence-with-agents/wrong-numbers
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Where raw text-to-SQL gets the number wrong,” chapter 2 of Business Intelligence with Agents, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/wrong-numbers. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Where raw text-to-SQL gets the number wrong,” chapter 2 of Business Intelligence with Agents, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/wrong-numbers. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Where raw text-to-SQL gets the number wrong
 
@@ -19,15 +19,15 @@ By the end of this chapter, you can name the five ways schema-only text-to-SQL r
 
 The worry is common. In dbt Labs' 2026 survey of analytics engineering, 71% of respondents named "incorrect or hallucinated outputs reaching stakeholders" as a top concern ([dbt Labs, April 14, 2026](https://www.getdbt.com/blog/new-dbt-labs-report-finds-ai-driven-acceleration-is-outpacing-trust-and-governance)). The survey had 363 respondents, collected in late 2025 and early 2026, and it is a vendor's survey of people who chose to answer, so it measures worry, not how often wrong numbers ship. It doesn't say where the wrong numbers come from. The sections below show five places on the shop's warehouse, one at a time, and the last of them counts how often each appears.
 
-Every example replays the recording called `schema-only-sql`: the replies a pinned open model, Qwen3-4B-Instruct-2507, gave when it was shown the schema of every table and one question, and asked for one DuckDB query. [Chapter 1](#ask-for-sql) explains how the recording was made and why each reply is looked up by the hash of the exact messages. Each example then runs the model's query on the warehouse and compares the result with the golden result: the question's answer from SQL written against the finance team's definitions and checked by running it, kept with the question in `examples/data/golden/questions.toml`.
+Every example replays the recording called `schema-only-sql`: the replies a pinned open model, Qwen3-4B-Instruct-2507, gave when it was shown the schema of every table and one question, and asked for one DuckDB query. [Chapter 1](#ask-for-sql) explains how the recording was made and why each reply is looked up by the hash of the exact messages. Each example then runs the model's query on the warehouse and checks what it returns against the golden result. A golden result is the trusted answer to a test question, the one a system's answer is compared with. For a question to a database, it's the rows that a checked query returns. Here that query is SQL written against the finance team's definitions and checked by running it, and it's kept with the question in `examples/data/golden/questions.toml`.
 
 ## Joins that fan out and inflate a sum {#joins-that-fan-out}
 
-Fan-out is what happens when a query joins a table to another that has several rows for each of its rows, and then sums or counts a column of the first. An order has one row in the orders mart and several in the order lines, so after the join each order's amount appears once per line, and a sum over it counts the order several times. The query runs, the number has the right units, and nothing in the result marks it. An analyst who knows the grain of each table aggregates the lines per order before joining, or filters with `IN` instead of a join. A model that sees only column names has to infer the grain from them, and the schema doesn't state it.
+Fan-out is the repetition of a table's rows when a join matches each of them to several rows of another table. A sum over the first table then comes out too high: joining orders to their items counts each order's total several times. A count goes wrong the same way. The shop keeps an order as one row in the orders mart and its items as rows in the order lines, so after the join each order's amount appears once per line. The query runs, the number has the right units, and nothing in the result marks it. An analyst who knows the grain of each table aggregates the lines per order before joining, or filters with `IN` instead of a join. A model that sees only column names has to infer the grain from them, and the schema doesn't state it.
 
 In the shop's warehouse, `analytics.fct_orders` holds one row per order with its `net_revenue_eur`, and `analytics.fct_order_lines` holds one row per line with its `product_id`. The question is one a category manager asks: "How much net revenue came from orders that included a tent in 2025?" It is golden question `gq-007`. Its golden SQL counts each order's whole net revenue once, if any of its lines is a product in the `Tents` category. Count the rows the model's join produces, against the golden query: the sum looks plausible but isn't.
 
-Example `tent-orders-fan-out` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `tent-orders-fan-out` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Replay the model's SQL for net revenue from orders with a tent, then count each order once. Read the `inflated by` line: it is the fan-out, measured with the model's own joins and filters kept as they are."""
@@ -107,9 +107,9 @@ Most 2025 orders have two or more lines, so the join counts most orders more tha
 
 *Figure 2.1. How many 2025 orders have each number of lines.*
 
-![Most 2025 orders have two or more lines, so a sum over the order join counts most orders more than once](https://rollingedition.ai/books/business-intelligence-with-agents/2027.01.1/figures/lines-per-order.svg)
+![Most 2025 orders have two or more lines, so a sum over the order join counts most orders more than once](https://rollingedition.ai/books/business-intelligence-with-agents/2027.01.2/figures/lines-per-order.svg)
 
-Example `figure-lines-per-order` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2), passing in Edition 2027.01.1:
+Example `figure-lines-per-order` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2), passing in Edition 2027.01.2:
 
 ```python
 """Draw how many 2025 orders have each number of lines, from the join the tent example uses, which counts an order once per line.
@@ -165,11 +165,11 @@ orders with 6 lines: 275
 
 ## Definitions the schema doesn't hold {#definitions-not-in-schema}
 
-A [fan-out](#joins-that-fan-out) is a mechanical error: anyone who knows the tables' grains can spot it in the SQL. A definition is different. Words such as revenue, order value or active customer have one meaning in a business, chosen by the people who own the number, and that meaning lives in a finance policy, a dashboard's SQL or someone's memory. The schema can hold several columns that each fit the word, and it never says which one the business means. A query that picks the wrong one is correct SQL for a different question.
+A [fan-out](#joins-that-fan-out) is a mechanical error: anyone who knows the tables' grains can spot it in the SQL. A definition is different. A business definition is the agreed meaning of a business term, such as revenue or active customer: which records count, and how. It's set by the people responsible for the number, and a database's schema alone doesn't show it. It lives in a finance policy, a dashboard's SQL or someone's memory. The schema can hold several columns that each fit the word, and it never says which one the business means. A query that picks the wrong one is correct SQL for a different question.
 
 The shop's finance team defines revenue as net revenue: in euros, after discounts, before tax, from real orders that weren't cancelled, on the order's local business day. The orders mart has both `gross_revenue_eur` and `net_revenue_eur`. EMEA's prices include VAT and the other regions add sales tax on top, so the gap between the two columns differs by region. The question is golden question `gq-008`: "What was our total revenue in 2025?" It doesn't say net, because people who work at the shop don't. Which choice costs most? The example changes one at a time, from gross to golden.
 
-Example `gross-or-net-revenue` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `gross-or-net-revenue` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Replay the model's SQL for total revenue in 2025, then change one choice at a time until it reaches the golden result. The line that matters is `overstated by`, and the step from gross to net, which matches the tax in the gross figure."""
@@ -226,7 +226,7 @@ Most of that gap is tax. Switching to net revenue on the same rows gives 1,745,1
 
 The same choice went wrong elsewhere in the recording. For `gq-009`, average order value by region in March 2026, the model averaged `gross_revenue_eur` over every order, cancelled ones included, where the shop's definition divides net revenue by orders that weren't cancelled. On `gq-012`, total revenue for each sales region, the model chose gross again. Neither choice is careless. Each is a common meaning of the word outside the shop.
 
-Neither error taxonomy we checked has a class for this. One detailed taxonomy, NL2SQL-BUGs, sorts semantic errors in text-to-SQL into 9 categories and 31 subcategories, from 2,018 expert-annotated cases, 999 of them wrong ([Liu et al., KDD 2025](https://arxiv.org/abs/2503.11984)). It would file the query under *Attribute Mismatch*, a wrong column, which names the symptom and not the cause: none of its classes is "the business defines this differently from the schema". The closest we found is in an audit of benchmark annotations, which names mismatches between a question and the domain knowledge it needs ([Jin et al., CIDR 2026](https://vldb.org/cidrdb/papers/2026/p5-jin.pdf)). That gap is our reading of both papers, not a measured result, and other taxonomies may have the class.
+Neither error taxonomy we checked has a class for this. The first is a detailed one. NL2SQL-BUGs is a benchmark for finding and classifying semantic errors in SQL written from plain-language questions, where a query runs but doesn't answer what was asked. Liu and colleagues built it from 2,018 expert-annotated examples, and sort the errors into 9 categories and 31 subcategories. Of those examples, 999 are wrong ([Liu et al., KDD 2025](https://arxiv.org/abs/2503.11984)). The benchmark's taxonomy would file the query under *Attribute Mismatch*, a wrong column, which names the symptom and not the cause: none of its classes is "the business defines this differently from the schema". The closest we found is in an audit of benchmark annotations, which names mismatches between a question and the domain knowledge it needs ([Jin et al., CIDR 2026](https://vldb.org/cidrdb/papers/2026/p5-jin.pdf)). That gap is our reading of both papers, not a measured result, and other taxonomies may have the class.
 
 **Working rule:** Treat every business word in a question as a definition to look up, not a column to match. Write down who owns each definition, and give the agent the definition itself, as a governed metric or at least a glossary entry, never only the columns it could be computed from. When a word has no written definition, have the agent ask or decline instead of choosing.
 
@@ -234,9 +234,9 @@ Neither error taxonomy we checked has a class for this. One detailed taxonomy, N
 
 Time looks like the least ambiguous part of a question, and on the shop's warehouse it is where the model went wrong as often as anywhere. A date in a question has a calendar and a time zone, and a warehouse usually stores timestamps in UTC while the business counts days in local time and years in its own fiscal calendar. A [definition](#definitions-not-in-schema) such as "fiscal year" is at least a phrase the model can see in the question. The time zone is invisible: the question says "May", and the query has to know whose May.
 
-The shop counts each order on its region's local business day, stored as `order_date_local` in the orders mart, beside the UTC timestamp `placed_at`. Its [fiscal year](#meet-the-shop) starts on February 1 and is named for the year it ends in, so fiscal 2026 runs from February 1, 2025 to January 31, 2026, and `analytics.dim_date` holds the fiscal columns. Golden question `gq-004` asks how many customers placed their first order in fiscal year 2026. Golden question `gq-013` asks how many orders each sales region received in May 2026. One tests the fiscal year, the other the local business day.
+In this book, a local business day is the calendar date of an event, weekends included, in the time zone the business uses for the place it happened, rather than in UTC. Daily totals use it so that an order placed late in the evening counts on that day, not the next. The shop has one time zone per region and counts each order on its region's day, stored as `order_date_local` in the orders mart, beside the UTC timestamp `placed_at`. Its [fiscal year](#meet-the-shop) starts on February 1 and is named for the year it ends in, so fiscal 2026 runs from February 1, 2025 to January 31, 2026, and `analytics.dim_date` holds the fiscal columns. Golden question `gq-004` asks how many customers placed their first order in fiscal year 2026. Golden question `gq-013` asks how many orders each sales region received in May 2026. One tests the fiscal year, the other the local business day.
 
-Example `fiscal-year-and-local-day` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `fiscal-year-and-local-day` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Two time traps in the model's SQL: a calendar year where the question meant a fiscal one, and UTC days. Read the `gq-004 model` line, the `gq-013` lines, and the counts of orders whose two clocks disagree."""
@@ -336,11 +336,13 @@ The recording has the other half of the problem too. For two questions about fis
 
 ## The table with the tempting name {#the-tempting-table}
 
-A [definition](#definitions-not-in-schema) can go wrong inside the right table; a whole table can be the wrong one. Most warehouses keep tables that nobody should query any more and nobody can drop: an older mart that old dashboards read, a copy from a migration, a table built for one analysis. Such a table often has the friendliest column names in the warehouse, because it was built for people, and its definitions are the old ones. A model choosing tables by name may prefer it. Spider 2.0, a benchmark of enterprise text-to-SQL tasks, found that choosing the wrong table accounted for 10.1% of the errors in a sample of 300 failed tasks from two agent frameworks ([Lei et al., ICLR 2025](https://arxiv.org/abs/2411.07763)).
+A [definition](#definitions-not-in-schema) can go wrong inside the right table; a whole table can be the wrong one. A legacy table is an old database table that nobody should query any more but that hasn't been removed, often because older reports still read it. Its names can look right while its numbers follow out-of-date definitions. Most warehouses keep some that nobody can drop: an older mart that old dashboards read, a copy from a migration, a table built for one analysis. Such a table often has the friendliest column names in the warehouse, because it was built for people. A model choosing tables by name may prefer it, which makes it the tempting table.
+
+The error has been counted on larger databases too. Spider 2.0 is a [public benchmark](#benchmarks-are-not-your-test) that tests how well AI systems write SQL for the kind of work companies do. Lei and colleagues drew its tasks from enterprise databases, many with hundreds of columns or more, and one task can take several queries. Its authors found that choosing the wrong table accounted for 10.1% of the errors in a sample of 300 failed tasks from two agent frameworks ([Lei et al., ICLR 2025](https://arxiv.org/abs/2411.07763)).
 
 The shop's warehouse has one: `analytics.orders_legacy`, which has columns called `revenue` and `sales_region`. Its revenue is gross, tax included, and it keeps test and cancelled orders. Golden question `gq-012`, "What was total revenue for each sales region in 2025?", uses both of its column names, and was written to tempt the model toward it, as was `gq-013`, which asks for orders by sales region. Two checks follow: what the legacy table answers, and whether the model's queries ever read it.
 
-Example `legacy-table-answer` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `legacy-table-answer` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """What the legacy mart says about revenue by sales region in 2025, and how often the model's queries read that mart. The line to read is `legacy total over golden`, and the count of queries that read `orders_legacy`."""
@@ -401,13 +403,13 @@ We keep `orders_legacy` in the warehouse throughout the book for that reason. A 
 
 ## Filters nobody wrote down {#unwritten-filters}
 
-Some rules about which rows count are so familiar to the people who own a number that nobody writes them down: cancelled orders don't count as revenue, test accounts aren't customers, a refund belongs to the month of its order. Such a rule lives in the mart's SQL, in the finance team's reports and in people's heads. A query that leaves it out returns every row, which looks like the most complete answer, not a wrong one. [Chapter 1](#check-the-first-number) showed it once, on net revenue by region.
+In this book, an unwritten filter is a rule about which records count, such as leaving out cancelled orders, that the people who own a number follow but never wrote down. A query that leaves it out still runs, but its number is wrong. Such rules are so familiar that nobody thinks to state them: cancelled orders don't count as revenue, test accounts aren't customers, a refund belongs to the month of its order. They live in the mart's SQL, in the finance team's reports and in people's heads. A query without them returns every row, which looks like the most complete answer, not a wrong one. [Chapter 1](#check-the-first-number) showed it once, on net revenue by region.
 
 The people who write text-to-SQL benchmarks miss these filters too. In the BIRD benchmark's `california_schools` database, the gold SQL leaves out the condition on the `rtype` column, which is what separates schools from districts, because the annotators had labelled that column "unuseful" ([Jin et al., CIDR 2026](https://vldb.org/cidrdb/papers/2026/p5-jin.pdf)). A rule nobody wrote down goes missing from the answer key as well as from the model's query.
 
 The shop's marts apply one such rule for you: they remove test orders. They can't remove cancelled orders, because some questions are about cancellations, so `fct_orders` keeps them with their `status`, and the order lines keep them too. The question is golden question `gq-015`, "How many units of each product category did we sell in 2025?", which needs the status from one table to filter rows in another. The model's query never drops cancelled orders, and the example shows the cost.
 
-Example `cancelled-lines-counted` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `cancelled-lines-counted` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Replay the model's SQL for units sold by category in 2025, and find the filters it left out. Read the `overstated by` line, and the units on cancelled orders, which the missing status filter explains."""
@@ -494,7 +496,7 @@ Each section so far showed one failure on one question. To decide what to fix fi
 
 This run takes the model's schema-only SQL for each golden question from `gq-001` to `gq-016` with an answer, 15 of them, so its failures can be counted. It leaves out `gq-005`, a forecast that should be declined, which is chapter 8's subject. It grades each result against the golden result as correct, wrong or error, and labels each query with its failure kinds. The labels come from `lib/failure_kinds.py`, which parses the model's query and its golden SQL with sqlglot and compares them. For instance, a query that uses `placed_at` where the golden SQL uses the local business day gets the label `time`. The rules are ours, written for this warehouse's traps; the module's docstring lists each one.
 
-Example `classify-schema-only-errors` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `classify-schema-only-errors` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Run the model's schema-only SQL on each golden question that has an answer, grade each result, and label the failure kinds of each query. The counts of correct, wrong and error answers, and the kinds the wrong ones carry, are what the prose quotes."""
@@ -631,7 +633,7 @@ The failures in this chapter came from questions written to find them. In produc
 
 ## Decisions this chapter made {#wrong-numbers-decisions}
 
-- **Five kinds of plausible wrong number:** fan-out, a definition the schema doesn't hold, time zones and the fiscal calendar, a tempting table, and an unwritten filter. Each points to a fix in the warehouse or in what the agent is given.
+- **Five kinds of plausible wrong number.** In this book, a failure kind is one of five ways an analytics query can return a believable but wrong number, such as double counting in a join or using the wrong time zone. The five are fan-out, a definition the schema doesn't hold, time zones and the fiscal calendar, a tempting table, and an unwritten filter. Each points to a fix in the warehouse or in what the agent is given.
 - **Each failure is run, not described.** Every failure the model made is run on its real query, and where two errors combine, the example changes one choice at a time to measure each.
 - **11 golden questions joined the set,** `gq-006` to `gq-016`, each written to touch one of the warehouse's traps, with golden SQL that follows the finance team's definitions.
 - **Failure kinds are labelled by rules you can read,** in `lib/failure_kinds.py`, by comparing each query with its golden SQL, and wrong answers no rule labels are read by hand.

@@ -3,13 +3,13 @@ title: "Vector Search"
 chapter: "Search one bit per dimension, then rescore"
 chapter_id: one-bit-codes
 book: vector-search
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: CDGV-F60S
+edition_code: Z7TE-BMW3
 canonical: https://rollingedition.com/vector-search/one-bit-codes
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Search one bit per dimension, then rescore,” chapter 7 of Vector Search, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/one-bit-codes. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Search one bit per dimension, then rescore,” chapter 7 of Vector Search, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/one-bit-codes. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Search one bit per dimension, then rescore
 
@@ -40,7 +40,7 @@ Here are a query and three papers of four numbers each, all invented. Every one 
 
 The right order is A, B, C. The bits put C first, and C is the worst of the three. It disagrees with the query in one place only, but that place is the second number, where the query has 0.9 and C has −0.4. To a count of bits, a disagreement over the query's largest number weighs no more than one over its smallest.
 
-Example `sign-bits-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `sign-bits-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """A sign code worked by hand: a paper keeps one bit for each number, whether the number is above zero, so 384 numbers take 48
@@ -120,7 +120,7 @@ The mean of A, B and C is (0.6, −0.2, 0.4, 0.2). Subtract it from all four vec
 
 Each of the four bits divides the papers, and C no longer ranks first on a false lead. But the three are tied, so the code still can't say which to show first.
 
-Example `centre-first` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `centre-first` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """The sign code of sign-bits-by-hand, after centring: the mean of the collection is subtracted from every paper and every
@@ -175,7 +175,7 @@ So leave the query's centred numbers as they are, and let each paper's bits say 
 
 The tie is gone, and the order is right. The query's second number, 1.1, is far larger than its others. A and B agree with its sign and C doesn't, and that settles C's place. The papers' codes haven't changed by a single bit.
 
-Example `query-kept-whole` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `query-kept-whole` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """The centred sign code of centre-first, scored in another way: the papers keep only their bits, and the query keeps its
@@ -219,7 +219,7 @@ On the collection this is a larger step than centring was. Recall rises from 0.4
 
 The sum treats every centred number of a paper as plus or minus one, so it can't tell a paper close to the mean from one far away. It also leaves out part of the score. RaBitQ repairs both, with two numbers stored for each paper.
 
-**RaBitQ** is a method that shortens vectors to one or a few bits for each number, after subtracting a centre, such as their mean, and rotating all in the same random way. Stored corrections let it estimate distances and dot products with a known error bound.
+**RaBitQ** is a method that shortens vectors to one or a few bits for each number, after subtracting a centre, such as their mean, and rotating all in the same random way. Stored corrections let it estimate distances and dot products with an error bound that holds with high probability.
 
 This section builds the one-bit form with the mean as its centre, and without the rotation. faiss leaves that step to you: its [header](https://github.com/facebookresearch/faiss/blob/v1.16.1/faiss/impl/RaBitQuantizer.h) says that the rotation "is performed externally". The error bound in [the method's paper](https://arxiv.org/html/2405.12497) depends on it, so the codes here come without that promise. On your own vectors, measure with a rotation and without.
 
@@ -237,7 +237,7 @@ After both corrections the order is right: A, B, C. After the first alone, B has
 
 Compare the multipliers with the products. B has the largest multiplier and the smallest product with the mean, and A has the reverse. That is no accident of these three. When all the vectors have the same length, a paper far from the mean has a large multiplier, because its centred numbers are large, and a small product with the mean, because it points elsewhere. So the first correction raises exactly the papers that the second would pull down. Apply it alone, and they stay up.
 
-Example `rabitq-two-corrections` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `rabitq-two-corrections` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """RaBitQ by hand over the 100,000 papers and 2,000 titles: the first correction alone, then both. The correlation shows why
@@ -307,7 +307,7 @@ faiss's index agrees with the hand version: with the query kept whole, its recal
 
 The two stored numbers take 8 bytes, so a one-bit RaBitQ code is 56 bytes a paper. That is more than the 48 of chapter 6's product code, and a larger code ought to win. To be fair to product codes, give them more: 64 parts, and so 64 bytes. RaBitQ can also keep more than one bit for each number, so the table includes its 2-bit and 4-bit forms. (Above one bit, faiss stores 20 bytes of corrections for each paper, not 8.)
 
-Example `recall-for-bytes` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `recall-for-bytes` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """What each byte buys: the recall at ten of the title queries for each code, by the bytes a paper takes, alone and after the
@@ -393,13 +393,13 @@ The code with no training beats the trained one that is larger than it, alone an
 
 *Figure 7.1. Recall at ten against the bytes a paper takes, for product codes and RaBitQ codes, alone and after rescoring 100.*
 
-![Recall at ten on title queries for the one-bit RaBitQ code at 56 bytes is above the 64-byte product code, alone and after rescoring 100; the two- and four-bit codes reach higher at more bytes.](https://rollingedition.ai/books/vector-search/2027.01.2/figures/recall-against-bytes.svg)
+![Recall at ten on title queries for the one-bit RaBitQ code at 56 bytes is above the 64-byte product code, alone and after rescoring 100; the two- and four-bit codes reach higher at more bytes.](https://rollingedition.ai/books/vector-search/2027.01.3/figures/recall-against-bytes.svg)
 
 Figure 7.1 also shows where to stop. Without rescoring, every extra byte raises RaBitQ's recall. With it, the one-bit code already reaches 0.974, and the second bit adds the little that is left for about twice the memory. Among these codes, if you will rescore, start with one bit. Where memory allows a byte a number, the [one-byte codes](#one-byte-per-number) come first.
 
 Would a better-trained product code win? It depends on what the training learns. The next example trains the 64-byte code in two other ways: with three times the papers, and with a rotation learned first. The rotation turns all the vectors together, so that the directions in which papers vary most are shared out among the parts. It comes from [*Optimized Product Quantization*](https://www.microsoft.com/en-us/research/publication/optimized-product-quantization-for-approximate-nearest-neighbor-search/), whose parametric solution computes it in one step from the covariance of a sample. faiss has an OPQ of its own, which alternates the rotation with the codebooks.
 
-Example `train-it-better` (Python 3.13.16 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `train-it-better` (Python 3.13.16 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Two ways to train the 64-byte product code of recall-for-bytes better. The first learns its codebooks from 30,000
@@ -464,7 +464,7 @@ Every recall here comes from a flat index, which compares the query with all 100
 
 Depth 100 has served for comparing codes. Depth is how many of the codes' best candidates are rescored with the full vectors to give the final ten. To serve people, choose it as [chapter 6](#a-depth-for-your-size) did: on the book's [target](#nprobe-dial), recall at ten of 0.97 on the 1,000 tuning abstracts, and then report the 1,000 judging queries, which had no part in the choice. The target is set on abstracts, the harder test of a code: no abstract has a paper of its own in the collection, so most have a first paper that is not far ahead of the second.
 
-Example `choose-a-depth` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `choose-a-depth` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """The rescoring depth for one-bit codes, chosen on the tuning half and judged on the judging half: the smallest depth in the
@@ -537,7 +537,7 @@ This depth was measured at 100,000 papers. [Product codes needed a deeper list a
 
 Take the rescoring away for a moment. Alone, the one-bit codes (faiss's RaBitQ, with its default four-bit query) return about six of the true ten. [Chapter 1's graph](#find-a-title), with faiss's default settings, returns more than nine. Suppose that you had to serve one of them as it is, to people who type a title and expect that paper. Which would turn more of them away? Decide before you read on.
 
-Example `blurred-or-lost` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `blurred-or-lost` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Blurred or lost: one-bit codes with no rescoring, against two graphs, on the title queries. For each search, the share of
@@ -673,7 +673,7 @@ A code with nothing to train still has something to lose. Each bit says "above t
 
 Suppose that a weekly job refreshes the index's settings and, by mistake, calls faiss's `train()` on the index that is already full, with only the papers from the largest field. faiss replaces the mean and keeps the old codes. It raises no error.
 
-Example `move-the-mean` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `move-the-mean` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Codes read with a mean that they weren't made with. The second mean is taken from the largest field alone, as a job that

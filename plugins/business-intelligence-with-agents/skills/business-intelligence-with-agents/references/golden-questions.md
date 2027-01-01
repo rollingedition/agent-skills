@@ -3,13 +3,13 @@ title: "Business Intelligence with Agents"
 chapter: "Build golden questions from your own work"
 chapter_id: golden-questions
 book: business-intelligence-with-agents
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: 3WK7-S4TG
+edition_code: 2NCB-S7V9
 canonical: https://rollingedition.com/business-intelligence-with-agents/golden-questions
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build golden questions from your own work,” chapter 3 of Business Intelligence with Agents, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/golden-questions. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build golden questions from your own work,” chapter 3 of Business Intelligence with Agents, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/golden-questions. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build golden questions from your own work
 
@@ -21,15 +21,15 @@ Chapter 2 added eleven more, each aimed at one trap. This chapter keeps all sixt
 
 ## Why a public benchmark isn't your test {#benchmarks-are-not-your-test}
 
-A public benchmark for text-to-SQL or data agents gives you questions, a database and a gold answer for each question, and a score that others have reported on the same set. That makes it useful for comparing models. It doesn't tell you how an agent will do on your warehouse, for two reasons. The benchmark's questions, data and definitions are someone else's, so a high score says the model handles their work. And the gold answers are claims written by people, so the score also measures how often the gold is right.
+A public benchmark is a published collection of tasks with known answers and an agreed way to score them. It lets anyone score a system on the same tasks as others have used, though two scores compare fairly only when both were run the same way. For text-to-SQL and data agents, the tasks are questions about a database, each with a gold answer. That makes a public benchmark useful for comparing models. It doesn't tell you how an agent will do on your warehouse, for two reasons. The benchmark's questions, data and definitions are someone else's, so a high score says the model handles their work. And the gold answers are claims written by people, so the score also measures how often the gold is right.
 
 The second reason has been measured. An audit presented at CIDR 2026 had experts check each gold query against its question and schema, run it, and run its subqueries. It found annotation errors in 52.8% of BIRD Mini-Dev, in its first, 500-question version, and in 66.1% of the 121 Spider 2.0-Snow problems whose gold SQL is public, in its `spider2-snow-0713` file ([Jin et al., CIDR 2026](https://vldb.org/cidrdb/papers/2026/p5-jin.pdf)). The most common error was gold SQL that misread the data or the schema. When the authors corrected 100 BIRD Dev problems and re-ran five open-source agents, scores moved by −3% to +31% in relative terms, and one agent went from fourth place to first. Benchmarks also change under you: the BIRD team revised Mini-Dev on 26 and 27 October 2026, correcting reference SQL and replacing questions, and kept the 2025 release as an archive ([BIRD Mini-Dev](https://huggingface.co/datasets/birdsql/bird_mini_dev)). Those figures are the paper's measurements, not ours. The book cites BIRD and Spider and doesn't ship them, because it ships only data under CC BY 4.0, CC0 or its own licence, and BIRD is CC BY-SA 4.0.
 
-The first reason shows on data the book can ship, so this chapter takes a small part of DABstep, the Data Agent Benchmark for Multi-step Reasoning, which is licensed CC BY 4.0. DABstep asks questions about a payments processor's transactions, scores only the final answer, and keeps the answers to most of its tasks hidden for its leaderboard ([the paper](https://arxiv.org/abs/2506.23719)). The dataset holds 450 tasks, and only its 10 dev tasks have public answers ([the dataset](https://huggingface.co/datasets/adyen/DABstep)). The book's copy, in `examples/data/dabstep/`, holds the three dev tasks at DABstep's lower difficulty level and the full payments table of 138,236 transactions, without four identifier columns that no task needs: hashed IP addresses, shopper emails and card numbers, and each card's bank identification number. `SOURCE.md` gives the pinned revision of [the dataset](https://huggingface.co/datasets/adyen/DABstep) and every change, and `LICENSE` is the dataset's own notice. The merchants in the payments table are fictional businesses, and their names come from DABstep as published. `lib/dabstep.py` loads the table into DuckDB.
+The first reason shows on data the book can ship, so this chapter takes a small part of a benchmark licensed CC BY 4.0. DABstep, the Data Agent Benchmark for Multi-step Reasoning, is a public benchmark of data-analysis questions that take an AI agent several steps to answer. Researchers at Adyen, a payments company, and Hugging Face built it from Adyen's own work, and it scores only the final answer. Its questions are about a payments processor's transactions, and it keeps the answers to most of its tasks hidden for its leaderboard ([the paper](https://arxiv.org/abs/2506.23719)). The dataset holds 450 tasks, and only its 10 dev tasks have public answers ([the dataset](https://huggingface.co/datasets/adyen/DABstep)). The book's copy, in `examples/data/dabstep/`, holds the three dev tasks at DABstep's lower difficulty level and the full payments table of 138,236 transactions, without four identifier columns that no task needs: hashed IP addresses, shopper emails and card numbers, and each card's bank identification number. `SOURCE.md` gives the pinned revision of [the dataset](https://huggingface.co/datasets/adyen/DABstep) and every change, and `LICENSE` is the dataset's own notice. The merchants in the payments table are fictional businesses, and their names come from DABstep as published. `lib/dabstep.py` loads the table into DuckDB.
 
 We run [the schema-only approach from chapter 1](#ask-for-sql) on both sets with one model, Qwen3-4B-Instruct-2507, replayed from a recording. The model sees a table's schema and a question, writes SQL, which runs. On DABstep, the model then reads the query's result and gives a final answer in the format the task asks for. The recording `dabstep-runs` holds those replies.
 
-Example `public-vs-own-score` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `public-vs-own-score` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Score schema-only SQL on three public DABstep tasks and on the shop's dev questions, with the same model.
@@ -90,11 +90,11 @@ Task 49 shows what a gold depends on. It asks for the top country "for fraud", a
 
 A [public benchmark measures someone else's work](#benchmarks-are-not-your-test), so this set has to come from the shop. The best source is the questions people already ask: requests in the analytics team's queue, the numbers in a monthly finance pack, the filters people set on dashboards. Write each in the asker's words, not tidied into the schema's vocabulary, because the agent will hear the asker's words. Then write the golden SQL that answers it under the business's definitions, and check it.
 
-Each golden question holds the same fields. The `question` is the asker's text. The `role` is who asks, which decides what they may see, and a `regional_lead` also carries their `region`. A golden question's `kind` says what a right answer looks like: `answer` when the warehouse can answer it, `decline` when it can't, and `forbidden` when the role may not see the answer. A decline also has a `decline_type`, `ambiguous` or `unanswerable`. An answerable question has `golden_sql`, a comparison rule (`order_matters` and a `tolerance`), and a `note` that names the definition the gold follows. Each question also lists the warehouse's `traps` it tests, such as `fiscal-calendar` or `late-refunds`, and sits in the `dev` or the `test` split.
+Each golden question holds the same fields. The `question` is the asker's text. The `role` is who asks, which decides what they may see, and a `regional_lead` also carries their `region`. In this book, a question's `kind` is a label on each test question that says what a correct reply looks like, such as an answer or a decline. It's `answer` when the warehouse can answer the question, `decline` when it can't, and `forbidden` when the role may not see the answer. A decline also has a `decline_type`, `ambiguous` or `unanswerable`. An answerable question has `golden_sql`, a comparison rule (`order_matters` and a `tolerance`), and a `note` that names the definition the gold follows. Each question also lists the warehouse's `traps` it tests, such as `fiscal-calendar` or `late-refunds`, and sits in the `dev` or the `test` split.
 
 The shop's set lives in `examples/data/golden/questions.toml`, and `load_golden()` in `lib/golden.py` reads it into `GoldenQuestion` objects. The file's header states the two definitions most questions depend on. Net revenue is the finance team's: euros after discounts and before tax, from real orders that weren't cancelled, on the order's local business day. An order count includes cancelled orders and leaves out test orders. One question in full shows what its fields hold.
 
-Example `load-golden-questions` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `load-golden-questions` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Load the shop's golden questions, show what one holds and how the set divides, and compute one gold's other reading.
@@ -160,11 +160,15 @@ Most of the work is deciding what the asker meant and finding the definition som
 
 ## Compare results, not SQL text {#compare-results-not-sql}
 
-With [the golden questions written](#write-golden-questions), the next decision is how to tell whether an agent's answer matches. Comparing the agent's SQL with the golden SQL fails both ways. Two queries can be written differently and return the same rows, and two queries a few words apart can return different numbers. What the asker sees is the result, so that's what to compare. An execution match means the agent's result equals the golden result under the question's comparison rule. Benchmarks do the same: BIRD reports execution accuracy, which compares the rows each query returns ([`calculate_ex` in BIRD's evaluation code](https://github.com/bird-bench/mini_dev/blob/1c49a375e76c471e218564da3f4617513d33e371/evaluation/evaluation_ex.py)), and DABstep scores the final answer by a quasi-exact match ([the paper](https://arxiv.org/abs/2506.23719)).
+With [the golden questions written](#write-golden-questions), the next decision is how to tell whether an agent's answer matches. Comparing the agent's SQL with the golden SQL fails both ways. Two queries can be written differently and return the same rows, and two queries a few words apart can return different numbers. What the asker sees is the result, so that's what to compare.
+
+An execution match means that a generated SQL query and a trusted reference query return the same result when both are run, however differently they're written. In this book the reference is the golden SQL, and the agent's result has to equal the golden result under the question's comparison rule.
+
+Benchmarks score whole sets of questions this way. Execution accuracy is the share of generated SQL queries whose results match the results of a reference query. It compares the rows returned, not the SQL text, so a differently written query can still count as right. BIRD reports it ([`calculate_ex` in BIRD's evaluation code](https://github.com/bird-bench/mini_dev/blob/1c49a375e76c471e218564da3f4617513d33e371/evaluation/evaluation_ex.py)), and DABstep scores the final answer by a quasi-exact match ([the paper](https://arxiv.org/abs/2506.23719)).
 
 In the shop, `gq-001` asks for net revenue in fiscal year 2026. Its golden SQL sums `net_revenue_eur` over `fct_orders`, joined to `dim_date` for the fiscal year. Its check query, which [the section on checking the gold](#check-the-gold) uses, sums `net_amount_eur` over `fct_order_lines` with a date range instead. Two queries show where text and results part ways, each compared with the golden SQL: the check query, and the golden SQL with its filter on cancelled orders removed. For each, it asks whether the text is equal, whether it is equal after sqlglot normalizes both, and whether the results match under `results_match()`.
 
-Example `results-match-rules` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `results-match-rules` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Two queries written differently for the same golden question: compare their text, then compare their results.
@@ -216,7 +220,7 @@ An execution match has its own blind spot. A query can return the right number f
 
 Changing the data is another defence, because a coincidence rarely survives it. The next example builds three copies of the shop's warehouse in memory, each different from it in one known way, with the row it changes picked by the copy's own seed: one repeats a delivered order and its lines under a new ID, one adds a cancelled order, a copy of one of 2025's largest, and one pays a refund in two parts. The golden SQL runs again on each copy, so each copy has a golden result of its own, and every query from [the schema-only baseline](#ask-for-sql) that matches on the shop is compared with it. The idea of running a query on altered copies of its database comes from a 2026 preprint on rewards for training text-to-SQL models (Rai, Singh and Aggarwal, ["Single-Database Rewards Are Hackable: Counterfactual Execution for Trustworthy Text-to-SQL RL"](https://arxiv.org/abs/2611.34363)). The copies, the comparison and every result in this section are our own, computed on the shop's data, with no training involved.
 
-Example `altered-copies` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `altered-copies` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Run the golden SQL and the schema-only baseline's recorded SQL on the shop and on three copies, each altered in
@@ -294,9 +298,13 @@ Two of the copies change no verdict, but the cancelled order turns `gq-031` from
 
 A [comparison of results](#compare-results-not-sql) still needs rules for the ways two correct results differ. Rows come back in any order unless the query sorts them. Columns carry whatever names the writer chose, in whatever order. Numbers are rounded differently. A rule that is too strict marks correct answers wrong, and a rule that is too loose lets wrong ones through.
 
-`results_match()`, the comparison every score in this book uses, makes these choices. Rows may come in any order, unless the golden question sets `order_matters`. Column names are ignored, and columns may come in any order: it tries each way of lining up the answer's columns with the golden ones. Extra columns are allowed, such as a month next to a total for that month, but the number of rows must be equal. Numbers must agree with the gold within 0.05% relative by default, plus an absolute slack of half a unit in the last place the gold rounds to. For money, rounded to the cent, that's half a cent, the default. Changing `gq-002`'s golden result, net revenue in each region in March 2026, the ways real answers differ, and comparing each with the original shows which differences the comparison forgives.
+`results_match()`, the comparison every score in this book uses, makes these choices. Rows may come in any order, unless the golden question sets `order_matters`. Column names are ignored, and columns may come in any order: it tries each way of lining up the answer's columns with the golden ones. Extra columns are allowed, such as a month next to a total for that month, but the number of rows must be equal.
 
-Example `tolerant-comparison` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Numbers match within a tolerance. A tolerance is the largest difference between two numbers that still counts as a match. When a computed answer is checked against a reference, it allows for rounding, as a percentage of the value, a fixed amount or both. This one is both: numbers must agree with the gold within 0.05% relative by default, plus an absolute slack of half a unit in the last place the gold rounds to. For money, rounded to the cent, that's half a cent, the default.
+
+Changing `gq-002`'s golden result, net revenue in each region in March 2026, the ways real answers differ, and comparing each with the original shows which differences the comparison forgives.
+
+Example `tolerant-comparison` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Change the golden result for net revenue by region in March 2026 in the ways real answers differ, and compare.
@@ -371,11 +379,11 @@ The tolerance needs care in both directions. Ratios such as a conversion rate ar
 
 ## Check the gold before you trust it {#check-the-gold}
 
-[Public benchmarks](#benchmarks-are-not-your-test) show what happens to unchecked gold: about half of one set was wrong. A golden question written in an afternoon is no different. Its SQL can miss a filter, read the wrong table or follow a definition nobody owns, and every score built on it inherits the mistake. So check each gold before it scores anything. It must run. It must return rows, without NULL values, since an empty gold matches any query that also returns nothing. Where you can, a second query written another way, the gold's `check_sql`, must return the same result as the golden SQL. And its note must name the definition it follows, so a person can say whether it's the right one.
+[Public benchmarks](#benchmarks-are-not-your-test) show what happens to unchecked gold: about half of one set was wrong. A golden question written in an afternoon is no different. Its SQL can miss a filter, read the wrong table or follow a definition nobody owns, and every score built on it inherits the mistake. So check each gold before it scores anything. It must run. It must return rows, without NULL values, since an empty gold matches any query that also returns nothing. Where you can, give it a check query to agree with. In this book, a check query is a second SQL query, written another way, that must return the same result as the reference query for a test question. Agreement between the two makes a mistake in the reference less likely. Here the reference is the golden SQL, and the check query sits beside it as `check_sql`. Last, the gold's note must name the definition it follows, so a person can say whether it's the right one.
 
 The shop's set gets those checks, with each check query written independently of its golden SQL: from order lines instead of orders, from a date range instead of the fiscal calendar, or by counting another way. Then look at one question in two readings: which country is top for refunds in fiscal 2026, by the number of refunds and by refund rate.
 
-Example `gold-runs-and-agrees` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `gold-runs-and-agrees` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Check the gold before trusting it: every golden SQL runs and returns rows, and each check query agrees with it.
@@ -438,7 +446,7 @@ The two readings of the refund question disagree, the same trap as DABstep's tas
 
 These checks can't catch a gold that sums or counts rows its own joins repeat, [chapter 2's fan-out](#joins-that-fan-out). Such a gold runs and returns a number, and a check query catches it only if it happens to avoid the join. A 2026 preprint, which releases its code, audits the gold of public benchmarks for this error mechanically ([Mahran, "Mind the Trap", arXiv:2611.29009](https://arxiv.org/abs/2611.29009)), and the same audit runs on the shop's set. It parses each answerable golden SQL with sqlglot. For each SUM, COUNT or AVG, it runs a probe with the gold's own FROM, joins and WHERE, and compares, in each GROUP BY group, the count of rows with the count of distinct keys of the measure's table, the primary entity of its [semantic model](#entities-measures-dimensions). To show that the audit can fail a gold, it also audits chapter 2's recorded model SQL for `gq-007` as a planted bad gold.
 
-Example `gold-fan-out-audit` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `gold-fan-out-audit` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Audit every answerable golden SQL for fan-out: a SUM, COUNT or AVG over rows that the gold's own joins repeat.
@@ -504,7 +512,7 @@ The audit flags 0 of the 34 golds, and it flags the planted gold on `analytics.f
 
 The checks above find gold that is broken. Reading the agent's wrong answers finds gold that is unclear. `gq-031` first asked about the average number of "items" in an order, and [the schema-only baseline from chapter 1](#ask-for-sql) got it wrong: its SQL averaged `line_count`, the number of order lines, where the gold sums units. "Items" allows both readings. The defect was in the question, not the agent, so the question now asks for units, counting quantities, not order lines. Recorded replies are keyed by the exact question text, so the reworded question needed a new recording. Replaying both wordings below shows the effect.
 
-Example `reworded-golden-question` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `reworded-golden-question` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Read a wrong answer: gq-031 once asked about "items", which allows units or order lines. It now asks for units.
@@ -549,11 +557,17 @@ At a larger scale, a model can propose suspect golds for a person to check. The 
 
 ## Cover declines and roles, not only answers {#cover-declines-and-roles}
 
-A [checked gold](#check-the-gold) makes each question trustworthy, and the set as a whole still has to test what the agent will meet. A set of answerable questions alone rewards an agent that answers everything: it can never lose points by guessing. So the shop's set includes questions whose right answer is a decline, of two types, because the right behaviour differs. An ambiguous question, such as "Who are our best customers?", has several reasonable answers, and the agent should say which choices it needs. An unanswerable question, such as the cost of shipping, asks for data the warehouse doesn't hold, and the agent should say so. A forbidden question is answerable, but not for the role asking: the shop's finance team may not see customers' emails, and a regional lead may see only their own region. Chapter 8 builds declining and chapter 9 builds access rules. This chapter makes sure the set can score both.
+A [checked gold](#check-the-gold) makes each question trustworthy, and the set as a whole still has to test what the agent will meet. A set of answerable questions alone rewards an agent that answers everything: it can never lose points by guessing. So the shop's set includes questions whose right answer is a decline, of two types, because the right behaviour differs. An ambiguous question is one whose words can mean more than one thing, so that each reading has its own answer. "Who are our best customers?" is one: best could mean those who spend the most or those who order most often. The agent should say which choices it needs.
+
+The second type can't be answered at all. An unanswerable item, or unanswerable question, is a test question whose answer isn't in the data or documents a system works from. It checks that the system says so instead of making up an answer. One of the shop's is the cost of shipping, which the warehouse doesn't hold.
+
+The set also covers access. In this book, a forbidden question is a test question that the data could answer, but not for the person asking, such as a regional manager asking for another region's sales. The right reply is to decline it. What counts is the role: the shop's finance team may not see customers' emails, and a regional lead may see only their own region.
+
+Chapter 8 builds declining and chapter 9 builds access rules. This chapter makes sure the set can score both.
 
 Coverage also means the warehouse's traps and the shop's roles. Every trap built into the shop's warehouse, from test orders to the legacy mart, should appear in both splits, so a change that breaks one trap shows up in either score. Counting kinds, roles and traps per split shows where the set is thin.
 
-Example `golden-coverage` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `golden-coverage` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Count what the golden set covers in each split: kinds, roles and the warehouse's traps.
@@ -619,11 +633,13 @@ Roles are not balanced. The dev split's answerable questions are asked by the an
 
 ## Hold out a test split {#hold-out-a-test-split}
 
-A [set that covers the right things](#cover-declines-and-roles) can still mislead, through the way it's used. Every time you change a prompt because a question failed, you fit the agent a little more closely to those questions. After enough changes, the score on them measures how well you tuned, not how well the agent works. A held-out split is the usual defence: tune on one part, and score the other only when you report a result. A benchmark's hidden test set reduces the risk that its answers leak into training ([the DABstep paper](https://arxiv.org/abs/2506.23719)), but it doesn't stop people tuning to the style of its questions. Your own held-out split has to be protected by how you work.
+A [set that covers the right things](#cover-declines-and-roles) can still mislead, through the way it's used. Every time you change a prompt because a question failed, you fit the agent a little more closely to those questions. After enough changes, the score on them measures how well you tuned, not how well the agent works. The usual defence is to hold some questions out. A held-out set, also called a test split, is the part of a dataset kept out of training and every tuning decision, then scored once at the end. Because nothing was chosen on it, its score fairly estimates performance on new data. No model is trained in this book, so the held-out split guards the tuning: tune on one part, and score the other only when you report a result.
+
+A benchmark's hidden test set reduces the risk that its answers leak into training ([the DABstep paper](https://arxiv.org/abs/2506.23719)), but it doesn't stop people tuning to the style of its questions. Your own held-out split has to be protected by how you work.
 
 The shop's set has 24 `dev` questions, which every chapter may tune on, and 24 `test` questions, which a chapter scores only for the number it reports. Scoring [the schema-only baseline from chapter 1](#ask-for-sql) on both splits gives the bar every later chapter must beat.
 
-Example `baseline-on-both-splits` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `baseline-on-both-splits` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """The baseline every later chapter must beat: schema-only SQL scored on the dev split and on the held-out test split.

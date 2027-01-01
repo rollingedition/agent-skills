@@ -3,13 +3,13 @@ title: "Vector Search"
 chapter: "Build a paper finder that misses nothing"
 chapter_id: build-a-finder
 book: vector-search
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: CDGV-F60S
+edition_code: Z7TE-BMW3
 canonical: https://rollingedition.com/vector-search/build-a-finder
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build a paper finder that misses nothing,” chapter 1 of Vector Search, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/build-a-finder. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build a paper finder that misses nothing,” chapter 1 of Vector Search, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/build-a-finder. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build a paper finder that misses nothing
 
@@ -17,7 +17,7 @@ By the end of this chapter you can search 100,000 papers by meaning without skip
 
 A university runs a paper finder over 100,000 papers from arXiv, and this is one of them: `2609.01662 [cs] Not All Agreement Counts as Corroboration: Provenance-Conserving Multi-View Fusion for Typed Action Admission in Human-Robot Collaboration`. A researcher types that title into the finder, word for word, and gets ten papers back. The one that they asked for isn't among them. The ten look reasonable and the page shows no error, so the researcher concludes that the university doesn't have the paper, and stops looking.
 
-You can't catch this by reading the results, because a list with the right paper missing is still a list of ten papers. You need a second list to hold beside it, from a search that skips no paper. So this chapter builds that search first. Then it adds what the finder runs in its place, a vector index, and sends the same 2,000 titles through both. A vector index is a structure that finds the stored vectors nearest to a query with less work than comparing the query with every one in full. Most kinds may miss some of the nearest in return. That is wider than the [approximate nearest-neighbour index](https://rollingedition.com/primer-on-search-relevance/s/hnsw-recall-for-speed) of *A Primer on Search Relevance*, because some of this book's indexes look at every vector, in a shortened form.
+You can't catch this by reading the results, because a list with the right paper missing is still a list of ten papers. You need a second list to hold beside it, from a search that skips no paper. So this chapter builds that search first. Then it adds what the finder runs in its place, a vector index, and sends the same 2,000 titles through both. A vector index is a structure that finds stored vectors near a query with less work than comparing the query with every one in full. Most kinds may miss some of the nearest in return. That is wider than the [approximate nearest-neighbour index](https://rollingedition.com/primer-on-search-relevance/s/hnsw-recall-for-speed) of *A Primer on Search Relevance*, because some of this book's indexes look at every vector, in a shortened form.
 
 The university and its finder are invented. The papers are real, and so is every miss.
 
@@ -25,11 +25,11 @@ The university and its finder are invented. The papers are real, and so is every
 
 Everything that the finder can return is in one table and one set of vectors. The table, `papers.parquet`, has a row for each paper in the order they were submitted, from Aug 28 to Nov 13, 2026, with its arXiv identifier, title, field, licence and a flag for withdrawal. The vectors come in five files of 20,000, `vectors-1.npz` to `vectors-5.npz`, which the loader joins in the same order. That order is all that connects the two. A search compares vectors and returns row numbers, and row 0 of the vectors belongs to row 0 of the table. Sort one side without the other, and every result names the wrong paper without raising an error.
 
-Each vector is an embedding. An embedding is a list of numbers, a vector, that a neural network computes for an item such as a piece of text. Items close in meaning get vectors that point in nearly the same direction, so a program can compare them by arithmetic. The Primer shows [how a model is trained to make one](https://rollingedition.com/primer-on-search-relevance/s/turn-text-into-embeddings). Here the model is `bge-small-en-v1.5`, pinned to one revision, and the list is 384 numbers long. The model read each paper's title and abstract up to 256 tokens, so the end of a long abstract isn't in its vector. We then scaled every vector to length 2,000 and rounded its numbers to whole ones, which makes the scores exact: a 32-bit float holds every whole number up to about 16.7 million, and no [dot product](#what-near-means) here goes much above 4 million. When two searches in this chapter disagree about a paper, rounding in the scores is never the reason.
+Each vector is an embedding. An embedding is a list of numbers, a vector, that a neural network computes for an item such as a piece of text. Items close in meaning tend to get vectors that point in nearly the same direction, so a program can compare them by arithmetic. The Primer shows [how a model is trained to make one](https://rollingedition.com/primer-on-search-relevance/s/turn-text-into-embeddings). Here the model is `bge-small-en-v1.5`, pinned to one revision, and the list is 384 numbers long. The model read each paper's title and abstract up to 256 tokens, so the end of a long abstract isn't in its vector. We then scaled every vector to length 2,000 and rounded its numbers to whole ones, which makes the scores exact: a 32-bit float holds every whole number up to about 16.7 million, and no [dot product](#what-near-means) here goes much above 4 million. When two searches in this chapter disagree about a paper, rounding in the scores is never the reason.
 
 Before you choose how to search a collection, find out what it takes to hold it in memory:
 
-Example `load-the-papers` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `load-the-papers` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Load the table of papers and their vectors, and size them up. The prose's point rests on the last two lines: what one
@@ -76,13 +76,13 @@ The licence column matters sooner: 42,058 papers are under CC BY 4.0, and [a lat
 
 ## Near means a dot product {#what-near-means}
 
-To rank the papers, the finder needs one number for each that says how near it is to the query, and it uses the dot product. The dot product of two vectors is the number you get by multiplying them position by position and adding up the results. Among vectors of the same length, it is larger the more nearly they point the same way. Take `a`, which is 3, 0, 4, and `b`, which is 1, 2, 2. Their products are 3, 0 and 8, which add up to 11. Against `c`, which is -4, 1, 3, the products are -12, 0 and 12, which cancel to 0. Numbers that agree in sign push the sum up, and numbers that disagree pull it down.
+To rank the papers, the finder needs one number for each that says how near it is to the query, and it uses the dot product. The dot product of two vectors is the number you get by multiplying them position by position and adding up the results. Among vectors of the same magnitude, or length, it is larger the more nearly they point the same way. Take `a`, which is 3, 0, 4, and `b`, which is 1, 2, 2. Their products are 3, 0 and 8, which add up to 11. Against `c`, which is -4, 1, 3, the products are -12, 0 and 12, which cancel to 0. Numbers that agree in sign push the sum up, and numbers that disagree pull it down.
 
 Length pushes it up too. Double every number in `b` and its score against `a` doubles, though it points the same way as before. So a dot product measures nearness only among vectors of the same length, which is why every vector in the collection has length 2,000, to within rounding. **Cosine similarity** is [the cosine of the angle](https://rollingedition.com/primer-on-search-relevance/s/compare-with-cosine-similarity) between two vectors: 1 when they point the same way, -1 when they point in opposite directions. It is their dot product divided by the product of their lengths, so it compares directions and ignores length. The finder ranks by the dot product and prints the cosine, which you can read without knowing the scale.
 
 How high does a pair of unrelated papers score? The code checks the sums above, then takes the first two mathematics papers in the collection: one is about colouring graphs, and the other about finite elements, a way to solve equations numerically.
 
-Example `near-by-hand` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `near-by-hand` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Nearness as a dot product, worked by hand: three short vectors, then two real papers in the same field. The
@@ -149,7 +149,7 @@ What remains is to sort the scores and keep ten. This is exact search. Exact sea
 
 Here is a question that a researcher might ask: "What methods can detect fraud in financial transactions?"
 
-Example `ask-a-question` (Python 3.13.16 · huggingface-hub 2.8.0 · numpy 2.6.0 · onnxruntime 1.32.0 · pandas 3.1.2 · pyarrow 27.0.0 · tokenizers 0.23.3), passing in Edition 2027.01.2:
+Example `ask-a-question` (Python 3.13.16 · huggingface-hub 2.8.0 · numpy 2.6.0 · onnxruntime 1.32.0 · pandas 3.1.2 · pyarrow 27.0.0 · tokenizers 0.23.3), passing in Edition 2027.01.3:
 
 ```python
 """A typed question, embedded live with the pinned model, then its ten nearest papers by exact search. The live vector is
@@ -221,7 +221,7 @@ To count how often that happens, ask for papers whose right answer is known. A t
 
 Make a guess before you read on. How many of the 2,000 titles will the graph lose?
 
-Example `find-by-title` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `find-by-title` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Exact search and faiss's graph at its defaults, over the same 100,000 papers, each asked for the ten best papers of the
@@ -300,7 +300,7 @@ It loses 115 titles that exact search finds, more than one in twenty. **Titles f
 
 *Figure 1.1. Titles found, of 2,000, by exact search and by the default graph.*
 
-![Two dots on a line from 1,800 to 2,040 titles found: the default graph at 1,882 and exact search at 1,997, with 115 titles lost between them.](https://rollingedition.ai/books/vector-search/2027.01.2/figures/titles-found-by-default-graph.svg)
+![Two dots on a line from 1,800 to 2,040 titles found: the default graph at 1,882 and exact search at 1,997, with 115 titles lost between them.](https://rollingedition.ai/books/vector-search/2027.01.3/figures/titles-found-by-default-graph.svg)
 
 The first of the lost is the title that opened this chapter, and what the graph returned for it shows how a loss happens. Its top result is `2611.12295 [cs] Be My Eye: Learning to See Beyond a Robot's Own Perspective`, which exact search ranks second. So the walk reached the right neighbourhood and stopped one paper short. It never compared the title with the paper that it names, because that paper's score, the highest in the collection, would have put it first. Most of the losses are like this one: for 113 of the 115, exact search ranks the paper first and the graph never met it. The walk compares each title with about 588 papers out of 100,000, and any one of the papers it skips can be the best of all.
 
@@ -318,7 +318,7 @@ The trouble is in that order. A score measures how near a paper's subject is and
 
 This time exact search answers the 2,000 title queries, so whatever goes missing is the filter's doing:
 
-Example `filter-afterwards` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `filter-afterwards` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Search first, then filter: the ten best papers over all 100,000, and only then the ones under CC BY 4.0. The prose's

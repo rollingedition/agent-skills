@@ -3,13 +3,13 @@ title: "Vector Search"
 chapter: "Put the index in PostgreSQL"
 chapter_id: index-in-postgres
 book: vector-search
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: CDGV-F60S
+edition_code: Z7TE-BMW3
 canonical: https://rollingedition.com/vector-search/index-in-postgres
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Put the index in PostgreSQL,” chapter 9 of Vector Search, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/index-in-postgres. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Put the index in PostgreSQL,” chapter 9 of Vector Search, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/index-in-postgres. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Put the index in PostgreSQL
 
@@ -39,7 +39,7 @@ Whether that is exact depends on what PostgreSQL does with an index on the vecto
 
 PostgreSQL 16 never gets into that position. It uses an index for sorting only if the index supplies the whole order, and a vector index holds no order for `row_id`. The tie-break rules the index out, so the query reads every paper. PostgreSQL 17 [dropped that condition](https://github.com/postgres/postgres/blob/REL_17_0/src/backend/optimizer/path/indxpath.c#L922-L934). It can take the order by score from the index, and then sort only the papers that tie. The example runs 18.6, which keeps the change. There the plan for this query is Limit, Incremental Sort, Index Scan: the index is walked, and only the ties are sorted.
 
-Example `exact-in-sql` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `exact-in-sql` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """One query with a tie-break, on two versions of PostgreSQL. Each server holds the same 30,000 papers and an HNSW index on
@@ -130,7 +130,7 @@ A **query plan** is the list of steps that a database follows to run a query, su
 
 Five papers show how. To find the nearest two, one plan walks the vector index and stops when it has two. Another reads all five, sorts them and keeps two. The walk can miss a paper, and the sort can't. PostgreSQL's planner compares the two by [an estimate of how long each will take](https://www.postgresql.org/docs/16/sql-explain.html), and runs the cheaper. Recall has no place in the estimate.
 
-Example `does-the-plan-use-the-index` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `does-the-plan-use-the-index` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """The plan that PostgreSQL 16 picks for six queries over the same 30,000 papers, which have an HNSW index on their vectors and
@@ -231,7 +231,7 @@ The last two rows show what an estimate without recall leads to. Figure 9.1 draw
 
 *Figure 9.1. The plans for the nearest ten over all papers and for the economics filter, as node names.*
 
-![Two plan trees: the nearest ten over all papers walks the vector index in one Index Scan, and economics reads the field's index and then sorts the papers that match](https://rollingedition.ai/books/vector-search/2027.01.2/figures/two-plans.svg)
+![Two plan trees: the nearest ten over all papers walks the vector index in one Index Scan, and economics reads the field's index and then sorts the papers that match](https://rollingedition.ai/books/vector-search/2027.01.3/figures/two-plans.svg)
 
 Economics has only 214 papers here. Reading and sorting them is cheap, so the planner does that, and the answer is exact. [Chapter 5's rule](#a-routing-rule) also scans a filter this small, but only after recall has been measured both ways. The planner gets there by cost alone, and for math the same arithmetic goes the other way. Sorting 6,654 papers is estimated at about 11 times the cost of walking the index, so math gets the walk. The next section shows what that saving loses.
 
@@ -263,7 +263,7 @@ COMMIT;
 
 The mode is a setting of the session, not part of the query. `SET LOCAL` matters for that reason: with a plain `SET` on a pooled connection, one reader's mode would carry over to the next reader's search.
 
-Example `filtered-in-sql` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `filtered-in-sql` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """The nearest ten papers in math, asked five ways of the same 30,000 papers. First, how many of a title's true 40 nearest
@@ -382,7 +382,7 @@ The `DELETE` settles what readers see. It doesn't settle what the index holds. T
 
 What the dead entries do is take up places. An index hands over four papers for a page that needs three. Two of the four are deleted, so PostgreSQL drops them, and the page has two papers left. No filter is involved. The papers that would have filled the page were fifth and sixth, and nobody asked for them. With 40 places and ten needed, that takes at least 31 dead entries near one question. Scattered withdrawals never do it. A cleared-out subject can.
 
-Example `delete-and-vacuum` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.2:
+Example `delete-and-vacuum` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Two sets of papers leave the table. First the withdrawn ones, recorded and deleted in one statement. Then the 35 papers
@@ -465,7 +465,7 @@ A single file might suit a research group that has 30,000 papers and nobody to r
 
 The two can disagree only where papers differ in length, since cosine divides a score by the paper's length and L2 charges for it. The collection's vectors are almost equally long, so expect close calls to swap and nothing else.
 
-Example `one-file-search` (Python 3.13.16 · numpy 2.6.0 · pg8000 1.31.8 · pyarrow 27.0.0 · sqlite-vec 0.1.9), passing in Edition 2027.01.2:
+Example `one-file-search` (Python 3.13.16 · numpy 2.6.0 · pg8000 1.31.8 · pyarrow 27.0.0 · sqlite-vec 0.1.9), passing in Edition 2027.01.3:
 
 ```python
 """One file: a vec0 table, made by the sqlite-vec extension for SQLite, answers the nearest ten for the same 30,000 papers. It

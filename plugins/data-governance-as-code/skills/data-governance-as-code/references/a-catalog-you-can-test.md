@@ -3,13 +3,13 @@ title: "Data Governance as Code"
 chapter: "A catalog you can test"
 chapter_id: a-catalog-you-can-test
 book: data-governance-as-code
-edition: 2026.12.13
-verified: 2026-12-25
-edition_code: 74BH-GFBS
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: XJK8-6WM7
 canonical: https://rollingedition.com/data-governance-as-code/a-catalog-you-can-test
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“A catalog you can test,” chapter 2 of Data Governance as Code, Edition 2026.12.13, examples passed Dec 25, 2026. By Rolling Edition, https://rollingedition.com/data-governance-as-code/a-catalog-you-can-test. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“A catalog you can test,” chapter 2 of Data Governance as Code, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-governance-as-code/a-catalog-you-can-test. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # A catalog you can test
 
@@ -23,16 +23,20 @@ The chapter's examples use five of the book's shared modules. `lib.catalog.open_
 
 ## Keep the metadata in a reviewed file {#keep-metadata-in-a-reviewed-file}
 
-Beyond the schema, a catalog's **metadata** is what you know about each table that the data doesn't say: who owns it, which part of the business it belongs to, what it holds, and how each column must be protected. Catalog servers keep this in their own database and edit it in a web page. That works for browsing, but a change made there is invisible to code review, and no test can say whether the catalog is complete. Keeping the metadata in a file in the repository, beside the pipelines that create the tables, makes every change a diff that someone approves, and gives a test something to compare the catalog with.
+**Metadata** is information about data, not the data itself. For a table in a catalog, it can include the table's columns and their types, who owns it, what it holds and how each column must be protected. The catalog records the columns and types by itself. People have to supply the rest, including which part of the business the table belongs to, and that part is what this chapter means by metadata. Catalog servers keep this in their own database and edit it in a web page. That works for browsing, but a change made there is invisible to code review, and no test can say whether the catalog is complete. Keeping the metadata in a file in the repository, beside the pipelines that create the tables, makes every change a diff that someone approves, and gives a test something to compare the catalog with.
 
 The platform's file is `governance/metadata.toml`. For each table it records:
 
-- an **owner**, the team answerable for the table, never a person;
-- a **domain**, the part of the business the table belongs to;
+- an **owner**;
+- a **domain**;
 - a description of the table;
 - for each column, its name, a description and a **classification**.
 
-A classification is one of four values, ordered from least to most protected:
+An owner, or data owner, is the team or person answerable for a dataset: its quality, its documentation and who may use it. Naming a team rather than one person keeps the role filled when people move on. So on the platform, the owner is always a team, never a person.
+
+The domain answers a different question. A domain, in data governance, is an area of the business, such as sales or finance, that a group of tables belongs to. It groups related data, while the owner is the team answerable for it. `crm.learners`, for example, is in the domain `crm`, and `team-crm` owns it.
+
+Each column carries a classification. A data classification is a label that says how sensitive a table or column is, usually on an ordered scale such as public, internal, confidential and restricted. Who may see the data, and how it must be protected, depend on it. The platform's scale has four values, ordered from least to most protected:
 
 | Classification | Meaning | On the platform |
 | --- | --- | --- |
@@ -43,7 +47,7 @@ A classification is one of four values, ordered from least to most protected:
 
 The order matters: when a column is built from several others, as a pipeline's output columns often are, the stricter classification wins, and `lib.metadata.stricter` returns it. Loaded and counted, the file shows what it covers:
 
-Example `metadata-model` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.13:
+Example `metadata-model` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Loads the metadata file and counts what it describes, then prints four of the learners table's columns, looked up by
@@ -100,11 +104,11 @@ OpenMetadata lets an owner be either a team or several users, a rule enforced at
 
 ## Key column metadata by field ID {#key-column-metadata-by-field-id}
 
-[The platform's metadata file](#keep-metadata-in-a-reviewed-file) keys each column by a number, not by its name, because names change. Iceberg gives every column a **field ID**, an integer unique within the table's schema, and the spec requires that a rename keep it: "Renaming an existing field must change the name, but not the field ID" ([Iceberg table spec](https://iceberg.apache.org/spec/)). Readers find values by that ID too, since Iceberg selects a data file's columns by field ID, so a renamed column still reads the files written before the rename ([Iceberg table spec](https://iceberg.apache.org/spec/)). Metadata keyed by name has nothing to hold on to: after a rename, the old name points at nothing and the new name has no entry.
+[The platform's metadata file](#keep-metadata-in-a-reviewed-file) keys each column by a number, not by its name, because names change. A **field ID** is a permanent integer that Apache Iceberg gives each column of a table when the column is created. Files are read by ID, not by name or position, so a column can be renamed or moved without rewriting data. The spec makes the ID unique within the table's schema ([Iceberg table spec](https://iceberg.apache.org/spec/)), and requires that a rename keep it: "Renaming an existing field must change the name, but not the field ID" ([Iceberg table spec](https://iceberg.apache.org/spec/)). So a renamed column still reads the files written before the rename. Metadata keyed by name has nothing to hold on to: after a rename, the old name points at nothing and the new name has no entry.
 
 The platform's CRM team wants `crm.learners.email` called `contact_email`, to make room for a work email. Staged in a scratch catalog, the rename shows what a name-keyed copy loses. The column is looked up in the metadata file, keyed by field ID, and in a copy keyed by name, as a spreadsheet of columns usually is:
 
-Example `rename-orphans-name-keys` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `rename-orphans-name-keys` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """Renames crm.learners.email in a scratch catalog, then looks the column up by field ID and by name. The prose's point
@@ -155,15 +159,17 @@ The ID-keyed file does notice the rename, and `lib.metadata.problems`, the check
 
 ## Write descriptions into the table's schema {#write-descriptions-into-the-schema}
 
-[The metadata file](#keep-metadata-in-a-reviewed-file) is where the platform's metadata is reviewed. People and tools that read a table, though, look in the catalog, so some of the metadata has to be copied there. The question is where each fact belongs in the catalog, and Iceberg answers part of it: each column can carry a `doc`, an optional comment that travels with the schema ([Iceberg table spec](https://iceberg.apache.org/spec/)). A table also has properties, a map of strings, but the spec says that map "is used to control settings that affect reading and writing and is not intended to be used for arbitrary metadata."
+[The metadata file](#keep-metadata-in-a-reviewed-file) is where the platform's metadata is reviewed. People and tools that read a table, though, look in the catalog, so some of the metadata has to be copied there. The question is where each fact belongs in the catalog, and Iceberg answers part of it. In an Apache Iceberg schema, `doc` is an optional text comment on a column that says what it holds. It's stored in the table's metadata, so every engine that reads the table can see it.
+
+A table also has properties. A table property is a named setting stored in a table's metadata, as a pair of strings. Some control how the data is read and written, such as the file format; others are notes that people or tools add, such as the table's owner. Iceberg's spec intends only the first kind ([Iceberg table spec](https://iceberg.apache.org/spec/)). Its map of properties "is used to control settings that affect reading and writing and is not intended to be used for arbitrary metadata."
 
 So we follow the spec as far as we can. Column descriptions go into `doc`, and classifications stay in the file, where the policies and checks read them. The owner and the domain go into two table properties, as a pointer for tools that read only the table, so anyone with a table and no repository can find the team to ask. That last choice goes against the spec's stated intent, and we keep it to those two short values.
 
-The Iceberg project's own answer is a separate channel. The REST catalog spec of Iceberg 1.12.0 adds `labels`, metadata such as ownership or classification that a catalog returns with a table or view, per object and per field ID, kept out of properties on purpose ([REST catalog spec](https://github.com/apache/iceberg/blob/apache-iceberg-1.12.0/open-api/rest-catalog-open-api.yaml)). The change came in with [pull request 15750](https://github.com/apache/iceberg/pull/15750). PyIceberg 0.12.0's REST client doesn't read them ([source](https://github.com/apache/iceberg-python/blob/pyiceberg-0.12.0/pyiceberg/catalog/rest/__init__.py)).
+The Iceberg project's own answer is a separate channel. A catalog label, in Apache Iceberg's REST catalog specification, is a piece of metadata, such as an owner or a classification, that a catalog attaches to a table, view or column and returns along with it. It comes from the catalog, not from the table's own metadata, and a client may ignore it. Iceberg 1.12.0 added labels to the spec as `labels`, per object and per field ID, and kept them out of properties on purpose ([REST catalog spec](https://github.com/apache/iceberg/blob/apache-iceberg-1.12.0/open-api/rest-catalog-open-api.yaml)). The change came in with [pull request 15750](https://github.com/apache/iceberg/pull/15750). PyIceberg 0.12.0's REST client doesn't read them ([source](https://github.com/apache/iceberg-python/blob/pyiceberg-0.12.0/pyiceberg/catalog/rest/__init__.py)).
 
 `lib.metadata.apply` does the copying. For every table the file describes and the catalog holds, it writes each description into its column's `doc`, and the owner and domain into the properties, changing only what differs. Against a fresh catalog of the platform's eight source tables, `apply` shows what it changes:
 
-Example `apply-metadata` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.13:
+Example `apply-metadata` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Writes the metadata file into a fresh catalog of the eight source tables, then applies it again. The prose's point rests
@@ -203,7 +209,7 @@ Applying the file writes the metadata into the catalog, and applying it again wr
 
 Iceberg's spec gives every schema change a new schema with its own ID, which becomes the table's current schema and joins the list of schemas the table keeps ([Iceberg table spec](https://iceberg.apache.org/spec/)). In PyIceberg 0.12.0, editing nothing but a column's `doc` counts as such a change. Change nothing but the description of `learning.reviews.body`, after [`lib.metadata.apply`](#write-descriptions-into-the-schema) has written the platform's descriptions, and watch the schema ID:
 
-Example `doc-edit-schema-id` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.13:
+Example `doc-edit-schema-id` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Changes one column's description after the metadata is applied, then compares schema IDs with field IDs, names and
@@ -246,7 +252,7 @@ With [the metadata applied to the catalog](#write-descriptions-into-the-schema),
 
 On the platform, the gaps come from pipelines. Each pipeline is one `create table ... as select ...` in `pipelines/`, and running it creates a table. Run all four pipelines on a fresh catalog and check it, and the gaps show:
 
-Example `metadata-gaps` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `metadata-gaps` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Runs the platform's four pipelines on a fresh catalog, then checks every table in it against the metadata file. The
@@ -295,7 +301,7 @@ Schema changes are frequent enough for this to matter. In a study of ten open-so
 
 Two changes staged on `crm.learners` show both checks working: one adds `preferred_name`, with a description but no classification, and the other drops `country` and adds it back. `problems` and `lib.metadata.dropped`: the second reports entries whose field ID the table no longer has, and reads the dropped column's values the way Iceberg's time travel does, by naming a snapshot:
 
-Example `schema-changes-checked` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.13:
+Example `schema-changes-checked` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Adds an unreviewed column, drops a column and adds it back, then runs both checks and reads the dropped values by time
@@ -352,9 +358,9 @@ The learners' countries haven't gone anywhere. A schema change writes no snapsho
 
 ## Classify pseudonymous IDs for joining {#classify-pseudonymous-ids}
 
-[The metadata file](#keep-metadata-in-a-reviewed-file) classifies some columns that point at people as `internal`, and the most common of them is `learner_id`. It's a number with no meaning of its own, and the platform's analysts and data scientists need it to join enrollments, events, payments and tickets to each other. An ID with no meaning of its own, such as `learner_id`, is a **pseudonymous identifier**: it doesn't name anyone, but it leads to someone through another table. One ID reaches further than its classification suggests. The code counts the tables that carry it, joins enrollments to learners, and asks the access policy who can make that join and see names:
+[The metadata file](#keep-metadata-in-a-reviewed-file) classifies some columns that point at people as `internal`, and the most common of them is `learner_id`. It's a number with no meaning of its own, and the platform's analysts and data scientists need it to join enrollments, events, payments and tickets to each other. A **pseudonymous identifier** is an ID, such as a customer number, that names nobody by itself but leads to a person through another table. Whoever can read both can tell whose data it is. `learner_id` is one, through `crm.learners`, and it reaches further than its classification suggests. The code counts the tables that carry it, joins enrollments to learners, and asks the access policy who can make that join and see names:
 
-Example `pseudonymous-learner-id` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `pseudonymous-learner-id` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """Counts the tables that carry learner_id and how many enrollments one join resolves to an email, then asks the access
@@ -413,17 +419,21 @@ So the policy, not the ID's classification, decides who can make the join. Class
 
 ## Draft metadata with a local model {#draft-descriptions-with-a-local-model}
 
-[The test against the catalog](#test-the-catalog-against-the-metadata) tells you which columns nobody has described, but it doesn't write the descriptions. Writing a description and choosing a classification for every column is the slowest part of keeping a catalog, and the work comes back with every table a pipeline adds. A language model can draft both from what a catalog tool can show it: a column's name, its type and a few of its values. Research supports both the help and its limits. On one benchmark, given instructions and a two-step pipeline, ChatGPT labelled the semantic types of table columns with "F1 scores of over 85% in zero- and one-shot setups" ([Korini and Bizer, 2023](https://arxiv.org/abs/2306.00745)). A study of generated column descriptions found that models struggle with columns whose meaning is ambiguous, and that those columns need manual expert input ([Wretblad et al., 2024](https://arxiv.org/abs/2408.04691)). So a model's draft is a proposal that a person accepts, corrects or rejects in the pull request. The first job is to measure how wrong the drafts are, so the review knows where to look.
+[The test against the catalog](#test-the-catalog-against-the-metadata) tells you which columns nobody has described, but it doesn't write the descriptions. Writing a description and choosing a classification for every column is the slowest part of keeping a catalog, and the work comes back with every table a pipeline adds. A language model can draft both from what a catalog tool can show it: a column's name, its type and a few of its values. Research supports both the help and its limits. On one benchmark, given instructions and a two-step pipeline, ChatGPT labelled the semantic types of table columns with "F1 scores of over 85% in zero- and one-shot setups" ([Korini and Bizer, 2023](https://arxiv.org/abs/2306.00745)). A study of generated column descriptions found that models struggle with columns whose meaning is ambiguous, and that those columns need manual expert input ([Wretblad et al., 2024](https://arxiv.org/abs/2408.04691)). So this chapter treats what the model writes as a draft. In this book, a model draft is text that a language model writes as a proposal, such as a column's description or classification, and that a person accepts, corrects or rejects before it takes effect. Here the person does that in the pull request. The first job is to measure how wrong the drafts are, so the review knows where to look.
 
-The book's drafts, which the examples call the metadata suggestions, were recorded once by `recordings/metadata_suggestions.py`, and the examples read that recording, so none of them calls a model. The script runs Qwen3-1.7B at a pinned revision. The model is open, under the Apache-2.0 licence, so anyone can download the same weights. At 1.7 billion parameters it runs on a CPU, with no GPU, which keeps the sample values on the machine that runs it. And it's instruction-tuned, with a switch that turns off its "thinking", the reasoning it otherwise writes before it answers. The script decodes greedily, taking the most likely next token, although the model's card suggests sampling in this mode: "Temperature=0.7, TopP=0.8, TopK=20, and MinP=0" ([Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B)). A recording has to come out the same when someone records it again, and a sampled answer is one draw among many.
+The book's drafts, which the examples call the metadata suggestions, were recorded once by `recordings/metadata_suggestions.py`, and the examples read that recording, so none of them calls a model. The script runs Qwen3-1.7B at a pinned revision. The model is open, under the Apache-2.0 licence, so anyone can download the same weights. At 1.7 billion parameters it runs on a CPU, with no GPU, which keeps the sample values on the machine that runs it. And it's instruction-tuned, with a switch that turns off its "thinking", the reasoning it otherwise writes before it answers.
 
-For each column of the platform's eight source tables, the model saw the table's name, the column's name and Iceberg type, five of the column's values chosen with a fixed seed, and the four classifications with the meanings from [the table of classifications](#keep-metadata-in-a-reviewed-file). Each meaning comes with two examples, and none of them is a column the platform has. For `sensitive`, they are "a government ID number or a health condition". The model was asked for a one-sentence description and one classification, as JSON. The recording's manifest names the model, its revision, a hash of the prompts and settings, and the date, so anyone can record again and compare.
+The script writes each answer by greedy decoding. Greedy decoding is a way of generating text from a language model: at each step it takes the single most likely next token instead of sampling. On one machine, the same prompt then nearly always gives the same output, at the cost of variety. The model's card suggests sampling in this mode: "Temperature=0.7, TopP=0.8, TopK=20, and MinP=0" ([Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B)). But a recording has to come out the same when someone records it again, and a sampled answer is one draw among many.
+
+For each column of the platform's eight source tables, the model saw the table's name, the column's name and Iceberg type, five of the column's values chosen with a fixed seed, and the four classifications with the meanings from [the table of classifications](#keep-metadata-in-a-reviewed-file). Each meaning comes with two examples, and none of them is a column the platform has. For `sensitive`, they are "a government ID number or a health condition". The model was asked for a one-sentence description and one classification, as JSON.
+
+The answers are kept with a manifest. In this book, a recording manifest is the file kept beside saved model outputs that names the model, its revision, the settings and a hash of the prompts, so that anyone can make the recording again and compare. This one also gives the date, and its hash covers the settings as well as the prompts.
 
 Those five values are personal data whenever the column is: for `support.tickets.body`, the tickets the model read held learners' names, street addresses, a phone number, a date of birth and a bank account number. A model running on your own machine keeps them there. Sending the same prompt to a hosted model sends the platform's personal data to another company, which needs the same decision as any other transfer of it.
 
 Set against the reviewed file, each draft's classification shows whether it agrees:
 
-Example `suggestion-agreement` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.13:
+Example `suggestion-agreement` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Compares the recorded model's classification of each source column with the reviewed one, and counts how many agree.
@@ -471,7 +481,7 @@ All 64 answers are valid JSON with one of the four classifications, which shows 
 
 A prompt's examples are part of the measurement. The script also records the same model on the same columns under a second prompt, identical but for its examples. That prompt gives examples for `personal` and `sensitive` only, and they're the platform's own columns. For `personal`, they are "a name, contact details, an address or text they wrote", and for `sensitive`, a card number or a bank account. Those two are `billing.payments.card_number` and `crm.instructors.payout_iban`, the only sensitive columns. Side by side, the answers show what the examples change:
 
-Example `suggestions-with-platform-examples` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.13:
+Example `suggestions-with-platform-examples` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Scores the recorded answers under two prompts against the reviewed classifications: the book's prompt, whose examples
@@ -523,7 +533,7 @@ Overall agreement hardly moves, 41 of 64 against 40 of 64, so one number would n
 
 [The recorded drafts](#draft-descriptions-with-a-local-model), a local model's descriptions and classifications for the platform's source tables, agree with the reviewed classifications on most columns. For governance, which way they miss matters more. A classification more protected than it should be costs a reviewer a minute and an analyst a masked column. One less protected than it should be leaves personal data where the policies treat it as staff data, or as data anyone may see. Splitting the misses by direction shows which way the model fails:
 
-Example `suggestion-mistakes` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.13:
+Example `suggestion-mistakes` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Counts the recorded classifications that protect a column less than the review does, and those that protect it more,
@@ -580,9 +590,9 @@ Figure 2.1 has one bar for each reviewed classification, `public` at the top and
 
 *Figure 2.1. The model's answers for each reviewed classification, by how they compare with the review, as shares.*
 
-![For personal and sensitive columns, every answer the model gave protects them less than the review does](https://rollingedition.ai/books/data-governance-as-code/2026.12.13/figures/model-against-review.svg)
+![For personal and sensitive columns, every answer the model gave protects them less than the review does](https://rollingedition.ai/books/data-governance-as-code/2027.01.1/figures/model-against-review.svg)
 
-Example `figure-model-against-review` (Python 3.12.15 · matplotlib 3.11.2 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.13:
+Example `figure-model-against-review` (Python 3.12.15 · matplotlib 3.11.2 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Draws, for each reviewed classification, one bar split by the model's answer: the columns it protected less than the review,
@@ -658,7 +668,7 @@ The `internal` bar is mostly agreement, 37 of 44 columns.
 
 Descriptions fail in another way, and four of the model's show it beside the reviewed ones:
 
-Example `suggestion-descriptions` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.13:
+Example `suggestion-descriptions` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Prints the recorded description beside the reviewed one for four columns, where the review knows what a name, a type

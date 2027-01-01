@@ -3,13 +3,13 @@ title: "Time Series Forecasting"
 chapter: "Quantify forecast uncertainty"
 chapter_id: quantify-forecast-uncertainty
 book: time-series-forecasting
-edition: 2026.12.17
-verified: 2026-12-31
-edition_code: 4WV2-Y24R
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 1597-9JHX
 canonical: https://rollingedition.com/time-series-forecasting/quantify-forecast-uncertainty
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Quantify forecast uncertainty,” chapter 8 of Time Series Forecasting, Edition 2026.12.17, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/time-series-forecasting/quantify-forecast-uncertainty. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Quantify forecast uncertainty,” chapter 8 of Time Series Forecasting, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/time-series-forecasting/quantify-forecast-uncertainty. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Quantify forecast uncertainty
 
@@ -21,7 +21,9 @@ The forecasts so far give one number for each client and hour, and a single numb
 
 This chapter states two costs as assumptions. A kWh bought short costs 3.00 cost units, and a kWh bought and not used costs 1.00. These numbers are illustrative. They are not prices, and the book does not claim that any real supplier faces them. [A later section](#choose-the-level-from-the-cost-of-error) shows how they set the purchase.
 
-A prediction interval gives a lower and an upper bound for each hour. A prediction interval's level, such as 80 or 95, is the share of readings the bounds should contain. The share of readings the bounds contain is the coverage, and coverage belongs to many forecasts made the same way, not to one. One day's band either contains the readings or it does not. Across the 72 hours of three days, the share inside the band is a measurement. Across a year of days, it becomes a track record. A 95 percent band whose hours fall inside it 90 percent of the time has undercovered, but no single day shows it. Only the average over many hours shows it, and that average is what we measure.
+A prediction interval is a range that should contain a future value with a stated probability, such as 90%. It shows how uncertain a forecast is, which a single number can't. Here it gives a lower and an upper bound for each hour, and this chapter also calls it a band. A prediction interval's level is the percentage of future values that it's meant to contain, such as 80% or 95%. A higher level gives a wider interval. The outputs write it as a plain number, 80 or 95.
+
+Coverage, for prediction intervals, is the share of actual values that fall inside their intervals. Over many forecasts, 90% intervals should cover about 90% of them; less means that the intervals claim too much certainty. Coverage belongs to many forecasts made the same way, not to one. One day's band either contains the readings or it does not. Across the 72 hours of three days, the share inside the band is a measurement. Across a year of days, it becomes a track record. A 95 percent band whose hours fall inside it 90 percent of the time has undercovered, but no single day shows it. Only the average over many hours shows it, and that average is what we measure.
 
 Quantiles connect the bands to the costs. The lower bound of a central 80 percent interval is the 0.1 quantile of the forecast's distribution, the value that the reading falls below one time in ten. The upper bound is the 0.9 quantile. The purchase that minimises the expected cost is also a quantile, and [Choose the level from the cost of error](#choose-the-level-from-the-cost-of-error) derives which one.
 
@@ -31,20 +33,26 @@ In the case, the range that matters is the total's, because the total is what th
 
 ## Build intervals from residuals {#build-intervals-from-residuals}
 
-A range needs bounds, and the simplest bounds come from past errors. Here a residual is the error of an earlier forecast: the reading minus the forecast, `e = y - f`. Conformal prediction builds a band from the residuals of forecasts made the same way on earlier days. Take the residuals of a set of calibration windows, group them by horizon step, and read off the quantiles you need. A day-ahead forecast made at 00:00 has one horizon step for each hour of the day, so the group is the hour alone. For a level `L` in percent, the bounds for a forecast `f` made at a given step are:
+A range needs bounds, and the simplest bounds come from past errors. A residual is the gap between an observed value and what a model gave for it: observed minus predicted. It's often measured on the data the model was fitted to, where patterns left in the residuals show what the model missed. Here a residual is the error of an earlier forecast: the reading minus the forecast, `e = y - f`.
+
+Conformal prediction is a method that puts a range around any model's prediction, sized from its errors on data it wasn't trained on. If there are enough of those errors, and new data behaves like the data they came from, the range holds the true value about as often as promised, such as 90%. In this chapter, the errors are the residuals of forecasts made the same way on earlier days, in calibration windows.
+
+A calibration window is a stretch of past data that a model forecasts without having been fitted on it, so that its errors can be measured. Those errors then set how wide the ranges around later forecasts should be. The window always comes before the cutoffs being forecast, and it is never one of the windows that are scored.
+
+To build a band, take the residuals of a set of calibration windows, group them by horizon step, and read off the quantiles you need. A day-ahead forecast made at 00:00 has one horizon step for each hour of the day, so the group is the hour alone. For a level `L` in percent, the bounds for a forecast `f` made at a given step are:
 
 ```text
 lower = f + Q((1 - L/100) / 2)
 upper = f + Q((1 + L/100) / 2)
 ```
 
-where `Q(p)` is the empirical p-quantile of the calibration residuals at that step. The method assumes no model of the errors. It only assumes that the calibration residuals resemble the residuals to come, which [a later section](#calibrate-on-earlier-windows) tests. A calibration window is a window whose residuals size the bands. It always comes before the cutoffs being forecast, and it is never one of the windows that are scored.
+where `Q(p)` is the empirical p-quantile of the calibration residuals at that step. The method assumes no model of the errors. It only assumes that the calibration residuals resemble the residuals to come, which [a later section](#calibrate-on-earlier-windows) tests.
 
 The library that does this for the book's model is mlforecast, at version 1.1.0. Its class `PredictionIntervals` takes a number of windows, a horizon and a method, and it has four conformal methods: `conformal_error`, `conformal_distribution`, and their weighted versions. The two unweighted methods score the absolute residuals, `|y - f|`, so their bounds are symmetric around the forecast (mlforecast 1.1.0, `mlforecast/conformal_prediction.py`, function `compute_conformity_scores`). The default, `conformal_distribution`, works one client and one horizon step at a time. For each client and step it takes the calibration windows' absolute residuals, makes the paths of the forecast plus and minus each one, and reads the quantiles of those paths. Nothing is pooled across clients. The statistical library, statsforecast at version 2.1.1, names its interval class `ConformalIntervals`, not `PredictionIntervals`.
 
 To see what the library does with a short calibration history, run its class with three calibration windows. It scores the three standard cutoffs, Dec 29 to Dec 31, 2014, each at 00:00. Those are the held-out week's last three days, and the days this chapter scores. mlforecast refits the global model at each cutoff and calibrates each one on the three before it.
 
-Example `conformal-three-windows` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `conformal-three-windows` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """mlforecast's own conformal intervals, with three calibration windows, refitted at each of the three standard cutoffs.
@@ -122,9 +130,9 @@ The calibration windows must come before the windows you score, and they must no
 
 Twelve windows with thirty clients give 360 residuals for each hour of the day. They come from twelve days, though, and the thirty clients share each day's weather and calendar. So a day-level error is still a sample of twelve. The pooled residuals have a second problem. The clients differ enormously in size. In the scored week the largest client, MT_370, averages 17499.81 kWh an hour over the three scored days. Pooled residuals in kWh are dominated by such clients, so the bands fit the large clients and misfit the small ones. The fix is to divide each client's residuals by that client's scale before pooling, and multiply the bound back by the scale of the client being forecast. The scale is the seasonal naive error on the history before the first calibration cutoff, the same kind of scale the book uses for MASE. With the scale, the thirty clients count alike.
 
-Two choices in this design were made on the decision windows, not on the held-out evaluation. The [decision windows](#choose-on-decision-windows) are the four cutoffs from Nov 25 to Dec 3, 2014. Their calibration is Nov 9 to 20, 2014, twelve holiday-free days that end four days before the first decision cutoff, the same shape as the held-out design. The windows are scored on their own, and the held-out evaluation is not read. The choices are judged by the interval score and the lowest client's coverage. The interval score adds a band's width to a penalty for each reading that misses the band, the penalty growing with the distance of the miss and scaled by 2 over the miss rate the level allows ([Gneiting and Raftery (2007)](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf), eq. 43). Those windows settle both choices, as the measurements below show.
+Two choices in this design were made on the decision windows, not on the held-out evaluation. The [decision windows](#choose-on-decision-windows) are the four cutoffs from Nov 25 to Dec 3, 2014. Their calibration is Nov 9 to 20, 2014, twelve holiday-free days that end four days before the first decision cutoff, the same shape as the held-out design. The windows are scored on their own, and the held-out evaluation is not read. The choices are judged by the interval score and the lowest client's coverage. The interval score measures how good a prediction interval is: its width, plus a penalty when the actual value falls outside it, larger the further out the value is and the surer the interval claims to be. Lower is better, which rewards narrow intervals that hold the actual values as often as they claim. For a reading that misses the band, the penalty is the distance of the miss times 2 over the miss rate the level allows ([Gneiting and Raftery (2007)](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf), eq. 43). Those windows settle both choices, as the measurements below show.
 
-Example `conformal-decision-windows` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `conformal-decision-windows` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """The two calibration choices, scaling each client's residuals and the finite-sample levels, decided on the four decision
@@ -205,9 +213,9 @@ Figure 8.1 sorts each client's coverage at 80, circles unscaled and squares scal
 
 *Figure 8.1. Each client's coverage at 80 on the decision windows, sorted.*
 
-![With the scale, more clients' coverage at 80 sits near the dashed target line](https://rollingedition.ai/books/time-series-forecasting/2026.12.17/figures/client-coverage-scaled.svg)
+![With the scale, more clients' coverage at 80 sits near the dashed target line](https://rollingedition.ai/books/time-series-forecasting/2027.01.1/figures/client-coverage-scaled.svg)
 
-Example `figure-client-coverage-scaled` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `figure-client-coverage-scaled` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Each client's share of hours inside the 80% band on the decision windows, sorted, with residuals unscaled and scaled.
@@ -265,11 +273,13 @@ Scaling wins on the two measures the variants were judged by, and loses only on 
 
 We judged the variants by these two measures because the pooled figure hides clients. We chose them after seeing the decision numbers, so the pooled figure is reported beside them. At 80 the pooled coverage is closer to its label without the scale, at 0.809 against 0.834. The scale stays.
 
-The finite-sample levels stay out of the bands. Each new residual is one more among n + 1, so the finite-sample levels move outward a little: each quantile level moves to `floor((n + 1) * a) / n` for the lower bound and `ceil((n + 1) * (1 - a)) / n` for the upper, where `n` is the number of residuals and `a` the tail share. Their effect on the scaled coverage at 80 is small, from 0.834 to 0.835, and the interval score at 80 gets worse, from 336.72 to 337.31. It gets worse at 95 too, as the output shows. The correction widens the bands and does not help, so the bands do not use it.
+Finite-sample levels are the slightly more extreme quantile levels used to build a prediction interval from a limited number of past errors. The small shift outward allows for the next error, which isn't among them. It is meant to keep the interval's average coverage at the promised level, and it assumes that new errors behave like the past ones. Each new residual is one more among n + 1, so each quantile level moves to `floor((n + 1) * a) / n` for the lower bound and `ceil((n + 1) * (1 - a)) / n` for the upper, where `n` is the number of residuals and `a` the tail share.
+
+The finite-sample levels stay out of the bands. Their effect on the scaled coverage at 80 is small, from 0.834 to 0.835, and the interval score at 80 gets worse, from 336.72 to 337.31. It gets worse at 95 too, as the output shows. The correction widens the bands and does not help, so the bands do not use it.
 
 The held-out evaluation applies the same design to the standard cutoffs, which are the days the rest of the chapter scores.
 
-Example `conformal-earlier-windows` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `conformal-earlier-windows` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Conformal bands for every client, calibrated on twelve holiday-free days before the scored week, with each client's
@@ -342,7 +352,7 @@ coverage at 80 with finite-sample levels: 0.741
 
 The scaled bands still fall short of both labels on the standard cutoffs: they cover 0.739 of client-hours at 80 and 0.902 at 95. Their mean widths are 267.62 kWh and 532.00 kWh.
 
-The scores are 673.89 at 80 and 1326.80 at 95. They are in kWh, so the large clients dominate them. Lower is better, and the score rewards a band that is both narrow and right.
+The scores are 673.89 at 80 and 1326.80 at 95. They are in kWh, so the large clients dominate them. Lower is better.
 
 The pooled bands still have to be read per client. The lowest client coverage at 80 is 0.472, for the client the scaled bands fit least well. With unscaled residuals, the largest client is covered in 0.000 of its hours at 80. The pooled kWh bands were set by the large clients, and they miss the largest client entirely.
 
@@ -370,11 +380,13 @@ The coverage does not follow the errors. Dec 29 has the lowest coverage with a m
 
 The finite-sample levels would change the total's figure. On the scored days they give 0.736 at 80. The choice was made on the decision windows, where the correction widened the total's bands and worsened their interval score, so the bands do not use it. The decision windows also show that the direction of the gap is not fixed. There the total's 80 bands covered 0.948 of hours, more than their label, and the finite levels pushed that to 0.990.
 
-[Angelopoulos and Bates (2022)](https://arxiv.org/pdf/2107.07511) show that split conformal prediction covers the test point with probability at least `1 - alpha` when the calibration and test points are independent and identically distributed, or more generally exchangeable. They also note that adjacent points in a time series are not exchangeable, using a temperature series as the example. The same holds for hourly load: each hour carries the one before it, and a day's hours share the weather and the calendar. [Barber and co-authors (2023)](https://arxiv.org/abs/2202.13415) call the loss in coverage when exchangeability fails a coverage gap. Their bound does not assume a particular joint distribution. It is small when recent calibration points are weighted in a way that matches the test point's distribution, as in slow drift. That result is theoretical, and this chapter does not test it. A 2026 preprint, [a survey of conformal methods for dependent series](https://arxiv.org/abs/2601.18509), states that temporal dependence violates the exchangeability assumption. It is not peer reviewed, and we cite it only for that point.
+[Angelopoulos and Bates (2022)](https://arxiv.org/pdf/2107.07511) show that split conformal prediction covers the test point with probability at least `1 - alpha` when the calibration and test points are independent and identically distributed, or more generally exchangeable. They also note that adjacent points in a time series are not exchangeable, using a temperature series as the example. The same holds for hourly load: each hour carries the one before it, and a day's hours share the weather and the calendar.
+
+A coverage gap is the shortfall between how often prediction intervals promise to contain the true value and how often they do. In conformal prediction it can appear when new data no longer behaves like the data that the intervals were set on. [Barber and co-authors (2023)](https://arxiv.org/abs/2202.13415) use the name for the loss in coverage when exchangeability fails. Their bound on it does not assume a particular joint distribution. It is small when recent calibration points are weighted in a way that matches the test point's distribution, as in slow drift. That result is theoretical, and this chapter does not test it. A 2026 preprint, [a survey of conformal methods for dependent series](https://arxiv.org/abs/2601.18509), states that temporal dependence violates the exchangeability assumption. It is not peer reviewed, and we cite it only for that point.
 
 Dependence also decides when the misses fall, which a coverage figure cannot show. A band can cover close to its label on average and still miss in long stretches. A 2026 preprint on gridded temperature forecasts, [Distribution-Free Uncertainty Quantification for Weather Forecasting](https://arxiv.org/abs/2611.24329) (arXiv:2611.24329v1, read Nov 21, 2026), measures this. Its author reports that conformal bands fitted cell by cell reach near their nominal coverage of 2 m temperature from the ERA5 reanalysis. Yet the share of cells covered varies from day to day about 3 to 10 times as much as independent cells would give, and the misses cluster in time, both for a small CNN and for the ECMWF HRES forecast. It is one preprint, on one variable and one coarse grid, so we take only the caution from it and test it on the total's bands at 80.
 
-Example `total-band-miss-runs` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `total-band-miss-runs` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Whether the total's misses at 80 come in runs: the longest run of missed hours and the share of misses whose next
@@ -442,9 +454,9 @@ Figure 8.2 marks each missed hour; the longest run starts Dec 31, 16:00.
 
 *Figure 8.2. The total's band at 80, its actual hours, and the hours outside the band.*
 
-![The total's misses cluster in runs, the longest late on the last scored day](https://rollingedition.ai/books/time-series-forecasting/2026.12.17/figures/total-band-misses.svg)
+![The total's misses cluster in runs, the longest late on the last scored day](https://rollingedition.ai/books/time-series-forecasting/2027.01.1/figures/total-band-misses.svg)
 
-Example `figure-total-band-misses` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `figure-total-band-misses` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · matplotlib 3.11.2 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """The total's 72 scored hours with its 80% band, the actual total, and each hour outside the band marked.
@@ -505,13 +517,17 @@ So the book promises nothing about coverage that it does not measure. The covera
 
 ## Choose the level from the cost of error {#choose-the-level-from-the-cost-of-error}
 
-The supplier buys one amount for each hour, and the costs of the two errors set that amount. Let `cu` be the cost of one kWh bought short and `co` the cost of one kWh bought and not used. Let `F` be the distribution of demand. Differentiating the expected cost with respect to the purchase `q` gives `co F(q) - cu (1 - F(q))`, which is zero where `F(q) = cu / (cu + co)`, the smallest expected cost. The level `cu / (cu + co)` is the critical fractile of the newsvendor model. The [HKUST IEEM 101 notes on the newsvendor model](https://ieda.ust.hk/dfaculty/ajay/courses/ieem101/lecs/inventory/newsvendor-proof.pdf) give the same proof, writing the cost of excess as `c0`. This chapter writes it `co`. The purchase is therefore the quantile at level `tau = cu / (cu + co)`.
+The supplier buys one amount for each hour, and the costs of the two errors set that amount. Let `cu` be the cost of one kWh bought short and `co` the cost of one kWh bought and not used. Let `F` be the distribution of demand. Differentiating the expected cost with respect to the purchase `q` gives `co F(q) - cu (1 - F(q))`, which is zero where `F(q) = cu / (cu + co)`, the smallest expected cost.
 
-With the illustrative costs from [Why one number is not enough](#why-one-number-is-not-enough), `tau` is 0.75. The rule says to buy the quantile of the demand at that level, for each hour. The quantile at level `tau` is the purchase that minimises the quantile loss at that level, as [Gneiting and Raftery (2007)](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf) show. The quantile loss is `tau * (y - q)` when the reading `y` is at or above the purchase `q`, and `(1 - tau) * (q - y)` when it is below. The quantile loss is not a cost in kWh or in money. It is the rule that the quantile minimises, and it has the same shape as the supplier's cost. Multiplying it by `cu + co` gives the cost exactly, which the example prints beside the mean cost.
+That level has a name. The critical fractile is the share of demand outcomes that the best stock level should cover: the cost of one unit too few, divided by that cost plus the cost of one unit too many. It comes from the newsvendor model of ordering. Here the stock is the power bought for one hour, and the fractile is `cu / (cu + co)`. The [HKUST IEEM 101 notes on the newsvendor model](https://ieda.ust.hk/dfaculty/ajay/courses/ieem101/lecs/inventory/newsvendor-proof.pdf) give the same proof, writing the cost of excess as `c0`. This chapter writes it `co`. The purchase is therefore the quantile at level `tau = cu / (cu + co)`.
+
+With the illustrative costs from [Why one number is not enough](#why-one-number-is-not-enough), `tau` is 0.75. The rule says to buy the quantile of the demand at that level, for each hour.
+
+Quantile loss, also called pinball loss, is a score for a forecast of a quantile, such as the level that demand stays under 90% of the time. It charges each unit of a miss at the quantile's level when the actual value is above the forecast (0.9 in that case) and at one minus the level when it is below (0.1), then averages over the forecasts. Lower is better. For one hour here, it is `tau * (y - q)` when the reading `y` is at or above the purchase `q`, and `(1 - tau) * (q - y)` when it is below. The quantile at level `tau` is the purchase that minimises it, as [Gneiting and Raftery (2007)](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf) show. The quantile loss is not a cost in kWh or in money. It is the rule that the quantile minimises, and it has the same shape as the supplier's cost. Multiplying it by `cu + co` gives the cost exactly, which the example prints beside the mean cost.
 
 Does buying at the critical fractile cost less than buying at the median or higher, on days the bands never saw? Below, the purchase is set for each hour from these costs, and the scored days answer the question. The level 0.95 is not offered, as [Measure coverage on held-out days](#measure-coverage-on-held-out-days) explains.
 
-Example `buy-ahead-level-by-cost` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `buy-ahead-level-by-cost` (Python 3.13.16 · holidays 0.111 · lightgbm 4.7.0 · mlforecast 1.1.0 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """The buy level for the total, set from the two costs: the critical fractile, cu / (cu + co), is the quantile that minimises

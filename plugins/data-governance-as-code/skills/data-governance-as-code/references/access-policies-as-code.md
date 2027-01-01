@@ -3,13 +3,13 @@ title: "Data Governance as Code"
 chapter: "Access policies as code"
 chapter_id: access-policies-as-code
 book: data-governance-as-code
-edition: 2026.12.13
-verified: 2026-12-25
-edition_code: 74BH-GFBS
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: XJK8-6WM7
 canonical: https://rollingedition.com/data-governance-as-code/access-policies-as-code
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Access policies as code,” chapter 5 of Data Governance as Code, Edition 2026.12.13, examples passed Dec 25, 2026. By Rolling Edition, https://rollingedition.com/data-governance-as-code/access-policies-as-code. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Access policies as code,” chapter 5 of Data Governance as Code, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-governance-as-code/access-policies-as-code. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Access policies as code
 
@@ -17,17 +17,29 @@ By the end of this chapter you can write a data platform's access rules as one p
 
 Each group that reads the platform's warehouse, from support agents to its course assistant, needs something different. Support agents each serve one region, `americas`, `emea` or `apac`, and need learners' contact details to answer tickets. Instructors see the learners and reviews of their own courses, without contact details. Marketing may reach only learners who agreed to marketing email. Finance reconciles payments, and the legacy `card_number` column of `billing.payments` must never show more than its last four digits. Data scientists see `learner_id` as stored, to join tables on it, with personal columns pseudonymized and free text redacted. The course assistant reads only the reviews whose authors agreed to AI training. [Chapter 1](#governance-end-to-end) showed one rule, support agents see only their own region, and enforced it on one query. Rules for every group need to live in one place, stated exactly, and tested before anyone relies on them.
 
-This chapter's terms are the ones the rest of the book uses. A **policy** is code that answers whether a request may go ahead, and on what terms. A **decision** is a policy's answer. The **principal** is who asks, a **role** is a group of principals with the same job, and an **attribute** is any other fact a rule reads, about the principal, the data or the request. A **row filter** limits which rows a query returns, and a **column mask** changes how a column's values are shown, such as **pseudonymization**, which replaces an identifier with a consistent stand-in.
+This chapter's terms are the ones the rest of the book uses. A **policy**, for access to data, is a set of rules that say who may do what with which tables and columns, and under what conditions. Written as code, it can be reviewed, tested and run by a program on every request. The platform's is code, and it answers whether a request may go ahead, and on what terms. A **decision**, in access control, is the answer that a policy engine returns for one request: allow or deny, sometimes with conditions such as columns to mask. The code that asked for it has to enforce it.
+
+A policy's rules start from who is asking. A **principal** is the identity a request is made under, such as a person, a service account or an application, as confirmed by the sign-in system. Access rules say what each principal may do. The platform's rules are written for jobs, though, not for one person. A **role** is a named set of access permissions tied to a job, such as analyst or support agent. People are given the role instead of individual permissions, so changing the role changes access for everyone who holds it. The platform gives each role to a group of users who do the same job.
+
+A role can't say which region an agent serves, or which learners agreed to marketing email. Those are attributes. An **attribute**, in access control, is a fact about the person asking, the data or the request, such as a department, a sensitivity label or the time of day. Policy rules grant or deny access by testing attributes.
+
+A decision that allows a read can still limit what it shows, in two ways. A **row filter** is an access rule attached to a table that adds a condition, such as `region = 'EMEA'`, to every query that reads it. Each user or role sees only the rows they may see, as long as every query goes through whatever applies the filter: the database, or code in front of it.
+
+A **column mask** is an access rule that replaces or hides a column's values for people who aren't allowed to see them, such as showing only the last four digits of a card number. The stored data doesn't change.
+
+One kind of mask hides a value and still lets people count and join by it. **Pseudonymization** replaces each identifier in data, such as a name or an email, with a stand-in, and keeps what links the two, such as a key, separately. Without the key it's harder to tell who someone is, but other columns, or a stand-in that can be guessed, may still give them away. The platform's policy returns its row filters and column masks as part of each decision.
 
 The platform's policy is `governance/policies/access.rego`, and its tests are in `governance/policies/access_test.rego`. The book's shared module `lib.policy` loads both into regopy 1.5.2, the Python binding of rego-cpp, Microsoft's C++ implementation of Rego, which evaluates policies inside the Python process with no server to run.
 
 ## Shape the request like Trino's {#shape-the-request-like-trinos}
 
-A policy engine answers questions about requests, so the shape of a request decides which systems can ask it. OPA's premise is that policy is taken out of the service that enforces it: OPA "lets you decouple policy from that software service", so that it can be read, versioned and tested on its own ([OPA philosophy](https://www.openpolicyagent.org/docs/philosophy)). The service sends a JSON document describing the request, and the policy reads it as `input`. Trino, an open-source SQL engine, does exactly this: for each access check a query needs, its OPA plugin sends a document with `context.identity`, the user and their groups, and `action`, the operation and the resource, down to the catalog, schema, table and columns ([Trino 484, OPA access control](https://trino.io/docs/484/security/opa-access-control.html)).
+A policy engine answers questions about requests, so the shape of a request decides which systems can ask it. OPA's premise is that policy is taken out of the service that enforces it: OPA "lets you decouple policy from that software service", so that it can be read, versioned and tested on its own ([OPA philosophy](https://www.openpolicyagent.org/docs/philosophy)). The service then has to describe each request to the policy, and it does that in one document. In Open Policy Agent, `input` is the JSON document that a service sends with each request for a decision. It usually says who wants to do what, and the policy's rules read its fields.
+
+Trino, an open-source SQL engine, does exactly this: for each access check a query needs, its OPA plugin sends a document with `context.identity`, the user and their groups, and `action`, the operation and the resource, down to the catalog, schema, table and columns ([Trino 484, OPA access control](https://trino.io/docs/484/security/opa-access-control.html)).
 
 The platform's policy reads the same fields, so it decides Trino's request to read columns, `SelectFromColumns`, as Trino sends it. Trino needs more than that one decision. It wants each row filter and column mask as SQL, a row filter as `{"expression": "clause"}`, where the policy returns a column and a value ([Trino 484, OPA access control](https://trino.io/docs/484/security/opa-access-control.html)). It also asks about other checks, such as `ExecuteQuery` and `AccessCatalog`, which this policy's `allow` denies ([`OpaAccessControl.java` at Trino 484](https://github.com/trinodb/trino/blob/484/plugin/trino-opa/src/main/java/io/trino/plugin/opa/OpaAccessControl.java)). [Chapter 6](#engine-enforcement) shows what a module beside the policy has to return for them. `lib.policy.request` builds the platform's requests in Trino's shape, and the next example uses it for an `emea` support agent, `agent-a05`, reading three columns of `support.tickets`:
 
-Example `trino-shaped-request` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `trino-shaped-request` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """The request a support agent's read sends the policy, shaped as Trino's OPA plugin sends it. The point rests on the printed `action`: the operation SelectFromColumns, and the table with the columns the query reads."""
@@ -74,11 +86,13 @@ The operation is `SelectFromColumns`, Trino's name for a read, and the table sit
 
 ## Generate the data the policy reads {#generate-the-data-the-policy-reads}
 
-The [request](#shape-the-request-like-trinos) says who asks for what. Everything else a rule needs besides the request, such as each user's groups and each column's classification, comes from a second document, which OPA calls `data`. A fact in that document is only as current as its source, and every fact the platform's policy reads already has an owner. Users and their attributes live in `governance/users.toml`. Each column's classification lives in `governance/metadata.toml`, the reviewed metadata file that [chapter 2](#key-column-metadata-by-field-id) keys by Iceberg field ID. And which instructor teaches which course is in the `learning.courses` table itself. Typing any of these into the policy, or copying them into a second file, makes a copy that someone has to remember to update.
+The [request](#shape-the-request-like-trinos) says who asks for what. Everything else a rule needs comes from a second document. A data document, in Open Policy Agent (OPA), is the information that policies can read besides the request itself, such as who belongs to which group. It's loaded ahead of time, while the request arrives as the input. OPA calls it `data`, and the platform's holds each user's groups and each column's classification, among other facts.
+
+A fact in that document is only as current as its source, and every fact the platform's policy reads already has an owner. Users and their attributes live in `governance/users.toml`. Each column's classification lives in `governance/metadata.toml`, the reviewed metadata file that [chapter 2](#key-column-metadata-by-field-id) keys by Iceberg field ID. And which instructor teaches which course is in the `learning.courses` table itself. Typing any of these into the policy, or copying them into a second file, makes a copy that someone has to remember to update.
 
 `lib.policy.data_document` builds the document from those three sources each time a policy is loaded, and never from anything typed:
 
-Example `generated-policy-data` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `generated-policy-data` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """The data the policy reads besides the request, built from the files that own each fact. The point rests on the last two lines: instructor 17's courses come from learning.courses, not from anything typed."""
@@ -124,9 +138,11 @@ Each fact in the document comes from the file or table that owns it, and the out
 
 ## Deny by default, then allow by role {#deny-by-default-then-allow-by-role}
 
-With the [request](#shape-the-request-like-trinos) and its [data](#generate-the-data-the-policy-reads) in place, the first thing a policy must settle is what happens to a request no rule anticipated. Saltzer and Schroeder's principle of fail-safe defaults is to "Base access decisions on permission rather than exclusion" ([Saltzer and Schroeder, 1975](https://web.mit.edu/Saltzer/www/publications/protection/Basic.html)). In Rego, that is a default value. A rule whose body never evaluates to true has no value, which Rego calls **undefined**, and OPA uses the default when every rule sharing a name is undefined ([OPA policy language](https://www.openpolicyagent.org/docs/policy-language)). With `default allow := false`, a request that no `allow` rule matches is denied, whoever sends it and whatever it asks for.
+With the [request](#shape-the-request-like-trinos) and its [data](#generate-the-data-the-policy-reads) in place, the first thing a policy must settle is what happens to a request no rule anticipated. Refusing it is the safe answer, and the idea has a name. Fail-safe defaults is a security principle: access is refused unless a rule grants it. A missing rule then keeps out someone who should get in, a mistake that gets noticed, instead of letting in someone who shouldn't. Saltzer and Schroeder put it as "Base access decisions on permission rather than exclusion" ([Saltzer and Schroeder, 1975](https://web.mit.edu/Saltzer/www/publications/protection/Basic.html)).
 
-Role-based access control, first formalized by [Ferraiolo and Kuhn in 1992](https://csrc.nist.gov/files/pubs/conference/1992/10/13/rolebased-access-controls/final/docs/ferraiolo-kuhn-92.pdf), grants access by the job a principal holds rather than by who they are. On the platform, a role is a group in `users.toml`, and the policy's `readable` object maps each group to the tables it may read. A request is allowed when it's a read, some group of the user may read the table, and nothing the group's row filters depend on is missing:
+A policy carries the principle out with one rule. Deny by default is an access rule under which every request is refused unless another rule explicitly allows it. Anything new or forgotten, such as a table added later, starts closed unless a rule is broad enough to cover it. Rego does it with a default value, for a rule that would otherwise be undefined. **Undefined**, in the Rego policy language, means having no value at all, which isn't the same as false. A rule that gives a single value is undefined when its conditions aren't met, unless a default gives it one. OPA uses the default when every rule sharing a name is undefined ([OPA policy language](https://www.openpolicyagent.org/docs/policy-language)). With `default allow := false`, a request that no `allow` rule matches is denied, whoever sends it and whatever it asks for.
+
+Role-based access control gives permissions to roles, such as analyst or support agent, and then gives people roles, instead of granting each person access one by one. When someone changes jobs, replacing their old role changes all the permissions that came with it. [Ferraiolo and Kuhn first formalized it in 1992](https://csrc.nist.gov/files/pubs/conference/1992/10/13/rolebased-access-controls/final/docs/ferraiolo-kuhn-92.pdf). On the platform, a role is a group in `users.toml`, and the policy's `readable` object maps each group to the tables it may read. A request is allowed when it's a read, some group of the user may read the table, and nothing the group's row filters depend on is missing:
 
 ```rego
 default allow := false
@@ -140,7 +156,7 @@ allow if {
 
 The last line guards against a failure that [the section on production](#policies-in-production) shows by removing it. Print the map and decide four requests to see the default at work:
 
-Example `allow-by-role` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `allow-by-role` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """Which groups may read which tables, then four requests decided by the default-deny policy. The points rest on the four decisions and their reasons, printed last."""
@@ -190,9 +206,11 @@ Only what a rule grants is allowed. Finance may read `billing.payments`, and the
 
 ## Narrow by attribute: region, consent and purpose {#narrow-by-attribute}
 
-[Roles](#deny-by-default-then-allow-by-role) say which tables a group may read; they can't say which rows. NIST's guide to attribute-based access control defines the general approach, in which access is decided by attributes of the subject, the object, the requested operations and, sometimes, the environment. It treats a role as one such attribute ([NIST SP 800-162](https://doi.org/10.6028/NIST.SP.800-162)). The alternative, a role for every combination, is what NIST's guide calls "role explosion".
+[Roles](#deny-by-default-then-allow-by-role) say which tables a group may read; they can't say which rows. Attribute-based access control grants or denies each request by testing facts about it: who is asking, what data they want, what they want to do with it and, sometimes, circumstances such as the time. A person's role is one such fact among others. NIST's guide to it calls these facts attributes, and describes the approach in general terms ([NIST SP 800-162](https://doi.org/10.6028/NIST.SP.800-162)). The alternative is a role for every combination, which leads to what NIST's guide calls "role explosion". Role explosion is what happens in role-based access control when each combination of job, region and exception needs its own role, until there are too many roles to manage. Rules based on attributes are one way out.
 
-The platform shows why. Support by region would need three support roles, and adding marketing's consent and a purpose for AI training would multiply the roles again. Instead, the policy keeps one role per job and reads three attributes. The **region** is an attribute of the principal, from `users.toml`. [**Consent**](#retention-consent-erasure) is an attribute of the data: the learner's `marketing_consent` and `ai_training_consent` columns in `crm.learners`. The **purpose** is an attribute of the request. Each one becomes a row filter, a structured condition on a column that the engine adds to the query. The support agent's filter reads the agent's region:
+The platform shows why. Support by region would need three support roles, and adding marketing's consent and a purpose for AI training would multiply the roles again. Instead, the policy keeps one role per job and reads three attributes. The **region** is an attribute of the principal, from `users.toml`. [**Consent**](#retention-consent-erasure) is an attribute of the data: the learner's `marketing_consent` and `ai_training_consent` columns in `crm.learners`. The **purpose** is an attribute of the request, which carries it as a value such as `ai-training`. Purpose, in access control, is the reason given for using data, such as billing or research. A policy can allow a request made for one purpose and deny the same request made for another.
+
+Each attribute becomes a row filter, a structured condition on a column that the engine adds to the query. The support agent's filter reads the agent's region:
 
 ```rego
 row_filters contains {"column": "support_region", "equals": user.region} if {
@@ -203,7 +221,7 @@ row_filters contains {"column": "support_region", "equals": user.region} if {
 
 Reads by support agents, an instructor, marketing and a data scientist show what each attribute does, with the data scientist reading reviews twice, once with no purpose and once for `ai-training`:
 
-Example `attributes-as-row-filters` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `attributes-as-row-filters` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """Row filters the policy builds for seven reads, from three attributes: the agent's region, the learner's consent and the request's purpose. The points rest on the analyst's two review reads, with and without a purpose."""
@@ -255,7 +273,7 @@ The purpose is the one attribute the requester supplies, so it reveals more only
 
 ## Return the decision as one document {#return-the-decision-as-one-document}
 
-A yes or no can't carry the [row filters](#narrow-by-attribute) that attributes produce. A Rego decision needn't be yes or no, because OPA policies can represent decisions as structured data, from booleans to maps of lists of maps ([OPA philosophy](https://www.openpolicyagent.org/docs/philosophy)). The platform's policy uses structured data to return its whole answer as one document, `data.platform.access.decision`, with four keys: `allow`, the `row_filters`, the `column_masks`, and the `reasons`. `lib.policy.decide` asks for it with one query and returns it as a Python dictionary.
+A yes or no can't carry the [row filters](#narrow-by-attribute) that attributes produce. A Rego decision needn't be yes or no, because OPA policies can represent decisions as structured data, from booleans to maps of lists of maps ([OPA philosophy](https://www.openpolicyagent.org/docs/philosophy)). The platform's policy uses structured data to return its whole answer at once. In this book, a decision document is the structured answer that a policy engine returns for one request: not only allow or deny, but details such as which rows to filter, which columns to mask and why. The platform's is `data.platform.access.decision`, with four keys: `allow`, the `row_filters`, the `column_masks`, and the `reasons`. `lib.policy.decide` asks for it with one query and returns it as a Python dictionary.
 
 The filters and masks are data, never SQL. A filter names a column and a value or a list of values, or, for consent, the learner's consent column. A mask is a name, one of `redact`, `last4`, `pseudonymize` and `redact_contacts`. Whatever enforces the decision turns each into SQL with its own code, so nothing a request or a user record contains, such as a region typed into `users.toml`, can reach a query as SQL text. Masks follow each column's classification. Sensitive columns are hidden from everyone, except the last four digits of a card number, which finance sees. Personal columns are shown to support, which needs contact details, and masked for everyone else as their job requires. And a column the metadata doesn't classify counts as sensitive:
 
@@ -267,7 +285,7 @@ classification(column) := level if {
 
 Take marketing reading four columns of `crm.learners`, three of them classified in the metadata. The fourth, `linkedin_url`, stands for a column a pipeline has added and nobody has classified yet:
 
-Example `one-decision-document` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `one-decision-document` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """The whole decision for one read: marketing's four columns of crm.learners, one of them unclassified. The point rests on the masks and the reasons, which give one line per mask and per group that allowed the read."""
@@ -318,7 +336,7 @@ Marketing gets the read, with its two row filters, and two of the four columns a
 
 ## Unit-test the policy in Rego {#unit-test-the-policy-in-rego}
 
-The [decision document](#return-the-decision-as-one-document) is what a test can compare, which matters because a policy decides who sees personal data, and a change to it can widen access without anyone seeing it in a diff. OPA's answer is tests written in Rego: a test is a rule whose name is prefixed with `test_`, and "If the test rule is undefined or generates a non-true value the test result is reported as FAIL" ([OPA policy testing](https://www.openpolicyagent.org/docs/policy-testing)). A test sets up its request with `with`, which replaces part of `input` or `data` for one expression.
+The [decision document](#return-the-decision-as-one-document) is what a test can compare, which matters because a policy decides who sees personal data, and a change to it can widen access without anyone seeing it in a diff. OPA's answer is tests written in Rego. A policy test is an automated check that a policy gives the expected decision for a sample request. In Open Policy Agent, it's a rule whose name starts with `test_`, run by the `opa test` command. The test passes only when that rule is true: "If the test rule is undefined or generates a non-true value the test result is reported as FAIL" ([OPA policy testing](https://www.openpolicyagent.org/docs/policy-testing)). A test sets up its request with `with`, which replaces part of `input` or `data` for one expression.
 
 The book's engine, regopy, has no `opa test`, so `lib.policy.run_tests` plays its part. It finds every `test_` rule in the folder's `_test.rego` files, evaluates each one, and reports PASS when the rule is true, FAIL when it's false or undefined, and ERROR when evaluation fails. Each of the platform's tests sets the user and the action as two separate paths, each to a literal value, for reasons [the section on regopy](#where-regopy-differs-from-opa) shows:
 
@@ -334,7 +352,7 @@ test_finance_sees_only_the_last_four_digits if {
 
 The tests cover each group's allow, its filters and its masks, and the ways a request is denied: a table the group isn't given, an operation other than a read, a user the policy doesn't know, and a support agent with no region.
 
-Example `policy-unit-tests` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `policy-unit-tests` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """Runs every test in the platform's Rego test file and counts the passes. The point rests on the last line, the tests passed out of all of them."""
@@ -374,11 +392,11 @@ A test that checks only `decision.allow` would miss most mistakes, so every test
 
 ## Check who sees what from a decision table {#check-who-sees-what}
 
-[Unit tests](#unit-test-the-policy-in-rego) are written in Rego by whoever writes the policy. The people who own the data, such as the support lead or the finance team, should be able to check the policy too, without reading Rego. A decision table is one row per request, saying who reads which table and what they must get back, in the terms of their job.
+[Unit tests](#unit-test-the-policy-in-rego) are written in Rego by whoever writes the policy. The people who own the data, such as the support lead or the finance team, should be able to check the policy too, without reading Rego. A table is enough for that. A decision table is a table that lists each combination of conditions in a row, with the action or result that applies to it. It puts a set of rules in one place, so that gaps and contradictions stand out. Here each row is one request, saying who reads which table and what they must get back, in the terms of their job.
 
 The platform's table is `lib.policy.WHO_SEES_WHAT`, a list of rows in Python. Each gives a user, a table, the columns read and an optional purpose, then whether the read is allowed, which columns the row filters test and which columns are masked, and how. Every row goes through `lib.policy.decide`, which returns the [decision document](#return-the-decision-as-one-document), and the example prints one line per row, in the form to show the data's owners:
 
-Example `who-sees-what` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `who-sees-what` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """Each row of the who-sees-what table run through the policy and printed as one line, with the count of rows the policy matches. The point rests on the last line, the count of rows whose decision matches the outcome its row expects."""
@@ -429,7 +447,7 @@ The platform's [tests](#unit-test-the-policy-in-rego) run in regopy because the 
 
 The first group runs without any error:
 
-Example `regopy-silent-differences` (Python 3.12.15 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `regopy-silent-differences` (Python 3.12.15 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """Small policies that regopy answers differently from OPA, each printed with the answer regopy gives. The prose's points rest on the printed values, and the bound and literal-mock lines are the controls where regopy agrees with OPA."""
@@ -489,7 +507,7 @@ region under a mock that refers to a rule: "apac"
 
 The second group fails, and one failure takes Python down with it. One case adds a test to a copy of the platform's tests; the other formats the same string from nine sources:
 
-Example `regopy-failed-outputs` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `regopy-failed-outputs` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """One test that replaces the whole input, and what that does to the interpreter: every query fails, and printing a failed output ends Python. The points rest on the printed error count, the assert that true does not succeed, and the signal the crash ends with."""
@@ -544,7 +562,7 @@ lib.policy.decide raises: regopy couldn't evaluate data.platform.access.decision
 printing the failed output ends Python with: SIGSEGV
 ```
 
-Example `regopy-sprintf-quotes` (Python 3.12.15 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `regopy-sprintf-quotes` (Python 3.12.15 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """One label formatted from nine sources, the schema taken from each in turn. The point rests on the printed lines where regopy's JSON is invalid: a source that keeps its quotes breaks the output."""
@@ -599,11 +617,15 @@ from a local variable set to a literal, regopy's invalid JSON: {"expressions":[t
 
 ## Write the same rules in Cedar {#the-same-rules-in-cedar}
 
-Rego isn't the only language for policies like the platform's. Cedar's designers present it as a language for expressive, fast, safe and analyzable authorization ([Cutler et al., 2024](https://arxiv.org/abs/2403.04651)), and it takes a narrower view of a decision. A Cedar request names a principal, an action and a resource, and the answer follows three rules: default deny, forbid overrides permit, and skip on error, which the documentation defines as "if a policy's evaluation returns error, the policy does not factor into the authorization response; it is skipped" ([Cedar, authorization](https://docs.cedarpolicy.com/auth/authorization.html)). A schema declares every type of entity, the kinds of principal and resource a request can name, with its attributes, and each action with the principals and resources it applies to; attributes are required unless the schema marks them optional ([Cedar, schema](https://docs.cedarpolicy.com/schema/schema.html)). Validation checks policies against a schema before any request, and a set that validates avoids most of the errors that evaluation could raise, for requests that match the schema ([Cedar, validation](https://docs.cedarpolicy.com/policies/validation.html)). The book's examples run Cedar with cedarpy 4.12.3, which wraps the Rust Cedar Policy library for Python ([cedarpy](https://pypi.org/project/cedarpy/4.12.2/)).
+Rego isn't the only language for policies like the platform's. Cedar's designers present it as a language for expressive, fast, safe and analyzable authorization ([Cutler et al., 2024](https://arxiv.org/abs/2403.04651)), and it takes a narrower view of a decision. A Cedar request names a principal, an action and a resource, and the answer follows three rules: default deny, forbid overrides permit, and skip on error ([Cedar, authorization](https://docs.cedarpolicy.com/auth/authorization.html)). Skip on error is the rule in the Cedar policy language that a policy whose evaluation fails is ignored, and the decision comes from the remaining policies. An error in a policy that forbids something can therefore let a request through.
+
+Cedar's protection against such errors starts with a schema. A Cedar schema is a file that declares the types of users, actions and resources that policies in Cedar, an access-control language, may refer to, with their attributes. Cedar can check a set of policies against it. The schema also says which principals and resources each action applies to, and an attribute is required unless the schema marks it optional ([Cedar, schema](https://docs.cedarpolicy.com/schema/schema.html)).
+
+The check itself is validation. Policy validation is checking access-control policies, before they are used, against a schema that declares what they may refer to. It catches mistakes such as a misspelt attribute, which could otherwise make a rule silently never apply. In Cedar, a set of policies that validates avoids most of the errors that evaluation could raise, for requests that match the schema ([Cedar, validation](https://docs.cedarpolicy.com/policies/validation.html)). The book's examples run Cedar with cedarpy 4.12.3, which wraps the Rust Cedar Policy library for Python ([cedarpy](https://pypi.org/project/cedarpy/4.12.3/)).
 
 The platform's rules in Cedar are in `governance/policies/access.cedar`, with the schema in `access.cedarschema`. A `permit` per group repeats the Rego policy's [`readable` map](#deny-by-default-then-allow-by-role). A `forbid` keeps support agents to learners in their own region, and another hides sensitive columns from everyone except finance's view of card numbers. `lib.policy.cedar_entities` generates the users, groups, tables and columns from the same [data document](#generate-the-data-the-policy-reads) the Rego policy reads, and the code adds the first learner of `crm.learners` in each region:
 
-Example `cedar-same-rules` (Python 3.12.15 · cedarpy 4.12.3 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `cedar-same-rules` (Python 3.12.15 · cedarpy 4.12.3 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """The platform's Cedar policies checked against their schema, then asked the questions the Rego policy answers, over entities generated from its data. The points rest on the printed decisions, and on the misspelt-region error the schema gives before any request."""
@@ -664,7 +686,11 @@ The decisions agree with the Rego policy wherever Cedar can express them. Financ
 
 Rego has no such check by default. The same typo in an attribute, `user.regoin` in the support agent's row filter, is undefined in OPA and regopy alike, and `opa check --strict` passes it, because OPA checks references against a schema only when you give it one ([OPA policy language, schemas](https://www.openpolicyagent.org/docs/policy-language#using-schemas-to-enhance-the-rego-type-checker)), and the platform gives none. The agent's row filter disappears, and only a test that compares the filters, such as `test_support_reads_only_its_own_region`, catches it.
 
-Cedar returns a decision and little else. The last line of the output is everything it gives back for finance's card numbers: the decision, and the ID of the policy that made it. cedarpy names policies by position, `policy3` for the fourth, not by their `@id` annotations such as `finance-tables`. Cedar's documentation says `@id` means nothing to the language itself: its CLI uses it to set policy IDs, and other interfaces set them another way ([Cedar, syntax](https://docs.cedarpolicy.com/policies/syntax-policy.html)). Nothing in the answer says `last4`, the [mask](#return-the-decision-as-one-document) the Rego policy returns for finance's card numbers, because Cedar can permit a column but can't say how to show it. That rule would move into the enforcement code, outside the policy and its tests. Rows are the same. Cedar decides one learner at a time, so filtering the platform's learners means one request per learner, or Cedar's experimental partial evaluation, which returns residual policies for the parts it can't yet decide, and whose result is not a final authorization decision ([cedarpy](https://pypi.org/project/cedarpy/4.12.2/)). Cedar's paper makes the trade-off from the other side: "Rego's added expressiveness is a blessing but also a curse". It adds that Rego provides no built-in authorization concepts such as `allow` or `deny`. The same paper reports Cedar 42.8 to 80.8 times faster than Rego at the median, on three workloads with transitive relations, with Cedar 3.0.1 against OPA's Rego 0.61.0. Those are its designers' measurements, not this book's, and they say nothing about regopy.
+Cedar returns a decision and little else. The last line of the output is everything it gives back for finance's card numbers: the decision, and the ID of the policy that made it. cedarpy names policies by position, `policy3` for the fourth, not by their `@id` annotations such as `finance-tables`. Cedar's documentation says `@id` means nothing to the language itself: its CLI uses it to set policy IDs, and other interfaces set them another way ([Cedar, syntax](https://docs.cedarpolicy.com/policies/syntax-policy.html)). Nothing in the answer says `last4`, the [mask](#return-the-decision-as-one-document) the Rego policy returns for finance's card numbers, because Cedar can permit a column but can't say how to show it. That rule would move into the enforcement code, outside the policy and its tests.
+
+Rows are the same. Cedar decides one learner at a time, so filtering the platform's learners means one request per learner, or partial evaluation. Partial evaluation, in a policy engine, is running a policy when some of its inputs are still unknown, such as which row is being read. It settles what it can and returns the rest as a smaller condition, which can then become a database filter. Cedar's is experimental: it returns residual policies for the parts it can't yet decide, and its result is not a final authorization decision ([cedarpy](https://pypi.org/project/cedarpy/4.12.3/)).
+
+Cedar's paper makes the trade-off from the other side: "Rego's added expressiveness is a blessing but also a curse". It adds that Rego provides no built-in authorization concepts such as `allow` or `deny`. The same paper reports Cedar 42.8 to 80.8 times faster than Rego at the median, on three workloads with transitive relations, with Cedar 3.0.1 against OPA's Rego 0.61.0. Those are its designers' measurements, not this book's, and they say nothing about regopy.
 
 **Working rule:** Choose Cedar when every question is "may this principal do this to this resource?", as in an application's permission checks, and you want a schema to check every policy before it runs. Choose Rego when the answer has to carry data, as a warehouse's row filters and column masks do, or when the engine already asks OPA, as Trino does. For the platform's warehouse, we recommend Rego.
 
@@ -674,7 +700,7 @@ We consider the most damaging failure a rule that silently doesn't apply because
 
 Take a copy of the platform's policy and tests, in a temporary folder, and remove the one line, `not missing_attribute`, from [`allow`](#deny-by-default-then-allow-by-role). Then add a support agent with their group and no region, as happens when someone is given a role before anyone sets their region, and ask both policies for the agent's tickets:
 
-Example `missing-region-guard` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `missing-region-guard` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """The support policy with and without its guard, asked for a support agent's tickets. The prose's points rest on the printed reasons, row filters and regions seen with each version, and on the test the copy without the guard fails."""
@@ -729,7 +755,7 @@ Without the guard, the agent is allowed, with row filters `[]`, and sees the tic
 
 Cedar fails the same way, through [skip on error](#the-same-rules-in-cedar). Strip the `has region` check from the support agents' `forbid` in the platform's Cedar policies, and it reads `principal.region` on an agent who has none:
 
-Example `cedar-missing-region` (Python 3.12.15 · cedarpy 4.12.3 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2026.12.13:
+Example `cedar-missing-region` (Python 3.12.15 · cedarpy 4.12.3 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2), passing in Edition 2027.01.1:
 
 ```python
 """Cedar's support forbid with and without its `has region` check, asked about a support agent with no region. The points rest on the printed decisions with each version, and on the validation error the unguarded policy gets."""

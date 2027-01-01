@@ -3,13 +3,13 @@ title: "Time Series Forecasting"
 chapter: "Set the baselines a model must beat"
 chapter_id: beat-the-naive-baselines
 book: time-series-forecasting
-edition: 2026.12.17
-verified: 2026-12-31
-edition_code: 4WV2-Y24R
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 1597-9JHX
 canonical: https://rollingedition.com/time-series-forecasting/beat-the-naive-baselines
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Set the baselines a model must beat,” chapter 2 of Time Series Forecasting, Edition 2026.12.17, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/time-series-forecasting/beat-the-naive-baselines. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Set the baselines a model must beat,” chapter 2 of Time Series Forecasting, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/time-series-forecasting/beat-the-naive-baselines. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Set the baselines a model must beat
 
@@ -21,9 +21,13 @@ Every error is a miss in kilowatt hours for one hour, and the scores here are ho
 
 ## Why a baseline comes first {#why-a-baseline-comes-first}
 
-A baseline is a forecast that needs no fitting. It copies a value the history already holds, so it costs almost nothing to run, and it sets a bar that any model has to clear. A model earns its place only by beating a forecast that cost nothing. Fitting time, tuning and keeping a model running are all costs, and the baseline's score measures what those costs buy.
+A baseline is a simple method, or the system already in use, scored on the same data with the same measure as anything new. The comparison shows whether the new one is worth its cost. Every baseline in this chapter is a forecast that needs no fitting. It copies values the history already holds, so it costs almost nothing to run, and it sets a bar that any model has to clear. A model earns its place only by beating a forecast that cost nothing. Fitting time, tuning and keeping a model running are all costs, and the baseline's score measures what those costs buy.
 
-Three terms matter here. The [cutoff](#the-case-and-its-data) is the hour at which a forecast is made. The cutoff is the first hour the forecast covers, and the history is every reading before the cutoff, all that a forecast may use, though the book's models fit on its last eight weeks. The [horizon](#the-case-and-its-data) is how far ahead a forecast reaches, here 24 hours. A [window](#the-case-and-its-data) is one cutoff together with the horizon it covers, and a backtest is the score of many windows, each made as it would have been made on its day.
+Three terms matter here. The [cutoff](#the-case-and-its-data) is the hour at which a forecast is made, and the first hour the forecast covers. The [horizon](#the-case-and-its-data) is how far ahead a forecast reaches, here 24 hours. A [window](#the-case-and-its-data) is one cutoff together with the horizon it covers.
+
+What a window may read is its history. The history, in forecasting, is every reading from before the moment a forecast is made. The forecast may use these, and what is known in advance, such as the calendar. Letting in any later reading, even by accident, can make a test look better than real use would. The book's models fit on the last eight weeks of it.
+
+A backtest is a test of a forecasting method on past data: it makes forecasts from many past dates, each using only what was known then, and scores them against what happened. Each of those forecasts is one window, made as it would have been made on its day.
 
 The comparison has to be fair, or it measures the setup and not the model. A baseline scored on different hours, with a different history or a different scoring routine, says nothing about the model beside it. So every method in this chapter takes its cutoffs from `held_out_cutoffs()`, the seven daily cutoffs at 00:00 of the held-out week, reads its history through `history_before()`, which takes the eight weeks of hours before a cutoff, and is scored by the same code. These are the seven windows [Chapter 1](#score-on-a-held-out-week) used.
 
@@ -31,7 +35,7 @@ The comparison has to be fair, or it measures the setup and not the model. A bas
 
 ## Three baselines to beat {#three-baselines-to-beat}
 
-Each baseline copies the history in a different way. Naive carries the last hour it has seen forward across the whole day. Seasonal naive copies the day before, hour for hour. Average of weeks takes the mean of that hour on that weekday over the four weeks before.
+Each baseline copies the history in a different way. The naive forecast is a baseline that predicts every future value to be the same as the last one observed. A more complex forecasting model is worth its cost only if it beats this one. Here it carries the last hour it has seen forward across the whole day. Seasonal naive copies the day before, hour for hour. The third looks further back. In this book, average of weeks is a simple forecast: the prediction for an hour is the mean of the readings at the same hour and weekday over the past four weeks.
 
 Every rule covers the 24 hours after a cutoff. Call the cutoff `T`, the hour at which the forecast is made, and let `k` run from 0 to 23 across the hours the forecast covers. The three rules are these:
 
@@ -45,7 +49,7 @@ Each rule fails in a known way. Naive gives every hour of the day the same value
 
 Naive and seasonal naive come from statsforecast (2.1.1), whose classes `Naive` and `SeasonalNaive` are in `statsforecast/models.py`. The seasonal naive rule is the one [Hyndman and Athanasopoulos](https://otexts.com/fpp3/toolbox.html#sec-simple-methods) give for seasonal data: the forecast is the last observed value from the same season. Average of weeks is not a library method, so `examples/lib/baselines.py` computes it in pandas, where the rule can be read, and each window reads only its own history. A lag missing from that history raises an error instead of being skipped. One script scores all three rules through those seven windows, and its first lines count the windows, scored hours and missing forecasts, so you can check them before you read a score.
 
-Example `naive-baselines-held-out-week` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `naive-baselines-held-out-week` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Score the three baselines for the lead client over the held-out week, on the same seven windows. The point rests on the missing-forecasts line, which must be zero for the scores to compare, and on the three MAE lines."""
@@ -117,9 +121,9 @@ Figure 2.1 draws seven windows, three bars a day: naive, seasonal naive, hatched
 
 *Figure 2.1. Each baseline's MAE in each window.*
 
-![No baseline is lowest in every window, so one week names no winner](https://rollingedition.ai/books/time-series-forecasting/2026.12.17/figures/baseline-window-errors.svg)
+![No baseline is lowest in every window, so one week names no winner](https://rollingedition.ai/books/time-series-forecasting/2027.01.1/figures/baseline-window-errors.svg)
 
-Example `figure-baseline-window-errors` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `figure-baseline-window-errors` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Score the three baselines on each of the seven held-out windows, and draw each window's MAE as a group of three bars.
@@ -177,9 +181,13 @@ We recommend reporting all three baselines every time. Use seasonal naive as the
 
 ## Scale errors with MASE {#scale-errors-with-mase}
 
-A kilowatt-hour error means different things for different clients. A miss of 8.36 kWh an hour is small for a client that uses 46.62 kWh an hour, and the same miss would be large for a hypothetical client that uses 4 kWh an hour. Scaling the error removes that difference. A scaled error divides each error by a scale, the typical error of a simple method on the same client's own history. MASE, the mean absolute scaled error, is the mean of the absolute scaled errors. [Hyndman and Koehler](https://robjhyndman.com/papers/mase.pdf) introduced it in a 2006 paper in the *International Journal of Forecasting*. The link is the authors' preprint, dated 2005. They noted that the scaled error does not depend on the units of the data, so the same number can be read across clients of very different size. This chapter scores one client, so that comparison across clients is the reason for the scale, not a result shown here.
+A kilowatt-hour error means different things for different clients. A miss of 8.36 kWh an hour is small for a client that uses 46.62 kWh an hour, and the same miss would be large for a hypothetical client that uses 4 kWh an hour. Scaling the error removes that difference. A scaled error is a forecast error divided by the typical error of a simple method on the same series' own history. It has no units, so errors on large and small series can be compared or averaged. Here each series is one client's demand, so each client has a scale of its own.
 
-The 2006 paper scales by the one-step naive error: the mean absolute difference between each reading and the one before it. That is the natural scale for non-seasonal series. For hourly demand, this book uses the seasonal form that [Hyndman and Athanasopoulos](https://otexts.com/fpp3/toolbox.html#sec-accuracy) give for seasonal data, because the comparison a reader wants is with seasonal naive: under the seasonal scale, the denominator is seasonal naive's error on the client's own history. A MASE below 1 then says the forecast's error on the scored hours is smaller than seasonal naive's error on that history. A one-step scale would compare it with a method this book does not use for hourly demand.
+MASE, the mean absolute scaled error, is a forecast's average absolute error divided by the average absolute error of a simple method, such as repeating last season's values, on the series' own history. It has no units, so different series can be compared. That is also the mean of the absolute scaled errors, since each client has one scale. [Hyndman and Koehler](https://robjhyndman.com/papers/mase.pdf) introduced it in a 2006 paper in the *International Journal of Forecasting*. The link is the authors' preprint, dated 2005. They noted that the scaled error does not depend on the units of the data, so the same number can be read across clients of very different size. This chapter scores one client, so that comparison across clients is the reason for the scale, not a result shown here.
+
+The 2006 paper takes its scale from the simplest method there is. The one-step naive error is the average absolute difference between each value in a series and the one before it: the error of forecasting that nothing changes. Dividing a model's error by it gives a score that can be compared across series. That is the natural scale for non-seasonal series.
+
+For hourly demand, this book uses the seasonal form that [Hyndman and Athanasopoulos](https://otexts.com/fpp3/toolbox.html#sec-accuracy) give for seasonal data, because the comparison a reader wants is with seasonal naive. The seasonal scale is the divisor in a scaled forecast error: the average absolute error, on past data, of repeating the value from one season earlier, such as the same hour yesterday. A miss smaller than that average gives a scaled error below 1. Here it is seasonal naive's error on the client's own history, so a MASE below 1 says the forecast's error on the scored hours is smaller than seasonal naive's error on that history. A one-step scale would compare it with a method this book does not use for hourly demand.
 
 The two formulas are these:
 
@@ -188,7 +196,7 @@ The two formulas are these:
 
 The scale reads every reading before the first test day, 17352 hours, about two years. That is longer than each window's eight-week history, and a longer history gives a steadier estimate of the client's usual swing. One scale for the week also means every window is read against the same number. The function `seasonal_scale` in `examples/lib/baselines.py` computes it for one client or for many, and returns one value per client. To see whether the cut matters, score the three baselines on the held-out week twice: with the scale from history, and with the scale from the whole series, both with the clock-change readings masked.
 
-Example `mase-scale-leak-check` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `mase-scale-leak-check` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Score the lead client's held-out week in MASE with a scale from history and with one from the whole series, both with the clock-change readings masked. The point rests on the two last-reading lines, which show where each scale stops, and on the MASE ratio lines."""
@@ -280,7 +288,9 @@ The scales are 7.1005 kWh from history and 7.1126 kWh from the whole series, and
 
 The leak is small on this week because the held-out week is a small share of the series. It makes up 0.959 percent of the whole-series readings, so the whole-series scale is roughly the history scale moved toward the held-out week's own swing by that share. The held-out week's own mean day-to-day difference is 8.3607 kWh, against 7.1005 kWh for the history, so the week swings more than the history does. The share times that gap is the leak, and the ratio above is its size. The leak grows in two ways. It grows when more of the scale's rows are test hours, as in a test period much longer than one week, such as the year of cutoffs in Chapter 3. It also grows when the held-out week's swing sits further from the history's. A quieter week would pull the whole-series scale down and make every MASE larger, so the same leak can flatter a model in one week and penalise it in another.
 
-The clock changes are a second, smaller point, and this chapter handles them as Chapter 3 does. The history holds 4 clock-change readings: the two gap hours and the two repeat hours of the March and October changes in 2013 and 2014. The gap hours read zero, and the repeat hours hold the energy of two, as the [data card](https://github.com/rollingedition/book-time-series-forecasting/blob/6e8a7b50dbca5c8f98c3012374cba45e6d4c9cc2/examples/data/README.md) describes; [Chapter 3](#the-october-hour-that-holds-two) shows the effect. Kept as recorded, those pairs give a scale of 7.1121 kWh. Masked, the scale is 7.1005 kWh, because the pairs that touch a masked reading drop out of the mean. A masked reading is neither zero nor a copy; it is missing. The chapter's scale masks them, and [Chapter 3 gives the reason](#meet-the-clock-changes), which sets them to missing in every training set and every score.
+The clock changes are a second, smaller point, and this chapter handles them as Chapter 3 does. The history holds 4 clock-change readings: the two gap hours and the two repeat hours of the March and October changes in 2013 and 2014. The gap hours read zero, and the repeat hours hold the energy of two, as the [data card](https://github.com/rollingedition/book-time-series-forecasting/blob/2680e1ee6bab9ea8350fd602592bef6b6329b173/examples/data/README.md) describes; [Chapter 3](#the-october-hour-that-holds-two) shows the effect.
+
+The chapter's scale masks all four. A masked reading is a value in a time series that's been deliberately marked as missing, usually because it's known to be wrong. It's then left out of averages and scores, so a false zero or a doubled value can't distort them. Kept as recorded, the clock-change readings give a scale of 7.1121 kWh. Masked, the scale is 7.1005 kWh, because the pairs that touch a masked reading drop out of the mean. [Chapter 3 gives the reason](#meet-the-clock-changes) for the rule, which sets these hours to missing in every training set and every score.
 
 A caution applies to a different denominator. A 2026 preprint by [Pohle et al.](https://arxiv.org/abs/2612.07524), "Average first, then normalise", shows that dividing each series' model error by the baseline's error on the same test window and then averaging the ratios favours the baseline, and that the average can blow up when a baseline's error is near zero. The history scale does not depend on the baseline's test errors, which is why this book uses it. If you must compare against a baseline's test error, pool first, in the order that the preprint recommends: sum the model's errors over the series, sum the baseline's, and then divide.
 

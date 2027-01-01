@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Vector Search"
-edition: "2027.01.2"
+edition: "2027.01.3"
 canonical: "https://rollingedition.com/vector-search/glossary"
 ---
 
 # Glossary of *Vector Search*
 
-The 41 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/vector-search/glossary
+The 41 terms this book defines, as Edition 2027.01.3 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/vector-search/glossary
 
 ## binary quantization
 
@@ -20,7 +20,7 @@ Binary quantization is a way to shorten a vector to one bit for each number, set
 
 ## bootstrap interval
 
-A bootstrap interval is a range for a figure measured on a sample, found by redrawing the sample many times, with repeats, and keeping the middle of the results, usually 95 per cent. It estimates how far another sample could have moved the figure.
+A bootstrap interval is a range for a figure measured on a sample, found by redrawing the sample many times, with repeats, working out the figure again each time and keeping the middle of those results, usually 95 per cent. It estimates how far another sample could have moved the figure.
 
 - Also: bootstrap confidence interval
 - Close to: https://rollingedition.com/concepts/prompt-engineering/bootstrap-interval
@@ -77,7 +77,7 @@ Cosine similarity is the cosine of the angle between two vectors: 1 when they po
 
 ## dot product
 
-The dot product of two vectors is the number you get by multiplying them position by position and adding up the results. Among vectors of the same length, it is larger the more nearly they point the same way.
+The dot product of two vectors is the number you get by multiplying them position by position and adding up the results. Among vectors of the same magnitude, or length, it is larger the more nearly they point the same way.
 
 - Also: inner product
 - Defined in: [Near means a dot product](build-a-finder.md#what-near-means)
@@ -85,7 +85,7 @@ The dot product of two vectors is the number you get by multiplying them positio
 
 ## embedding
 
-An embedding is a list of numbers, a vector, that a neural network computes for an item such as a piece of text. Items close in meaning get vectors that point in nearly the same direction, so a program can compare them by arithmetic.
+An embedding is a list of numbers, a vector, that a neural network computes for an item such as a piece of text. Items close in meaning tend to get vectors that point in nearly the same direction, so a program can compare them by arithmetic.
 
 - Also: vector embedding
 - Close to: https://rollingedition.com/concepts/natural-language-processing/embedding
@@ -182,7 +182,7 @@ In-search filtering is checking a condition while an index is being searched, so
 
 ## inverted file
 
-An inverted file is a vector index that sorts the vectors into clusters and keeps a list of the vectors in each. A search opens only the few lists whose cluster centres lie nearest the query, and skips the rest.
+An inverted file, in vector search, is a vector index that sorts the vectors into clusters and keeps a list of the vectors in each. A search opens only the few lists whose cluster centres lie nearest the query, and skips the rest.
 
 - Also: IVF
 - A kind of: vector index
@@ -202,7 +202,7 @@ An iterative scan is a way to search a vector index that goes back for more cand
 
 ## k-means
 
-K-means is an algorithm that sorts points into a chosen number of groups. It files each point under its nearest centre, moves each centre to the mean of its points, and repeats, so that the groups settle where the points are dense.
+K-means is an algorithm that sorts points into a chosen number of groups. It files each point under its nearest centre, moves each centre to the mean of its points, and repeats until little changes, which keeps each group's points close to its centre.
 
 - Defined in: [Where clusters come from](nearest-clusters.md#k-means-by-hand)
 - Address: https://rollingedition.com/concepts/search-and-recommendation/k-means
@@ -276,7 +276,7 @@ A query plan is the list of steps that a database follows to run a query, such a
 
 ## RaBitQ
 
-RaBitQ is a method that shortens vectors to one or a few bits for each number, after subtracting a centre, such as their mean, and rotating all in the same random way. Stored corrections let it estimate distances and dot products with a known error bound.
+RaBitQ is a method that shortens vectors to one or a few bits for each number, after subtracting a centre, such as their mean, and rotating all in the same random way. Stored corrections let it estimate distances and dot products with an error bound that holds with high probability.
 
 - A kind of: Quantization
 - Implemented by: faiss-cpu 1.16.1
@@ -294,7 +294,7 @@ Recall at k, for a vector index, is the share of a query's k true nearest neighb
 
 ## recall under a filter
 
-Recall under a filter is the share of the true nearest items, counted only among those that pass the filter, that a search returned. When fewer items pass than were asked for, it is the share of those that pass.
+Recall under a filter is the share of a query's k nearest items, chosen only from those that pass the filter, that a search returned among its first k results. When fewer than k items pass, it is the share of all that pass.
 
 - Also: filtered recall
 - Measured from: ground truth
@@ -350,7 +350,7 @@ A tombstone is a mark that says an item has been deleted while its record stays 
 
 ## vector index
 
-A vector index is a structure that finds the stored vectors nearest to a query with less work than comparing the query with every one in full.
+A vector index is a structure that finds stored vectors near a query with less work than comparing the query with every one in full. Most kinds may miss some of the nearest in return.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/approximate-nearest-neighbour-index
 - Defined in: [Build a paper finder that misses nothing](build-a-finder.md)

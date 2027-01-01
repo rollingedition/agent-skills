@@ -3,13 +3,13 @@ title: "Data Governance as Code"
 chapter: "Lineage from pipelines"
 chapter_id: lineage-from-pipelines
 book: data-governance-as-code
-edition: 2026.12.13
-verified: 2026-12-25
-edition_code: 74BH-GFBS
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: XJK8-6WM7
 canonical: https://rollingedition.com/data-governance-as-code/lineage-from-pipelines
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Lineage from pipelines,” chapter 4 of Data Governance as Code, Edition 2026.12.13, examples passed Dec 25, 2026. By Rolling Edition, https://rollingedition.com/data-governance-as-code/lineage-from-pipelines. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Lineage from pipelines,” chapter 4 of Data Governance as Code, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-governance-as-code/lineage-from-pipelines. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Lineage from pipelines
 
@@ -22,21 +22,27 @@ The online learning platform from [chapter 1](#governance-end-to-end) builds its
 - `marketing_audience` writes `marketing.audience`: the learners marketing may email, with their name and email.
 - `review_corpus` writes `ai.review_corpus`: the review text the platform's course assistant is grounded on.
 
-[Chapter 2](#a-catalog-you-can-test)'s metadata check found that two of those outputs, `marketing.audience` and `ai.review_corpus`, have no metadata at all: no owner, and no classification for any column. Yet one holds learners' names and emails, and the other holds the free text of reviews, where [chapter 3](#classify-columns-from-their-values) found names and emails too. Two questions follow, and the catalog can't answer either. Which columns of those tables are personal data? And if the CRM team renames or reformats `crm.learners.email`, what breaks? Both are lineage questions. Lineage is where each table's and each column's data came from, and where it goes.
+[Chapter 2](#a-catalog-you-can-test)'s metadata check found that two of those outputs, `marketing.audience` and `ai.review_corpus`, have no metadata at all: no owner, and no classification for any column. Yet one holds learners' names and emails, and the other holds the free text of reviews, where [chapter 3](#classify-columns-from-their-values) found names and emails too. Two questions follow, and the catalog can't answer either. Which columns of those tables are personal data? And if the CRM team renames or reformats `crm.learners.email`, what breaks? Both are lineage questions. Lineage is the record of how data moves between datasets, such as tables and files: what each was built from, and what is built from it. It shows what a change can break and where sensitive data went, as far as the steps were recorded.
 
 This chapter adds the book's shared module for lineage, `lib.lineage`. It runs each pipeline, tells OpenLineage what the run read and wrote, column by column, and reads the result back as a graph that answers both questions.
 
 ## Send a run event from every pipeline {#send-run-events}
 
-OpenLineage, an open specification for lineage, describes it with three objects ([object model](https://openlineage.io/docs/spec/object-model)). A **job** is "a process that consumes or produces Datasets", such as a pipeline. A **run** is one occurrence of a job, identified by a UUID the client generates, and the spec recommends UUIDv7. A **dataset** is any discrete body of data, such as a table or file, named by a namespace and a name that together identify it. A run reports itself through **run events**: a START when it begins, any RUNNING events, OTHER events for more metadata at any time before the end, then one terminal event, COMPLETE, FAIL or ABORT, and a server treats the events for one run as accumulating ([run cycle](https://openlineage.io/docs/spec/run-cycle)). Lineage comes mostly from the work itself: a backend learns about datasets mainly from information about jobs.
+OpenLineage, an open specification, describes lineage with three objects ([object model](https://openlineage.io/docs/spec/object-model)). The first is the work. A **job**, in data lineage, is a process that reads or writes datasets, such as a pipeline that builds one table from others. Lineage links the datasets it reads to the ones it writes.
 
-The Python client, openlineage-python 1.56.0, builds events from `RunEvent`, `Run`, `Job`, `InputDataset` and `OutputDataset` in `openlineage.client.event_v2`, and sends them through a transport ([client docs](https://openlineage.io/docs/client/python)). It ships HTTP and Kafka transports for servers, and a file transport "designed mainly for integration testing", which with `append` set writes one JSON event per line to a single file ([configuration](https://openlineage.io/docs/client/python/configuration)). The client computes no lineage. It serializes what the caller passes in and adds only metadata of its own: a run facet with its version, the job's source location when it runs in a Git checkout, and any environment variables you configure it to collect (`emit` in `client/client.py`, [openlineage-python](https://pypi.org/project/openlineage-python/1.54.0/)). This means the lineage that reaches a server is the lineage your code put in the event.
+The second is each time that work happens. A **run**, in OpenLineage's standard for recording data lineage, is one execution of a job, with its own unique ID. A job that runs every night keeps one name and gets a new run each night. The client generates the ID, a UUID, and the spec recommends UUIDv7.
 
-`lib.lineage.run` wraps `lib.pipelines.run`, which runs one of the platform's four SQL pipelines and writes its table to the catalog. It sends START with the tables the SQL reads as inputs, runs the pipeline, and then sends COMPLETE with the output dataset and two facets on it. A **facet** is OpenLineage's name for a block of metadata attached to a run, a job or a dataset, and these two hold the output's schema and its column lineage, which the [next section](#trace-output-columns) builds. If the pipeline raises, it sends FAIL instead, and `lib.lineage.run_all` runs all four pipelines this way, into one events file. The datasets need a namespace, and OpenLineage's [naming conventions](https://openlineage.io/docs/spec/naming) have no entry for an Iceberg table in a local SQL catalog. The nearest is the local file system, named by its path, which would put a folder on your machine into every event. Hence `lib.lineage` uses the placeholder `iceberg://platform`, with the catalog's identifiers, such as `crm.learners`, as names.
+The third is the data. A **dataset**, in data lineage, is any separate body of data that a job can read or write, such as a table or a file. It's identified by a name together with a namespace, which says what system the name belongs to.
+
+A **run event** is a message that tells a data-lineage system, in the OpenLineage format, what one execution of a job is doing: that it started, is running, completed, failed or was aborted, often with the datasets it read and wrote. Each run sends a START when it begins, any RUNNING events, OTHER events for more metadata at any time before the end, then one terminal event, COMPLETE, FAIL or ABORT, and a server treats the events for one run as accumulating ([run cycle](https://openlineage.io/docs/spec/run-cycle)). Lineage comes mostly from the work itself: a backend learns about datasets mainly from information about jobs.
+
+The Python client, openlineage-python 1.56.0, builds events from `RunEvent`, `Run`, `Job`, `InputDataset` and `OutputDataset` in `openlineage.client.event_v2`, and sends them through a transport ([client docs](https://openlineage.io/docs/client/python)). It ships HTTP and Kafka transports for servers, and a file transport "designed mainly for integration testing", which with `append` set writes one JSON event per line to a single file ([configuration](https://openlineage.io/docs/client/python/configuration)). The client computes no lineage. It serializes what the caller passes in and adds only metadata of its own: a run facet with its version, the job's source location when it runs in a Git checkout, and any environment variables you configure it to collect (`emit` in `client/client.py`, [openlineage-python](https://pypi.org/project/openlineage-python/1.56.0/)). This means the lineage that reaches a server is the lineage your code put in the event.
+
+`lib.lineage.run` wraps `lib.pipelines.run`, which runs one of the platform's four SQL pipelines and writes its table to the catalog. It sends START with the tables the SQL reads as inputs, runs the pipeline, and then sends COMPLETE with the output dataset and two facets on it. A **facet**, in the OpenLineage standard for data lineage, is a block of metadata attached to a run, a job or a dataset, such as a table's schema. Facets let an event say more than which data was read and written. The two here hold the output's schema and its column lineage, which the [next section](#trace-output-columns) builds. If the pipeline raises, `lib.lineage.run` sends FAIL instead, and `lib.lineage.run_all` runs all four pipelines this way, into one events file. The datasets need a namespace, and OpenLineage's [naming conventions](https://openlineage.io/docs/spec/naming) have no entry for an Iceberg table in a local SQL catalog. The nearest is the local file system, named by its path, which would put a folder on your machine into every event. Hence `lib.lineage` uses the placeholder `iceberg://platform`, with the catalog's identifiers, such as `crm.learners`, as names.
 
 The examples need the same bytes every time, yet an event's time and random run ID change by default. Here `lib.lineage` stamps every event with the nominal start of the nightly run on the book's "today", and derives the run ID with the client's `generate_static_uuid`, which, its docstring says, "always produces the same result" for the same time and data: here, the job's name. Run the four pipelines with lineage twice, into two files, and print what the first file's events say, not the raw JSON:
 
-Example `pipeline-run-events` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `pipeline-run-events` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Runs the four pipelines with lineage twice, into two files, and reads back what the first file's events say. The
@@ -105,13 +111,15 @@ A production emitter stamps COMPLETE with the time the run finished. A derived r
 
 ## Trace each output column to its sources {#trace-output-columns}
 
-A [run event](#send-run-events) says which tables a job read and wrote. Column lineage says which input columns each output column came from, and that is what governance needs: a table that reads `crm.learners` may or may not copy its emails. OpenLineage puts column lineage in a dataset facet, `columnLineage`, on the output: `fields` maps each output column to its `inputFields`, and an optional `dataset` list holds inputs that affect the whole dataset ([facet schema](https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json)). Since the client computes none of it, something has to parse each job's SQL.
+A [run event](#send-run-events) by itself names only the tables a job read and wrote. Column lineage is a record of which input columns each column of an output table was made from. Lineage between whole tables says only that one feeds another, while column lineage shows which outputs a sensitive column fed, as far as the steps were recorded. That is what governance needs: a table that reads `crm.learners` may or may not copy its emails.
+
+A facet carries it. The `columnLineage` facet is a block of metadata in OpenLineage, an open standard for recording where data comes from. Attached to a job's output dataset, it lists which input columns each output column was made from. Its `fields` map each output column to its `inputFields`, and an optional `dataset` list holds inputs that affect the whole dataset ([facet schema](https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json)). Since the client computes none of it, something has to parse each job's SQL.
 
 sqlglot, a SQL parser, does it with `sqlglot.lineage.lineage`. Given a statement and the schema of the tables it reads, it returns, for each output column, a tree whose leaves are source columns, and with `column=None` it returns every output column at once ([sqlglot lineage](https://sqlglot.com/sqlglot/lineage.html)). It needs the schema. Without one, `SELECT *` comes back as a single output named `*`, and an unqualified column in a join as a placeholder with no table. `lib.lineage.schema` builds the schema from the catalog's Iceberg metadata, so the parser sees the columns the warehouse has, at sqlglot 30.41.0.
 
 Start with `marketing_audience`, which feeds the list marketing may email. In words, it picks learners who agreed to marketing email and whose account is active, and adds each one's favourite course category, which a CTE computes by ranking categories by the learner's enrollments. Ask sqlglot for the lineage of the pipeline's outputs and of two `course_performance` columns, to see what it leaves out:
 
-Example `sqlglot-misses-row-inputs` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `sqlglot-misses-row-inputs` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """What sqlglot.lineage says the pipeline outputs come from, and what it leaves out. The prose rests on the CTE-traced
@@ -170,9 +178,13 @@ The second problem is the reverse: an input that only filters is listed as if it
 
 ## Add the inputs that decide which rows exist {#add-indirect-inputs}
 
-[sqlglot's lineage](#trace-output-columns) lists the columns a value is computed from, and OpenLineage has a place for the rest. Each input field carries a list of transformations, each with a type, a subtype and a `masking` flag ([column lineage facet](https://openlineage.io/docs/spec/facets/dataset-facets/column_lineage_facet)). DIRECT means the output value is derived from the input value, through IDENTITY, TRANSFORMATION or AGGREGATION. INDIRECT means the output value is impacted by an input without being derived from it, through JOIN, GROUP_BY, FILTER, SORT, WINDOW or CONDITIONAL. Inputs that shape every row, such as a `WHERE`, belong in the facet's `dataset` list.
+[sqlglot's lineage](#trace-output-columns) lists the columns a value is computed from, and OpenLineage has a place for the rest. Each input field carries a list of transformations, each with a type, a subtype and a `masking` flag ([column lineage facet](https://openlineage.io/docs/spec/facets/dataset-facets/column_lineage_facet)). The type is one of two.
 
-For governance, the INDIRECT side matters, since information flows through conditions as well as values. Denning calls the information that flows through conditions "implicit flow": a statement that assigns only when a condition holds still tells you the condition's value ([Denning, 1976](https://doi.org/10.1145/360051.360056)). A row in `marketing.audience` tells you that learner consented.
+DIRECT, in the OpenLineage standard for recording where data comes from, marks an input column whose values go into an output column, by being copied, transformed or aggregated. Its subtypes name those three ways: IDENTITY, TRANSFORMATION and AGGREGATION.
+
+INDIRECT, in OpenLineage's column-level lineage, is the label for an input column that affects an output without supplying its value, such as one used to filter, join or sort. Its subtypes are JOIN, GROUP_BY, FILTER, SORT, WINDOW and CONDITIONAL. Inputs that shape every row, such as a `WHERE`, belong in the facet's `dataset` list.
+
+For governance, the INDIRECT side matters, because a value can be learned without being copied. Implicit flow is information that passes through a condition instead of being copied. If a program writes something only when a secret value is true, whoever sees what was written learns that value. The name is Denning's ([Denning, 1976](https://doi.org/10.1145/360051.360056)). A row in `marketing.audience` tells you that learner consented.
 
 `lib.lineage.column_lineage` adds two things sqlglot's answer lacks: a type for each value input, and the INDIRECT inputs. It types each value input by where the column sits in the output's expression: a bare column is IDENTITY, a column inside an aggregate is AGGREGATION, and anything else is TRANSFORMATION. A column inside an aggregate's `FILTER`, a window's `PARTITION BY` or `ORDER BY`, or a `CASE`'s condition or operand is INDIRECT, and a hash on the way sets `masking`. `COALESCE`'s arguments count as values: OpenLineage lists `COALESCE` under CONDITIONAL, but any of its arguments can become the output's value. Then it walks every `SELECT` in the statement, CTEs included, and collects the columns of its row clauses, following CTE columns back to the tables they come from:
 
@@ -183,7 +195,7 @@ ROW_CLAUSES = {"joins": "JOIN", "where": "FILTER", "group": "GROUP_BY", "having"
 
 Run it on the same pipeline and the same two columns:
 
-Example `indirect-column-lineage` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `indirect-column-lineage` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """The book's column lineage for the marketing audience pipeline and two course performance columns: each input,
@@ -245,11 +257,11 @@ One more detail: the per-field `transformationType` and `transformationDescripti
 
 ## Fail on statements the parser can't read {#fail-on-unreadable-lineage}
 
-The platform's [column lineage](#add-indirect-inputs) is only as good as the parse behind it, and a parse can be wrong without failing. sqlglot's `lineage` accepts more than a `SELECT`: it finds the query inside a `CREATE TABLE ... AS`, an `INSERT ... SELECT` or a `CREATE VIEW`, and it reads a `MERGE` too ([sqlglot](https://pypi.org/project/sqlglot/30.24.0/), `optimizer/scope.py`). Three cases come back looking fine. An `INSERT`'s outputs are named after its `SELECT`, never after the table's columns. A `MERGE` comes back as the last query sqlglot reaches in it, as if that query were what the `MERGE` writes. When `USING` names a table or a CTE and no subquery follows, sqlglot returns no lineage and no error. When `USING` is a subquery, or a subquery sits in a `WHEN` condition or a `SET`, it returns the columns of the last such subquery, whether the `MERGE` writes them or not. And a misspelt column gets through when it's unqualified in a query on one table: sqlglot assigns it to that table whether the table has the column or not.
+The platform's [column lineage](#add-indirect-inputs) is only as good as the parse behind it, and a parse can be wrong without failing. sqlglot's `lineage` accepts more than a `SELECT`: it finds the query inside a `CREATE TABLE ... AS`, an `INSERT ... SELECT` or a `CREATE VIEW`, and it reads a `MERGE` too ([sqlglot](https://pypi.org/project/sqlglot/30.41.0/), `optimizer/scope.py`). Three cases come back looking fine. An `INSERT`'s outputs are named after its `SELECT`, never after the table's columns. A `MERGE` comes back as the last query sqlglot reaches in it, as if that query were what the `MERGE` writes. When `USING` names a table or a CTE and no subquery follows, sqlglot returns no lineage and no error. When `USING` is a subquery, or a subquery sits in a `WHEN` condition or a `SET`, it returns the columns of the last such subquery, whether the `MERGE` writes them or not. And a misspelt column gets through when it's unqualified in a query on one table: sqlglot assigns it to that table whether the table has the column or not.
 
 All four of the platform's pipelines are `CREATE TABLE ... AS` statements. As tables grow, pipelines like these often become incremental: an `INSERT` that appends a day's revenue to `analytics.daily_revenue`, or a `MERGE` that updates `analytics.learner_activity` in place. Ask sqlglot and `lib.lineage.column_lineage` about each, the `INSERT` and the `MERGE` in two forms, and compare the answers:
 
-Example `insert-and-merge-lineage` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `insert-and-merge-lineage` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """sqlglot.lineage's answers for an INSERT and for two MERGE statements, beside the book's lineage: sqlglot names the
@@ -319,7 +331,7 @@ For the `MERGE` whose `USING` names a table, sqlglot returns none, and no error.
 
 A misspelt column, the third case, depends on how the column is written. The platform's pipelines qualify every column with its table's alias, as in `l.email`, and sqlglot checks a qualified column against the schema itself:
 
-Example `misspelt-column-lineage` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `misspelt-column-lineage` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """A misspelt column, emial for email, in a query on one table: sqlglot raises when the column is qualified by its
@@ -355,7 +367,7 @@ sqlglot, unqualified emial comes from: crm.learners.emial
 book, unqualified emial: crm.learners has no column emial
 ```
 
-A qualified typo stops sqlglot with `OptimizeError: Unknown column: emial`. An unqualified one, in a query on one table, comes back as `crm.learners.emial`: a confident answer about a column that doesn't exist. In a join, a misspelt unqualified column belongs to none of the tables, and sqlglot returns a placeholder with no table ([sqlglot](https://pypi.org/project/sqlglot/30.24.0/), `lineage.py`), which `lib.lineage` rejects as a source it can't place. For the single-table case, `lib.lineage` checks every source against the schema and raises `crm.learners has no column emial`.
+A qualified typo stops sqlglot with `OptimizeError: Unknown column: emial`. An unqualified one, in a query on one table, comes back as `crm.learners.emial`: a confident answer about a column that doesn't exist. In a join, a misspelt unqualified column belongs to none of the tables, and sqlglot returns a placeholder with no table ([sqlglot](https://pypi.org/project/sqlglot/30.41.0/), `lineage.py`), which `lib.lineage` rejects as a source it can't place. For the single-table case, `lib.lineage` checks every source against the schema and raises `crm.learners has no column emial`.
 
 `lib.lineage.record`, which `run` uses, reads the lineage before the job runs, so a pipeline whose lineage can't be read fails before it writes anything. That is strict, and deliberate: a job with empty lineage would vanish from every impact report and classification check in this chapter, and one with wrong lineage would mislead them. Run the same check in CI on every pull request that changes a pipeline, so the failure shows up in review rather than at night.
 
@@ -363,13 +375,15 @@ A qualified typo stops sqlglot with `OptimizeError: Unknown column: emial`. An u
 
 ## Find what a column change breaks {#impact-of-a-column-change}
 
-With [column lineage](#add-indirect-inputs) in every COMPLETE event, the platform has a graph: columns, and tables fed as a whole, are nodes, and each transformation of an input field is an edge to the column or table it feeds. **Impact analysis** asks what a change to one column can break. It walks that graph from the column, following every edge out of it and continuing from wherever each lands, at any depth. No special method is needed; it's graph reachability. One rule is specific to lineage. An INDIRECT edge into a table means every row of it can change, so the walk continues from all of that table's columns.
+With [column lineage](#add-indirect-inputs) in every COMPLETE event, the platform has a graph. A lineage graph is a map of how data flows: tables or columns are the nodes, and an arrow joins each source to whatever is computed from it. It shows where a value came from and what a change would affect. In the platform's graph, columns are nodes, and so are tables fed as a whole, and each transformation of an input field is an edge to the column or table it feeds.
+
+**Impact analysis** is working out what a change would affect before it's made, by following everything that depends on the thing being changed, directly or through something else. Here the question is what a change to one column can break, so the analysis walks that graph from the column, following every edge out of it and continuing from wherever each lands, at any depth. No special method is needed; it's graph reachability. One rule is specific to lineage. An INDIRECT edge into a table means every row of it can change, so the walk continues from all of that table's columns.
 
 `lib.lineage.graph` builds the graph from the events file alone, as a lineage server would, not from the SQL. Thus it includes every job that sends events, whatever it's written in, and nothing that doesn't. `lib.lineage.downstream` does the walk.
 
 Take three changes the platform's teams might make. The CRM team lowercases every email, or renames `crm.learners.email`. A new sign-up flow changes what `crm.learners.marketing_consent` means for older accounts. The learning team renames a category in `learning.courses`. Make a guess first: how many columns can the consent change reach?
 
-Example `column-impact` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `column-impact` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """What a change to one source column can break, walked over the column graph that the nightly run's events describe.
@@ -426,9 +440,9 @@ Figure 4.1 draws the category's walk. Each solid line carries values to one colu
 
 *Figure 4.1. What a change to the category reaches, by values and by rows.*
 
-![A category change copies values into single columns, but shapes the rows of whole tables, reaching every column in them](https://rollingedition.ai/books/data-governance-as-code/2026.12.13/figures/category-reach.svg)
+![A category change copies values into single columns, but shapes the rows of whole tables, reaching every column in them](https://rollingedition.ai/books/data-governance-as-code/2027.01.1/figures/category-reach.svg)
 
-Example `figure-category-reach` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `figure-category-reach` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Draws what a change to learning.courses.category reaches: a solid line to each column its values are copied into, and a
@@ -492,11 +506,11 @@ The same walk serves two later chapters: [chapter 7](#plan-erasure-from-lineage)
 
 A derived column holds data from its inputs, so its classification can be derived from theirs. The classic rule comes from Denning's lattice model of information flow: the class of a value computed from several inputs is the least upper bound, the "join", of their classes ([Denning, 1976](https://doi.org/10.1145/360051.360056)). The platform's classifications form a line, `public`, `internal`, `personal` and `sensitive`, so the join is the stricter of them, which `stricter` in `lib.metadata`, the book's metadata module, returns. Which inputs count is a judgement. We count INDIRECT inputs too, following Denning's implicit flows, because a table filtered on consent reveals each learner's consent. That choice lives in `governance/lineage.toml`, so a team can change it in one reviewed line.
 
-Two more choices follow from the same caution. OpenLineage's `masking` flag says only that a value was obfuscated, such as by a hash ([column lineage facet](https://openlineage.io/docs/spec/facets/dataset-facets/column_lineage_facet)). Whether a hashed identifier is still personal data is a legal question: [chapter 2](#classify-pseudonymous-ids) quotes the GDPR recital on pseudonymized data and leaves the answer to lawyers. So the book's rule never lowers a classification because of masking. Catalog servers leave the choice to configuration too. Apache Atlas propagates classifications along lineage, and can block that on an edge, for example where a view masks a PII column ([Atlas](https://atlas.apache.org/1.0.0/ClassificationPropagation.html)). DataHub propagates glossary terms along column lineage, a feature its 1.7.0 documentation calls a public beta in DataHub Cloud ([DataHub](https://docs.datahub.com/docs/automations/glossary-term-propagation)). A proposal is a floor, not a verdict: like the drafts a local model writes in [chapter 2](#draft-descriptions-with-a-local-model), it's reviewed before it goes into `governance/metadata.toml`, the platform's file of owners and classifications.
+Two more choices follow from the same caution. The `masking` flag, in OpenLineage's column lineage, is a true-or-false mark on the link from an input column to an output column. It says that the value was obfuscated on the way, such as by a hash, not whether it can still be traced to a person. The [facet's documentation](https://openlineage.io/docs/spec/facets/dataset-facets/column_lineage_facet) goes no further. Whether a hashed identifier is still personal data is a legal question: [chapter 2](#classify-pseudonymous-ids) quotes the GDPR recital on pseudonymized data and leaves the answer to lawyers. So the book's rule never lowers a classification because of masking. Catalog servers leave the choice to configuration too. Apache Atlas propagates classifications along lineage, and can block that on an edge, for example where a view masks a PII column ([Atlas](https://atlas.apache.org/1.0.0/ClassificationPropagation.html)). DataHub propagates glossary terms along column lineage, a feature its 1.7.0 documentation calls a public beta in DataHub Cloud ([DataHub](https://docs.datahub.com/docs/automations/glossary-term-propagation)). A proposal is a floor, not a verdict: like the drafts a local model writes in [chapter 2](#draft-descriptions-with-a-local-model), it's reviewed before it goes into `governance/metadata.toml`, the platform's file of owners and classifications.
 
 `lib.lineage.propose` proposes a classification for every column a job wrote, and `lib.metadata.problems` lists the tables that need one. Check the rule on the two tables people did classify, `analytics.course_performance` and `analytics.learner_activity`, before you trust it on `marketing.audience` and `ai.review_corpus`, the two with no metadata:
 
-Example `propagate-classifications` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `propagate-classifications` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Proposes classifications from lineage for the columns with no declared one, then checks the rule against the columns
@@ -574,7 +588,7 @@ DIRECT inputs alone reproduce 10 of 13, and miss 3: `course_id`, `title` and `ca
 
 So build a table whose filter does. For a birthday offer, marketing wants the learners who consented and were born this month, with their ID and country, and nothing else:
 
-Example `personal-filter-propagates` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `personal-filter-propagates` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """A birthday-offer table whose only personal input is a filter on date of birth. The prose rests on the learner count,
@@ -642,9 +656,9 @@ Lineage fails quietly: a missing edge looks exactly like a column with no depend
 
 ### Events that never arrive {#events-that-never-arrive}
 
-The client reads `OPENLINEAGE_DISABLED` from the environment, and when it's `true`, events are dropped ([configuration](https://openlineage.io/docs/client/python/configuration)). In the client's source, that check comes first ([openlineage-python](https://pypi.org/project/openlineage-python/1.54.0/), `client/client.py`): before it looks at the transport you passed explicitly, the client picks a transport that does nothing. Its only notice is an INFO log line: "OpenLineage is disabled. No events will be emitted." Python's root logger is set to `WARNING` by default, so the line never shows ([logging HOWTO](https://docs.python.org/3.12/howto/logging.html)). A variable left in a shared environment file after debugging is enough. Set the variable, run `review_corpus` with an explicit file transport, and check what reaches the file:
+The client reads `OPENLINEAGE_DISABLED` from the environment, and when it's `true`, events are dropped ([configuration](https://openlineage.io/docs/client/python/configuration)). In the client's source, that check comes first ([openlineage-python](https://pypi.org/project/openlineage-python/1.56.0/), `client/client.py`): before it looks at the transport you passed explicitly, the client picks a transport that does nothing. Its only notice is an INFO log line: "OpenLineage is disabled. No events will be emitted." Python's root logger is set to `WARNING` by default, so the line never shows ([logging HOWTO](https://docs.python.org/3.12/howto/logging.html)). A variable left in a shared environment file after debugging is enough. Set the variable, run `review_corpus` with an explicit file transport, and check what reaches the file:
 
-Example `lineage-disabled-silently` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `lineage-disabled-silently` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """With OPENLINEAGE_DISABLED=true in the environment, an explicit file transport writes nothing and raises nothing. The
@@ -689,7 +703,7 @@ With the variable set, the pipeline still runs, but nothing reaches the file. Th
 
 Lineage covers only the jobs that send it. The platform's marketing team runs a weekly Python script that copies `marketing.audience` into `marketing.campaign_list`, a table its email tool reads. Nobody wired the script to OpenLineage:
 
-Example `uninstrumented-job` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `uninstrumented-job` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """A Python step copies marketing.audience for the email tool and sends no lineage. The prose rests on the walk from the
@@ -732,7 +746,7 @@ An export that sends no events is invisible to impact analysis. The script copie
 
 Instrumenting [the marketing team's export](#job-nobody-instrumented) fixes the graph, and exposes a second problem. When the export's owner created `marketing.campaign_list`, they classified every column internal, because only the marketing team reads it. That's a statement about who reads a table, not what it holds. Wrap the script's work in `lib.lineage.record`, with the `SELECT` it runs as its lineage, and compare the declared classifications with lineage's proposal:
 
-Example `personal-copy-tagged-internal` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `personal-copy-tagged-internal` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """The same export, now recorded with lineage, into a table its owner tagged internal. The prose rests on the walk to

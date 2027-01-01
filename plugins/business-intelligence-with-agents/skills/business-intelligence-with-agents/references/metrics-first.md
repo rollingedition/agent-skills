@@ -3,13 +3,13 @@ title: "Business Intelligence with Agents"
 chapter: "Route questions to governed metrics first"
 chapter_id: metrics-first
 book: business-intelligence-with-agents
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: 3WK7-S4TG
+edition_code: 2NCB-S7V9
 canonical: https://rollingedition.com/business-intelligence-with-agents/metrics-first
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Route questions to governed metrics first,” chapter 6 of Business Intelligence with Agents, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/metrics-first. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Route questions to governed metrics first,” chapter 6 of Business Intelligence with Agents, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/metrics-first. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Route questions to governed metrics first
 
@@ -17,17 +17,19 @@ By the end of this chapter, you can give the agent the semantic layer's metrics 
 
 [Chapter 5](#semantic-layer) wrote down the shop's definitions once, as a semantic layer: ten metrics over five semantic models, compiled to SQL by the book's own compiler in `lib/semantic.py`. A person who knows the layer can ask it for net revenue by region in March 2026 and get the finance team's number. The agent can't yet. [Chapter 1](#bi-agent-end-to-end) gave it one metric, and the baseline it has to beat is schema-only SQL, which gets 2 of 24 dev questions right. [Chapter 4](#layered-context) gave the model its definitions as text beside the schema, but the model still wrote the SQL, so every definition had to survive its reading.
 
-When the model writes the query, any definition it misreads ends up in the number. Routing a question to governed metrics first takes writing the query away from the model: its job shrinks to choosing which metric, grouped by what, filtered how, and the layer, which people own and test, writes the SQL. Warehouse vendors describe their own assistants the same way. Databricks' guidance for its question-answering Genie Agents says metric views work especially well for them because they pre-define metrics, dimensions and aggregations ([Databricks](https://docs.databricks.com/aws/en/genie/best-practices)), and Snowflake recommends semantic views for Cortex Analyst ([Snowflake](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst)). Like the vendor advice in [chapter 4](#layered-context), these are recommendations, not measurements. This chapter measures the pattern on the shop's golden questions, with the same recorded model as every other chapter.
+When the model writes the query, any definition it misreads ends up in the number. Routing a question to governed metrics first takes writing the query away from the model. In this book, metrics-first is a design for analytics agents in which a question is answered from centrally defined metrics where possible. The model only chooses the metric, grouping and filters, and tested code writes the SQL, so the model can pick the wrong metric but can't change what one means. Here the metrics and the code are both in the semantic layer, which people own and test. Warehouse vendors describe their own assistants the same way. Databricks' guidance for its question-answering Genie Agents says metric views work especially well for them because they pre-define metrics, dimensions and aggregations ([Databricks](https://docs.databricks.com/aws/en/genie/best-practices)), and Snowflake recommends semantic views for Cortex Analyst ([Snowflake](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst)). Like the vendor advice in [chapter 4](#layered-context), these are recommendations, not measurements. This chapter measures the pattern on the shop's golden questions, with the same recorded model as every other chapter.
 
 ## Give the agent metrics, not tables {#metrics-not-tables}
 
-An agent's tools decide what it can get wrong. Given tables, a model can join them the wrong way, miss a filter or pick the legacy mart, as [chapter 2](#wrong-numbers) showed one failure at a time. Given metrics, it can still pick the wrong metric or the wrong dimension, but it can't rewrite a definition, because definitions aren't among the things it can touch. A metric tool exposes what a semantic layer holds in the shape a person asks for it: metric names with their descriptions, the dimensions each can be grouped and filtered by, and the time grains. Databricks describes its Unity Catalog metric views in the same terms, as separating "measure definitions from the fields (also called dimensions) used to group, filter, and aggregate them" ([Databricks](https://docs.databricks.com/aws/en/metric-views/)).
+An agent's tools decide what it can get wrong. Given tables, a model can join them the wrong way, miss a filter or pick the legacy mart, as [chapter 2](#wrong-numbers) showed one failure at a time. Given metrics, it can still pick the wrong metric or the wrong dimension, but it can't rewrite a definition, because definitions aren't among the things it can touch.
+
+A metric tool is a tool an AI agent calls to work with defined business metrics by name: to list them, to see how each can be grouped and filtered, or to get a figure. The definition behind each figure is fixed, so the agent doesn't have to write the calculation. What the tools expose is what the semantic layer holds, in the shape a person asks for it: metric names with their descriptions, the dimensions each can be grouped and filtered by, and the time grains. Databricks describes its Unity Catalog metric views in the same terms, as separating "measure definitions from the fields (also called dimensions) used to group, filter, and aggregate them" ([Databricks](https://docs.databricks.com/aws/en/metric-views/)).
 
 The shop's agent gets its metric tools from `lib/metric_tools.py`, a module this chapter adds. Its `MetricToolbox` wraps one warehouse connection and the semantic layer from [chapter 5](#entities-measures-dimensions), and offers five tools: `list_metrics`, `describe_metric`, `query_metric`, `ask_back` and `cannot_answer`. The prompt, `METRICS_FIRST` in `lib/prompts.py`, carries what `list_metrics` returns, so the model doesn't spend a call asking for it: one line per metric, with its description and the dimensions it can use. The prompt also says how the shop's fiscal year runs and how to write a period as a filter value, and it names the regions and sales channels. It lists no tables and no columns.
 
 Look first at what the agent sees. The example builds the prompt and prints net revenue's line of the catalog, then calls `describe_metric` for the refund rate, and sizes one golden question, `gq-002`, net revenue in each region in March 2026, under the schema-only prompt from [chapter 1](#ask-for-sql) and under this one. Both sizes are the token counts the model's runtime reported when the calls were recorded.
 
-Example `metric-tools` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `metric-tools` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Give the agent the semantic layer's metrics instead of the warehouse's tables, and compare what each prompt holds.
@@ -91,13 +93,13 @@ The metrics-first prompt isn't smaller. It is 1120 tokens against the schema-onl
 
 ## Ask for a request, not SQL {#request-not-sql}
 
-With [metric tools](#metrics-not-tables) in place, the model's reply is no longer a query but a request. A structured reply is one the code can parse into a typed object and check field by field. Here it is a JSON tool call whose arguments become a `MetricRequest`, the metric request from [chapter 5](#compile-a-metric-request), which names metrics, group-by dimensions, filters, an order and a limit. Nothing in it is SQL, so the model can't add anything to a query that the layer didn't define.
+With [metric tools](#metrics-not-tables) in place, the model's reply is no longer a query but a request. A structured reply, from a language model, also called structured output, is an answer in a fixed format, such as JSON with set fields, instead of free text. A program can then read each field and check it before acting on it. Here the reply is a JSON tool call, whose arguments the code parses into a typed object, a `MetricRequest`. That is the metric request from [chapter 5](#compile-a-metric-request), which names metrics, group-by dimensions, filters, an order and a limit. Nothing in it is SQL, so the model can't add anything to a query that the layer didn't define.
 
 Qwen's chat template for the model this book records with asks for each tool call as JSON inside `<tool_call>` tags, and returns tool results inside `<tool_response>` tags ([Qwen's template](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/raw/main/tokenizer_config.json)). Qwen's model card recommends its Qwen-Agent library, which "encapsulates tool-calling templates and tool-calling parsers internally" ([model card](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507)). We keep the book's own format instead: the prompt asks for one bare JSON object, `{"tool": ..., "arguments": ...}`, which `run_agent()` in `lib/agent.py` parses, as it has since [chapter 1](#answer-from-a-metric). A small parser we own is easier to test than a library's, and no library release can change it.
 
 The shop's case is golden question `gq-003`, net revenue by sales channel in calendar 2025. Schema-only SQL failed it in chapter 1 by filtering `fct_orders` on a `calendar_year` column that exists only in `dim_date`. The recording `metric-agent-runs` holds the same model's replies to the metrics-first prompt for all 48 golden questions. It was made by `recordings/record_metrics_first.py` with the pinned model file, Qwen's recommended sampling and a seed reset before every call, like every recording in this book. `gq-003`'s run, replayed, shows the reply, the request and what the layer did with it.
 
-Example `model-returns-a-request` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `model-returns-a-request` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """The model returns a metric request, not SQL, and the layer compiles that request. The prose rests on the `matches golden`
@@ -166,13 +168,15 @@ The request also makes the answer's provenance exact. `answer.provenance` names 
 
 ## Validate the request against the layer {#validate-the-request}
 
-A [parsed request](#request-not-sql) is well-formed, which isn't the same as right. Some mistakes fail loudly: the compiler from [chapter 5](#semantic-layer) refuses a metric it doesn't define, and a dimension that would [fan out](#join-through-entities). Others compile and run. A filter value that no row holds, such as a region called `Europe`, returns an empty total. A month written against a dimension that holds days matches one day. Both results look like answers. Validating a request means checking it against the layer's definitions and the warehouse's values before it compiles, and sending every problem back to the model with what would be allowed instead.
+A [parsed request](#request-not-sql) is well-formed, which isn't the same as right. Some mistakes fail loudly: the compiler from [chapter 5](#semantic-layer) refuses a metric it doesn't define, and a dimension that would [fan out](#join-through-entities). Others compile and run. A filter value that no row holds, such as a region called `Europe`, returns an empty total. A month written against a dimension that holds days matches one day. Both results look like answers.
+
+Request validation is checking a request against the allowed names and values before running it. When the request comes from a language model, sending back each problem with what would be allowed gives the model a chance to correct itself. For a metric request, the names come from the layer's definitions and the values from the warehouse, and the check runs before the request compiles.
 
 `validate_request()` in `lib/metric_tools.py` does that for the shop. It checks each metric's name, and suggests the nearest defined names for a misspelt one. It checks each dimension against what the requested metrics can reach, and when one can't, it names the metrics that can. It checks each categorical filter value against the values in the warehouse, each filter on `metric_time` against its grain, so that a month must be the first day of a month, and each filter on a date dimension, which must be a single day. `query_metric` runs it on every request. A request with problems comes back to the model as an error that lists every problem it finds once the metrics are known, so one correction can fix them all. An unknown metric comes back on its own, before anything else is checked.
 
 A person might type three requests the layer refuses: orders by customer email, which no semantic model defines; net revenue by product category, which would fan out; and net revenue for a region called `Europe`. The model's own first request for `gq-002` comes next: the code runs it unvalidated to show what would have happened, then follows its corrected request to its answer.
 
-Example `reject-unknown-dimension` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `reject-unknown-dimension` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Validate a metric request against the layer and the warehouse before it runs, and show what would run without it.
@@ -242,11 +246,11 @@ Across the dev split, validation refused 10 requests, and 6 runs went on to a co
 
 [Validation](#validate-the-request) catches requests the layer can't serve. It can't catch a valid request for the wrong thing. "Which region is doing best?" maps to a valid request for net revenue by region, and equally to one for orders or refund rate by region, and each can name a different region. When a question fits several metrics and the choice changes the answer, the right reply is a question back, with the choices spelt out. The shop's golden set marks such questions as declines of type `ambiguous`, and [chapter 3](#cover-declines-and-roles) scores any reply to them that doesn't return a result as correct.
 
-The `ask_back` tool ends the run with a question to the person and the options the model offers. An option that names a metric is shown with the layer's description of it, so the person chooses between definitions, not between words: revenue becomes revenue in euros after discounts and before tax, from orders that weren't cancelled. The answer carries `ask_back` as its source in the provenance, so a score can count clarifications apart from declines.
+In this book, `ask_back` is the tool an agent calls to stop and ask the person a clarifying question, with options to choose from, when their question could mean more than one thing. The call ends the run, and the model writes the question and the options. An option that names a metric is shown with the layer's description of it, so the person chooses between definitions, not between words: revenue becomes revenue in euros after discounts and before tax, from orders that weren't cancelled. The answer carries `ask_back` as its source in the provenance, so a score can count clarifications apart from declines.
 
 Four dev questions should end in a question back or a reason: two are ambiguous, `gq-019`, about our best customers, and `gq-020`, about which region is doing best, and two can't be answered, a forecast and the cost of shipping. The last tool of each run is printed for all four. Then the code prints the questions the agent asked for `gq-019` and `gq-005`, the answer it gave for `gq-020`, and a check the recorded runs didn't have.
 
-Example `clarify-best-customers` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `clarify-best-customers` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Ask back when a question could mean several metrics: the layer supplies each option's definition to the person.
@@ -335,9 +339,11 @@ So the tool works when the model calls it, and the model's choice of when to cal
 
 So far the book has followed [single runs](#validate-the-request). The measurement that counts is the one [chapter 3](#hold-out-a-test-split) set up: every golden question, scored by `grade()` with `results_match()`, tuned on the dev split and checked once on the held-out test split, beside the schema-only baseline. We recorded the dev split three times while tuning, and two changes came from those runs. The catalog in the prompt stopped printing each metric's type beside its name, because the model copied the type into its requests; `describe_metric` still prints it. And a year written as text, such as `"2025"`, became the number it can only mean. Only the final dev recording is kept, and the recording's manifest says the two earlier ones were discarded. The dev numbers below were measured on the split the changes were chosen on, so they're optimistic. The test split was recorded once, after those changes, and nothing changed afterwards.
 
-Each run gets at most four model calls. A run that uses all four model calls without an answer is a failure, and `grade()` scores it as `step limit`, apart from the declines the model chose. Every run on both splits, for each approach, is replayed and counted by tool: model calls, refused requests, runs that reached a correct answer after a refusal, and clarifications by kind of question.
+Each run has a step limit. A step limit is the most model calls or actions that an AI agent may take in one run. Reaching it ends the run, finished or not, which stops a stuck agent from running and spending without end. Here the limit is four model calls. A run that uses all four without an answer is a failure, and `grade()` scores it as `step limit`, apart from the declines the model chose.
 
-Example `metrics-first-score` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Every run on both splits, for each approach, is replayed and counted by tool: model calls, refused requests, runs that reached a correct answer after a refusal, and clarifications by kind of question.
+
+Example `metrics-first-score` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Score metrics-first against the schema-only baseline on both splits: dev for tuning, test once for the final number.
@@ -437,9 +443,9 @@ Where each approach's misses go is what Figure 6.1 shows. Schema-only SQL's miss
 
 *Figure 6.1. Each approach's outcomes on the dev and test splits, out of 24 questions.*
 
-![On dev, metrics-first's bar is mostly correct answers, and on test a declined segment takes part of it](https://rollingedition.ai/books/business-intelligence-with-agents/2027.01.1/figures/outcomes-by-approach.svg)
+![On dev, metrics-first's bar is mostly correct answers, and on test a declined segment takes part of it](https://rollingedition.ai/books/business-intelligence-with-agents/2027.01.2/figures/outcomes-by-approach.svg)
 
-Example `figure-outcomes-by-approach` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `figure-outcomes-by-approach` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Draw each approach's outcomes on each split as bars of 24 golden questions: correct, wrong, error, declined and step limit.
@@ -532,7 +538,7 @@ This is one model, one sampled reply per call and one synthetic warehouse, so th
 
 [The score](#measure-metrics-first) says how many runs failed, but not why. The why is in the traces, and it decides what to fix: a metric, a description, a check or an access rule. Each run that wasn't correct is laid out call by call: the tool and arguments the model sent, and the first line of what came back. It also prints the request for `gq-008`, a correct run that the dev wrong answers are set beside, and asks the layer for the request `gq-039`'s run was reaching for.
 
-Example `metrics-first-misses` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `metrics-first-misses` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Read every metrics-first run that wasn't correct, call by call, and ask the layer what gq-039's run was reaching for.

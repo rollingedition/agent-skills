@@ -3,19 +3,19 @@ title: "Business Intelligence with Agents"
 chapter: "Let the agent write SQL inside guards"
 chapter_id: guarded-sql
 book: business-intelligence-with-agents
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: 3WK7-S4TG
+edition_code: 2NCB-S7V9
 canonical: https://rollingedition.com/business-intelligence-with-agents/guarded-sql
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Let the agent write SQL inside guards,” chapter 7 of Business Intelligence with Agents, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/guarded-sql. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Let the agent write SQL inside guards,” chapter 7 of Business Intelligence with Agents, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/guarded-sql. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Let the agent write SQL inside guards
 
 By the end of this chapter, you can handle the questions no metric covers by letting the agent write SQL that runs read-only on a database holding only the rows and columns its role may read, and that is parsed, checked against an allowlist of tables, bounded in rows, size, cost and time, repaired once from an error, and transpiled to your warehouse's dialect. You can also tell from the golden questions when such a question should become a metric instead.
 
-[Chapter 6](#metrics-first) sent the questions of the shop, which sells outdoor and camping gear across three regions, to governed metrics first, and its semantic layer holds ten metrics that cover the monthly finance questions. The questions no metric covers are the long tail: how much revenue came from orders that included a tent, or what share of sessions converted. Chapter 6's agent declines those, which is honest and frustrating. Ten of the shop's golden questions are in the long tail, listed in [the section on promoting them](#metric-or-sql).
+[Chapter 6](#metrics-first) sent the questions of the shop, which sells outdoor and camping gear across three regions, to governed metrics first, and its semantic layer holds ten metrics that cover the monthly finance questions. Plenty of questions fall outside them. The long tail is the many cases that each come up rarely but together can make up a large share of the total. In analytics, it's the varied, often one-off questions that no predefined metric covers. At the shop, they include how much revenue came from orders that included a tent, and what share of sessions converted. Chapter 6's agent declines those, which is honest and frustrating. Ten of the shop's golden questions are in the long tail, listed in [the section on promoting them](#metric-or-sql).
 
 For the long tail, the agent has to write SQL. [Chapter 4](#layered-context) already had it do so, and ran the SQL as written on a connection that can't write. This chapter puts guards around it. DuckDB's own documentation says to "Treat SQL in DuckDB like code in Bash or Python. Do not execute SQL from untrusted sources without proper sandboxing" ([DuckDB](https://duckdb.org/docs/2.0/operations_manual/securing_duckdb/overview.html)). A model's SQL is SQL from an untrusted source in that sense, whoever typed the question.
 
@@ -23,11 +23,11 @@ So the security boundary is the database: the agent connects read-only, to a dat
 
 ## Give the agent a database with only what it may read {#least-privilege-database}
 
-Least privilege means that the agent's SQL runs on a connection that can reach what the agent may query and nothing else. It comes before any check on the SQL, because a check is a judgement about text, and when the judgement is wrong, the database decides what the query reaches.
+Least privilege is the security principle of giving each user, program or AI agent only the access its task needs, and nothing more. If one of them is misused or tricked, the damage is limited to what it could reach. Here it means that the agent's SQL runs on a connection that can reach what the agent may query and nothing else. That comes before any check on the SQL, because a check is a judgement about text, and when the judgement is wrong, the database decides what the query reaches.
 
 [Chapter 1](#meet-the-shop)'s `warehouse.connect()` is read-only, but it sees everything: the `raw` schema, the legacy mart and the semantic views. So `agent_warehouse()` in `lib/warehouse.py` copies the seven marts the agent may read, named one by one in `AGENT_TABLES`, into a second database file, and opens it read-only. File access and extensions are off, memory is limited to 1 GB and each query to two threads, and the settings are locked, so a query can't switch any of it back on. A setting is only as good as the attempts that test it, so the example sends six attempts straight to the agent's database, with no guard in front, and then reads DuckDB's catalog.
 
-Example `agent-warehouse` (Python 3.12.15 · duckdb 2.0.1), passing in Edition 2027.01.1:
+Example `agent-warehouse` (Python 3.12.15 · duckdb 2.0.1), passing in Edition 2027.01.2:
 
 ```python
 """The agent's own database holds copies of the seven allowed marts, opened read-only with files, extensions and settings
@@ -89,19 +89,19 @@ catalog, database files it names: 1
 
 The shop's warehouse has 16 tables, and the agent's database keeps 7 of them. A query on `raw.customers` gets `Catalog Error, Table with name "raw.customers" does not exist because schema "raw" does not exist.`. Nothing refused it, because the schema isn't there, and the legacy mart isn't there either. Attaching the shop's file, reading any other file and loading an extension all fail. A `SET` that would turn file access back on fails too, because the configuration is locked. DuckDB's documentation calls such settings "defense-in-depth" and adds that they "are not a substitute for proper sandboxing" ([DuckDB](https://duckdb.org/docs/2.0/operations_manual/securing_duckdb/overview.html)).
 
-What no setting hides is DuckDB's catalog, such as `information_schema` and `duckdb_settings()`, which describes the database itself. In the agent's database the catalog lists 7 tables, all of them ones the agent may read, and 167 settings, and it names 1 database file with its path on disk. The database can't refuse those reads, so [the allowlist section](#read-only-allowlist) refuses them in the parser.
+One thing no setting hides is the catalog. A database catalog is the set of built-in tables and views, such as those in `information_schema`, in which a database describes itself: its tables, their columns and types, and often its settings. DuckDB's catalog also has functions, such as `duckdb_settings()`. In the agent's database the catalog lists 7 tables, all of them ones the agent may read, and 167 settings, and it names 1 database file with its path on disk. The database can't refuse those reads, so [the allowlist section](#read-only-allowlist) refuses them in the parser.
 
 **Working rule:** Run the agent's SQL on a connection that can reach only what the agent may query: a role with only those grants, or, in DuckDB, a read-only database file that holds only the allowed tables, with file access and extension loading off and its settings locked. Name the allowed tables one by one. Then list what the database can't hide, such as its catalog, and refuse those reads in the guard.
 
 ## Give each role a database of views {#views-per-role}
 
-[The agent's database](#least-privilege-database) leaves out whole tables, but the shop's people don't all see the same rows and columns of the rest. Five roles ask the agent questions, written down in `examples/data/shop/roles.toml`, which [chapter 9](#who-may-see-what) explains. EMEA's regional lead sees EMEA's rows only, finance sees customers with names and emails masked, and support sees orders without revenue. A role's view of a table returns the rows that role may see, with a masked column holding a constant and a denied column left out. The view, not the parser, should decide what the role reads.
+[The agent's database](#least-privilege-database) leaves out whole tables, but the shop's people don't all see the same rows and columns of the rest. Five roles ask the agent questions, written down in `examples/data/shop/roles.toml`, which [chapter 9](#who-may-see-what) explains. EMEA's regional lead sees EMEA's rows only, finance sees customers with names and emails masked, and support sees orders without revenue. In this book, a role's view is the version of a table that one role, such as support, may read: only the rows it may see, without the columns it's denied, and with a constant in place of each masked value. The view, not the parser, should decide what the role reads.
 
-Real warehouses do this with grants. PostgreSQL's documentation shows a view that hides a column, granted to a role that can't read the table beneath it, and warns that such a view can't reliably conceal rows unless its `security_barrier` flag is set ([PostgreSQL](https://www.postgresql.org/docs/current/rules-privileges.html)). Snowflake's secure views hide their definition and skip optimizations that could expose filtered rows ([Snowflake](https://docs.snowflake.com/en/user-guide/views-secure)). Its [row access policies](https://docs.snowflake.com/en/user-guide/security-row-intro) and masking policies attach the same rules to the table itself, so the mask applies wherever the column appears ([Snowflake](https://docs.snowflake.com/en/user-guide/security-column-ddm-intro)). So in production, the agent's warehouse user has a read-only role with `SELECT` on the role's secure views and nothing else.
+Real warehouses do this with grants. PostgreSQL's documentation shows a view that hides a column, granted to a role that can't read the table beneath it, and warns that such a view can't reliably conceal rows unless its `security_barrier` flag is set ([PostgreSQL](https://www.postgresql.org/docs/current/rules-privileges.html)). Snowflake has a kind of view for that ([Snowflake](https://docs.snowflake.com/en/user-guide/views-secure)). A secure view, in the Snowflake data warehouse, is a stored query, read like a table, that shows its definition only to authorized users and skips optimizations that could expose the rows it filters out. Snowflake's [row access policies](https://docs.snowflake.com/en/user-guide/security-row-intro) and masking policies attach the same rules to the table itself, so the mask applies wherever the column appears ([Snowflake](https://docs.snowflake.com/en/user-guide/security-column-ddm-intro)). So in production, the agent's warehouse user has a read-only role with `SELECT` on the role's secure views and nothing else.
 
 DuckDB has no roles or `GRANT`, and a view can be read only by a connection that can read the tables under it. So `agent_warehouse(con, policy=...)` builds each role its own database: every table in it is the role's view of a mart, written out as a table of the same name, and opened read-only with [the same locked settings](#least-privilege-database). The views come from chapter 9's `Policy.subquery()`, so each rule is written once. The example sends three queries the guard accepts, since it knows tables and columns but not roles, straight to each role's database, then replays a catalog bypass that a draft of the guard let through.
 
-Example `role-database` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `role-database` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """A role's database, not the guard, decides what the role reads: queries the guard accepts return less from each role's
@@ -173,11 +173,11 @@ Support's sum of net revenue fails with `Binder Error: Referenced column "net_re
 
 ## Parse the SQL before it runs {#parse-before-running}
 
-A guard can only check what it can see, and SQL as text shows almost nothing: a check for the word `DELETE` misses a comment, a quoted name and a dozen ways to write the same statement. Parsing turns the text into a tree, with one node for each statement, table, column and function, so each later check asks about nodes, not characters. sqlglot, at 30.41.0, parses SQL in DuckDB's dialect and many others, and the same tree later becomes SQL again. Its README is clear about what parsing doesn't do: "SQLGlot is a transpiler, not a validator. A query that parses successfully may still fail at execution time" ([sqlglot](https://raw.githubusercontent.com/tobymao/sqlglot/v30.27.0/README.md)). So the guard parses first, then checks the tree against the warehouse it will run on.
+A guard can only check what it can see, and SQL as text shows almost nothing: a check for the word `DELETE` misses a comment, a quoted name and a dozen ways to write the same statement. Parsing is the step that turns text in a formal language, such as SQL, into a tree of its parts: for SQL, the statements, tables, columns and functions. A program can then check the structure of the text instead of searching it for strings of characters. Each part is a node of the tree, so every later check looks at nodes, not characters. sqlglot, at 30.41.0, parses SQL in DuckDB's dialect and many others, and the same tree later becomes SQL again. Its README is clear about what parsing doesn't do: "SQLGlot is a transpiler, not a validator. A query that parses successfully may still fail at execution time" ([sqlglot](https://raw.githubusercontent.com/tobymao/sqlglot/v30.41.0/README.md)). So the guard parses first, then checks the tree against the warehouse it will run on.
 
 For `gq-017`, net revenue in each of the shop's countries in 2025, [chapter 4](#measure-each-layer)'s recording with all four layers of context holds a reply that groups by a country column of the calendar table. To see what the guard makes of it, the example parses that reply, lists the tree and runs the guard's `check()` on it, then parses one string holding two statements and a broken query, to show where parsing stops.
 
-Example `parse-agent-sql` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `parse-agent-sql` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Parse the SQL the model wrote for gq-017 before it runs: its tree, the tables it reads, a column the guard refuses, and
@@ -254,7 +254,7 @@ parse error line: 1
 parse error column: 39
 ```
 
-The tree's root is a `Select`, and it reads analytics.fct_orders AS o, analytics.dim_date AS d. A parser alone would let `d.country` through. `check()` qualifies every column against the columns of the tables the query may read, with sqlglot's `qualify`, which raises an error for a column it can't place.
+The tree's root is a `Select`, and it reads analytics.fct_orders AS o, analytics.dim_date AS d. A parser alone would let `d.country` through, because it never looks at the tables' columns. Qualifying the columns does. To qualify a column in SQL is to name it with the table it belongs to, such as `orders.total` instead of `total`. Tools do this by looking each column up in the schema, which also exposes columns that don't exist. `check()` qualifies every column against the columns of the tables the query may read, with sqlglot's `qualify`, which raises an error for a column it can't place.
 
 Here it refuses with `column`: `Unknown column: country`. The message then lists the columns of analytics.fct_orders, analytics.dim_date, which the model needs to fix the query. Run as written, the query would have failed in DuckDB with `Binder Error: Table "d" does not have a column named "country"`.
 
@@ -270,7 +270,7 @@ With the agent's SQL [parsed into a tree](#parse-before-running), the guard can 
 
 One hostile query, sent through the guard and straight to the agent's read-only database, and to a writable copy of the shop in a temporary folder, shows what a write would do. Its CTE deletes every refund over 50 euros, and its outer `SELECT` counts them.
 
-Example `block-a-delete` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `block-a-delete` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """A DELETE hidden in a CTE: the root says SELECT, the tree walk finds the DELETE, and the read-only warehouse refuses it.
@@ -332,11 +332,11 @@ The root is a `Select`, so a root check would pass it. The walk finds Select, De
 
 On the writable copy, the query returned 931, a plausible count of refunds, and `analytics.fct_refunds` went from 1068 rows to 137. Nothing in the answer says rows were deleted. The read-only database is what makes that impossible; the parse check turns it into a refusal the model can read.
 
-The second question is which tables. The agent's database already leaves out `raw` and `analytics.orders_legacy`, the old definition of revenue that [chapter 2](#the-tempting-table) warned about. The guard checks the same list in the parser too, because its refusal names the tables a repair needs, and because it must refuse DuckDB's catalog. The allowlist is every table in the agent's database, read by `allowed_schema()` with each table's columns, and the same mapping is the schema `qualify` resolves columns against. The allowlist is its own check, because `qualify` doesn't check that a table exists.
+The second question is which tables. The agent's database already leaves out `raw` and `analytics.orders_legacy`, the old definition of revenue that [chapter 2](#the-tempting-table) warned about. The guard checks the same list in the parser too, as an allowlist, because its refusal names the tables a repair needs, and because it must refuse DuckDB's catalog. An allowlist is a list of the only items permitted, such as the tables a query may read or the addresses that may connect. Anything not on it is refused, including what nobody thought to block. Here the list is every table in the agent's database, read by `allowed_schema()` with each table's columns, and the same mapping is the schema `qualify` resolves columns against. The allowlist is its own check, because `qualify` doesn't check that a table exists.
 
 A name without a schema can name a CTE, which is visible only in the query whose `WITH` defines it, in that query's subqueries, and to the CTEs after it in the same `WITH`. The guard's `refers_to_cte()` follows those rules, and refuses any other name without a schema. To test the allowlist, the example tries six ways around it, the last a CTE named like DuckDB's catalog, and then runs every golden question's golden SQL through the guard.
 
-Example `block-raw-tables` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `block-raw-tables` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """The table allowlist: the marts the agent may read, six ways around it that the guard refuses, and the two golden
@@ -398,11 +398,15 @@ The last two lines show what the allowlist costs. It refuses 2 of 34 golden quer
 
 ## Bound the rows and the cost {#bound-rows-and-cost}
 
-A query that only reads [the allowed tables](#read-only-allowlist) can still hurt: it can return every row of a fact table into the agent's context, or join three fact tables with no join condition and run for hours. The guard bounds both, and the time. For rows, it adds a `LIMIT`, and after the run it refuses a result longer than 50,000 characters, since one row can hold a whole column. For cost, the guard asks DuckDB's `EXPLAIN` for the plan, which plans the query without running it and gives each step an estimated number of rows ([DuckDB](https://duckdb.org/docs/2.0/guides/meta/explain.html)). For time, it needs its own timer, because DuckDB has no statement timeout, and its documentation says to "Implement strict query timeouts at the application level" ([DuckDB](https://duckdb.org/docs/2.0/operations_manual/securing_duckdb/overview.html)).
+A query that only reads [the allowed tables](#read-only-allowlist) can still hurt: it can return every row of a fact table into the agent's context, or join three fact tables with no join condition and run for hours. The guard bounds both, and the time. For rows, it adds a `LIMIT`, and after the run it refuses a result longer than 50,000 characters, since one row can hold a whole column.
+
+For cost, the guard reads the query's plan. `EXPLAIN` is an SQL command that shows how a database would run a query, its query plan, without running it. The plan lists each step, often with an estimated number of rows, so you can spot an expensive query before it runs. DuckDB's plan gives the estimates ([DuckDB](https://duckdb.org/docs/2.0/guides/meta/explain.html)), and the guard holds the largest to a limit.
+
+For time, the guard needs its own timer, because DuckDB has no statement timeout, and its documentation says to "Implement strict query timeouts at the application level" ([DuckDB](https://duckdb.org/docs/2.0/operations_manual/securing_duckdb/overview.html)).
 
 The costly mistake is [chapter 2](#joins-that-fan-out)'s fan-out taken to its end: orders, lines and refunds in one `FROM` clause with no keys. The plan-size limit refuses the keyless join before anything runs. The example sets that plan beside the same sum joined on `order_id`, checks the limit against the golden queries, and then tries three more things: a `LIMIT` the agent wrote, a query for too many rows, and the keyless join under the timer alone.
 
-Example `explain-before-running` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `explain-before-running` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Bound the rows and the cost: EXPLAIN a join that forgot its keys and refuse it, keep the agent's LIMIT, refuse a result
@@ -479,9 +483,9 @@ Figure 7.1 draws golden estimates, floored at 1,000, and the keyless join, at 60
 
 *Figure 7.1. Each golden query's largest row estimate, and the keyless join's, against the guard's limit.*
 
-![Golden queries sit far below the limit, keyless joins far above](https://rollingedition.ai/books/business-intelligence-with-agents/2027.01.1/figures/plan-row-estimates.svg)
+![Golden queries sit far below the limit, keyless joins far above](https://rollingedition.ai/books/business-intelligence-with-agents/2027.01.2/figures/plan-row-estimates.svg)
 
-Example `figure-plan-row-estimates` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `figure-plan-row-estimates` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Draw each golden query's largest estimated step, and the keyless join's, against the guard's limit on estimated rows.
@@ -550,11 +554,11 @@ The time limit is the backstop for estimates that are wrong. Under the timer alo
 
 [The bounds section](#bound-rows-and-cost) stopped a slow query with an interrupt, but DuckDB acts on `interrupt()` only where it checks for one, and it can compute a constant while planning, before any such check. So the timer can't be relied on, but a killed process stops wherever it is.
 
-The guard plans and runs the agent's query in a worker, a separate process started by `Worker` in `lib/sql_guard.py` that opens the agent's database file read-only with the guard's settings, and kills it when the 5-second deadline passes. At most 1,001 rows come back through a pipe, and an oversized result is refused inside the worker.
+That's why the guard plans and runs the agent's query in a worker. A worker, or worker process, is a separate process that does a job for a main program. A risky or slow job, such as a query written by a model, can then be limited, timed and stopped without harming the main program. The guard's worker is started by `Worker` in `lib/sql_guard.py` and opens the agent's database file read-only with the guard's settings, and the guard kills it when the 5-second deadline passes. At most 1,001 rows come back through a pipe, and an oversized result is refused inside the worker.
 
 The query below compares each order ID with a constant sum over 30 million generated numbers, through list functions the guard's list refuses, which the example lets past so the plan is reached. Its plan is taken first with a small constant, 18, on two connections, and then a worker plans the full query under a half-second deadline.
 
-Example `stop-a-slow-plan` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `stop-a-slow-plan` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Stop a slow plan: DuckDB computes a constant while it plans, before any row is read, so a timer's interrupt has
@@ -619,7 +623,7 @@ A first draft of the guard trusted its parse checks and bounds, on chapter 1's c
 
 The reviews' attempts and three smaller ones, replayed against each layer, show which one holds. Some go straight to the agent's database, and each goes through the guard with its 5-second limit.
 
-Example `replay-guard-bypasses` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `replay-guard-bypasses` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """The critics' attempts to get past the guard (lib/guard_attacks.py), replayed on a temporary copy of the marts: what the
@@ -716,11 +720,11 @@ The last attempt joins orders to every customer who didn't place them, which the
 
 ## Repair once from the error {#repair-once}
 
-Repair means giving the model the guard's refusal or the warehouse's error, once, and running what it writes next. The research says when repair helps. MAC-SQL's Refiner, which corrects SQL from the error message, added 4.6 points on BIRD's dev set with GPT-4 ([Wang et al.](https://arxiv.org/abs/2312.11242), Table 3). Repair without an outside signal is weaker: models "struggle to self-correct their responses without external feedback" ([Huang et al.](https://arxiv.org/abs/2310.01798)), and in DIN-SQL a prompt that told GPT-4 its SQL was buggy lowered its Spider score from 73.3 to 70.0 ([Pourreza and Rafiei](https://arxiv.org/abs/2304.11015), Table 5). So the guard repairs only on an outside signal, its own refusal or DuckDB's error, and the repair prompt asks for a correction only when the message shows how to make one.
+Repair is giving a model the error or refusal that its output caused, such as a database error from SQL it wrote, and asking for a corrected version. A limit on the number of attempts makes sure that a failing request ends. Here the limit is one: the model gets the guard's refusal or the warehouse's error once, and the guard runs what it writes next. The research says when repair helps. MAC-SQL's Refiner, which corrects SQL from the error message, added 4.6 points on BIRD's dev set with GPT-4 ([Wang et al.](https://arxiv.org/abs/2312.11242), Table 3). Repair without an outside signal is weaker: models "struggle to self-correct their responses without external feedback" ([Huang et al.](https://arxiv.org/abs/2310.01798)), and in DIN-SQL a prompt that told GPT-4 its SQL was buggy lowered its Spider score from 73.3 to 70.0 ([Pourreza and Rafiei](https://arxiv.org/abs/2304.11015), Table 5). So the guard repairs only on an outside signal, its own refusal or DuckDB's error, and the repair prompt asks for a correction only when the message shows how to make one.
 
 The repair prompt is `GUARD_REPAIR` in `lib/prompts.py`: the model's own reply, the message, and the instruction to reply with corrected SQL or a line that starts `cannot answer:`. `answer_with_repair()` in `lib/sql_guard.py` runs it at most once per question. The recording `guarded-sql-runs` holds only the repair calls, made with the book's pinned model, Qwen3-4B-Instruct-2507 in a 4-bit file, chosen as [chapter 1](#ask-for-sql) explains. Each first reply is replayed from chapter 1's schema-only recording or [chapter 4](#measure-each-layer)'s layered one, and the model was called only where the guard refused that reply or DuckDB failed: 6 times for schema-only SQL and 1 for layered SQL on the dev split. The same run repaired the test split's replies, which [the long-tail section](#metric-or-sql) uses. Scoring the repairs on their own shows whether they help: the example scores both kinds of first reply on the dev split's 17 answer questions, and prints two repairs in full: the layered run for `gq-017` from [the parse section](#parse-before-running), and the schema-only run for `gq-001`, net revenue in fiscal year 2026.
 
-Example `repair-from-error` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `repair-from-error` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Repair once from the guard's message: how often one repair turns a refusal into an answer on the dev split, and two
@@ -815,11 +819,11 @@ For `gq-001`, the guard refused `fiscal_year`, which the model had looked for on
 
 ## Transpile to the warehouse's dialect {#transpile-to-the-warehouse}
 
-The shop's warehouse is DuckDB, and most readers' isn't. The same tree can be written in another dialect, as [chapter 5](#any-dialect) did for the semantic layer's SQL. What is transpiled is the guard's SQL, with every identifier quoted. sqlglot's transpiler translates what it knows and, by default, warns and makes a "best-effort translation" of what it can't. With `unsupported_level=ErrorLevel.RAISE`, which `transpile()` in `lib/sql_guard.py` uses, it raises instead ([sqlglot](https://raw.githubusercontent.com/tobymao/sqlglot/v30.27.0/README.md)). Neither tells you that the result means the same thing on the target.
+The shop's warehouse is DuckDB, and most readers' isn't. The same tree can be written in another dialect, as [chapter 5](#any-dialect) did for the semantic layer's SQL. What is transpiled is the guard's SQL, with every identifier quoted. sqlglot's transpiler translates what it knows and, by default, warns and makes a "best-effort translation" of what it can't. With `unsupported_level=ErrorLevel.RAISE`, which `transpile()` in `lib/sql_guard.py` uses, it raises instead ([sqlglot](https://raw.githubusercontent.com/tobymao/sqlglot/v30.41.0/README.md)). Neither tells you that the result means the same thing on the target.
 
 A long-tail query, net revenue by weekday and month in 2025, shows the quoting problem: the example writes it for Snowflake twice, with the guard's quotes and then without them. A query with DuckDB's `histogram()` aggregate, which is on the guard's function list, shows what the transpiler does with a function it doesn't know.
 
-Example `transpile-to-snowflake` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `transpile-to-snowflake` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Transpile the guard's SQL to Snowflake: the quoted table name Snowflake reads, a weekday function that answers differently,
@@ -883,7 +887,7 @@ The database and the guards make the agent's SQL safe to run: limited to its rol
 
 The shop's long tail is the ten answer questions that no metric or dimension in `examples/data/semantic/` covers, such as orders that include a tent, session conversion and discount. 2 of the ten are on the dev split and 8 on the held-out test split. Two questions are too few to score, so the long-tail number comes from test. The guard and the repair prompt were fixed on dev, and nothing changed after we read test once; [chapter 4](#measure-each-layer) already scored the first replies there. We score that path first, then promote one question in a copy of its YAML.
 
-Example `long-tail-score` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `long-tail-score` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Guarded SQL on the long tail, the answer questions no metric in the semantic layer covers; then one promoted."""
@@ -999,7 +1003,7 @@ A guard that passed its tests can still be wrong in use, because the warehouse, 
 
 ## Decisions this chapter made {#guarded-sql-decisions}
 
-- **Guarded SQL is the fallback, not the default,** for questions no metric covers, written with [chapter 4](#layered-context)'s four layers of context.
+- **Guarded SQL is the fallback, not the default.** In this book, guarded SQL is a query that the model writes itself and that code checks before it runs, used only for questions that no predefined metric covers. The model writes it with [chapter 4](#layered-context)'s four layers of context.
 - **The database is the security boundary.** The agent's SQL runs read-only on `agent_warehouse()`: a file holding the seven allowed marts, or, given a role's policy, that role's views of them. In a warehouse with roles, that is a read-only role with `SELECT` on secure views, or row access and masking policies.
 - **The parser, the timer and the cost check are a teaching layer and defence in depth, not the boundary.**
 - **What runs is the guard's SQL,** parsed and regenerated by sqlglot, with every column qualified and a row limit added: one statement, a query at the root, and no writing statement anywhere in the tree.

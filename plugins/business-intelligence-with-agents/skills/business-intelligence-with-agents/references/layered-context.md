@@ -3,27 +3,29 @@ title: "Business Intelligence with Agents"
 chapter: "Give the agent layered context"
 chapter_id: layered-context
 book: business-intelligence-with-agents
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: 3WK7-S4TG
+edition_code: 2NCB-S7V9
 canonical: https://rollingedition.com/business-intelligence-with-agents/layered-context
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Give the agent layered context,” chapter 4 of Business Intelligence with Agents, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/layered-context. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Give the agent layered context,” chapter 4 of Business Intelligence with Agents, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/layered-context. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Give the agent layered context
 
 By the end of this chapter, you can give a model that writes SQL more than the schema, in layers: notes on columns whose names mislead, a glossary of the shop's business terms, and verified queries retrieved for each question. You can fit those layers to a token budget, measure what each one adds on the dev split of the golden questions, and check the best set once on the held-out test split.
 
-A schema can't say what its columns mean. Chapter 1 gave a model only the shop's schema and asked for net revenue in each region in March 2026. The query it wrote ran, looked right and counted cancelled orders. The rule it missed exists, in the finance team's definition of net revenue, but nothing the model was given contains it. Layered context is the most direct fix for what a schema can't say: write the rules down where the model reads them. It isn't the fix this book ends with, since chapters 5 and 6 move the definitions into a [semantic layer](#semantic-layer) the model can't misread. But any agent that writes SQL needs context, including the guarded one in chapter 7, and the habit this chapter teaches, adding one layer at a time and measuring each, applies to every change that follows.
+A schema can't say what its columns mean. Chapter 1 gave a model only the shop's schema and asked for net revenue in each region in March 2026. The query it wrote ran, looked right and counted cancelled orders. The rule it missed exists, in the finance team's definition of net revenue, but nothing the model was given contains it.
+
+In this book, layered context is the information given to a model that writes SQL, built up in layers: the database schema first, then notes on misleading columns, the meanings of business terms, and example questions with checked SQL. The added layers say what table and column names can't. It's the most direct fix, because it puts the rules where the model reads them. It isn't the fix this book ends with, since chapters 5 and 6 move the definitions into a [semantic layer](#semantic-layer) the model can't misread. But any agent that writes SQL needs context, including the guarded one in chapter 7, and the habit this chapter teaches, adding one layer at a time and measuring each, applies to every change that follows.
 
 ## What the schema says, and what it doesn't {#what-the-schema-says}
 
-A schema tells a model which tables exist, what their columns are called and what type each column holds. That is a lot, and it never goes out of date, because the database produces it. What it can't tell the model is what the columns mean: which rows a table holds, which rows count toward a business number, which time zone a timestamp is in, and which of two similar tables is the one people trust. Those meanings decide whether a query returns the right number, and they live in the SQL that built the marts and in the heads of the people who own them.
+A schema, in databases, is the description of how data is laid out: which tables exist, what their columns are called and what type of value each one holds. That tells a model a lot, and it never goes out of date, because the database produces it. What it can't tell the model is what the columns mean: which rows a table holds, which rows count toward a business number, which time zone a timestamp is in, and which of two similar tables is the one people trust. Those meanings decide whether a query returns the right number, and they live in the SQL that built the marts and in the heads of the people who own them.
 
 The book's measure of this is the golden questions, which chapter 3 built: questions with a verified answer, scored on the dev split while context and prompts are tuned, and once on the held-out test split. Every layer in this chapter is added to the schema, so the schema is the first layer, and the place to start is what it leaves open. `build_context()` in `lib/context.py`, the shared module that builds every layer in this chapter, returns the schema layer when it's asked for nothing else.
 
-Example `schema-digest` (Python 3.12.15 · duckdb 2.0.1), passing in Edition 2027.01.1:
+Example `schema-digest` (Python 3.12.15 · duckdb 2.0.1), passing in Edition 2027.01.2:
 
 ```python
 """What the schema tells a model about revenue, and three March 2026 totals that all fit it. The three printed totals
@@ -65,7 +67,7 @@ fct_orders.net_revenue_eur, every order: 162,542.79
 fct_orders.net_revenue_eur, not cancelled: 150,082.83
 ```
 
-The schema layer is the whole warehouse: all 16 tables, about 912 tokens. Read the two printed lines as a model would. `analytics.fct_orders` has a `net_revenue_eur` column and a `status` column, and `analytics.orders_legacy` has a `revenue` column and an `order_date`.
+In this book, the schema layer is the part of the agent's context that lists every table in the data warehouse, with each column's name and type. For the shop that's all 16 tables, in about 912 tokens. Read the two printed lines as a model would. `analytics.fct_orders` has a `net_revenue_eur` column and a `status` column, and `analytics.orders_legacy` has a `revenue` column and an `order_date`.
 
 Each of the three totals the example computes for March 2026 is a reasonable reading of those two lines, and they disagree. The legacy table's `revenue` gives 186,635.93 euros, and the mart's `net_revenue_eur` over every order gives 162,542.79, which is what chapter 1's model computed. Only the third, 150,082.83, follows the finance team's definition, and nothing in the schema points to it rather than the other two.
 
@@ -75,7 +77,7 @@ The whole of the shop's warehouse fits in those 912 tokens, so there's no case f
 
 ## Describe columns where names mislead {#describe-columns}
 
-The [schema](#what-the-schema-says) leaves open which of several readings is right, and the cheapest place to close some of them is the column itself. A column note is a sentence about one table or column that says what its name doesn't: which rows the table holds, the unit and sign of an amount, the time zone of a timestamp, the values a column takes, or that a table is deprecated. A note isn't documentation of every column. A column called `product_name` needs none, and a note that repeats the name costs tokens and says nothing. The notes worth writing are on the columns a careful analyst new to the warehouse would misread.
+The [schema](#what-the-schema-says) leaves open which of several readings is right, and the cheapest place to close some of them is the column itself. A column note is a sentence kept with a table or one of its columns that says what the name doesn't: which rows the table holds, the unit and sign of an amount, the time zone of a timestamp, the values a column takes, or that a table is deprecated. A note isn't documentation of every column. A column called `product_name` needs none, and a note that repeats the name costs tokens and says nothing. The notes worth writing are on the columns a careful analyst new to the warehouse would misread.
 
 Published evidence points the same way. A study that generated column descriptions with a language model found that adding them to the prompt improved text-to-SQL accuracy and, in an [ablation](#measure-each-layer) that replaced column names with uninformative ones, that the descriptions helped most there ([Wretblad et al., 2024](https://arxiv.org/abs/2408.04691)); it is a single preprint on the BIRD benchmark. Databricks' guidance for its Genie Agents says that "quality table and column descriptions in Unity Catalog are critical for Genie accuracy" ([Databricks](https://docs.databricks.com/aws/en/genie/best-practices)), which is the vendor's advice, not a measurement.
 
@@ -83,7 +85,7 @@ The shop's notes live in `examples/data/shop/columns.toml`, one entry per table 
 
 The recording `context-layers` shows what the notes do once the examples replay it. The recording holds the pinned model's SQL for every dev question of kind `answer`, written once with each layer set this chapter measures, using the prompt `LAYERED_SQL` in `lib/prompts.py`. The recording was made by `recordings/record_context_layers.py`, with the same model, sampling and seed as chapter 1's, and the examples replay it by the hash of the exact messages.
 
-Example `column-descriptions` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `column-descriptions` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Add the column notes on columns whose names mislead, and count the dev questions they fix and break under the recorded
@@ -132,15 +134,17 @@ The 33 notes add about 1087 tokens, more than the schema itself. On the dev ques
 
 ## Add the business glossary {#add-the-glossary}
 
-[Column notes](#describe-columns) describe the tables. Many questions turn on something else: what a business word means at this company. "Revenue" could be gross or net. "Orders" could include cancelled ones or not. Refunds "in March" could mean refunds paid in March or refunds on March's orders. These are choices, made by the teams that own the numbers, and no table states them. A business glossary lists the business words whose meaning a company's teams chose, and writes each meaning in terms of the warehouse's tables and columns.
+[Column notes](#describe-columns) describe the tables. Many questions turn on something else: what a business word means at this company. "Revenue" could be gross or net. "Orders" could include cancelled ones or not. Refunds "in March" could mean refunds paid in March or refunds on March's orders. These are choices, made by the teams that own the numbers, and no table states them. A business glossary lists a company's business words, such as revenue or new customer, with the meaning its teams have agreed for each. With one written meaning, people and programs can use a word the same way. For a model that writes SQL, each meaning is written in terms of the warehouse's tables and columns.
 
-Evidence for this layer comes from BIRD, a text-to-SQL benchmark whose questions come with "external knowledge evidence": hints that link a question's words to the database, such as what a term means as a formula over columns. In the benchmark's paper, adding the evidence raised GPT-4's execution accuracy on the dev set from 30.90% to 46.35%, with 2023 models and zero-shot prompts ([Li et al., 2023](https://arxiv.org/abs/2305.03111)). The hints are written per question, though, which is closer to giving the model the answer's ingredients than to giving it a glossary written once.
+Evidence for this layer comes from published work. BIRD is a public benchmark for text-to-SQL, the task of turning questions into database queries. Its databases hold realistic, messy values, and its questions come with extra notes on the data, called external knowledge evidence.
+
+External knowledge evidence, in the BIRD benchmark for turning questions into SQL, is a hint given with a question that links its words to the database, such as the formula over columns that a term stands for. In the benchmark's paper, adding the evidence raised GPT-4's execution accuracy on the dev set from 30.90% to 46.35%, with 2023 models and zero-shot prompts ([Li et al., 2023](https://arxiv.org/abs/2305.03111)). The hints are written per question, though, which is closer to giving the model the answer's ingredients than to giving it a glossary written once.
 
 The shop's glossary is `examples/data/shop/glossary.toml`. Its entries define revenue as net revenue unless the question says gross, orders as every order including cancelled ones, [average order value](#ratio-and-derived-metrics), fiscal periods, new customers, refunds by the month they were paid, units sold, and the two meanings of "channel". `load_glossary()` turns each into one line.
 
 The glossary wasn't written blind, and the book's history shows how it changed. In the same change that recorded the model's first dev replies, with the schema alone, the entry for orders was corrected: it had said that order counts leave out cancelled orders, which disagreed with the finance team's golden SQL. The entries for units sold and for customers who ordered were added in that change too, and the column note on `status` was reworded to match. Later, after the test questions had been recorded with the schema alone, the refund-rate entry was changed to the book-wide definition that chapter 5 uses and that test question `gq-028` also follows: refunded amount divided by gross revenue, because a refund pays back tax and only gross revenue includes it. Each change made the glossary agree with golden SQL that it was then scored against. That is how a dev score gets fitted to dev, and [the check on test](#check-layers-on-test) comes back to what it costs.
 
-Example `glossary-context` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `glossary-context` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Add the business glossary on top of the column notes, and count what it changes on the dev questions. The gq-002
@@ -193,13 +197,15 @@ Each configuration was recorded once, with one sampled reply per question, so a 
 
 ## Retrieve verified queries as examples {#retrieve-verified-queries}
 
-Column notes and a glossary state rules. A verified query shows the shop's rules applied: a question someone asked, with SQL a person checked against the shop's definitions. Given a few such pairs that resemble the question, a model can copy their shape, such as the join to `dim_date` for a fiscal period or the filter on `status`, instead of inventing one. A systematic comparison of prompt designs for text-to-SQL found that the best setup chose examples by the similarity of their questions, after masking domain-specific words, and by the similarity of their SQL to a draft query written first, and showed each as a question and its SQL alone ([Gao et al., 2023](https://arxiv.org/abs/2308.15363)). Warehouse vendors build the same idea into their assistants. Snowflake's Cortex Analyst keeps a verified query repository of "questions and corresponding SQL queries to answer them" ([Snowflake](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/verified-query-repository)), and Databricks says a Genie Agent can use an example SQL query directly or learn from it, and treats parameterized ones as trusted assets ([Databricks](https://docs.databricks.com/aws/en/genie-agents/tune-quality)). Both are the vendors' own descriptions, not measurements.
+Column notes and a glossary state the shop's rules, and a verified query shows them applied. A verified query is a question paired with SQL that a person has checked against the business's definitions. Text-to-SQL systems show such pairs to the model as examples, or reuse them when a similar question comes in. Given a few pairs that resemble the question, a model can copy their shape, such as the join to `dim_date` for a fiscal period or the filter on `status`, instead of inventing one. A systematic comparison of prompt designs for text-to-SQL found that the best setup chose examples by the similarity of their questions, after masking domain-specific words, and by the similarity of their SQL to a draft query written first, and showed each as a question and its SQL alone ([Gao et al., 2023](https://arxiv.org/abs/2308.15363)).
+
+Warehouse vendors build the same idea into their assistants, and Snowflake's has a name for its store of pairs ([Snowflake](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/verified-query-repository)). A verified query repository, in Snowflake's Cortex Analyst, is a collection of questions paired with SQL that has been checked to answer them. Cortex Analyst, an assistant that answers questions from a company's data, draws on the pairs that resemble a new question. Databricks says a Genie Agent can use an example SQL query directly or learn from it, and treats parameterized ones as trusted assets ([Databricks](https://docs.databricks.com/aws/en/genie-agents/tune-quality)). Both are the vendors' own descriptions, not measurements.
 
 The shop's verified queries live in `examples/data/shop/verified_queries.toml`. Their fields follow Snowflake's field names, `name`, `question`, `sql`, `verified_at` and `verified_by`, plus the `role` the query was checked for. Two differ in content. Snowflake's `verified_at` is optional and counted in seconds since 1970, and its `verified_by` names the person who checked the query; the shop's files give a date and name a team, never a person. None of the verified queries is a golden question. They are near neighbours of questions in both splits, such as net revenue by fiscal quarter for fiscal 2025 or average order value by region for 2024, which is how a real repository grows: from questions people asked before. A verified query that was itself a golden question would make the score measure copying.
 
 Retrieval in `lib/context.py` is lexical, with no embeddings. `question_terms()` lowercases the question, drops common words and masks three kinds of word: numbers, month names and the shop's three region codes. Every other word stays as it is. `QueryIndex` scores each verified question against the masked question with TF-IDF and cosine similarity, and `search()` keeps at most three matches that score at least 0.4. This is a cheap stand-in for the selection in [Gao et al.](https://arxiv.org/abs/2308.15363), not a reproduction of it: it masks far fewer words, and it drops the second step, which compares draft SQL.
 
-Example `retrieve-similar-queries` (Python 3.12.15 · duckdb 2.0.1), passing in Edition 2027.01.1:
+Example `retrieve-similar-queries` (Python 3.12.15 · duckdb 2.0.1), passing in Edition 2027.01.2:
 
 ```python
 """Retrieve the verified queries most like a question, by TF-IDF over the masked question's words. The matches kept at the
@@ -253,13 +259,15 @@ The last lines of the output show what masking does and doesn't do. "March 2026"
 
 ## Fit the context to a budget {#fit-a-context-budget}
 
-With the schema, column notes, the glossary and [retrieved verified queries](#retrieve-verified-queries), the shop's context already takes several times as many tokens as the schema alone, and every layer you add makes it longer. A token budget is the most context the agent may send with one question. It exists for three reasons. The model's window is finite: the book's recording runtime gives the model 8,192 tokens, and up to 384 of them are kept for the reply. Each prompt token costs time on a CPU and money with a hosted model. And a longer context isn't used evenly, since models make less use of information in the middle of a long prompt than at its start or end ([Liu et al., 2024](https://arxiv.org/abs/2307.03172)).
+With the schema, column notes, the glossary and [retrieved verified queries](#retrieve-verified-queries), the shop's context already takes several times as many tokens as the schema alone, and every layer you add makes it longer. A token budget is the most tokens that one model call's prompt may use, after leaving room for the reply. It keeps a prompt within the model's context window and its cost in check, and forces a choice about what to include. Here it limits the context the agent may send with one question, and the prompt's instructions and the question itself come on top.
+
+The book's recording runtime gives the model a window of 8,192 tokens, and up to 384 of them are kept for the reply. Each prompt token costs time on a CPU and money with a hosted model. There's a third reason for a limit: a longer context isn't used evenly, since models make less use of information in the middle of a long prompt than at its start or end ([Liu et al., 2024](https://arxiv.org/abs/2307.03172)).
 
 Fitting a context to a budget means deciding what to leave out, and that decision needs an order of priority. `build_context()` takes the layers in priority order, adds their items one at a time, and drops any item that would take the context over the budget, so a later, shorter item may still fit. The schema is never dropped, for the [reason the first section gave](#what-the-schema-says): a schema that fits should be sent whole. Whatever the priority, the context is rendered in one fixed order, with the stable layers first, the retrieved queries after them, and the question last. That keeps the question beside the examples most like it, and it lets the model runner reuse the part of the prompt that every question shares instead of reading it again for each call. The runner that made the book's recordings, llama-cpp-python 0.3.36, does this in `Llama.generate`: it compares the new prompt's tokens with the last one's and evaluates only the tokens after the longest prefix they share ([llama-cpp-python 0.3.36, `llama.py`](https://github.com/abetlen/llama-cpp-python/blob/v0.3.36/llama_cpp/llama.py)).
 
-Token counts in `lib/context.py` are estimates: `estimate_tokens()` divides the number of characters by 3.5, because the examples don't load the model's tokenizer. Below, that estimate is set against the count the model's tokenizer reported when the prompt was recorded, and the context for the average-order-value question, `gq-009`, is fitted to an illustrative budget of 2,400 tokens under two priorities.
+Token counts in `lib/context.py` are estimates, because the examples don't load the model's tokenizer. A token estimate is an approximate count of the tokens in a text, made without the model's tokenizer, often by dividing the number of characters by a fixed ratio. It can be too high or too low, so compare it with the tokenizer's count before a limit depends on it. The ratio in `estimate_tokens()` is 3.5 characters a token. Below, that estimate is set against the count the model's tokenizer reported when the prompt was recorded, and the context for the average-order-value question, `gq-009`, is fitted to an illustrative budget of 2,400 tokens under two priorities.
 
-Example `context-token-budget` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `context-token-budget` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Fit one question's layered context to a token budget, and check the token estimate against the model's count. The
@@ -312,11 +320,11 @@ The estimate for the whole prompt is 2917 tokens, against 2364 counted by the mo
 
 ## Measure what each layer adds {#measure-each-layer}
 
-Each layer so far was judged by the questions it fixed and broke. To choose which layers to keep, and in what order a [budget](#fit-a-context-budget) should drop them, you need all of them measured the same way. An ablation measures every layer the same way: it scores a series of configurations that differ by one layer each, on the same questions, under the same comparison rule. The questions are the dev split of the golden questions, because choosing among configurations is tuning, and tuning on the test split would leave nothing held out to check the choice.
+Each layer so far was judged by the questions it fixed and broke. To choose which layers to keep, and in what order a [budget](#fit-a-context-budget) should drop them, you need all of them measured the same way, by an ablation. An ablation is an experiment that removes or adds one part of a system at a time, keeps everything else the same, and measures how the score changes. The change shows what that part contributes beside the parts that stay. This one scores a series of configurations that differ by one layer each, on the same questions, under the same comparison rule. The questions are the dev split of the golden questions, because choosing among configurations is tuning, and tuning on the test split would leave nothing held out to check the choice.
 
 The shop's dev split has 24 golden questions. This chapter scores the 17 of kind `answer`. The other 7 should be declined, because the warehouse can't answer them or the role asking may not see the answer, and a prompt that only writes SQL can't decline, so they would score as wrong under every layer set; chapters 8 and 9 score them. Each layer set adds one layer to the one before: the schema alone, then column notes, then the glossary, then up to three retrieved verified queries. The outcomes come from `grade()` in `lib/golden.py`, as in every chapter: correct when the result matches the golden result, wrong when it runs and doesn't, error when it doesn't run. The first layer set, the schema alone, isn't [chapter 3's baseline](#golden-questions) either. That baseline used the schema-only prompt and scored every question in each split, while this run uses the layered prompt `LAYERED_SQL` with no other layer filled in and scores the answer questions only, so its numbers differ.
 
-Example `layer-ablation-dev` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `layer-ablation-dev` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Score each layer set on the dev split's answer questions, replaying the recorded model's SQL for each, and print the
@@ -413,9 +421,9 @@ Figure 4.1 draws each layer set at its mean context tokens, which count the laye
 
 *Figure 4.1. Correct answers and errors on the dev questions, by each layer set's context tokens.*
 
-![Correct answers rise with the column notes and again with the verified queries, while the glossary adds tokens and no correct answers](https://rollingedition.ai/books/business-intelligence-with-agents/2027.01.1/figures/layers-correct-and-tokens.svg)
+![Correct answers rise with the column notes and again with the verified queries, while the glossary adds tokens and no correct answers](https://rollingedition.ai/books/business-intelligence-with-agents/2027.01.2/figures/layers-correct-and-tokens.svg)
 
-Example `figure-layers-correct-and-tokens` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `figure-layers-correct-and-tokens` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Plot each layer set on the dev split's answer questions: context tokens against correct answers, with errors as a second
@@ -496,7 +504,7 @@ figure: figures/layers-correct-and-tokens.svg
 
 The totals say how much each layer helped. The failures say what the next layer should be, so the next two examples read them, starting with the schema-only queries that don't run.
 
-Example `missing-columns-schema-only` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `missing-columns-schema-only` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Why the dev queries written with the schema alone don't run: the column each one names, and the analytics tables that have it.
@@ -553,7 +561,7 @@ These are the mistakes column notes are for. With the notes, 1 query in the whol
 
 A second script prints the query for each dev question that all four layers still don't get right.
 
-Example `what-stays-wrong` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `what-stays-wrong` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """The dev questions that stay wrong with all four layers, each with its query, and a check of whether gq-007 fails only on
@@ -643,7 +651,7 @@ This is the book's measurement on one synthetic warehouse and one 4-billion-para
 
 The [ablation](#measure-each-layer) chose all four layers on the dev split, the questions the chapter tuned on. The set that scored best there still has to be checked once on the held-out test split, together with the schema alone, so the comparison isn't flattered by having been chosen on the same questions. The recording `context-layers-test` holds the model's SQL for the 17 test questions of kind `answer`, under those two layer sets only. Each test question is also scored against its best-matching verified query, for the paragraphs that follow.
 
-Example `best-layers-on-test` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `best-layers-on-test` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Choose the best layer set on the dev split, then score it once on the held-out test split beside the schema alone. The
@@ -727,7 +735,7 @@ The layers raised the dev score well above the schema alone, and they stay corre
 
 **A rule stated in context is still ignored.** With the glossary, the model dropped the cancelled-orders filter on `gq-002` and left cancelled orders out of the customer count for `gq-016`. With the column notes, and again with the glossary, it left them out of the order count for `gq-013`. Both go against what the note on `status` and the glossary say. With all four layers, it summed order revenue over order lines on `gq-006`, which the glossary's entry for units sold warns against. Context makes a rule available. It doesn't make the model follow it. Only per-question golden scores reveal it. When a rule has to hold every time, move it out of the prompt and into code the model can't skip, which is what chapter 5's semantic layer does.
 
-**Retrieval offers the wrong example.** Lexical retrieval matches words, so a question that shares only "most" with a verified query gets that query as its example unless a threshold stops it, and a question that means the same thing in other words gets nothing. Log which verified query each answer used, as Snowflake's Cortex Analyst reports it in the `confidence` field of its API ([Snowflake](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/verified-query-repository)), then read the logs for answers that went wrong.
+**Retrieval offers the wrong example.** Lexical retrieval is search that finds and ranks documents by the words they share with the query. It's strong on exact names and codes, but misses a document that says the same thing in other words. Here the documents are the verified queries. A question that shares only "most" with one gets that query as its example unless a threshold stops it, and a question that means the same thing in other words gets nothing. Log which verified query each answer used, as Snowflake's Cortex Analyst reports it in the `confidence` field of its API ([Snowflake](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/verified-query-repository)), then read the logs for answers that went wrong.
 
 **A verified query is mistaken for a verified answer.** A retrieved query guides the model, and the SQL it writes is new SQL that nobody checked. Databricks marks a Genie answer as verified only when the exact text of a parameterized example query is used ([Databricks](https://docs.databricks.com/aws/en/genie-agents/tune-quality)), which is the distinction to keep. Never show an answer as verified because a similar query was. You notice by checking what your interface says about answers that were built from examples.
 

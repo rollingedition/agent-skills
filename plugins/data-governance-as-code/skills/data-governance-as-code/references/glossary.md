@@ -1,17 +1,17 @@
 ---
 title: "Glossary"
 book: "Data Governance as Code"
-edition: "2026.12.13"
+edition: "2027.01.1"
 canonical: "https://rollingedition.com/data-governance-as-code/glossary"
 ---
 
 # Glossary of *Data Governance as Code*
 
-The 151 terms this book defines, as Edition 2026.12.13 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/data-governance-as-code/glossary
+The 151 terms this book defines, as Edition 2027.01.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/data-governance-as-code/glossary
 
 ## access log
 
-a separate access log, with learner IDs, a retention period and no chain
+An access log is a record of who read or changed which data, and when, often including refused requests. It is used to investigate misuse and to find out who has looked at one person's data.
 
 - Contrasts with: audit log
 - Defined in: [Keep values out of the record](audit-and-evidence.md#keep-values-out-of-the-record)
@@ -19,7 +19,7 @@ a separate access log, with learner IDs, a retention period and no chain
 
 ## access review
 
-An access review compares what each person may read with what they use.
+An access review is a regular check of who can reach which data or systems, compared with what each person needs or uses. Its purpose is to find access that's no longer justified and remove it.
 
 - Also: access reviews
 - Computed from: audit log
@@ -29,7 +29,7 @@ An access review compares what each person may read with what they use.
 
 ## approximate threshold
 
-The curve's approximate threshold is (1/b)^(1/r).
+In locality-sensitive hashing, a fast way to find near-duplicates, the approximate threshold is an estimate of the similarity above which two items are likely to be flagged as a possible match. With each item summarized as b bands of r hash values, it's (1/b)^(1/r).
 
 - Formula: `(1/b)^(1/r)`
 - Computed from: locality-sensitive hashing
@@ -38,7 +38,7 @@ The curve's approximate threshold is (1/b)^(1/r).
 
 ## AssertCurrentSchemaId
 
-A REST catalog commit can carry AssertCurrentSchemaId, which requires the table's current schema ID to match the one the requirement names
+AssertCurrentSchemaId, in the REST catalog API of the Apache Iceberg table format, is a condition that a writer can attach to a commit on a table: the commit succeeds only if the table's current schema ID is the one named. It stops a writer from relying on a schema that has since changed.
 
 - Part of: https://rollingedition.com/concepts/data-engineering/commit
 - Defined in: [Report what a schema change reaches](governance-in-ci.md#report-what-a-schema-change-reaches)
@@ -46,7 +46,7 @@ A REST catalog commit can carry AssertCurrentSchemaId, which requires the table'
 
 ## attribute
 
-an attribute is any other fact a rule reads, about the principal, the data or the request
+An attribute, in access control, is a fact about the person asking, the data or the request, such as a department, a sensitivity label or the time of day. Policy rules grant or deny access by testing attributes.
 
 - Also: attributes
 - Comes before: attribute-based access control
@@ -55,7 +55,7 @@ an attribute is any other fact a rule reads, about the principal, the data or th
 
 ## attribute-based access control
 
-NIST's guide to attribute-based access control defines the general approach, in which access is decided by attributes of the subject, the object, the requested operations and, sometimes, the environment.
+Attribute-based access control grants or denies each request by testing facts about it: who is asking, what data they want, what they want to do with it and, sometimes, circumstances such as the time. A person's role is one such fact among others.
 
 - Also: ABAC
 - Defined in: [Narrow by attribute: region, consent and purpose](access-policies-as-code.md#narrow-by-attribute)
@@ -63,7 +63,7 @@ NIST's guide to attribute-based access control defines the general approach, in 
 
 ## audit log
 
-an audit log is a record of who did what, when, and with what outcome, kept so that someone can check it later.
+An audit log is a record of who did what in a system, when, and with what outcome, kept so that someone can check it later.
 
 - Also: audit logs
 - Defined in: [Audit and evidence](audit-and-evidence.md)
@@ -71,7 +71,7 @@ an audit log is a record of who did what, when, and with what outcome, kept so t
 
 ## branch protection
 
-GitHub's branch protection can require that every required status check pass before collaborators can merge changes into the protected branch
+Branch protection is a setting on a code host such as GitHub that restricts how an important branch can change. It can require passing checks and approved reviews before a merge, and block direct or forced pushes.
 
 - Comes before: gate
 - Defined in: [Gate the pull request, not the commit](governance-in-ci.md#gate-the-pull-request)
@@ -79,7 +79,7 @@ GitHub's branch protection can require that every required status check pass bef
 
 ## breaking-change checker
 
-breaking-change checkers, the tools that compare two versions of a schema for changes that break its readers
+A breaking-change checker is a tool that compares two versions of a schema and reports the changes that would break the programs that read it, such as a removed column.
 
 - Also: breaking-change checkers
 - Defined in: [Governance in CI](governance-in-ci.md)
@@ -87,7 +87,7 @@ breaking-change checkers, the tools that compare two versions of a schema for ch
 
 ## candidate pair
 
-two texts become a candidate pair when all the rows of any one band match
+A candidate pair is two items that a fast, approximate method has flagged as possibly similar, so that only such pairs, and not every pair in the collection, go on to an exact comparison.
 
 - Also: candidate pairs
 - Part of: locality-sensitive hashing
@@ -96,14 +96,14 @@ two texts become a candidate pair when all the rows of any one band match
 
 ## catalog
 
-A catalog lists a platform's tables and their schemas
+A catalog is the registry of a data platform's tables: their names, schemas and locations, and often their owners and descriptions. Query engines use it to find tables, and people use it to see what data exists.
 
 - Defined in: [Catalog a table with its owner and classifications](governance-end-to-end.md#catalog-a-table)
 - Address: https://rollingedition.com/concepts/data-governance/catalog
 
 ## catalog label
 
-labels, metadata such as ownership or classification that a catalog returns with a table or view, per object and per field ID, kept out of properties on purpose
+A catalog label, in Apache Iceberg's REST catalog specification, is a piece of metadata, such as an owner or a classification, that a catalog attaches to a table, view or column and returns along with it. It comes from the catalog, not from the table's own metadata, and a client may ignore it.
 
 - Also: labels
 - Contrasts with: table property
@@ -114,7 +114,7 @@ labels, metadata such as ownership or classification that a catalog returns with
 
 ## Cedar schema
 
-A schema declares every type of entity, the kinds of principal and resource a request can name, with its attributes, and each action with the principals and resources it applies to
+A Cedar schema is a file that declares the types of users, actions and resources that policies in Cedar, an access-control language, may refer to, with their attributes. Cedar can check a set of policies against it.
 
 - Comes before: policy validation
 - Defined in: [Write the same rules in Cedar](access-policies-as-code.md#the-same-rules-in-cedar)
@@ -122,7 +122,7 @@ A schema declares every type of entity, the kinds of principal and resource a re
 
 ## chance of a candidate
 
-Leskovec, Rajaraman and Ullman derive the chance that a pair with Jaccard similarity s becomes a candidate pair
+The chance of a candidate, in locality-sensitive hashing, is the probability that two items are picked for an exact comparison, given how similar they are. A good setting makes it high for similar pairs and low for the rest.
 
 - Formula: `P(candidate) = 1 − (1 − sʳ)ᵇ`
 - Measured from: candidate pair
@@ -131,7 +131,7 @@ Leskovec, Rajaraman and Ullman derive the chance that a pair with Jaccard simila
 
 ## checkout
 
-two folders called checkouts, one of the main branch and one of the pull request's branch
+A checkout is a copy of a repository's files at one branch or commit, placed in a folder where you can read, run or change them. Two checkouts side by side let a tool compare two versions.
 
 - Also: checkouts
 - Defined in: [Governance in CI](governance-in-ci.md)
@@ -139,7 +139,7 @@ two folders called checkouts, one of the main branch and one of the pull request
 
 ## classification
 
-A classification is one of four values, ordered from least to most protected
+A data classification is a label that says how sensitive a table or column is, usually on an ordered scale such as public, internal, confidential and restricted. Who may see the data, and how it must be protected, depend on it.
 
 - Also: classifications
 - Part of: metadata
@@ -148,7 +148,7 @@ A classification is one of four values, ordered from least to most protected
 
 ## code owner
 
-GitHub requests code owners' review automatically when a pull request modifies code they own
+A code owner is a person or team named as responsible for certain files in a repository, usually in a file called CODEOWNERS. Code hosts such as GitHub request their review automatically when a pull request changes those files.
 
 - Also: code owners, CODEOWNERS
 - Contrasts with: owner rule
@@ -158,7 +158,7 @@ GitHub requests code owners' review automatically when a pull request modifies c
 
 ## column lineage
 
-Column lineage says which input columns each output column came from, and that is what governance needs
+Column lineage is a record of which input columns each column of an output table was made from. Lineage between whole tables says only that one feeds another, while column lineage shows which outputs a sensitive column fed, as far as the steps were recorded.
 
 - Contrasts with: run event
 - A kind of: lineage
@@ -167,7 +167,7 @@ Column lineage says which input columns each output column came from, and that i
 
 ## column mask
 
-a column mask changes how a column's values are shown
+A column mask is an access rule that replaces or hides a column's values for people who aren't allowed to see them, such as showing only the last four digits of a card number. The stored data doesn't change.
 
 - Also: column masks
 - Part of: decision document
@@ -176,7 +176,7 @@ a column mask changes how a column's values are shown
 
 ## columnLineage facet
 
-OpenLineage puts column lineage in a dataset facet, columnLineage, on the output: fields maps each output column to its inputFields, and an optional dataset list holds inputs that affect the whole dataset
+The columnLineage facet is a block of metadata in OpenLineage, an open standard for recording where data comes from. Attached to a job's output dataset, it lists which input columns each output column was made from.
 
 - A kind of: facet
 - Computed from: column lineage
@@ -185,14 +185,14 @@ OpenLineage puts column lineage in a dataset facet, columnLineage, on the output
 
 ## complete mediation
 
-Saltzer and Schroeder's principle of complete mediation holds that "every access to every object must be checked for authority"
+Complete mediation is the security principle that every access to every object must be checked for permission, whatever route it takes. A check in one tool protects nothing that another tool can reach without it.
 
 - Defined in: [Hand the same policies to an engine that enforces them](enforcing-policies-on-queries.md#engine-enforcement)
 - Address: https://rollingedition.com/concepts/data-governance/complete-mediation
 
 ## consent
 
-Consent is a person's agreement to one use of their data, such as marketing email, which they can withdraw.
+Consent, in data governance, is a person's agreement to one use of their data, such as marketing email, which they can withdraw. A system records it so that each use can check who said yes and hasn't withdrawn it.
 
 - A kind of: attribute
 - Contrasts with: erasure
@@ -202,7 +202,7 @@ Consent is a person's agreement to one use of their data, such as marketing emai
 
 ## copy-on-write
 
-Copy-on-write rewrites each affected data file without the deleted rows.
+Copy-on-write is a way for a table format to apply deletes and updates: the writer makes a new copy, with the change made, of every data file that holds an affected row. Writes cost more, and reads stay fast because nothing has to be merged.
 
 - Contrasts with: merge-on-read
 - The same as: https://rollingedition.com/concepts/data-engineering/copy-on-write
@@ -211,7 +211,7 @@ Copy-on-write rewrites each affected data file without the deleted rows.
 
 ## coverage
 
-lib.pii adds a third measure, coverage: whether every character of a labelled span is inside some detection, whatever its label.
+In this book, coverage is the share of the labelled pieces of personal data in a body of text that lie wholly inside what a detector found, even where it gave them the wrong label. That is the share that masking the detections would hide completely.
 
 - Measured from: truth
 - Defined in: [Measure a detector against labelled spans](finding-personal-data.md#measure-against-labelled-spans)
@@ -219,7 +219,7 @@ lib.pii adds a third measure, coverage: whether every character of a labelled sp
 
 ## coverage check
 
-The coverage check is the catalog check, lib.metadata.problems with lib.metadata.dropped, run on the branch's platform, and for each column nobody classified it adds what a rule on column names suggests, from the rules chapter 3 writes, and it flags a column classified less strictly than its name suggests.
+In this book, the coverage check is an automated check of a data catalog against the file that describes its tables. It flags any table with no owner, and any column with no classification or with one less strict than its name suggests.
 
 - A kind of: gate
 - Computed from: metadata
@@ -229,14 +229,14 @@ The coverage check is the catalog check, lib.metadata.problems with lib.metadata
 
 ## CRM
 
-The CRM, the application where learners manage their accounts
+A CRM, or customer relationship management system, is the application in which a company keeps its records of customers, such as contact details, purchases and conversations. Sales, marketing and support teams use it, and much of what it holds is personal data.
 
 - Defined in: [Read consent where the query runs](retention-consent-erasure.md#consent-at-query-time)
 - Address: https://rollingedition.com/concepts/data-engineering/crm
 
 ## Croissant
 
-Croissant is MLCommons' metadata format for machine-learning datasets
+Croissant is a format, published by MLCommons, for describing machine-learning datasets so that software can read the description. It has set fields for what a dataset holds, who made it, its licence and its files.
 
 - True for: mlcroissant 1.1.1
 - Implemented by: mlcroissant 1.1.1
@@ -245,7 +245,7 @@ Croissant is MLCommons' metadata format for machine-learning datasets
 
 ## cross-check
 
-Audited.check_engine_log matches each query in DuckDB's log, by keyed digest, against the rewritten_digest of the records written since the last check, then empties DuckDB's log, which holds the queries' values.
+In this book, the cross-check compares the database's own query log with the audit log, in both directions: it looks for queries that ran with no audit record, and for records of allowed queries that the database's log doesn't show.
 
 - Also: cross-check against the query log
 - True for: duckdb 2.0.1
@@ -256,7 +256,7 @@ Audited.check_engine_log matches each query in DuckDB's log, by keyed digest, ag
 
 ## data document
 
-Everything else a rule needs besides the request, such as each user's groups and each column's classification, comes from a second document, which OPA calls data.
+A data document, in Open Policy Agent (OPA), is the information that policies can read besides the request itself, such as who belongs to which group. It's loaded ahead of time, while the request arrives as the input.
 
 - Contrasts with: input
 - Computed from: metadata
@@ -265,7 +265,7 @@ Everything else a rule needs besides the request, such as each user's groups and
 
 ## dataset
 
-A dataset is any discrete body of data, such as a table or file, named by a namespace and a name that together identify it.
+A dataset, in data lineage, is any separate body of data that a job can read or write, such as a table or a file. It's identified by a name together with a namespace, which says what system the name belongs to.
 
 - Also: datasets
 - Comes before: job
@@ -274,7 +274,7 @@ A dataset is any discrete body of data, such as a table or file, named by a name
 
 ## dataset card
 
-A dataset card tells whoever trains or audits a model what's in its data, where it came from and what was done to it.
+A dataset card is a document kept with a dataset that says what's in it, where it came from and what was done to it. It's for whoever trains a model on the data, or audits one.
 
 - Also: dataset cards
 - Computed from: run
@@ -283,7 +283,7 @@ A dataset card tells whoever trains or audits a model what's in its data, where 
 
 ## decision
 
-A decision is a policy's answer.
+A decision, in access control, is the answer that a policy engine returns for one request: allow or deny, sometimes with conditions such as columns to mask. The code that asked for it has to enforce it.
 
 - Also: decisions
 - Computed from: policy
@@ -296,7 +296,7 @@ A decision is a policy's answer.
 
 ## decision document
 
-The platform's policy uses structured data to return its whole answer as one document, data.platform.access.decision, with four keys: allow, the row_filters, the column_masks, and the reasons.
+In this book, a decision document is the structured answer that a policy engine returns for one request: not only allow or deny, but details such as which rows to filter, which columns to mask and why.
 
 - A kind of: decision
 - Defined in: [Return the decision as one document](access-policies-as-code.md#return-the-decision-as-one-document)
@@ -304,7 +304,7 @@ The platform's policy uses structured data to return its whole answer as one doc
 
 ## decision record
 
-The platform's audit log holds one decision record per query.
+A decision record, in access control, is an audit log entry for one request to use data: who asked, for what data, whether it was allowed and which rules decided. It lets someone check later why the request was granted or refused.
 
 - Also: decision records
 - Part of: audit log
@@ -313,7 +313,7 @@ The platform's audit log holds one decision record per query.
 
 ## decision table
 
-A decision table is one row per request, saying who reads which table and what they must get back, in the terms of their job.
+A decision table is a table that lists each combination of conditions in a row, with the action or result that applies to it. It puts a set of rules in one place, so that gaps and contradictions stand out.
 
 - Also: who-sees-what table
 - Contrasts with: policy test
@@ -322,7 +322,7 @@ A decision table is one row per request, saying who reads which table and what t
 
 ## deny by default
 
-With default allow := false, a request that no allow rule matches is denied, whoever sends it and whatever it asks for.
+Deny by default is an access rule under which every request is refused unless another rule explicitly allows it. Anything new or forgotten, such as a table added later, starts closed unless a rule is broad enough to cover it.
 
 - Also: default deny
 - A kind of: fail-safe defaults
@@ -332,7 +332,7 @@ With default allow := false, a request that no allow rule matches is denied, who
 
 ## deny list
 
-a Presidio deny list of the names the platform knows: every word of every instructor's name
+A deny list is a list of values that a system must catch or refuse. In detecting personal data, it's a list of known words, such as staff names, that the detector flags wherever they appear.
 
 - Also: deny lists
 - True for: presidio-analyzer 2.2.366
@@ -342,7 +342,7 @@ a Presidio deny list of the names the platform knows: every word of every instru
 
 ## deploy
 
-the deploy, which writes the metadata into the catalog and sets every table's generated properties
+A deploy is the step that puts a reviewed change into effect on a running system, such as applying new table definitions, settings and permissions to a data platform. It is usually automated, so that each one happens the same way.
 
 - Comes before: scratch platform
 - Defined in: [Governance in CI](governance-in-ci.md)
@@ -350,7 +350,7 @@ the deploy, which writes the metadata into the catalog and sets every table's ge
 
 ## deprecated
 
-Any element of a contract, a schema object or a property, nested ones included, may set the optional deprecated boolean to signal that it is no longer recommended for use
+Deprecated describes a field, table or feature that still works but is no longer recommended, usually because something has replaced it or it will be removed. In a data contract, it is a flag that warns the people who use the data.
 
 - Comes before: deprecation rule
 - Defined in: [Deprecate a column before removing it](governance-in-ci.md#deprecate-before-removing)
@@ -358,7 +358,7 @@ Any element of a contract, a schema object or a property, nested ones included, 
 
 ## deprecation rule
 
-Our second rule makes the deprecation warning a required step: a column may leave a table only once the main branch has marked it deprecated.
+In this book, the deprecation rule says that a column may be removed from a table only after the main branch has marked it deprecated, so that its users get a warning first.
 
 - A kind of: gate
 - Contrasts with: breaking-change checker
@@ -367,7 +367,7 @@ Our second rule makes the deprecation warning a required step: a column may leav
 
 ## differencing
 
-Differencing subtracts answers for nearly identical groups
+Differencing is an attack on published totals. Someone subtracts the answers for two groups that differ by one person or a few, such as a whole team and the team without one member, and learns the value for those left out, though neither answer shows it.
 
 - Contrasts with: minimum group size
 - Defined in: [Hold back small groups in reports](enforcing-policies-on-queries.md#hold-back-small-groups)
@@ -375,7 +375,7 @@ Differencing subtracts answers for nearly identical groups
 
 ## DIRECT
 
-DIRECT means the output value is derived from the input value, through IDENTITY, TRANSFORMATION or AGGREGATION.
+DIRECT, in the OpenLineage standard for recording where data comes from, marks an input column whose values go into an output column, by being copied, transformed or aggregated.
 
 - Also: DIRECT input
 - Contrasts with: INDIRECT
@@ -384,7 +384,7 @@ DIRECT means the output value is derived from the input value, through IDENTITY,
 
 ## doc
 
-each column can carry a doc, an optional comment that travels with the schema
+In an Apache Iceberg schema, doc is an optional text comment on a column that says what it holds. It's stored in the table's metadata, so every engine that reads the table can see it.
 
 - True for: pyiceberg 0.12.0
 - Part of: catalog
@@ -394,7 +394,7 @@ each column can carry a doc, an optional comment that travels with the schema
 
 ## domain
 
-a domain, the part of the business the table belongs to
+A domain, in data governance, is an area of the business, such as sales or finance, that a group of tables belongs to. It groups related data, while the owner is the team answerable for it.
 
 - Part of: metadata
 - Comes before: domain rule
@@ -403,7 +403,7 @@ a domain, the part of the business the table belongs to
 
 ## domain rule
 
-Each domain has a package of its own, owned by its team
+A domain rule is a data policy that one business domain, such as sales or finance, writes and owns for its own tables. It applies on top of the rules that hold for the whole organization.
 
 - Also: domain rules
 - Contrasts with: global rule
@@ -413,7 +413,7 @@ Each domain has a package of its own, owned by its team
 
 ## effective false positive
 
-Google's Tricorder authors define an effective false positive as any report that a user chooses not to act on
+An effective false positive is a warning from an automated code check that its user chooses not to act on, even if it's technically correct. The team behind Tricorder, Google's code-analysis platform, uses the term to judge its checks from the developer's side.
 
 - Comes before: noise
 - Defined in: [Count waived findings per check](governance-in-ci.md#count-waived-findings)
@@ -421,14 +421,14 @@ Google's Tricorder authors define an effective false positive as any report that
 
 ## enforcement layer
 
-The book's shared module lib.enforce enforces decisions; we call it the enforcement layer.
+In this book, an enforcement layer is the part of a data platform that applies access decisions. It carries out the policy's answer on each query, by denying the query, filtering its rows or masking its columns.
 
 - Defined in: [Enforcing policies on queries](enforcing-policies-on-queries.md)
 - Address: https://rollingedition.com/concepts/data-governance/enforcement-layer
 
 ## engine query log
 
-its logging framework has a QueryLog type, which records the queries DuckDB executes, turned on with CALL enable_logging('QueryLog') and read from the duckdb_logs view
+An engine query log is a database engine's own record of the queries it ran, often with their times. Because the engine writes it, it can also show queries that didn't pass through your application.
 
 - Also: query log, DuckDB's query log
 - True for: duckdb 2.0.1
@@ -438,7 +438,7 @@ its logging framework has a QueryLog type, which records the queries DuckDB exec
 
 ## equality delete
 
-equality deletes, which mark it by the values of one or more columns
+An equality delete, in Apache Iceberg, marks rows as deleted by their column values, such as every row with a given order ID, instead of by file and position. The writer doesn't have to find the rows first, but later reads have to compare rows with those values.
 
 - Also: equality deletes
 - Contrasts with: position delete
@@ -449,7 +449,7 @@ equality deletes, which mark it by the values of one or more columns
 
 ## erasure
 
-Erasure is removing a person's data on request.
+Erasure is removing one person's data from a system, usually at their request. Deleting their rows isn't enough by itself, because copies can remain in tables built from them and in old versions that storage keeps.
 
 - Comes before: erasure register
 - Defined in: [Retention, consent and erasure](retention-consent-erasure.md)
@@ -457,7 +457,7 @@ Erasure is removing a person's data on request.
 
 ## erasure register
 
-an erasure register: for each request, its ID and a keyed hash (HMAC-SHA256) of the erased learner's ID, and nothing else
+In this book, an erasure register is a list of the people whose data has been deleted at their request, each kept only as a code that can't be matched to a person without a secret key. Data loaded again later, from a backup or another system, is checked against it, so that rows that return under the same identifier are found.
 
 - Computed from: HMAC
 - Defined in: [An erased learner comes back](retention-consent-erasure.md#erased-learner-comes-back)
@@ -465,7 +465,7 @@ an erasure register: for each request, its ID and a keyed hash (HMAC-SHA256) of 
 
 ## erasure scan
 
-lib.retention.scan reads every file under the catalog's warehouse, each with its own format's reader, and looks for the learner's traces.
+In this book, an erasure scan is a check that reads every file in the data warehouse, metadata files included, looking for the IDs and identifying values of a person whose data should have been deleted.
 
 - Part of: erasure
 - Defined in: [Prove the erasure by reading every file](retention-consent-erasure.md#verify-the-erasure)
@@ -473,7 +473,7 @@ lib.retention.scan reads every file under the catalog's warehouse, each with its
 
 ## evidence
 
-Evidence is a report that shows a control works, generated from records rather than captured from a screen.
+In an audit, evidence is any record that shows whether a control, such as a rule about who may see customer data, was in place and working. It can be a log, a report or a signed approval.
 
 - Computed from: audit log
 - Computed from: policy
@@ -487,7 +487,7 @@ Evidence is a report that shows a control works, generated from records rather t
 
 ## exact matching
 
-Exact matching, from the CoNLL-2003 shared task, counts an entity "correct only if it is an exact match of the corresponding entity in the data file"
+Exact matching is a strict way to score a tool that finds entities in text, such as names or phone numbers: a predicted entity counts as correct only if its start, end and type all match the labelled one. A partly right span is an error.
 
 - Contrasts with: overlap matching
 - Measured from: truth
@@ -496,7 +496,7 @@ Exact matching, from the CoNLL-2003 shared task, counts an entity "correct only 
 
 ## facet
 
-A facet is OpenLineage's name for a block of metadata attached to a run, a job or a dataset
+A facet, in the OpenLineage standard for data lineage, is a block of metadata attached to a run, a job or a dataset, such as a table's schema. Facets let an event say more than which data was read and written.
 
 - Also: facets
 - Part of: run event
@@ -505,21 +505,21 @@ A facet is OpenLineage's name for a block of metadata attached to a run, a job o
 
 ## fail-safe defaults
 
-Saltzer and Schroeder's principle of fail-safe defaults is to "Base access decisions on permission rather than exclusion"
+Fail-safe defaults is a security principle: access is refused unless a rule grants it. A missing rule then keeps out someone who should get in, a mistake that gets noticed, instead of letting in someone who shouldn't.
 
 - Defined in: [Deny by default, then allow by role](access-policies-as-code.md#deny-by-default-then-allow-by-role)
 - Address: https://rollingedition.com/concepts/data-governance/fail-safe-defaults
 
 ## federated computational governance
 
-federated computational governance, a decision-making model that creates "a set of global rules - rules applied to all data products and their interfaces - to ensure a healthy and interoperable ecosystem"
+Federated computational governance is a principle of data mesh, an approach in which each business domain owns the data it produces. The domains and the platform team agree on the rules that hold for all data, each domain's team decides the rest for its own, and software applies the rules automatically.
 
 - Defined in: [Layer domain rules on the global rules](governance-in-ci.md#run-global-and-domain-rules)
 - Address: https://rollingedition.com/concepts/data-governance/federated-computational-governance
 
 ## field ID
 
-Iceberg gives every column a field ID, an integer unique within the table's schema
+A field ID is a permanent integer that Apache Iceberg gives each column of a table when the column is created. Files are read by ID, not by name or position, so a column can be renamed or moved without rewriting data.
 
 - Also: field IDs
 - True for: pyiceberg 0.12.0
@@ -530,7 +530,7 @@ Iceberg gives every column a field ID, an integer unique within the table's sche
 
 ## finding already on main
 
-A finding already on main is reported on every run, counted and named with the team that owns it, but it fails no pull request that leaves it as it is.
+In this book, a finding already on main is a problem that an automated check also reports on the main branch, so the change under review didn't cause it.
 
 - Also: findings already on main
 - Defined in: [Run every check as one job](governance-in-ci.md#run-every-rule-as-one-job)
@@ -538,7 +538,7 @@ A finding already on main is reported on every run, counted and named with the t
 
 ## finding ID
 
-A violation's subject and the rule's name make the finding's ID.
+A finding ID is a stable name for one problem that a checking tool reports, usually built from the rule and the thing that broke it. It lets the same problem be recognized, tracked or waived from run to run.
 
 - Also: finding IDs
 - Comes before: finding already on main
@@ -548,7 +548,7 @@ A violation's subject and the rule's name make the finding's ID.
 
 ## function with side effects
 
-has_side_effects is "true if this function changes the database state"
+A function with side effects is one that changes something outside its own result, such as writing to a table or advancing a sequence. A query that only appears to read data can change it by calling one.
 
 - Also: has_side_effects
 - Defined in: [Allow only catalog tables, CTEs and subqueries](enforcing-policies-on-queries.md#allow-only-catalog-sources)
@@ -556,7 +556,7 @@ has_side_effects is "true if this function changes the database state"
 
 ## gate
 
-On a pull request, a check is a gate: it runs on every change, before the change merges, and it fails the pull request through its exit code.
+A gate is an automated check that a change must pass before it can merge or be released. If the check fails, the change is blocked until someone fixes it or approves an exception.
 
 - Also: gates
 - The same as: https://rollingedition.com/concepts/llm-evaluation/gate
@@ -566,7 +566,7 @@ On a pull request, a check is a gate: it runs on every change, before the change
 
 ## global rule
 
-The platform team keeps one package of global rules, which the domains agree on
+A global rule, in federated data governance, is a policy that applies to every domain's data, such as how personal data must be labelled. The domains and the platform team agree on it, and each domain can add rules of its own.
 
 - Also: global rules
 - Part of: federated computational governance
@@ -575,7 +575,7 @@ The platform team keeps one package of global rules, which the domains agree on
 
 ## greedy decoding
 
-The script decodes greedily, taking the most likely next token
+Greedy decoding is a way of generating text from a language model: at each step it takes the single most likely next token instead of sampling. On one machine, the same prompt then nearly always gives the same output, at the cost of variety.
 
 - The same as: https://rollingedition.com/concepts/large-language-models/greedy-decoding
 - Contrasts with: https://rollingedition.com/concepts/large-language-models/sampling
@@ -584,7 +584,7 @@ The script decodes greedily, taking the most likely next token
 
 ## hash chain
 
-A hash chain detects a change to a log that's still growing: every record carries a sequence number, seq, and the SHA-256 of the line before it, prev_hash, so changing a record breaks the link to the next one, and removing one leaves a gap.
+A hash chain is a log in which every record stores a hash, a short fingerprint, of the record before it. Changing or removing an earlier record breaks the link to the next one, so a check finds it, unless whoever made the change also recomputed every hash after it.
 
 - Also: chain
 - Part of: audit log
@@ -593,7 +593,7 @@ A hash chain detects a change to a log that's still growing: every record carrie
 
 ## head
 
-a chain's head, the number of records and the hash of the last one, written down where the log's writer can't change it
+The head of a hash chain, a log where each record stores the previous record's hash, is the hash of its last record, often kept with the number of records. Written down where the log's writer can't change it, it lets a check find a record up to that point that was edited or removed afterwards, even if the chain has been rebuilt.
 
 - Also: chain head
 - Part of: hash chain
@@ -602,14 +602,14 @@ a chain's head, the number of records and the hash of the last one, written down
 
 ## HMAC
 
-HMAC is the construction RFC 2104 describes for keying a hash
+HMAC is a way of combining a secret key with a hash function to make a short code for a message. Only someone with the key can make or check the code, so it can show that a message is genuine and unchanged, or serve as a pseudonym that nobody else can compute.
 
 - Defined in: [Keep pseudonyms consistent with a keyed hash](governing-data-for-ai.md#consistent-pseudonyms)
 - Address: https://rollingedition.com/concepts/data-engineering/hmac
 
 ## IDENTITY edge
 
-a column copied unchanged, an IDENTITY edge in OpenLineage's terms
+An IDENTITY edge is a link between two columns, in a record of where data comes from, that says the output is an unchanged copy of the input. The name comes from OpenLineage, an open standard for such records. A value in the input, such as a person's ID, can therefore be looked up in the copy too.
 
 - Also: IDENTITY edges
 - A kind of: DIRECT
@@ -618,7 +618,7 @@ a column copied unchanged, an IDENTITY edge in OpenLineage's terms
 
 ## impact analysis
 
-Impact analysis asks what a change to one column can break.
+Impact analysis is working out what a change would affect before it's made, by following everything that depends on the thing being changed, directly or through something else.
 
 - Computed from: lineage graph
 - Defined in: [Find what a column change breaks](lineage-from-pipelines.md#impact-of-a-column-change)
@@ -626,14 +626,14 @@ Impact analysis asks what a change to one column can break.
 
 ## implicit flow
 
-Denning calls the information that flows through conditions "implicit flow": a statement that assigns only when a condition holds still tells you the condition's value
+Implicit flow is information that passes through a condition instead of being copied. If a program writes something only when a secret value is true, whoever sees what was written learns that value.
 
 - Defined in: [Add the inputs that decide which rows exist](lineage-from-pipelines.md#add-indirect-inputs)
 - Address: https://rollingedition.com/concepts/data-governance/implicit-flow
 
 ## INDIRECT
 
-INDIRECT means the output value is impacted by an input without being derived from it, through JOIN, GROUP_BY, FILTER, SORT, WINDOW or CONDITIONAL.
+INDIRECT, in OpenLineage's column-level lineage, is the label for an input column that affects an output without supplying its value, such as one used to filter, join or sort.
 
 - Also: INDIRECT input
 - Contrasts with: DIRECT
@@ -642,14 +642,14 @@ INDIRECT means the output value is impacted by an input without being derived fr
 
 ## input
 
-The service sends a JSON document describing the request, and the policy reads it as input.
+In Open Policy Agent, input is the JSON document that a service sends with each request for a decision. It usually says who wants to do what, and the policy's rules read its fields.
 
 - Defined in: [Shape the request like Trino's](access-policies-as-code.md#shape-the-request-like-trinos)
 - Address: https://rollingedition.com/concepts/data-governance/policy-input
 
 ## job
 
-A job is "a process that consumes or produces Datasets", such as a pipeline.
+A job, in data lineage, is a process that reads or writes datasets, such as a pipeline that builds one table from others. Lineage links the datasets it reads to the ones it writes.
 
 - Also: jobs
 - Defined in: [Send a run event from every pipeline](lineage-from-pipelines.md#send-run-events)
@@ -657,7 +657,7 @@ A job is "a process that consumes or produces Datasets", such as a pipeline.
 
 ## keyed pseudonym
 
-lib.ai_data.pseudonym computes an HMAC with SHA-256 of the entity type and the case-folded value, under a key only the corpus job holds, and keeps eight hexadecimal digits
+A keyed pseudonym is a code that replaces an identifier such as a name or a user ID, computed by hashing the identifier with a secret key. Under one key, the same identifier always gets the same code, but nobody without the key can recompute it from a guess.
 
 - Also: keyed pseudonyms
 - Computed from: HMAC
@@ -668,7 +668,7 @@ lib.ai_data.pseudonym computes an HMAC with SHA-256 of the entity type and the c
 
 ## last4
 
-last4 keeps the last four digits of a card number, after removing anything that isn't a digit.
+last4 is this book's name for a mask that shows only the last four digits of a card number.
 
 - A kind of: column mask
 - Defined in: [Write each mask as SQL in one place](enforcing-policies-on-queries.md#write-masks-as-sql)
@@ -676,7 +676,7 @@ last4 keeps the last four digits of a card number, after removing anything that 
 
 ## lineage
 
-Lineage is where each table's and each column's data came from, and where it goes.
+Lineage is the record of how data moves between datasets, such as tables and files: what each was built from, and what is built from it. It shows what a change can break and where sensitive data went, as far as the steps were recorded.
 
 - Contrasts with: catalog
 - Defined in: [Lineage from pipelines](lineage-from-pipelines.md)
@@ -684,7 +684,7 @@ Lineage is where each table's and each column's data came from, and where it goe
 
 ## lineage graph
 
-With column lineage in every COMPLETE event, the platform has a graph: columns, and tables fed as a whole, are nodes, and each transformation of an input field is an edge to the column or table it feeds.
+A lineage graph is a map of how data flows: tables or columns are the nodes, and an arrow joins each source to whatever is computed from it. It shows where a value came from and what a change would affect.
 
 - Computed from: column lineage
 - Computed from: run event
@@ -693,7 +693,7 @@ With column lineage in every COMPLETE event, the platform has a graph: columns, 
 
 ## locality-sensitive hashing
 
-MinHash LSH cuts signatures into b bands of r rows
+Locality-sensitive hashing (LSH) is a way to find similar items without comparing every pair: it uses hash functions that tend to put similar items in the same bucket, so that only items that share a bucket need comparing. It's often used to find near-duplicate documents.
 
 - Also: LSH
 - True for: datasketch 2.1.0
@@ -704,7 +704,7 @@ MinHash LSH cuts signatures into b bands of r rows
 
 ## manifest
 
-a manifest lists data or delete files, with each file's column statistics
+A manifest is a metadata file in an Apache Iceberg table that lists some of the table's data or delete files, with column statistics for each. A query engine reads it to skip files that can't hold matching rows.
 
 - Also: manifests
 - The same as: https://rollingedition.com/concepts/data-engineering/manifest
@@ -715,7 +715,7 @@ a manifest lists data or delete files, with each file's column statistics
 
 ## masking flag
 
-OpenLineage's masking flag says only that a value was obfuscated, such as by a hash
+The masking flag, in OpenLineage's column lineage, is a true-or-false mark on the link from an input column to an output column. It says that the value was obfuscated on the way, such as by a hash, not whether it can still be traced to a person.
 
 - Part of: columnLineage facet
 - Defined in: [Propose classifications from lineage](lineage-from-pipelines.md#classifications-from-lineage)
@@ -723,7 +723,7 @@ OpenLineage's masking flag says only that a value was obfuscated, such as by a h
 
 ## merge-on-read
 
-Merge-on-read leaves the data file alone and writes a delete file beside it.
+Merge-on-read is a way for a table format to apply deletes and updates: the writer leaves the data files alone and records the changes in separate small files. Writes are cheap, and every read has to combine the two.
 
 - Contrasts with: copy-on-write
 - The same as: https://rollingedition.com/concepts/data-engineering/merge-on-read
@@ -732,7 +732,7 @@ Merge-on-read leaves the data file alone and writes a delete file beside it.
 
 ## metadata
 
-Beyond the schema, a catalog's metadata is what you know about each table that the data doesn't say: who owns it, which part of the business it belongs to, what it holds, and how each column must be protected.
+Metadata is information about data, not the data itself. For a table in a catalog, it can include the table's columns and their types, who owns it, what it holds and how each column must be protected.
 
 - Comes before: deploy
 - Defined in: [Keep the metadata in a reviewed file](a-catalog-you-can-test.md#keep-metadata-in-a-reviewed-file)
@@ -740,7 +740,7 @@ Beyond the schema, a catalog's metadata is what you know about each table that t
 
 ## metrics mode
 
-Iceberg lets a table choose, per column, what its manifests keep, with the property write.metadata.metrics.column.<name>: none keeps nothing, counts keeps value and null counts, truncate(n) adds bounds cut to n characters, and full adds whole bounds
+A metrics mode, in the Apache Iceberg table format, sets how much a table's metadata records about a column's values in each data file: nothing, only counts, or also the smallest and largest values. Those help queries skip files, but they can expose personal data.
 
 - Also: metrics modes
 - True for: pyiceberg 0.12.0
@@ -751,7 +751,7 @@ Iceberg lets a table choose, per column, what its manifests keep, with the prope
 
 ## migration
 
-A schema change on the platform is a migration, an alter table statement in a file in the branch's migrations/ folder.
+A migration is a change to a database's structure written as code, such as an alter table statement in a file, and kept in version control. Migrations run in order, so every copy of the database ends up with the same structure.
 
 - Part of: scratch platform
 - Defined in: [Fail the pull request that adds an unclassified column](governance-end-to-end.md#fail-the-pull-request)
@@ -759,7 +759,7 @@ A schema change on the platform is a migration, an alter table statement in a fi
 
 ## MinHash signature
 
-Taking the smallest shingle under each of many permutations gives a MinHash signature, which estimates the similarity of two texts without comparing their sets
+A MinHash signature is a short list of numbers computed from a set, such as all the short runs of characters in a text. The share of positions where two signatures agree estimates how similar the two sets are, without comparing the sets themselves.
 
 - Also: MinHash signatures, MinHash
 - True for: datasketch 2.1.0
@@ -770,14 +770,14 @@ Taking the smallest shingle under each of many permutations gives a MinHash sign
 
 ## minimum group size
 
-The usual defence is a minimum group size, below which a reported group is held back.
+A minimum group size is the smallest number of people a group must have before a report shows its values. Smaller groups are held back, because a figure about a handful of people can reveal something about one of them.
 
 - Defined in: [Hold back small groups in reports](enforcing-policies-on-queries.md#hold-back-small-groups)
 - Address: https://rollingedition.com/concepts/data-governance/minimum-group-size
 
 ## model draft
 
-a model's draft is a proposal that a person accepts, corrects or rejects in the pull request
+In this book, a model draft is text that a language model writes as a proposal, such as a column's description or classification, and that a person accepts, corrects or rejects before it takes effect.
 
 - Also: model drafts
 - Defined in: [Draft metadata with a local model](a-catalog-you-can-test.md#draft-descriptions-with-a-local-model)
@@ -785,7 +785,7 @@ a model's draft is a proposal that a person accepts, corrects or rejects in the 
 
 ## near-duplicate
 
-A confirmed pair at 0.8 or more is a near-duplicate, unless it differs only in a name
+A near-duplicate is a text or record that's almost the same as another, differing only in small edits such as formatting or a few words. Comparing for identical text misses it, so it's found by scoring similarity and setting a threshold.
 
 - Also: near-duplicates
 - Computed from: resemblance
@@ -795,7 +795,7 @@ A confirmed pair at 0.8 or more is a near-duplicate, unless it differs only in a
 
 ## NLP engine
 
-The NLP engine does two jobs, named-entity recognition and feature extraction for rules, such as the context words that raise a score.
+An NLP engine, in a personal-data detector such as Presidio, is the language-processing component beneath its rules. It splits text into words, finds names of people and places, and supplies the nearby words that can raise a match's score.
 
 - True for: presidio-analyzer 2.2.366
 - Defined in: [Run Presidio offline](finding-personal-data.md#run-presidio-offline)
@@ -803,7 +803,7 @@ The NLP engine does two jobs, named-entity recognition and feature extraction fo
 
 ## noise
 
-measure each check's noise by the findings nobody acts on
+Noise, in automated checks, means the findings that nobody needs to act on, such as false alarms and trivial warnings. It takes reviewers' time and hides the findings that matter.
 
 - Measured from: waiver
 - Measured from: finding already on main
@@ -812,7 +812,7 @@ measure each check's noise by the findings nobody acts on
 
 ## normalized query
 
-lib.audit.normalized keeps the query's shape and drops its values: sqlglot parses the query, and every literal, in any of DuckDB's syntaxes, becomes ?.
+A normalized query is a SQL query with its literal values replaced by placeholders, so that only its structure is left. Queries that differ only in their values become identical, so a log can group them without storing the values.
 
 - Also: normalized text
 - True for: sqlglot 30.41.0
@@ -822,7 +822,7 @@ lib.audit.normalized keeps the query's shape and drops its values: sqlglot parse
 
 ## not-useful rate
 
-the not-useful rate: an analyzer's Not useful clicks as a share of its Not useful, Please fix and Apply fix clicks
+The not-useful rate, a measure Google uses for its automated code checks, is the share of developers' responses to a check that mark its warnings as not useful. A high rate is a reason to fix the check or switch it off.
 
 - Contrasts with: effective false positive
 - Defined in: [Count waived findings per check](governance-in-ci.md#count-waived-findings)
@@ -830,7 +830,7 @@ the not-useful rate: an analyzer's Not useful clicks as a share of its Not usefu
 
 ## overlap matching
 
-Overlap matching asks only for one shared character, with a label of its type
+Overlap matching is a lenient way to score a text detector: a prediction counts as right if it shares at least one character with a true span of the same type. Exact matching, by contrast, needs both ends to agree.
 
 - Measured from: truth
 - Defined in: [Measure a detector against labelled spans](finding-personal-data.md#measure-against-labelled-spans)
@@ -838,7 +838,7 @@ Overlap matching asks only for one shared character, with a label of its type
 
 ## owner
 
-an owner, the team answerable for the table, never a person
+An owner, or data owner, is the team or person answerable for a dataset: its quality, its documentation and who may use it. Naming a team rather than one person keeps the role filled when people move on.
 
 - Part of: metadata
 - Comes before: platform team
@@ -848,7 +848,7 @@ an owner, the team answerable for the table, never a person
 
 ## owner rule
 
-We add a first rule of our own: lowering a column's classification, changing a table's owner, or moving a table to another domain needs the approval of the team that owns the table on the main branch.
+In this book, the owner rule says that lowering a column's level of protection, changing a table's owner or moving the table to another business domain needs the approval of the team that owned the table before the change.
 
 - Contrasts with: breaking-change checker
 - A kind of: gate
@@ -857,7 +857,7 @@ We add a first rule of our own: lowering a column's classification, changing a t
 
 ## partial evaluation
 
-Cedar's experimental partial evaluation, which returns residual policies for the parts it can't yet decide, and whose result is not a final authorization decision
+Partial evaluation, in a policy engine, is running a policy when some of its inputs are still unknown, such as which row is being read. It settles what it can and returns the rest as a smaller condition, which can then become a database filter.
 
 - Contrasts with: decision
 - Defined in: [Write the same rules in Cedar](access-policies-as-code.md#the-same-rules-in-cedar)
@@ -865,7 +865,7 @@ Cedar's experimental partial evaluation, which returns residual policies for the
 
 ## personal data
 
-The GDPR defines personal data as "any information relating to an identified or identifiable natural person"
+Personal data is any information about a person who can be identified, whether from a name or through something that leads to them, such as an account number or an online identifier.
 
 - Comes before: truth
 - Comes before: recognizer
@@ -875,7 +875,7 @@ The GDPR defines personal data as "any information relating to an identified or 
 
 ## PII
 
-The authors of the SPY dataset define PII as the entities that can identify, contact or locate a specific individual
+PII, or personally identifiable information, is information that can be used to identify, contact or locate a particular person, such as a name, an email address or a street address.
 
 - Also: personally identifiable information
 - Defined in: [Compare a PII model](finding-personal-data.md#compare-a-named-entity-model)
@@ -883,7 +883,7 @@ The authors of the SPY dataset define PII as the entities that can identify, con
 
 ## PII model
 
-We use a PII model, one trained for personally identifiable information
+A PII model is a machine learning model trained to find personally identifiable information, such as names, phone numbers and addresses, in text. Unlike a fixed pattern, it reads the words around a value, so it can find a name or an address.
 
 - A kind of: PII
 - Defined in: [Compare a PII model](finding-personal-data.md#compare-a-named-entity-model)
@@ -891,14 +891,14 @@ We use a PII model, one trained for personally identifiable information
 
 ## platform team
 
-the platform team, the team answerable for tables without an owner
+A platform team is the group that builds and runs the shared systems that other teams work on, such as the data warehouse and its tools. It answers for those systems, and usually not for the data that other teams keep in them.
 
 - Defined in: [Fail the pull request that adds an unclassified column](governance-end-to-end.md#fail-the-pull-request)
 - Address: https://rollingedition.com/concepts/data-governance/platform-team
 
 ## policy
 
-A policy is code that answers whether a request may go ahead, and on what terms.
+A policy, for access to data, is a set of rules that say who may do what with which tables and columns, and under what conditions. Written as code, it can be reviewed, tested and run by a program on every request.
 
 - Also: policies
 - Comes before: policy test
@@ -908,7 +908,7 @@ A policy is code that answers whether a request may go ahead, and on what terms.
 
 ## policy revision
 
-A policy revision is a fingerprint of everything a decision depended on besides the request.
+A policy revision is an identifier, such as a version number or a hash, for the exact rules that an access decision was made with and the data those rules read. Logged with each decision, it shows later which version of the policy to check that decision against.
 
 - Also: revision
 - Computed from: policy
@@ -919,7 +919,7 @@ A policy revision is a fingerprint of everything a decision depended on besides 
 
 ## policy test
 
-a test is a rule whose name is prefixed with test_
+A policy test is an automated check that a policy gives the expected decision for a sample request. In Open Policy Agent, it's a rule whose name starts with test_, run by the opa test command.
 
 - Also: policy tests
 - Defined in: [Unit-test the policy in Rego](access-policies-as-code.md#unit-test-the-policy-in-rego)
@@ -927,7 +927,7 @@ a test is a rule whose name is prefixed with test_
 
 ## policy validation
 
-Validation checks policies against a schema before any request
+Policy validation is checking access-control policies, before they are used, against a schema that declares what they may refer to. It catches mistakes such as a misspelt attribute, which could otherwise make a rule silently never apply.
 
 - Also: validation
 - Defined in: [Write the same rules in Cedar](access-policies-as-code.md#the-same-rules-in-cedar)
@@ -935,7 +935,7 @@ Validation checks policies against a schema before any request
 
 ## position delete
 
-position deletes, which mark a row by its data file and its position
+A position delete, in Apache Iceberg, marks a row as deleted by naming its data file and its position in that file. Later reads can skip the row without comparing any values, but the writer has to find it first.
 
 - Also: position deletes
 - Contrasts with: equality delete
@@ -946,7 +946,7 @@ position deletes, which mark a row by its data file and its position
 
 ## pre-commit hook
 
-A pre-commit hook is the other place a check can run, on the author's machine, before a commit exists.
+A pre-commit hook is a script that Git runs before each commit in a copy of a repository where it's installed, and that can stop the commit. It's used to catch problems such as formatting errors or secrets early, though whoever commits can skip it.
 
 - Also: pre-commit hooks
 - Contrasts with: gate
@@ -955,7 +955,7 @@ A pre-commit hook is the other place a check can run, on the author's machine, b
 
 ## precision
 
-precision, the share of each label's detections matching a labelled span of its type
+Precision is the share of a model's positive predictions that are correct: of everything it flagged, how much was what it said. High precision means few false alarms; it says nothing about the cases the model missed, which recall measures.
 
 - Measured from: truth
 - Defined in: [Measure a detector against labelled spans](finding-personal-data.md#measure-against-labelled-spans)
@@ -963,7 +963,7 @@ precision, the share of each label's detections matching a labelled span of its 
 
 ## principal
 
-The principal is who asks
+A principal is the identity a request is made under, such as a person, a service account or an application, as confirmed by the sign-in system. Access rules say what each principal may do.
 
 - Also: principals
 - Comes before: role
@@ -972,7 +972,7 @@ The principal is who asks
 
 ## property id
 
-ODCS defines a property's id as "A unique identifier for the element used to create stable, refactor-safe references"
+A property id, in the Open Data Contract Standard (ODCS), is a fixed identifier for one property, such as a column, in a data contract. Other parts of the contract can refer to it, so they keep working when the column is renamed.
 
 - Computed from: field ID
 - Defined in: [Route each domain's reviews by path](governance-in-ci.md#a-folder-and-a-code-owner-per-domain)
@@ -980,7 +980,7 @@ ODCS defines a property's id as "A unique identifier for the element used to cre
 
 ## prov:wasDerivedFrom
 
-the tables the pipeline's own SQL reads, which the values come from, as prov:wasDerivedFrom
+prov:wasDerivedFrom is a property in PROV, the W3C's vocabulary for recording where data came from. It links a piece of data to the source it was made from, in a form that software can read.
 
 - Contrasts with: prov:wasInfluencedBy
 - Part of: dataset card
@@ -989,7 +989,7 @@ the tables the pipeline's own SQL reads, which the values come from, as prov:was
 
 ## prov:wasInfluencedBy
 
-the table the enforcement layer's rewrite adds, which only decides which rows exist, as prov:wasInfluencedBy
+prov:wasInfluencedBy is a relation in PROV, the W3C's vocabulary for the origins of data, saying that one thing had some effect on another, without saying how. It can mark a source that shaped a result but didn't supply its values.
 
 - Contrasts with: prov:wasDerivedFrom
 - Part of: dataset card
@@ -998,14 +998,14 @@ the table the enforcement layer's rewrite adds, which only decides which rows ex
 
 ## provenance
 
-Provenance at the level of the record answers three questions: which table it came from, which row, and which run of which job put it in the corpus.
+Provenance is the record of where a piece of data or an answer came from and how it was produced: its source, the steps that made it and when. It lets someone check the result or trace a mistake back.
 
 - Defined in: [Carry provenance on every record](governing-data-for-ai.md#carry-provenance)
 - Address: https://rollingedition.com/concepts/data-governance/provenance
 
 ## pseudonym
 
-a pseudonym: a token for one name, the same wherever that name appears
+A pseudonym, in data protection, is a stand-in for a name or another identifier, often the same one each time so that records can be matched. It hides who is meant only while nothing else, such as a lookup table or another column, gives them away.
 
 - Also: pseudonyms
 - Defined in: [Keep pseudonyms consistent with a keyed hash](governing-data-for-ai.md#consistent-pseudonyms)
@@ -1013,7 +1013,7 @@ a pseudonym: a token for one name, the same wherever that name appears
 
 ## pseudonymization
 
-pseudonymization, which replaces an identifier with a consistent stand-in
+Pseudonymization replaces each identifier in data, such as a name or an email, with a stand-in, and keeps what links the two, such as a key, separately. Without the key it's harder to tell who someone is, but other columns, or a stand-in that can be guessed, may still give them away.
 
 - A kind of: column mask
 - Defined in: [Access policies as code](access-policies-as-code.md)
@@ -1021,7 +1021,7 @@ pseudonymization, which replaces an identifier with a consistent stand-in
 
 ## pseudonymize
 
-pseudonymize is a keyed hash, SHA-256 over the key followed by the value
+To pseudonymize data is to replace names and other identifiers with stand-in values that can be linked back to a person only with information kept separately, such as a secret key or a lookup table. A keyed hash, which mixes a secret key into the hash, is one way to do it.
 
 - Also: keyed hash
 - A kind of: column mask
@@ -1032,7 +1032,7 @@ pseudonymize is a keyed hash, SHA-256 over the key followed by the value
 
 ## pseudonymous identifier
 
-An ID with no meaning of its own, such as learner_id, is a pseudonymous identifier: it doesn't name anyone, but it leads to someone through another table.
+A pseudonymous identifier is an ID, such as a customer number, that names nobody by itself but leads to a person through another table. Whoever can read both can tell whose data it is.
 
 - Also: pseudonymous ID, pseudonymous IDs
 - Defined in: [Classify pseudonymous IDs for joining](a-catalog-you-can-test.md#classify-pseudonymous-ids)
@@ -1040,7 +1040,7 @@ An ID with no meaning of its own, such as learner_id, is a pseudonymous identifi
 
 ## purpose
 
-The purpose is an attribute of the request.
+Purpose, in access control, is the reason given for using data, such as billing or research. A policy can allow a request made for one purpose and deny the same request made for another.
 
 - A kind of: attribute
 - Defined in: [Narrow by attribute: region, consent and purpose](access-policies-as-code.md#narrow-by-attribute)
@@ -1048,7 +1048,7 @@ The purpose is an attribute of the request.
 
 ## qualify
 
-sqlglot parses a query into a tree, and its qualify step resolves every column against a schema, qualifies it with its table, and expands * into the columns it stands for when it has a schema to expand against
+To qualify a column in SQL is to name it with the table it belongs to, such as orders.total instead of total. Tools do this by looking each column up in the schema, which also exposes columns that don't exist.
 
 - True for: sqlglot 30.41.0
 - Implemented by: sqlglot 30.41.0
@@ -1058,7 +1058,7 @@ sqlglot parses a query into a tree, and its qualify step resolves every column a
 
 ## recall
 
-recall, the share of labelled spans of each type that a detector finds with a label of that type
+Recall is the share of all the true cases in a dataset that a model or detector finds. A fraud detector that catches 80 of 100 real frauds has a recall of 80%, however many false alarms it raises.
 
 - Measured from: truth
 - Close to: https://rollingedition.com/concepts/llm-evaluation/true-positive-rate
@@ -1067,7 +1067,7 @@ recall, the share of labelled spans of each type that a detector finds with a la
 
 ## recognizer
 
-Presidio's analyzer runs recognizers, entity finders: regular expressions with checksums, phone-number parsing, and a named-entity model reached through an NLP engine.
+A recognizer, in the open-source Presidio library for finding personal data, is a component that detects certain kinds of entity in text, such as phone numbers or names. Some use patterns and checksums, others a trained model.
 
 - Also: recognizers
 - True for: presidio-analyzer 2.2.366
@@ -1077,7 +1077,7 @@ Presidio's analyzer runs recognizers, entity finders: regular expressions with c
 
 ## recording manifest
 
-The recording's manifest names the model, its revision, a hash of the prompts and settings, and the date, so anyone can record again and compare.
+In this book, a recording manifest is the file kept beside saved model outputs that names the model, its revision, the settings and a hash of the prompts, so that anyone can make the recording again and compare.
 
 - Part of: https://rollingedition.com/concepts/artificial-intelligence/recording
 - Defined in: [Draft metadata with a local model](a-catalog-you-can-test.md#draft-descriptions-with-a-local-model)
@@ -1085,7 +1085,7 @@ The recording's manifest names the model, its revision, a hash of the prompts an
 
 ## redact
 
-redact is a NULL cast to the column's type, so the column keeps its type for anything the query does with it, such as a union or a date function.
+To redact a value is to replace it with nothing, or with a marker that says something was removed, so that none of it is left to read. Unlike a hash, it leaves nothing to match rows on.
 
 - A kind of: column mask
 - Defined in: [Write each mask as SQL in one place](enforcing-policies-on-queries.md#write-masks-as-sql)
@@ -1093,7 +1093,7 @@ redact is a NULL cast to the column's type, so the column keeps its type for any
 
 ## redact_contacts
 
-redact_contacts replaces emails and long digit runs in free text with [email] and [phone].
+redact_contacts is this book's name for a mask that replaces email addresses and long runs of digits in free text with the placeholders [email] and [phone].
 
 - A kind of: column mask
 - Defined in: [Write each mask as SQL in one place](enforcing-policies-on-queries.md#write-masks-as-sql)
@@ -1101,7 +1101,7 @@ redact_contacts replaces emails and long digit runs in free text with [email] an
 
 ## resemblance
 
-Broder defined the resemblance of two documents as the Jaccard similarity of their sets of shingles
+Resemblance is a measure, from 0 to 1, of how much two documents overlap: the number of different short runs of words or characters (shingles) they share, divided by the number that appear in either. It is used to find near-duplicates.
 
 - Computed from: shingle
 - Defined in: [Find near-duplicates with MinHash](governing-data-for-ai.md#near-duplicates-with-minhash)
@@ -1109,14 +1109,14 @@ Broder defined the resemblance of two documents as the Jaccard similarity of the
 
 ## retention
 
-Retention is how long the platform keeps each kind of data.
+Retention is how long a kind of data is kept before it is deleted. Keeping less limits both the cost and what a leak can expose.
 
 - Defined in: [Retention, consent and erasure](retention-consent-erasure.md)
 - Address: https://rollingedition.com/concepts/data-governance/retention
 
 ## retention rule
 
-A retention rule says how long one kind of data is kept, from which date the time counts, and which rows it applies to.
+A retention rule says how long one kind of data is kept before it's deleted, from which date the time counts, and which rows it applies to.
 
 - Also: retention rules
 - Part of: retention
@@ -1125,7 +1125,7 @@ A retention rule says how long one kind of data is kept, from which date the tim
 
 ## rewritten digest
 
-The SQL the layer hands DuckDB is kept only as rewritten_digest, an HMAC-SHA256 under a key only the layer holds, which the cross-check matches against DuckDB's own log.
+In this book, the rewritten digest is a fingerprint, made with a secret key, of the SQL sent to the database once the access rules have been added to a query. The audit log keeps it in place of that SQL, so that an entry can be matched with the database's own log.
 
 - Computed from: HMAC
 - Computed from: table rewrite
@@ -1135,7 +1135,7 @@ The SQL the layer hands DuckDB is kept only as rewritten_digest, an HMAC-SHA256 
 
 ## role
 
-a role is a group of principals with the same job
+A role is a named set of access permissions tied to a job, such as analyst or support agent. People are given the role instead of individual permissions, so changing the role changes access for everyone who holds it.
 
 - Also: roles
 - A kind of: attribute
@@ -1145,7 +1145,7 @@ a role is a group of principals with the same job
 
 ## role explosion
 
-The alternative, a role for every combination, is what NIST's guide calls "role explosion".
+Role explosion is what happens in role-based access control when each combination of job, region and exception needs its own role, until there are too many roles to manage. Rules based on attributes are one way out.
 
 - Contrasts with: attribute-based access control
 - Defined in: [Narrow by attribute: region, consent and purpose](access-policies-as-code.md#narrow-by-attribute)
@@ -1153,7 +1153,7 @@ The alternative, a role for every combination, is what NIST's guide calls "role 
 
 ## role-based access control
 
-Role-based access control, first formalized by Ferraiolo and Kuhn in 1992, grants access by the job a principal holds rather than by who they are.
+Role-based access control gives permissions to roles, such as analyst or support agent, and then gives people roles, instead of granting each person access one by one. When someone changes jobs, replacing their old role changes all the permissions that came with it.
 
 - Also: RBAC
 - Contrasts with: attribute-based access control
@@ -1162,7 +1162,7 @@ Role-based access control, first formalized by Ferraiolo and Kuhn in 1992, grant
 
 ## row filter
 
-A row filter limits which rows a query returns
+A row filter is an access rule attached to a table that adds a condition, such as region = 'EMEA', to every query that reads it. Each user or role sees only the rows they may see, as long as every query goes through whatever applies the filter: the database, or code in front of it.
 
 - Also: row filters
 - Part of: decision document
@@ -1173,7 +1173,7 @@ A row filter limits which rows a query returns
 
 ## run
 
-A run is one occurrence of a job, identified by a UUID the client generates, and the spec recommends UUIDv7.
+A run, in OpenLineage's standard for recording data lineage, is one execution of a job, with its own unique ID. A job that runs every night keeps one name and gets a new run each night.
 
 - Also: runs
 - Part of: job
@@ -1184,7 +1184,7 @@ A run is one occurrence of a job, identified by a UUID the client generates, and
 
 ## run event
 
-A run reports itself through run events: a START when it begins, any RUNNING events, OTHER events for more metadata at any time before the end, then one terminal event, COMPLETE, FAIL or ABORT
+A run event is a message that tells a data-lineage system, in the OpenLineage format, what one execution of a job is doing: that it started, is running, completed, failed or was aborted, often with the datasets it read and wrote.
 
 - Also: run events
 - Defined in: [Send a run event from every pipeline](lineage-from-pipelines.md#send-run-events)
@@ -1192,7 +1192,7 @@ A run reports itself through run events: a START when it begins, any RUNNING eve
 
 ## scratch platform
 
-lib.ci.build builds a scratch platform the way the platform runs: the source tables, the side's migrations, the deploy, which writes the metadata into the catalog and sets every table's generated properties, then the nightly run of the side's own pipelines, with lineage
+In this book, a scratch platform is a temporary copy of a data platform, built to check a proposed change and thrown away afterwards. Tests run against it show what the change would do without touching the real one.
 
 - Also: scratch platforms
 - A kind of: catalog
@@ -1202,7 +1202,7 @@ lib.ci.build builds a scratch platform the way the platform runs: the source tab
 
 ## security barrier
 
-In PostgreSQL, a view marked security_barrier keeps "maliciously-chosen functions and operators from being passed values from rows until after the view has done its work"
+A security barrier, in the PostgreSQL database, is an option that makes a view's own row filters run before any condition in a user's query that could reveal a row's values. Without it, such a condition can run first and leak rows the view hides.
 
 - Also: security_barrier
 - Defined in: [Gate every column on the row filters](enforcing-policies-on-queries.md#gate-columns-on-row-filters)
@@ -1210,7 +1210,7 @@ In PostgreSQL, a view marked security_barrier keeps "maliciously-chosen function
 
 ## semi-join
 
-a semi-join, a test that the review's learner_id is among the learners who consented
+A semi-join keeps the rows of one table that have at least one match in another, without adding the other table's columns or repeating rows. In SQL it's often written as an IN with a subquery.
 
 - A kind of: row filter
 - Defined in: [Build row filters from the decision's data](enforcing-policies-on-queries.md#build-row-filters-from-data)
@@ -1218,7 +1218,7 @@ a semi-join, a test that the review's learner_id is among the learners who conse
 
 ## shared module
 
-The shared modules, files in examples/lib/ that hold the code many examples need, are yours to open and read
+In this book, a shared module is a file of Python code that many of the examples use, kept in one folder and open to read.
 
 - Also: shared modules
 - The same as: https://rollingedition.com/concepts/artificial-intelligence/shared-module
@@ -1227,7 +1227,7 @@ The shared modules, files in examples/lib/ that hold the code many examples need
 
 ## shingle
 
-shingles, the overlapping runs of characters or words in a text
+A shingle is a short run of consecutive words or characters in a text, taken at every position so that neighbouring shingles overlap. Comparing two texts' sets of shingles shows how much of their wording they share.
 
 - Also: shingles
 - Defined in: [Find near-duplicates with MinHash](governing-data-for-ai.md#near-duplicates-with-minhash)
@@ -1235,14 +1235,14 @@ shingles, the overlapping runs of characters or words in a text
 
 ## skip on error
 
-skip on error, which the documentation defines as "if a policy's evaluation returns error, the policy does not factor into the authorization response; it is skipped"
+Skip on error is the rule in the Cedar policy language that a policy whose evaluation fails is ignored, and the decision comes from the remaining policies. An error in a policy that forbids something can therefore let a request through.
 
 - Defined in: [Write the same rules in Cedar](access-policies-as-code.md#the-same-rules-in-cedar)
 - Address: https://rollingedition.com/concepts/data-governance/skip-on-error
 
 ## snapshot expiry
 
-PyIceberg's expiry removes snapshots, not files.
+Snapshot expiry removes old versions of a table, called snapshots, from the table's metadata, so queries can no longer go back to them. Data files that no remaining snapshot uses can then be deleted to free storage.
 
 - Also: expiry
 - True for: pyiceberg 0.12.0
@@ -1253,7 +1253,7 @@ PyIceberg's expiry removes snapshots, not files.
 
 ## source allowlist
 
-Enforcer.check_sources walks the whole query and requires every FROM and JOIN source, at every level, to be a catalog table, a CTE in scope or a subquery, and a LATERAL to be over a subquery.
+In this book, a source allowlist is a list of the only kinds of source that a query may read from, such as the catalog's tables. A query that reads from anything else, at any level of nesting, such as a file or a function that returns a table, is denied.
 
 - Part of: enforcement layer
 - Defined in: [Allow only catalog tables, CTEs and subqueries](enforcing-policies-on-queries.md#allow-only-catalog-sources)
@@ -1261,14 +1261,14 @@ Enforcer.check_sources walks the whole query and requires every FROM and JOIN so
 
 ## storage limitation
 
-personal data are to be "kept in a form which permits identification of data subjects for no longer than is necessary for the purposes for which the personal data are processed"
+Storage limitation is the data-protection principle of keeping information that identifies people only as long as the purpose it's used for needs it. After that, it's deleted, or changed so that it no longer identifies anyone.
 
 - Defined in: [Keep retention rules in a reviewed file](retention-consent-erasure.md#retention-rules-in-a-file)
 - Address: https://rollingedition.com/concepts/data-governance/storage-limitation
 
 ## table property
 
-A table also has properties, a map of strings
+A table property is a named setting stored in a table's metadata, as a pair of strings. Some control how the data is read and written, such as the file format; others are notes that people or tools add, such as the table's owner.
 
 - Also: table properties
 - True for: pyiceberg 0.12.0
@@ -1277,7 +1277,7 @@ A table also has properties, a map of strings
 
 ## table rewrite
 
-Enforcer.rewrite replaces each catalog table in the query, under the query's own alias for it, with a subquery built from the user's decision
+In this book, a table rewrite is the step that replaces each table named in a user's query with a subquery that returns only the rows that user may see, with the columns they may not see masked.
 
 - Part of: enforcement layer
 - Computed from: decision document
@@ -1286,14 +1286,14 @@ Enforcer.rewrite replaces each catalog table in the query, under the query's own
 
 ## tamper-evident
 
-A log is tamper-evident when a change to it can be detected, though not prevented.
+A log is tamper-evident when a change to it can be detected, though not prevented. Detecting one takes something trusted to check against, such as a hash kept where the person changing the log can't reach it.
 
 - Defined in: [Audit and evidence](audit-and-evidence.md)
 - Address: https://rollingedition.com/concepts/data-governance/tamper-evident
 
 ## trace
 
-lib.retention.traces notes the traces before the erasure: the IDs of every row the plan deletes, by column, and the first 15 characters, lowercased, of each identifying value.
+A person's traces, in this book, are the IDs of their rows and the first characters of each value that identifies them, such as a name or an email, noted before their data is erased so that the files can be searched for them afterwards.
 
 - Also: traces
 - Comes before: erasure scan
@@ -1302,14 +1302,14 @@ lib.retention.traces notes the traces before the erasure: the IDs of every row t
 
 ## truth
 
-Every detector in this chapter is measured against one file, which we call the truth: data/platform/pii_spans.parquet.
+Truth, or ground truth, is the set of correct answers that a system's output is scored against, such as text in which people have marked every personal detail. The score can only be as reliable as those answers.
 
 - Defined in: [Finding personal data](finding-personal-data.md)
 - Address: https://rollingedition.com/concepts/data-governance/truth
 
 ## type promotion
 
-The spec's valid primitive type promotions are int to long, float to double, and a decimal's precision, which may only widen, plus, in format v3, date to timestamp or timestamp_ns, and a column of type unknown to any type.
+A type promotion changes a table column to a wider type that can hold every existing value, such as int to long. Open table formats such as Apache Iceberg allow it without rewriting data files, because old values can still be read correctly.
 
 - Also: type promotions
 - Defined in: [Report what a schema change reaches](governance-in-ci.md#report-what-a-schema-change-reaches)
@@ -1317,7 +1317,7 @@ The spec's valid primitive type promotions are int to long, float to double, and
 
 ## undefined
 
-A rule whose body never evaluates to true has no value, which Rego calls undefined
+Undefined, in the Rego policy language, means having no value at all, which isn't the same as false. A rule that gives a single value is undefined when its conditions aren't met, unless a default gives it one.
 
 - Comes before: deny by default
 - Defined in: [Deny by default, then allow by role](access-policies-as-code.md#deny-by-default-then-allow-by-role)
@@ -1325,7 +1325,7 @@ A rule whose body never evaluates to true has no value, which Rego calls undefin
 
 ## unreferenced file
 
-An unreferenced file, which Iceberg calls an orphan, is under the table's location but in no snapshot's metadata.
+An unreferenced file, or orphan file, is a file in a table's storage that no snapshot, or saved version, of the table points to, such as one left behind by a failed write. Queries never read it, but it still holds its data until something deletes it.
 
 - Also: unreferenced files, orphan file, orphan files
 - The same as: https://rollingedition.com/concepts/data-engineering/orphan
@@ -1334,7 +1334,7 @@ An unreferenced file, which Iceberg calls an orphan, is under the table's locati
 
 ## waiver
 
-On the platform, the decision not to act on a new finding is a waiver.
+A waiver is a recorded decision to accept a known breach of a rule instead of fixing it, usually with a reason, an owner and an end date. It lets a check pass without hiding the problem.
 
 - Also: waivers
 - Defined in: [Count waived findings per check](governance-in-ci.md#count-waived-findings)

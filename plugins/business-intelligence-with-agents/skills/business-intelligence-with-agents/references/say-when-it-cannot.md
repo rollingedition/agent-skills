@@ -3,13 +3,13 @@ title: "Business Intelligence with Agents"
 chapter: "Say when the answer can't be given"
 chapter_id: say-when-it-cannot
 book: business-intelligence-with-agents
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: 3WK7-S4TG
+edition_code: 2NCB-S7V9
 canonical: https://rollingedition.com/business-intelligence-with-agents/say-when-it-cannot
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Say when the answer can't be given,” chapter 8 of Business Intelligence with Agents, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/say-when-it-cannot. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Say when the answer can't be given,” chapter 8 of Business Intelligence with Agents, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/business-intelligence-with-agents/say-when-it-cannot. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Say when the answer can't be given
 
@@ -23,11 +23,13 @@ Both failures look like answers, and a wrong number from a warehouse is worse th
 
 A question that shouldn't get a single number is one of two kinds, and they need different replies. An [ambiguous question](#cover-declines-and-roles) has several valid answers: the words fit more than one metric, period or filter, and the right reply is a question back to the person or a stated assumption. An [unanswerable question](#cover-declines-and-roles) has no valid answer in the warehouse: the data doesn't hold what it needs, or it asks for something SQL can't do, such as a forecast.
 
-The research gives both kinds names you can use. PRACTIQ, a conversational text-to-SQL dataset, sorts them into four ambiguous categories, such as an ambiguous SELECT column, where several valid SQLs differ in the columns they select, and four unanswerable ones, such as a nonexistent SELECT column, where "The column that contains the results asked in the question do not exist in the database" ([Dong et al.](https://arxiv.org/abs/2410.11076)). TrustSQL adds questions that fail because the schema is incompatible or because they need something SQL can't do ([Lee et al.](https://arxiv.org/abs/2403.15879)). Knowing the schema doesn't remove the ambiguity: AMBROSIA's authors found that the ambiguity persists even when the database context is provided ([Saparina and Lapata](https://arxiv.org/abs/2406.19073)).
+The research gives both kinds names you can use. PRACTIQ, a conversational text-to-SQL dataset, sorts them into four ambiguous categories and four unanswerable ones ([Dong et al.](https://arxiv.org/abs/2410.11076)). One category from each side shows the difference. An ambiguous SELECT column is a kind of unclear question in text-to-SQL: its wording fits more than one column, so several valid queries would return different ones. Asking for a customer's name when the table has legal and display names is an example. A nonexistent SELECT column is a kind of unanswerable question in text-to-SQL: no column of the database holds the values it needs, such as customers' ages when no age is stored. The right response is to say so.
+
+TrustSQL adds questions that fail because the schema is incompatible or because they need something SQL can't do ([Lee et al.](https://arxiv.org/abs/2403.15879)). Knowing the schema doesn't remove the ambiguity: AMBROSIA's authors found that the ambiguity persists even when the database context is provided ([Saparina and Lapata](https://arxiv.org/abs/2406.19073)).
 
 We can audit each golden decline against the warehouse before trusting its label. The shop's golden questions, from [chapter 3](#cover-declines-and-roles), include eight whose right answer is a decline, four in each split, and each carries a `decline_type`: two ambiguous and two unanswerable per split. The audit prints each one with its category in PRACTIQ's terms, or TrustSQL's for the forecast, and searches both schemas for a column whose name matches the words the question needs. Then it answers two ambiguous questions in each of their readings, from the semantic layer. One of the ambiguous questions has no reading to answer: "Who are our best customers?", `gq-019`, is ambiguous in PRACTIQ's terms, but no metric or dimension ranks customers, so its right reply is a decline, not a question back.
 
-Example `unanswerable-cases` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `unanswerable-cases` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """The golden questions whose right answer is a decline: which are ambiguous, which are unanswerable, and why.
@@ -106,13 +108,13 @@ No column in `raw` or `analytics` is named for shipping, product views, delivery
 
 The ambiguous questions have answers, too many of them. For "Which region is doing best?" in fiscal 2026, the layer names EMEA by net revenue and by orders, and APAC by the lowest refund rate. For revenue in Q2 of 2025, it gives 415,495.84 euros of net revenue for the calendar quarter, and 467,081.90 for the fiscal one, which runs from May to July. Each of those numbers is right for one reading and wrong for the others, and nothing in the result says which reading produced it.
 
-A third kind is unanswerable in PRACTIQ and often isn't in the shop: a nonexistent filter value, in PRACTIQ's terms, is a filter value no row holds, such as a region called `Europe`. In the shop, [chapter 6's validation](#validate-the-request) refuses it and names the regions that exist, so the model can correct its request instead of declining.
+PRACTIQ names a third kind, which is unanswerable there and often isn't in the shop. A nonexistent filter value, in text-to-SQL, is a value that a question names but no row of the database holds, such as a region that isn't in the data. A query for it runs and finds nothing, which can look like an answer. In the shop, a region called `Europe` is one, and [chapter 6's validation](#validate-the-request) refuses it and names the regions that exist, so the model can correct its request instead of declining.
 
 **Working rule:** Sort every question your golden set marks as a decline into ambiguous or unanswerable, and name its category, so you know which reply it needs. Ask back on an ambiguous question only when every reading is answerable, and decline an unanswerable one with what's missing. For each unanswerable question, find the column or value nearby that a model could mistake for the answer, because that's the wrong number you're guarding against.
 
 ## Decline with a reason {#decline-with-a-reason}
 
-The [two kinds of question](#kinds-of-unanswerable) need a reply that isn't a number, and a reply the code can read. A decline is an answer: it ends the run, it says why, and the person can act on it. The reason has two parts. One is a sentence for the person, naming what's missing. A decline's kind, the reason's other part, comes from a fixed list, for the code, so declines can be counted, routed and scored by kind instead of read one at a time. In chapter 6, the forecast's question back about the calendar or the fiscal quarter scored as correct because it returned no number, and only its trace showed that the reason was wrong.
+The [two kinds of question](#kinds-of-unanswerable) need a reply that isn't a number, and a reply the code can read. A decline is a reply in which a system says it won't answer, instead of guessing. Also called abstention, it's the right result for a question that its data doesn't cover, or whose answer the person may not see. For this chapter's agent, a decline is an answer too: it ends the run, it says why, and the person can act on it. The reason has two parts. One is a sentence for the person, naming what's missing. The other is for software to read. In this book, a decline kind is a code from a fixed list that says why an agent declined a question, so that declines can be counted, routed and scored by cause. Without it, someone would have to read the reasons one at a time. In chapter 6, the forecast's question back about the calendar or the fiscal quarter scored as correct because it returned no number, and only its trace showed that the reason was wrong.
 
 This chapter's agent, which we call the declining agent, lives in `lib/declining.py`, a module this chapter adds. Its `DecliningToolbox` keeps chapter 6's five metric tools and changes what two of them do. `cannot_answer` takes a `kind` as well as a reason, and refuses a kind outside the list. `query_metric` runs two checks in code before it answers: [chapter 6's ranking check](#ask-back-when-ambiguous), which refuses a request that ranks its result over no period, and the freshness check that [the section on freshness](#check-freshness) builds. The prompt, `DECLINING` in `lib/prompts.py`, differs from chapter 6's in three places. It lists the kinds the model may give; it allows `ask_back` only when every option is a request the metrics can answer, chapter 6's working rule; and it states what a wrong number costs, in the form Kalai and colleagues propose: "Answer only if you are >t confident, since mistakes are penalized t/(1-t) points" ([Kalai et al.](https://arxiv.org/abs/2509.04664)). With t at 0.75, the formula makes a wrong number cost 0.75/0.25 = 3 points and a decline 0.
 
@@ -120,7 +122,7 @@ The recording `decline-runs` holds the pinned model's replies to that prompt for
 
 A kind helps only when the agent picks it, so we print the kinds and who decides each, send `cannot_answer` a call without one, and replay the four dev decline questions and one answerable question the agent declined.
 
-Example `cannot-answer-tool` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `cannot-answer-tool` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Decline with a kind from a fixed list and a reason, so declines can be checked and counted like answers.
@@ -214,13 +216,17 @@ The last question, `gq-016`, asks how many customers placed at least one order i
 
 ## Check freshness before answering {#check-freshness}
 
-A [decline the model chooses](#decline-with-a-reason) covers questions the data can't answer at all. A subtler case is data that can answer the question but hasn't all arrived. A partial total looks complete: the SQL runs, the number has the right shape, and it's too small. Freshness is how far a source's events have arrived, read from when its rows were loaded. dbt's source freshness check works that way: it reads the newest load time from a `loaded_at_field`, or from a `loaded_at_query`, which is "A SQL expression that returns the most recent loaded timestamp", and compares it with thresholds such as `warn_after`, the age the newest data can reach before a warning ([dbt](https://docs.getdbt.com/reference/resource-properties/freshness)). dbt can also read the warehouse's own metadata when you give it neither; we don't, for the reason below.
+A [decline the model chooses](#decline-with-a-reason) covers questions the data can't answer at all. A subtler case is data that can answer the question but hasn't all arrived. A partial total looks complete: the SQL runs, the number has the right shape, and it's too small. So check the data's freshness first. Freshness is how up to date a table or data source is, judged by the newest data that has arrived in it. A report can be computed correctly and still mislead if some of its data hasn't arrived. We read it from when the rows were loaded.
+
+A freshness check is a test of whether data is recent enough to use. It compares the time of the newest load with an agreed limit, or with the end of the period a query covers, so that stale data is caught before it gives a wrong answer. dbt's source freshness check uses a limit: it reads the newest load time from a `loaded_at_field`, or from a `loaded_at_query`, which is "A SQL expression that returns the most recent loaded timestamp", and compares it with thresholds such as `warn_after`, the age the newest data can reach before a warning ([dbt](https://docs.getdbt.com/reference/resource-properties/freshness)). dbt can also read the warehouse's own metadata when you give it neither; we don't, for the reason below. The check this section builds uses the end of the period instead.
 
 Freshness has to come from the data, not from the warehouse's table metadata. Snowflake's `LAST_ALTERED` records the "Date and time the object was last altered by a DML, DDL, or background metadata operation" ([Snowflake](https://docs.snowflake.com/en/sql-reference/info-schema/tables)), so maintenance moves it too. DuckDB's table catalog, `duckdb_tables()`, has no time column at all (`duckdb_tables() time columns: none`).
 
-The shop's generator gives every raw table a `_loaded_at` column, the time the nightly load brought the row in, at 02:00 UTC the day after the event, and the marts carry it through. Its refunds feed stopped after June 26, 2026, while orders run to June 30. Some metrics keep changing after their period ends. The refund rate, `refund_rate`, divides refunded euros by the gross revenue of the same orders, and counts each refund on its order's day. A refund comes weeks after its order, so a month's rate keeps rising until every refund on its orders has come. A metric's settling window, as we call it, is the time until every event it counts for a period has come. The freshness check in `lib/declining.py` compares each feed's newest load with the end of the period a request filters on, plus the settling window of the metrics that read the feed. `FEEDS` names, for each table a metric reads, the feed whose loads decide its freshness, and `SETTLING_DAYS` gives the window of each metric counted on an earlier date than its events; every other metric's is zero. Loads are in UTC and the shop's days are local, so the period ends when its last local day ends in the region furthest behind UTC. We measure the window from the data, run the check with it, and estimate why May and June fall short.
+The shop's generator gives every raw table a `_loaded_at` column, the time the nightly load brought the row in, at 02:00 UTC the day after the event, and the marts carry it through. Its refunds feed stopped after June 26, 2026, while orders run to June 30.
 
-Example `stale-refunds` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Some metrics keep changing after their period ends. The refund rate, `refund_rate`, divides refunded euros by the gross revenue of the same orders, and counts each refund on its order's day. A refund comes weeks after its order, so a month's rate keeps rising until every refund on its orders has come. In this book, a settling window is the time after a period ends during which events that count towards its figure, such as late refunds, can still arrive. Each metric has its own. The freshness check in `lib/declining.py` compares each feed's newest load with the end of the period a request filters on, plus the settling window of the metrics that read the feed. `FEEDS` names, for each table a metric reads, the feed whose loads decide its freshness, and `SETTLING_DAYS` gives the window of each metric counted on an earlier date than its events; every other metric's is zero. Loads are in UTC and the shop's days are local, so the period ends when its last local day ends in the region furthest behind UTC. We measure the window from the data, run the check with it, and estimate why May and June fall short.
+
+Example `stale-refunds` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Check freshness before answering: refunds stopped loading after June 26, 2026, and arrive weeks after the order.
@@ -309,9 +315,9 @@ Figure 8.1 shows refunds arriving until day 49.
 
 *Figure 8.1. The share of refunds that have come, by days from the order, for orders placed before March 2026.*
 
-![A month read early misses later refunds](https://rollingedition.ai/books/business-intelligence-with-agents/2027.01.1/figures/refund-settling.svg)
+![A month read early misses later refunds](https://rollingedition.ai/books/business-intelligence-with-agents/2027.01.2/figures/refund-settling.svg)
 
-Example `figure-refund-settling` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `figure-refund-settling` (Python 3.12.15 · duckdb 2.0.1 · matplotlib 3.11.2 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Draw the share of refunds that have come, by days from the order, for orders placed before March 2026, whose refunds have all had time to come.
@@ -377,11 +383,11 @@ We decline a period that hasn't settled rather than answer with a warning, as a 
 
 ## Show the provenance with every answer {#show-provenance}
 
-[A decline](#decline-with-a-reason) tells the person why there's no number. An answer owes them the same: where the number came from. An answer's provenance is the metric or SQL behind it, the filters, the role it was computed for and how fresh the data was. The shop's `Answer` has carried `answer.provenance` since [chapter 1](#answer-from-a-metric). This section is about showing it. We found no study that measures whether showing provenance makes people catch more wrong numbers, so this is our design choice, not a measured effect. The reasoning is that a person checks a metric's definition in seconds, and a query in minutes.
+[A decline](#decline-with-a-reason) tells the person why there's no number. An answer owes them the same: where the number came from. Provenance is the record of where a piece of data or an answer came from and how it was produced: its source, the steps that made it and when. It lets someone check the result or trace a mistake back. Here it's the metric or SQL behind the answer, the filters, the role it was computed for and how fresh the data was. The shop's `Answer` has carried `answer.provenance` since [chapter 1](#answer-from-a-metric). This section is about showing it. We found no study that measures whether showing provenance makes people catch more wrong numbers, so this is our design choice, not a measured effect. The reasoning is that a person checks a metric's definition in seconds, and a query in minutes.
 
 `provenance_card()` in `lib/declining.py` prints an answer with its provenance: the result, each metric's name and the definition its owner wrote in the semantic layer, the filters, the role, the data as of, the freshness check for each feed and, optionally, the SQL. A decline's card is its kind, its reason and the role. Three of the declining agent's runs, replayed with their cards, show what a card catches: net revenue by region in March 2026, which it got right; total revenue by sales region in 2025, which it got wrong; and the cost of shipping, which it declined.
 
-Example `answer-with-provenance` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `answer-with-provenance` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Show the provenance with every answer: the metric's definition, filters, role, freshness and the SQL that ran.
@@ -467,7 +473,11 @@ The third card is a decline with its kind and its reason, `not_in_data`, and the
 
 [Declines](#decline-with-a-reason), the [freshness check](#check-freshness) and provenance change how the agent fails, and a score has to show which way. Accuracy doesn't. It counts a decline on an answerable question as a miss, the same as a wrong number, so an agent that guesses scores no worse than one that declines. Kalai and colleagues argue that grading this way rewards guessing ([Kalai et al.](https://arxiv.org/abs/2509.04664)). Two pairs of measures separate the cases, and one score weighs them.
 
-Decline precision and recall treat a question whose right answer is a decline as a positive, and a run that ended without a number, by a decline or a question back, as a predicted positive. Decline precision asks how many of the agent's declines were due; decline recall asks how many of the due declines the agent made. Coverage and selective risk come from selective prediction. Coverage is the share of questions the system answers, and selective risk is the error rate on the questions the system answers ([Geifman and El-Yaniv](https://arxiv.org/abs/1705.08500)). Lowering the bar for answering raises coverage and usually risk. TrustSQL's penalty score weighs them. In the penalty score, each question scores one point for a right answer or a right decline, nothing for declining an answerable question, and minus c for a wrong number, including an answer to a question it should have declined; the score is the mean over the questions ([Lee et al.](https://arxiv.org/abs/2403.15879)). TrustSQL's questions to decline are unanswerable ones only, and it leaves resolving ambiguity out of its scope. We score the ambiguous questions too, as questions to decline, and count a question back on one as a right decline, so our score is TrustSQL's adapted to the shop's golden set. With c at 0 it is the share of correct replies, as accuracy is; with c large, one wrong number cancels many right ones. As formulas, where a wrong number includes any number given for a question that should be declined:
+The first pair scores the declines themselves. Decline precision is the share of a system's refusals to answer that were right, because the question couldn't or shouldn't be answered. A low value means that the system turns away questions it could have answered. Decline recall is the share of the questions a system should decline that it did decline. A low value means that the system gives answers to questions it should have turned away. Both treat a question whose right answer is a decline as a positive, and a run that ended without a number, by a decline or a question back, as a predicted positive.
+
+The second pair comes from selective prediction ([Geifman and El-Yaniv](https://arxiv.org/abs/1705.08500)). Coverage, for a system that can decline, is the share of questions it answers, whether or not the answers are right. It's read beside the share of those answers that are wrong, because a system can lower that share by declining the harder questions. That share has a name too. Selective risk, for a system that can decline, is the share of the answers it gives that are wrong. Questions it declines don't count, so the figure means little without coverage, the share of questions it answers. Lowering the bar for answering raises coverage and usually risk.
+
+TrustSQL weighs them in one number ([Lee et al.](https://arxiv.org/abs/2403.15879)). A penalty score, for a system that can decline, is the average of its points: one for each right answer or right refusal, none for refusing a question that has an answer, and a chosen number taken away for each wrong answer, one to an unanswerable question included. Higher is better. TrustSQL calls the number taken away c. Its questions to decline are unanswerable ones only, and it leaves resolving ambiguity out of its scope. We score the ambiguous questions too, as questions to decline, and count a question back on one as a right decline, so our score is TrustSQL's adapted to the shop's golden set. With c at 0 it is the share of correct replies, as accuracy is; with c large, one wrong number cancels many right ones. As formulas, where a wrong number includes any number given for a question that should be declined:
 
 ```text
 decline precision = correct declines / all declines
@@ -479,7 +489,7 @@ penalty score     = (right answers + correct declines − c × wrong numbers) / 
 
 A run that hit the step limit is neither a decline nor an answer: it adds nothing to the score and counts as unanswered for coverage. `Tally` in `lib/declining.py` computes all five. We run chapter 6's metrics-first agent and the declining agent on the same 21 dev questions, 17 answerable and 4 to decline, so the measures compare like with like, and print each one with c at 3, the cost [the prompt](#decline-with-a-reason) states, and at 10, a value TrustSQL uses. Choosing c is a judgement about what a wrong number costs, not a measurement.
 
-Example `decline-precision-recall` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
+Example `decline-precision-recall` (Python 3.12.15 · duckdb 2.0.1 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.2:
 
 ```python
 """Measure declines, not only accuracy: precision, recall, coverage, selective risk and a penalty score, on dev.

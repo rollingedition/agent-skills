@@ -3,13 +3,13 @@ title: "Data Governance as Code"
 chapter: "Governing data for AI"
 chapter_id: governing-data-for-ai
 book: data-governance-as-code
-edition: 2026.12.13
-verified: 2026-12-25
-edition_code: 74BH-GFBS
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: XJK8-6WM7
 canonical: https://rollingedition.com/data-governance-as-code/governing-data-for-ai
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Governing data for AI,” chapter 9 of Data Governance as Code, Edition 2026.12.13, examples passed Dec 25, 2026. By Rolling Edition, https://rollingedition.com/data-governance-as-code/governing-data-for-ai. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Governing data for AI,” chapter 9 of Data Governance as Code, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-governance-as-code/governing-data-for-ai. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Governing data for AI
 
@@ -25,7 +25,7 @@ On the platform, consent to one use doesn't cover another, because the question 
 
 `crm.learners.ai_training_consent` records whether a learner agreed to their text training the platform's AI. [Chapter 5](#narrow-by-attribute) made it an attribute the access policy reads, so a read of `learning.reviews` for the purpose `ai-training` keeps only the reviews whose author's answer is true, with contact details removed. `lib.ai_data.read` runs the `SELECT` of `pipelines/review_corpus.sql` through [the enforcement layer](#enforcing-policies-on-queries) as `analyst-1`, the data-science principal, stating the purpose. `lib.ai_data.build` refuses to run unless the layer filters on the column the consent answer names. Compare three builds: the plain pipeline, `pipelines/review_corpus.sql` run as written; the governed read; and a consent filter written by hand.
 
-Example `corpus-consent-filter` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `corpus-consent-filter` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Counts the reviews that three builds of the corpus would hold, and the personal data the plain copy would keep. The prose's point rests on the "share by learners never asked" line."""
@@ -106,9 +106,11 @@ On the platform, every review was written under one set of terms, so the card st
 
 Consent decides whose text may enter the corpus. It doesn't make the text free of personal data: a review names its instructor, or gives its author's email for questions. Before such text trains or grounds a model, the corpus job detects the personal data in it, replaces each value, and measures what's left, because a detector's output lists what it found and never what it missed. [The truth](#measure-against-labelled-spans), chapter 3's labelled spans, marks every piece of personal data the generator placed in the reviews. `lib.ai_data.left` counts how many labelled values are still in the text after a step, matching by value, since every replacement moves the offsets after it.
 
-The reviews arrive from the enforcement layer with its `redact_contacts` mask applied, which replaces emails and phone numbers with `[email]` and `[phone]` ([chapter 6](#write-masks-as-sql)). [Chapter 3](#tune-the-recognizers)'s detector, `lib.pii.platform_detector`, runs Presidio's pattern recognizers with no language model, and no pattern finds a name. So `lib.ai_data.detector` adds a Presidio deny list of the names the platform knows: every word of every instructor's name, which Presidio escapes and matches as a whole word, ignoring case unless told otherwise ([Presidio's pattern recognizer](https://github.com/data-privacy-stack/presidio/blob/2.2.364/presidio-analyzer/presidio_analyzer/pattern_recognizer.py)). The list comes from `crm.instructors`, which `analyst-1` may not read. So the platform team's own job, named in `[names]` in `governance/ai_data.toml`, builds it with the platform's own access, as the enforcement layer reads `crm.learners` for consent, and hands the corpus job the list, never the table. The card records which job built it and how many words it holds. `lib.ai_data.known_names` stands for that job. Each value found becomes a keyed pseudonym, which [the next section](#consistent-pseudonyms) builds. Measure each step on the reviews the corpus reads, then try a longer list, with every learner's name in it too:
+The reviews arrive from the enforcement layer with its `redact_contacts` mask applied, which replaces emails and phone numbers with `[email]` and `[phone]` ([chapter 6](#write-masks-as-sql)). [Chapter 3](#tune-the-recognizers)'s detector, `lib.pii.platform_detector`, runs Presidio's pattern recognizers with no language model, and no pattern finds a name.
 
-Example `corpus-personal-data-left` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+A name that's already on record can be searched for directly. A deny list is a list of values that a system must catch or refuse. In detecting personal data, it's a list of known words, such as staff names, that the detector flags wherever they appear. `lib.ai_data.detector` adds one to Presidio's recognizers, of the names the platform knows: every word of every instructor's name, which Presidio escapes and matches as a whole word, ignoring case unless told otherwise ([Presidio's pattern recognizer](https://github.com/data-privacy-stack/presidio/blob/2.2.364/presidio-analyzer/presidio_analyzer/pattern_recognizer.py)). The list comes from `crm.instructors`, which `analyst-1` may not read. So the platform team's own job, named in `[names]` in `governance/ai_data.toml`, builds it with the platform's own access, as the enforcement layer reads `crm.learners` for consent, and hands the corpus job the list, never the table. The card records which job built it and how many words it holds. `lib.ai_data.known_names` stands for that job. Each value found becomes a keyed pseudonym, which [the next section](#consistent-pseudonyms) builds. Measure each step on the reviews the corpus reads, then try a longer list, with every learner's name in it too:
+
+Example `corpus-personal-data-left` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Counts the labelled names and emails still in the reviews after each step of the corpus job, and the false positives of the instructors' list and of a longer one. The prose's point rests on the "then the instructors' names, PERSON left" line and the false-positive lines."""
@@ -191,7 +193,7 @@ Matching case avoids both. Matched only as written, the longer list makes no fal
 
 The list's result holds for this data only. The labelled spans are generated, and the generated reviews name only instructors, so they can't contain the case a list of instructors misses, such as a classmate's name. For names nobody listed, the detector to try is a named-entity model. [Chapter 3](#compare-a-named-entity-model) compared one, OpenAI's Privacy Filter, from a recording of its detections, scored against the labelled spans with `lib.pii.score`. Score it the same way, on the reviews the corpus reads:
 
-Example `privacy-filter-on-the-corpus` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `privacy-filter-on-the-corpus` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Scores OpenAI's Privacy Filter, from its recorded detections, against the labelled spans in the reviews the corpus reads. The prose's point rests on the "names the model finds, exactly" and "names the model misses" lines."""
@@ -258,15 +260,17 @@ The text that comes out can still identify people. A detector misses spans, the 
 
 ## Keep pseudonyms consistent with a keyed hash {#consistent-pseudonyms}
 
-A detected name can be replaced by a placeholder, `<PERSON>`, or by a pseudonym: a token for one name, the same wherever that name appears. The platform's reviews name an instructor by first name only, and no two instructors share a first name, so here a token stands for one person. A pseudonym keeps who is who, so two reviews that praise the same instructor still say so.
+A detected name can be replaced by a placeholder, `<PERSON>`, or by a pseudonym. A pseudonym, in data protection, is a stand-in for a name or another identifier, often the same one each time so that records can be matched. It hides who is meant only while nothing else, such as a lookup table or another column, gives them away. The platform's reviews name an instructor by first name only, and no two instructors share a first name, so here each pseudonym stands for one person, and two reviews that praise the same instructor still say so.
 
 Presidio's anonymizer has a `hash` operator, and since version 2.2.361 it salts each hash at random by default, for security ([Presidio anonymizer](https://presidio.dataprivacystack.org/anonymizer/)). A random salt makes each hash unlinkable to the next, and so useless as a pseudonym. To get the same hash for the same value, the docs say you "**must** explicitly provide a `salt` parameter", at least 128 bits (16 bytes) long.
 
-The corpus job uses its own keyed hash instead, through Presidio's `custom` operator, which takes a lambda that must return a string. `lib.ai_data.pseudonym` computes an HMAC with SHA-256 of the entity type and the case-folded value, under a key only the corpus job holds, and keeps eight hexadecimal digits. HMAC is the construction RFC 2104 describes for keying a hash, and one of its stated goals is "To have a well understood cryptographic analysis of the strength of the authentication mechanism based on reasonable assumptions on the underlying hash function" ([RFC 2104](https://www.rfc-editor.org/rfc/rfc2104)). Python's standard library has it, as `hmac`, so the job has no reason to key a hash any other way.
+The corpus job uses its own keyed hash instead, through Presidio's `custom` operator, which takes a lambda that must return a string. A keyed pseudonym is a code that replaces an identifier such as a name or a user ID, computed by hashing the identifier with a secret key. Under one key, the same identifier always gets the same code, but nobody without the key can recompute it from a guess. `lib.ai_data.pseudonym` makes the corpus's pseudonyms: it computes an HMAC with SHA-256 of the entity type and the case-folded value, under a key only the corpus job holds, and keeps eight hexadecimal digits.
+
+HMAC is a way of combining a secret key with a hash function to make a short code for a message. Only someone with the key can make or check the code, so it can show that a message is genuine and unchanged, or serve as a pseudonym that nobody else can compute. RFC 2104 describes it, and one of its stated goals is "To have a well understood cryptographic analysis of the strength of the authentication mechanism based on reasonable assumptions on the underlying hash function" ([RFC 2104](https://www.rfc-editor.org/rfc/rfc2104)). Python's standard library has it, as `hmac`, so the job has no reason to key a hash any other way.
 
 Two of the corpus's reviews name the same instructor, and replacing that name both ways shows which way keeps the two linked:
 
-Example `keyed-pseudonyms` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `keyed-pseudonyms` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Replaces the same instructor's name in two reviews by Presidio's hash, by the corpus's keyed hash and by the enforcement layer's mask. The prose's point rests on the Presidio hash lines and the keyed pseudonym line."""
@@ -353,11 +357,17 @@ Consistency has two costs. Whoever holds the key and a list of names can compute
 
 Once its names are [pseudonymized](#consistent-pseudonyms), the corpus's next problem is repetition: templates, copies, a review pasted twice, the same sentence from many people. Repetition is a privacy problem as well as a quality one. Kandpal, Wallace and Raffel found that "a sequence that is present 10 times in the training data is on average generated ~1000 times more often than a sequence that is present only once" ([Kandpal et al., 2022](https://arxiv.org/abs/2202.06539)).
 
-Near-copies need a measure of similarity. Broder defined the resemblance of two documents as the Jaccard similarity of their sets of shingles, the overlapping runs of characters or words in a text. He showed that sampling the smallest shingles under a random permutation gives an unbiased estimate of that resemblance ([Broder, 1997](https://doi.org/10.1109/SEQUEN.1997.666900)). Taking the smallest shingle under each of many permutations gives a MinHash signature, which estimates the similarity of two texts without comparing their sets ([Mining of Massive Datasets, section 3.3](http://infolab.stanford.edu/~ullman/mmds/ch3n.pdf)).
+Some of that repetition isn't exact. A near-duplicate is a text or record that's almost the same as another, differing only in small edits such as formatting or a few words. Comparing for identical text misses it, so it's found by scoring similarity and setting a threshold.
 
-`lib.ai_data.deduplicate` removes exact copies first, by SHA-256 of the case-folded text with runs of white space made one. It compares what's left as sets of 5-character shingles with datasketch's `MinHash` and `MinHashLSH`, which returns [candidate pairs](#tune-lsh-then-confirm), and confirms each candidate by its exact Jaccard similarity. A confirmed pair at 0.8 or more is a near-duplicate, unless it differs only in a name, and of each group of duplicates the record with the lowest review ID stays. The duplicate step runs on the pseudonymized reviews, and each stage reports what it removed:
+The score used here is Broder's, and it starts by cutting each text into small pieces. A shingle is a short run of consecutive words or characters in a text, taken at every position so that neighbouring shingles overlap. Comparing two texts' sets of shingles shows how much of their wording they share.
 
-Example `corpus-duplicates` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Resemblance is a measure, from 0 to 1, of how much two documents overlap: the number of different short runs of words or characters (shingles) they share, divided by the number that appear in either. It is used to find near-duplicates. Broder defined it as the Jaccard similarity of two sets of shingles. He showed that sampling the smallest shingles under a random permutation gives an unbiased estimate of it ([Broder, 1997](https://doi.org/10.1109/SEQUEN.1997.666900)). Taking the smallest under each of many permutations gives a signature ([Mining of Massive Datasets, section 3.3](http://infolab.stanford.edu/~ullman/mmds/ch3n.pdf)).
+
+A MinHash signature is a short list of numbers computed from a set, such as all the short runs of characters in a text. The share of positions where two signatures agree estimates how similar the two sets are, without comparing the sets themselves.
+
+`lib.ai_data.deduplicate` removes exact copies first, by SHA-256 of the case-folded text with runs of white space made one. It compares what's left as sets of 5-character shingles with datasketch's `MinHash` and `MinHashLSH`, which returns [candidate pairs](#tune-lsh-then-confirm), and confirms each candidate by its exact Jaccard similarity. The platform counts a confirmed pair at 0.8 or more as near-duplicates, unless it differs only in a name, and of each group of duplicates the record with the lowest review ID stays. The duplicate step runs on the pseudonymized reviews, and each stage reports what it removed:
+
+Example `corpus-duplicates` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Runs the corpus's duplicate step on the pseudonymized reviews: exact copies, then near-duplicates by MinHash LSH, each confirmed exactly, and the records kept. The prose's point rests on the "of them, differing only in a name" and "near-duplicates removed" lines."""
@@ -428,7 +438,7 @@ MinHash then confirms 8 pairs at 0.8 or more, such as two reviews at a similarit
 
 Why pairs that differ only in a name stay apart comes down to what one threshold means at different lengths. Compare the corpus's reviews with the names as written, with keyed pseudonyms and with plain placeholders, then split every pair of distinct texts by whether it differs only in a name:
 
-Example `names-and-near-duplicates` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `names-and-near-duplicates` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Counts near-duplicate pairs of the corpus's reviews with names as written, with keyed pseudonyms and with placeholders, then splits the pairs that differ only in a name by length. The prose's point rests on the pair counts and the length ranges."""
@@ -500,15 +510,21 @@ Deduplicating on text folds reviews of different courses into one record, under 
 
 ## Tune LSH for recall, then confirm every pair {#tune-lsh-then-confirm}
 
-[MinHash signatures](#near-duplicates-with-minhash) make each comparison cheap; locality-sensitive hashing (LSH) avoids most comparisons. MinHash LSH cuts signatures into b bands of r rows, and two texts become a candidate pair when all the rows of any one band match. Leskovec, Rajaraman and Ullman derive the chance that a pair with Jaccard similarity s becomes a candidate pair ([Mining of Massive Datasets, chapter 3](http://infolab.stanford.edu/~ullman/mmds/ch3n.pdf)):
+[MinHash signatures](#near-duplicates-with-minhash) make each comparison cheap, and the next step avoids making most of them. Locality-sensitive hashing (LSH) is a way to find similar items without comparing every pair: it uses hash functions that tend to put similar items in the same bucket, so that only items that share a bucket need comparing. It's often used to find near-duplicate documents.
+
+MinHash LSH makes its buckets from the signatures, which it cuts into b bands of r rows. A candidate pair is two items that a fast, approximate method has flagged as possibly similar, so that only such pairs, and not every pair in the collection, go on to an exact comparison. Here two texts become a candidate pair when all the rows of any one band match.
+
+Two similar texts can still miss each other in every band. The chance of a candidate, in locality-sensitive hashing, is the probability that two items are picked for an exact comparison, given how similar they are. A good setting makes it high for similar pairs and low for the rest. Leskovec, Rajaraman and Ullman derive it for a pair with Jaccard similarity s ([Mining of Massive Datasets, chapter 3](http://infolab.stanford.edu/~ullman/mmds/ch3n.pdf)):
 
 P(candidate) = 1 − (1 − sʳ)ᵇ
 
-It's an S-shaped curve: a pair well below the threshold is rarely a candidate, a pair well above it nearly always, and near the threshold it's close to a coin toss. The curve's approximate threshold is (1/b)^(1/r). datasketch's documentation warns of both kinds of error: "There will be false positives - sets that do not satisfy your threshold but returned, and false negatives - qualifying sets that are not returned" ([datasketch, MinHash LSH](https://ekzhu.github.io/datasketch/lsh.html)).
+It's an S-shaped curve: a pair well below the threshold is rarely a candidate, a pair well above it nearly always, and near the threshold it's close to a coin toss.
+
+Where the curve climbs depends on b and r. In locality-sensitive hashing, a fast way to find near-duplicates, the approximate threshold is an estimate of the similarity above which two items are likely to be flagged as a possible match. With each item summarized as b bands of r hash values, it's (1/b)^(1/r). datasketch's documentation warns of both kinds of error: "There will be false positives - sets that do not satisfy your threshold but returned, and false negatives - qualifying sets that are not returned" ([datasketch, MinHash LSH](https://ekzhu.github.io/datasketch/lsh.html)).
 
 With 96 distinct texts, the platform can afford to compare every pair exactly, 4,560 pairs, and that gives the exact pairs to measure LSH against. LSH sees only similarity, so it must return every pair at 0.8, whatever the name rule then decides. Score LSH against the exact comparison, tuned for 0.8 and tuned lower, each under datasketch's default hashing and under the hashing it used before its 2.0.0 release:
 
-Example `lsh-misses-near-duplicates` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `lsh-misses-near-duplicates` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Measures the pairs LSH misses against every pair compared exactly, under two tunings and two hashing schemes, and shows what datasketch does with sketches of two schemes. The prose's point rests on the "missed" lines."""
@@ -604,9 +620,9 @@ Figure 9.1 draws both curves: tuned for 0.6, the curve sits further left, reachi
 
 *Figure 9.1. The chance a pair becomes a candidate, against its similarity, for LSH tuned for 0.6 and for 0.8.*
 
-![Tuning LSH lower makes a pair at 0.8 a near-certain candidate](https://rollingedition.ai/books/data-governance-as-code/2026.12.13/figures/lsh-candidate-chance.svg)
+![Tuning LSH lower makes a pair at 0.8 a near-certain candidate](https://rollingedition.ai/books/data-governance-as-code/2027.01.1/figures/lsh-candidate-chance.svg)
 
-Example `figure-lsh-candidate-chance` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · matplotlib 3.11.2 · mlcroissant 1.1.1 · numpy 2.4.6 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `figure-lsh-candidate-chance` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · matplotlib 3.11.2 · mlcroissant 1.1.1 · numpy 2.4.6 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Draws the chance LSH makes a pair a candidate against its Jaccard similarity, for the bands and rows datasketch chooses
@@ -669,11 +685,11 @@ datasketch refuses to mix schemes in one index, with `MinHash scheme 'legacy' do
 
 ## Carry provenance on every record {#carry-provenance}
 
-A record that can't be traced to its source can't be checked, corrected or removed. Provenance at the level of the record answers three questions: which table it came from, which row, and which run of which job put it in the corpus. [Chapter 4](#send-run-events) gives the platform the last part: every run of a job sends OpenLineage events, with a run ID derived from the run's time and the job's name, and column lineage parsed from the job's SQL.
+A record that can't be traced to its source can't be checked, corrected or removed. Provenance is the record of where a piece of data or an answer came from and how it was produced: its source, the steps that made it and when. It lets someone check the result or trace a mistake back. For each record of the corpus, it answers three questions: which table the record came from, which row, and which run of which job put it in the corpus. [Chapter 4](#send-run-events) gives the platform the last part: every run of a job sends OpenLineage events, with a run ID derived from the run's time and the job's name, and column lineage parsed from the job's SQL.
 
 `lib.ai_data.build` writes every record with its provenance beside the review's own columns: `source_table`, `review_id`, `job` and `run_id`. It sends the job's run events with `lib.lineage.record`. One choice there matters: the lineage is parsed from the query as the enforcement layer ran it, with the consent filter and the mask in it, not from the SQL in `pipelines/review_corpus.sql`. Build the corpus, then follow one record back to its run:
 
-Example `corpus-provenance` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `corpus-provenance` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Builds the corpus and follows one record back to its source row, its job and the run that wrote it, then checks that run's lineage against the query as written. The prose's point rests on the "rows filtered by" and "body" lines."""
@@ -745,11 +761,19 @@ Provenance also lets retrieval respect each reader's permissions. OWASP asks app
 
 ## Generate the dataset card from the run {#generate-the-dataset-card}
 
-A dataset card tells whoever trains or audits a model what's in its data, where it came from and what was done to it. Croissant is MLCommons' metadata format for machine-learning datasets ([Akhtar et al., 2024](https://arxiv.org/abs/2403.19546)). Its 1.1 specification makes a card checkable: "Croissant datasets must declare that they conform to the versioned schema, e.g. http://mlcommons.org/croissant/1.1", and every dataset must give a description, licence, name, URL, creator and publication date. For provenance, the specification recommends the W3C PROV Ontology (PROV-O) ([Croissant 1.1](https://docs.mlcommons.org/croissant/docs/croissant-spec-1.1.html)). Its responsible-AI vocabulary adds properties such as `rai:dataCollection` and `rai:personalSensitiveInformation` ([Croissant RAI 1.0](https://docs.mlcommons.org/croissant/docs/croissant-rai-spec.html)). A card written by hand describes the data someone meant to build; a card generated by the run describes the data it built.
+A dataset card is a document kept with a dataset that says what's in it, where it came from and what was done to it. It's for whoever trains a model on the data, or audits one. The platform's card has to be checked by code as well as read by people, so it's written in a standard format.
 
-`lib.ai_data.card` generates the platform's card with mlcroissant 1.1.1, MLCommons' Python library for Croissant. The run supplies the counts, the corpus file's SHA-256, a field for every column, and three PROV-O properties: the tables the pipeline's own SQL reads, which the values come from, as `prov:wasDerivedFrom`; the table the enforcement layer's rewrite adds, which only decides which rows exist, as `prov:wasInfluencedBy`; and the run, as `prov:wasGeneratedBy`. mlcroissant writes them through its `extra_properties` argument but adds no `prov` prefix to the card's context, so the module adds it. The creator is the owner of `ai.review_corpus` in `governance/metadata.toml`. The licence, the name, URL, description and use cases come from `governance/ai_data.toml`, and `lib.ai_data.card_problems` is the platform's own check of the result. Generate the card, first with mlcroissant's default `conformsTo`:
+Croissant is a format, published by MLCommons, for describing machine-learning datasets so that software can read the description. It has set fields for what a dataset holds, who made it, its licence and its files. Akhtar and colleagues describe it ([Akhtar et al., 2024](https://arxiv.org/abs/2403.19546)), and its 1.1 specification makes a card checkable: "Croissant datasets must declare that they conform to the versioned schema, e.g. http://mlcommons.org/croissant/1.1", and every dataset must give a description, licence, name, URL, creator and publication date. For provenance, the specification recommends the W3C PROV Ontology (PROV-O) ([Croissant 1.1](https://docs.mlcommons.org/croissant/docs/croissant-spec-1.1.html)). Its responsible-AI vocabulary adds properties such as `rai:dataCollection` and `rai:personalSensitiveInformation` ([Croissant RAI 1.0](https://docs.mlcommons.org/croissant/docs/croissant-rai-spec.html)). A card written by hand describes the data someone meant to build; a card generated by the run describes the data it built.
 
-Example `corpus-dataset-card` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+`lib.ai_data.card` generates the platform's card with mlcroissant 1.1.1, MLCommons' Python library for Croissant. The run supplies the counts, the corpus file's SHA-256, a field for every column, and three PROV-O properties:
+
+- `prov:wasDerivedFrom` is a property in PROV, the W3C's vocabulary for recording where data came from. It links a piece of data to the source it was made from, in a form that software can read. Here it names the tables that the pipeline's own SQL reads, which the values come from.
+- `prov:wasInfluencedBy` is a relation in PROV, the W3C's vocabulary for the origins of data, saying that one thing had some effect on another, without saying how. It can mark a source that shaped a result but didn't supply its values. Here it names the table that the enforcement layer's rewrite adds, which only decides which rows exist.
+- `prov:wasGeneratedBy` names the run.
+
+mlcroissant writes them through its `extra_properties` argument but adds no `prov` prefix to the card's context, so the module adds it. The creator is the owner of `ai.review_corpus` in `governance/metadata.toml`. The licence, the name, URL, description and use cases come from `governance/ai_data.toml`, and `lib.ai_data.card_problems` is the platform's own check of the result. Generate the card, first with mlcroissant's default `conformsTo`:
+
+Example `corpus-dataset-card` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Generates the corpus's Croissant card twice, first with mlcroissant's default conformsTo and then as the platform writes it, and runs the platform's own check on it. The prose's point rests on the "conformsTo" lines and the "problems" line."""
@@ -852,7 +876,7 @@ A corpus gives no warning. The model trains, the card is published, and the prob
 
 Like marketing's list in [chapter 7](#consent-at-query-time), a corpus records who had consented on the day it was built. Take the corpus that `lib.ai_data.build` writes in the nightly run of Oct 1, the Oct 1 build, and withdraw the consent of the author of one of its records. Then rebuild the corpus in the same folder the next night, without generating its card again, and check each build against today's consent, as a training run does before it starts:
 
-Example `consent-withdrawn-after-build` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `consent-withdrawn-after-build` (Python 3.12.15 · datasketch 2.1.0 · duckdb 2.0.1 · mlcroissant 1.1.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · presidio-anonymizer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """Withdraws one author's consent after a build, rebuilds the corpus in the same folder, and checks both builds against today's consent and the card against the file. The prose's point rests on the "records whose author consents today" and "problems" lines."""

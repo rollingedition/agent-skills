@@ -3,13 +3,13 @@ title: "Data Governance as Code"
 chapter: "Governance end to end"
 chapter_id: governance-end-to-end
 book: data-governance-as-code
-edition: 2026.12.13
-verified: 2026-12-25
-edition_code: 74BH-GFBS
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: XJK8-6WM7
 canonical: https://rollingedition.com/data-governance-as-code/governance-end-to-end
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Governance end to end,” chapter 1 of Data Governance as Code, Edition 2026.12.13, examples passed Dec 25, 2026. By Rolling Edition, https://rollingedition.com/data-governance-as-code/governance-end-to-end. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Governance end to end,” chapter 1 of Data Governance as Code, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-governance-as-code/governance-end-to-end. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Governance end to end
 
@@ -47,11 +47,13 @@ The platform's governance starts with a spreadsheet. Someone listed the columns 
 
 Four chapters add what this one leaves out. [Chapter 3](#finding-personal-data) finds the personal data the metadata misses. [Chapter 7](#retention-consent-erasure) covers retention, consent and erasure. [Chapter 8](#audit-and-evidence) keeps an audit trail, and [chapter 9](#governing-data-for-ai) applies the same rules to data that trains or grounds AI.
 
-The shared modules, files in `examples/lib/` that hold the code many examples need, are yours to open and read, and each section names the ones it uses.
+Much of the code sits outside the examples, in shared modules. In this book, a shared module is a file of Python code that many of the examples use, kept in one folder and open to read. That folder is `examples/lib/`, and each section names the modules it uses.
 
 ## Catalog a table with its owner and classifications {#catalog-a-table}
 
-The platform's first problem is its spreadsheet, a list of columns that nothing checks. A catalog lists a platform's tables and their schemas, and governance needs two facts the data doesn't carry: who answers for each table, and how each column must be protected. Kept in a spreadsheet or a catalog server's web page, those facts change without review, and no test can say whether they're complete. Kept in a file in the repository, beside the pipelines, every change is a diff someone approves, and a test can compare the file with the catalog.
+The platform's first problem is its spreadsheet, a list of columns that nothing checks. The warehouse has a list of its own, in its catalog. A catalog is the registry of a data platform's tables: their names, schemas and locations, and often their owners and descriptions. Query engines use it to find tables, and people use it to see what data exists.
+
+Governance needs two facts that the data doesn't carry: who answers for each table, and how each column must be protected. Kept in a spreadsheet or a catalog server's web page, those facts change without review, and no test can say whether they're complete. Kept in a file in the repository, beside the pipelines, every change is a diff someone approves, and a test can compare the file with the catalog.
 
 The platform's file is `governance/metadata.toml`. It gives each table an [**owner**](#keep-metadata-in-a-reviewed-file), a **domain**, the part of the business the table belongs to, and a description, and each column a description and a **classification**. Catalog tools mean different things by an owner, as [chapter 2](#keep-metadata-in-a-reviewed-file) compares, and we use one meaning throughout: the team accountable for the table, never a person, so the answer survives someone leaving. A classification is one of four values, from least to most protected:
 
@@ -76,7 +78,7 @@ Three of the book's shared modules do the work. `lib.catalog.open_catalog` build
 
 Loading the file and cataloging `crm.learners` with it takes a few lines, and the check runs on what it builds:
 
-Example `catalog-the-learners` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.13:
+Example `catalog-the-learners` (Python 3.12.15 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Apply governance/metadata.toml to crm.learners: write its owner, domain and descriptions into the catalog, then run the
@@ -139,7 +141,7 @@ The platform's `marketing_audience` pipeline is one `create table ... as select 
 
 Run the pipeline with events on, read its lineage back from the events alone, and count the rows through `lib.warehouse.connect`, which gives DuckDB a view of each catalog table:
 
-Example `audience-pipeline-lineage` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `audience-pipeline-lineage` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """Run the marketing_audience pipeline with OpenLineage events, then read its column lineage back from the events alone.
@@ -223,7 +225,7 @@ row_filters contains {"column": "support_region", "equals": user.region} if {
 
 `agent-a05`, a support agent in EMEA, asks for three columns of `crm.learners` and counts learners by region through the layer. Next, the emails are checked against the generated files that `lib.platform.load` reads:
 
-Example `support-region-enforced` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `support-region-enforced` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """One access decision from the platform's Rego policy, and the same agent's query enforced in the layer. The point rests on
@@ -280,13 +282,15 @@ regopy is the Python binding of rego-cpp, Microsoft's C++ implementation of Rego
 
 [The catalog check](#catalog-a-table) proves the catalog complete on the day it runs, and the platform changes every week. A check that waits for someone to remember it gets run rarely and read less. Run on every pull request, where its exit code can fail it, the same check becomes a [gate](#run-every-rule-as-one-job), and its findings appear where engineers already work. The authors of Tricorder, Google's platform for code analysis, found time and again that when developers have to open a dashboard or run a separate command line tool, their use of analysis drops off ([Sadowski et al., 2015](https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/43322.pdf)). That is one company's experience with code analysis, not data, but governance checks meet the same people. A gate also fails a pull request only for what it changes, so a finding already on main is reported with its owner and fails no pull request that leaves it as it is.
 
-The book's module for this is `lib.ci`, the platform's governance job. A schema change on the platform is a migration, an `alter table` statement in a file in the branch's `migrations/` folder. Each side of a pull request is a checkout in its own folder, one of main and one of the branch. For each side, `lib.ci.run` builds a [scratch platform](#governance-in-ci), a fresh catalog made the way the platform runs. It holds the source tables, the side's migrations, its metadata written into the catalog, and its pipelines. It runs the checks it's given on the branch's platform, runs them on main's alone to learn what is already there, and compares the findings by ID.
+The book's module for this is `lib.ci`, the platform's governance job. A schema change reaches it as a migration. A migration is a change to a database's structure written as code, such as an `alter table` statement in a file, and kept in version control. Migrations run in order, so every copy of the database ends up with the same structure. On the platform, the files in the branch's `migrations/` folder hold such statements, and they run in the order of their names.
 
-This section runs one check, `coverage`. The coverage check is [the catalog check](#catalog-a-table), `lib.metadata.problems` with `lib.metadata.dropped`, run on the branch's platform, and for each column nobody classified it adds what a rule on column names suggests, from the rules [chapter 3](#classify-columns-from-the-schema) writes, and it flags a column classified less strictly than its name suggests.
+Each side of a pull request is a checkout in its own folder, one of main and one of the branch. For each side, `lib.ci.run` builds a [scratch platform](#governance-in-ci), a fresh catalog made the way the platform runs. It holds the source tables, the side's migrations, its metadata written into the catalog, and its pipelines. It runs the checks it's given on the branch's platform, runs them on main's alone to learn what is already there, and compares the findings by ID.
+
+This section runs one check, `coverage`. In this book, the coverage check is an automated check of a data catalog against the file that describes its tables. It flags any table with no owner, and any column with no classification or with one less strict than its name suggests. The code is [the catalog check](#catalog-a-table), `lib.metadata.problems`, with `lib.metadata.dropped`, which finds entries for columns that are gone, both run on the branch's platform. What a name suggests comes from the rules on column names that [chapter 3](#classify-columns-from-the-schema) writes, and for a column nobody classified, the finding says what they suggest.
 
 The CRM team's pull request adds a column for learners' work email in one migration and forgets the column's metadata, so the coverage check has something to find:
 
-Example `unclassified-column-fails` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `unclassified-column-fails` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """The CRM team's pull request adds a column to crm.learners and no metadata for it; the coverage check runs on its branch and
@@ -325,7 +329,9 @@ exit code: 1
 
 The pull request fails on 1 finding of its own, the column nobody classified. The file it changes is `migrations/0001-add-work-email.sql`, and the coverage check reports `failed, findings 3, new 1, on main 2, waived 0, 12 tables checked`, which counts the platform's eight source tables and the four its pipelines write. The new finding is `crm.learners.work_email`, reported as `not classified; its name suggests personal`. The name rule matches `email`, which suggests the classification, and its ID, `coverage/crm.learners.work_email`, stays the same from run to run, so it can be discussed and counted.
 
-The findings already on main were there before the pull request: `coverage/ai.review_corpus`, and `coverage/marketing.audience`, the table [the lineage section](#capture-one-pipelines-lineage) found undescribed. Nobody owns either table, so the job names the platform team, the team answerable for tables without an owner. The job exits with code `1`, so the pull request fails until the column has a classification, and the findings on main fail no pull request that leaves them as they are. [Chapter 10's job](#run-every-rule-as-one-job) runs the checks of chapters 2 to 7 on the same pull request, 11 of them.
+The findings already on main were there before the pull request: `coverage/ai.review_corpus`, and `coverage/marketing.audience`, the table [the lineage section](#capture-one-pipelines-lineage) found undescribed. Nobody owns either table, so the job names the platform team. A platform team is the group that builds and runs the shared systems that other teams work on, such as the data warehouse and its tools. It answers for those systems, and usually not for the data that other teams keep in them. Here it also answers for every table without an owner.
+
+The job exits with code `1`, so the pull request fails until the column has a classification, and the findings on main fail no pull request that leaves them as they are. [Chapter 10's job](#run-every-rule-as-one-job) runs the checks of chapters 2 to 7 on the same pull request, 11 of them.
 
 **Working rule:** Run every governance check as one job on every pull request, required by [branch protection](#gate-the-pull-request), and fail it by exit code on any finding the pull request introduces. Report the findings already on the main branch with their owners, without failing the pull request for them. Put every finding in the pull request itself, under an ID that stays the same from run to run, with what to do about it. Run the same checks on a schedule against the production catalog too, for what changes outside pull requests.
 
@@ -339,7 +345,7 @@ The spreadsheet this chapter [started from](#governance-end-to-end) lists tables
 
 Take the platform's spreadsheet, an inventory of `crm.learners` exported as CSV, one row per column. Then the CRM team's migration from [the pull request above](#fail-the-pull-request) adds `work_email`. Compare it with the catalog after the migration to find what it misses:
 
-Example `spreadsheet-misses-new-column` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2026.12.13:
+Example `spreadsheet-misses-new-column` (Python 3.12.15 · duckdb 2.0.1 · openlineage-python 1.56.0 · phonenumbers 9.0.46 · presidio-analyzer 2.2.366 · pyarrow 27.0.0 · pyiceberg 0.12.0 · pyyaml 6.0.5 · regopy 1.5.2 · sqlglot 30.41.0 · tldextract 5.4.0), passing in Edition 2027.01.1:
 
 ```python
 """A governance inventory kept as a spreadsheet, exported before a schema change, then compared with the catalog after it.
@@ -394,7 +400,7 @@ A policy protects only the reads that pass through whatever enforces it. Trino a
 
 The [enforcement layer](#enforce-one-access-decision) keeps `agent-a05` to EMEA. The layer has routes around it, though, because anything with the catalog's access can read the table's files. Read the table around the layer twice: with DuckDB through `lib.warehouse.connect`, which the layer itself uses, as a notebook would, and with PyIceberg's own scan, as any reader holding the catalog's access would:
 
-Example `read-around-the-layer` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2026.12.13:
+Example `read-around-the-layer` (Python 3.12.15 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0 · regopy 1.5.2 · sqlglot 30.41.0), passing in Edition 2027.01.1:
 
 ```python
 """The same table, read three ways: through the enforcement layer, and around it with DuckDB and with PyIceberg. The point

@@ -3,13 +3,13 @@ title: "Time Series Forecasting"
 chapter: "Fit a statistical model for each client"
 chapter_id: fit-statistical-models-per-client
 book: time-series-forecasting
-edition: 2026.12.17
-verified: 2026-12-31
-edition_code: 4WV2-Y24R
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 1597-9JHX
 canonical: https://rollingedition.com/time-series-forecasting/fit-statistical-models-per-client
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Fit a statistical model for each client,” chapter 4 of Time Series Forecasting, Edition 2026.12.17, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/time-series-forecasting/fit-statistical-models-per-client. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Fit a statistical model for each client,” chapter 4 of Time Series Forecasting, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/time-series-forecasting/fit-statistical-models-per-client. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Fit a statistical model for each client
 
@@ -27,9 +27,9 @@ Figure 4.1 draws the lead client's last two weeks before the first standard cuto
 
 *Figure 4.1. The lead client's load and its 24-hour mean.*
 
-![The load repeats a daily rise and fall, and its 24-hour mean moves more slowly, lowest after Christmas](https://rollingedition.ai/books/time-series-forecasting/2026.12.17/figures/lead-client-fortnight.svg)
+![The load repeats a daily rise and fall, and its 24-hour mean moves more slowly, lowest after Christmas](https://rollingedition.ai/books/time-series-forecasting/2027.01.1/figures/lead-client-fortnight.svg)
 
-Example `figure-lead-client-fortnight` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 2.3.3), passing in Edition 2026.12.17:
+Example `figure-lead-client-fortnight` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 2.3.3), passing in Edition 2027.01.1:
 
 ```python
 """Draw the lead client's last two weeks before the first standard cutoff, with its 24-hour mean.
@@ -84,27 +84,29 @@ day of the lowest 24-hour mean: Dec 26
 figure: figures/lead-client-fortnight.svg
 ```
 
-A statistical model adds to that loop. A series has a state. The level of a series is its typical reading, the trend is the slow drift of the level, the season is the shape that repeats in each cycle, here the daily shape of the load, and what none of these explain is error. A statistical model describes how each reading follows from the state of a series or from earlier readings, estimates that from the history, and projects it over the horizon. Seasonal naive has no such state. It copies yesterday, so it gets a client's level only as well as yesterday did.
+This chapter puts a model into that loop. A statistical model, in forecasting, describes in equations how each value in a series comes from what went before it, with random error added. The numbers in the equations are estimated from past data, and the model then carries the pattern forward as its forecast. Here the past data is the history before a cutoff, and the forecast covers the horizon. Some models read what went before from earlier readings directly. Others sum it up in a state, and what the state doesn't explain is error. Seasonal naive has no such state. It copies yesterday, so it gets a client's level only as well as yesterday did.
 
-The level sets the forecast's height, the trend tilts it, and the season shapes it within the day. Figure 4.1 shows the season most plainly: the average day peaks at 18:00 and bottoms out at 05:00, so a level alone would miss the evening rise and the night low.
+The state has three parts. The level of a time series is the value it sits around at a given time, underneath its seasonal swings and random noise. Forecasting methods such as [exponential smoothing](#fit-exponential-smoothing) update it as new readings arrive. It sets the forecast's height, and the trend tilts it. The trend is the long-run direction of a time series, such as sales rising year after year, once seasonal swings and random noise are set aside. In a model it is the slow drift of the level.
+
+The third part shapes the forecast within the day. In a time series, the season is the pattern that repeats at a fixed interval, such as every day, week or year, and also one full cycle of it. Many forecasting methods model it separately from the trend, the slow rise or fall. Here it is the daily shape of the load, and Figure 4.1 shows it most plainly: the average day peaks at 18:00 and bottoms out at 05:00, so a level alone would miss the evening rise and the night low.
 
 The 24-hour mean falls from 61.35 kWh on the first full day to its lowest, 36.07 kWh, on Dec 26, the Christmas dip, with rises in between. A level that updates follows that fall, so this is the boundary of the trend: a holiday dip is not a slow drift, and a model that took it for one would carry it forward. No part of the state names a holiday, so [Chapter 5](#add-calendar-and-holidays) adds one as a feature. From here on, the state of a series means its level, its trend and its season, the parts a model such as [exponential smoothing](#fit-exponential-smoothing) estimates.
 
-A per-client model is one fit for each client, on that client's history alone, so the cost is one fit per client per window. The subset this chapter uses, [`SUBSET8`](#the-case-and-its-data), has eight clients. Over the book's three standard cutoffs, Dec 29 to Dec 31, 2014, the last three days of the held-out week and the windows every later chapter reports, that is 24 fits for each model. The code runs the fits in one worker (`n_jobs=1`), which keeps the output identical from run to run. Every model in this chapter gets the same three cutoffs and the same 1,344 hours of history before each one. The cutoffs fall in the held-out week, and the subset holds the one late starter a later section needs.
+In this book, a per-client model is a forecasting model fitted to one client's readings alone, so that each client has its own. It learns nothing from the other clients, and the number of fits grows with the number of clients. The cost is one fit per client per window. The subset this chapter uses, [`SUBSET8`](#the-case-and-its-data), has eight clients. Over the book's three standard cutoffs, Dec 29 to Dec 31, 2014, the last three days of the held-out week and the windows every later chapter reports, that is 24 fits for each model. The code runs the fits in one worker (`n_jobs=1`), which keeps the output identical from run to run. Every model in this chapter gets the same three cutoffs and the same 1,344 hours of history before each one. The cutoffs fall in the held-out week, and the subset holds the one late starter a later section needs.
 
 **Working rule:** Fit one model per client only after a baseline and a backtest are in place. Count the fits before you choose the number of windows: clients, times windows, times refits if you run the model every day. Use the same cutoffs and history for every model in a comparison. Otherwise the comparison measures the windows, not the models.
 
 ## Fit exponential smoothing {#fit-exponential-smoothing}
 
-Seasonal naive keeps only yesterday, so the first candidate keeps a level instead. Exponential smoothing moves its level toward each new reading. The simplest form updates the level as `level_t = alpha * y_t + (1 - alpha) * level_(t-1)`. The constant alpha, between 0 and 1, sets how fast the level follows the data. The forecast for every hour of the horizon is the last level. Recent readings count for more than older ones, and the weights fall off with age.
+Seasonal naive keeps only yesterday, so the first candidate keeps a level instead. Exponential smoothing is a family of forecasting methods that average past values with weights that shrink the older a value is. Each new reading moves the estimate part of the way toward it, and extended versions also track trend and season. The simplest form tracks the level alone, and updates it as `level_t = alpha * y_t + (1 - alpha) * level_(t-1)`. The forecast for every hour of the horizon is the last level.
 
-Unrolled all the way back, the newest reading has weight alpha and each older one the weight before it times `1 - alpha`, so the weights decrease exponentially, as [*Forecasting: Principles and Practice*, section 8.1](https://otexts.com/fpp3/ses.html) puts it. Figure 4.2 draws the weights for two values of alpha, 0.2 and 0.5.
+Alpha is the smoothing constant in exponential smoothing, a forecasting method built on a running average. It lies between 0 and 1: near 1, the average follows the newest readings closely; near 0, it changes slowly. In the formula, that running average is the level. Unrolled all the way back, the newest reading has weight alpha and each older one the weight before it times `1 - alpha`, so the weights decrease exponentially, as [*Forecasting: Principles and Practice*, section 8.1](https://otexts.com/fpp3/ses.html) puts it. Figure 4.2 draws the weights for two values of alpha, 0.2 and 0.5.
 
 *Figure 4.2. The weight each of the last 24 readings carries.*
 
-![The newest reading weighs most, and a smaller alpha spreads weight back](https://rollingedition.ai/books/time-series-forecasting/2026.12.17/figures/smoothing-weights.svg)
+![The newest reading weighs most, and a smaller alpha spreads weight back](https://rollingedition.ai/books/time-series-forecasting/2027.01.1/figures/smoothing-weights.svg)
 
-Example `figure-smoothing-weights` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 2.3.3), passing in Edition 2026.12.17:
+Example `figure-smoothing-weights` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 2.3.3), passing in Edition 2027.01.1:
 
 ```python
 """Draw the weight exponential smoothing gives each of the last 24 readings, for alpha 0.2 and 0.5.
@@ -146,13 +148,13 @@ At alpha 0.5 the newest reading carries 0.50, and 1 reading holds half. At alpha
 
 The weight past a day is 0.0047 at alpha 0.2 and 0.0000 at alpha 0.5. At alpha 1 the level is the last reading, so the forecast is the [naive](#three-baselines-to-beat) one. Near alpha 0 the level barely moves. At any alpha the forecast is flat and cannot follow Figure 4.1's daily rise and fall, so ETS adds a season.
 
-ETS, for error, trend and season, extends the simplest form of exponential smoothing. Each part is chosen from a short list. The trend can be none, additive or damped. The error can be additive or multiplicative, and the season can be none, additive or multiplicative. A name such as ETS(A,N,A) reads in that order: additive error, no trend, additive season. ETS(M,Ad,M) has a multiplicative error, a damped trend and a multiplicative season.
+ETS (error, trend, seasonality) is a family of forecasting models that update a level, and where needed a trend and a seasonal pattern, with each new reading, giving recent readings more weight. It extends simple exponential smoothing, which tracks the level alone. Each part is chosen from a short list. The trend can be none, additive or damped. The error can be additive or multiplicative, and the season can be none, additive or multiplicative. A name such as ETS(A,N,A) reads in that order: additive error, no trend, additive season. ETS(M,Ad,M) has a multiplicative error, a damped trend and a multiplicative season.
 
 [AutoETS](#forecast-with-a-statistical-model) chooses the ETS form for you. Its default criterion is [AICc](#forecast-with-a-statistical-model), the corrected Akaike information criterion, which charges a model for each parameter and corrects for small samples, as the `AutoETS` docstring in statsforecast 2.1.1 (`statsforecast/models.py`) says. Two of its defaults matter for hourly demand. The season length defaults to 1, which means no season at all, and the model gives no warning when you leave it that way. The `model` argument defaults to `"ZZZ"`, which lets the model choose all three parts. For hourly demand with a daily pattern, the call sets `season_length=24`.
 
 Which form does AutoETS pick for each client, and do its forecasts beat seasonal naive? The lines it prints answer both.
 
-Example `autoets-subset-backtest` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `autoets-subset-backtest` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Backtest AutoETS and seasonal naive for the eight clients of SUBSET8 over the three standard cutoffs, and score both.
@@ -252,7 +254,7 @@ The chosen form changes from client to client, and for some clients from one cut
 
 A flat form winning looks odd when the seasonal form contains it. ETS(A,N,N) is ETS(A,N,A) with the seasonal part switched off, so the best seasonal fit cannot have a lower likelihood than the flat fit on the same history. Fitting both forms on each of the 24 windows shows whether that happens.
 
-Example `flat-form-check` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `flat-form-check` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """For each subset window, fit the flat form ETS(A,N,N) and the additive-season form ETS(A,N,A) on the same history, and count where the seasonal fit has the lower likelihood.
@@ -300,7 +302,7 @@ The seasonal fit loses on likelihood, not only on AICc. Its log-likelihood is lo
 
 [Chapter 1](#forecast-with-a-statistical-model) forced an additive season on the lead client, with `model="ZZA"`, and seasonal naive still had the lower error there. Does that hold across all eight? The forced run covers the same eight clients, beside the default.
 
-Example `autoets-forced-season-backtest` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `autoets-forced-season-backtest` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Backtest AutoETS with the season forced to additive (model ZZA) and seasonal naive, for the eight clients of SUBSET8 over the three standard cutoffs.
@@ -399,11 +401,17 @@ The forced season helps some clients and hurts others. It lowers the lead client
 
 ## Fit a fixed seasonal ARIMA {#fit-a-fixed-seasonal-arima}
 
-The second candidate models what seasonal naive leaves behind. The backtests of Chapter 3 are the test for what it adds. An ARIMA model writes the next reading as a weighted sum of earlier readings and earlier errors, after differencing: subtracting an earlier reading from each reading, the one immediately before it or the one a season earlier. The model is written ARIMA(p,d,q)(P,D,Q)[m]. The non-seasonal part has p autoregressive terms, d differences and q moving-average terms. The seasonal part has the same three, at lags that are multiples of the season length m.
+The second candidate models what seasonal naive leaves behind. The backtests of Chapter 3 are the test for what it adds. ARIMA, short for autoregressive integrated moving average, is a family of forecasting models that predict a series' next value as a weighted sum of its past values and past errors. If needed, the model works on the changes between values instead of the values themselves.
+
+Taking those changes has a name of its own. Differencing, in time series, replaces each value with its change from an earlier one: the value one step before, which takes out a trend, or the one a season earlier, such as the same hour yesterday, which takes out a repeating pattern. What's left is steadier, and easier for a model to fit.
+
+The model is written ARIMA(p,d,q)(P,D,Q)[m]. The non-seasonal part has p autoregressive terms, d differences and q moving-average terms. The seasonal part has the same three, at lags that are multiples of the season length m.
 
 ARIMA's d counts the ordinary difference, each reading minus the one immediately before it, which [*Forecasting: Principles and Practice*, section 9.1](https://otexts.com/fpp3/stationarity.html) calls differencing. D counts the seasonal difference, each reading minus the reading one season earlier.
 
-The book's model is ARIMA(1,0,0)(1,1,0)[24]. It has one autoregressive term, no ordinary difference, no moving-average term, one seasonal difference at lag 24, and one seasonal autoregressive term at lag 24. Written out, with B the step back operator, so that B y_t is y_(t-1):
+The book's model is ARIMA(1,0,0)(1,1,0)[24]. It has one autoregressive term, no ordinary difference, no moving-average term, one seasonal difference at lag 24, and one seasonal autoregressive term at lag 24.
+
+Writing the model out takes one more symbol. The step back operator, usually called the backshift or lag operator and written B, replaces a value in a time series with the one before it: applied to today's value, it gives yesterday's. It is used to write forecasting models compactly. So B y_t is y_(t-1), and B^24 y_t is the reading 24 hours earlier. The model is then:
 
 `(1 - phi1 B)(1 - Phi1 B^24)(1 - B^24) y_t = e_t`
 
@@ -413,9 +421,9 @@ Figure 4.3 shows the load above its change from the same hour yesterday, over th
 
 *Figure 4.3. The load and its change from the same hour yesterday.*
 
-![The load rises and falls within each day, and its change swings around zero](https://rollingedition.ai/books/time-series-forecasting/2026.12.17/figures/seasonal-difference.svg)
+![The load rises and falls within each day, and its change swings around zero](https://rollingedition.ai/books/time-series-forecasting/2027.01.1/figures/seasonal-difference.svg)
 
-Example `figure-seasonal-difference` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 2.3.3), passing in Edition 2026.12.17:
+Example `figure-seasonal-difference` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 2.3.3), passing in Edition 2027.01.1:
 
 ```python
 """Draw the lead client's last two weeks before the first standard cutoff above their change from the same hour
@@ -472,7 +480,7 @@ What remains is what the two autoregressive terms model: over those eight weeks,
 
 We fix the order rather than search for it, and [the section on automatic search](#why-the-book-avoids-autoarima) explains why. Before the order goes into a backtest, fit it once with statsmodels 0.15.0 on the lead client's history before the first standard cutoff, and print the names of the fitted parameters. That shows whether the model has the terms you wrote down.
 
-Example `arima-summary-look` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsmodels 0.15.0 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `arima-summary-look` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsmodels 0.15.0 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Fit the fixed seasonal ARIMA with statsmodels on the lead client's history before the first standard cutoff, and print its parameter names. The parameter lines are what the prose reads."""
@@ -512,7 +520,7 @@ Four forecasts now cover the same 24 hours at the same three cutoffs, from the s
 
 One score is still missing: the fixed ARIMA's, on the same windows and measures.
 
-Example `arima-subset-backtest` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `arima-subset-backtest` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Backtest the fixed seasonal ARIMA(1,0,0)(1,1,0)[24] and seasonal naive for the eight clients of SUBSET8 over the three standard cutoffs.
@@ -590,7 +598,7 @@ Three windows are a small sample, as [Chapter 3](#why-one-test-week-misleads) ex
 
 ## Meet the late starters {#meet-the-late-starters}
 
-One client in the subset starts late. `MT_115`'s first non-zero reading is at 00:00 on Jan 14, 2014. Before that, the meter reports zeros, and the data flags those hours `before_first_reading`. Those zeros are not low use. A model that reads them learns a level the client does not have. A late starter is a client whose first reading falls after the data begins, and so can fall inside the history its model reads. The fix is the start rule: a series begins at its first reading. This matters for the supplier's decision. A level pulled low means buying too little for that client, the costlier of the supplier's two errors.
+One client in the subset starts late. In this book, a late starter is a client whose first meter reading comes after the dataset begins. The hours before it are recorded as zeros, which a model would take for real demand of zero. `MT_115`'s first non-zero reading is at 00:00 on Jan 14, 2014, and the data flags the zeros before it `before_first_reading`. They are not low use. When that first reading falls inside the history its model reads, the model learns a level the client does not have. The fix is the start rule: a series begins at its first reading. This matters for the supplier's decision. A level pulled low means buying too little for that client, the costlier of the supplier's two errors.
 
 At the December cutoffs the eight weeks before each one are all readings, so this section uses February cutoffs: Feb 1, 2014, Feb 15, 2014 and Feb 28, 2014. Their eight-week histories still reach back before the first reading, so the case is in them. [Chapter 6](#forecast-many-clients-at-once) applies the same rule to all thirty clients.
 
@@ -600,7 +608,7 @@ Start with the raw history, the eight weeks before each February cutoff with its
 
 Starting the history at the first reading may fix it. Fitting AutoETS twice at each February cutoff, once on the raw eight weeks and once on the start history, which begins at `MT_115`'s first reading, shows whether it does, scored on the 24 hours from each cutoff.
 
-Example `late-starter-trim` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2026.12.17:
+Example `late-starter-trim` (Python 3.13.16 · numpy 2.6.0 · pandas 2.3.3 · statsforecast 2.1.1 · utilsforecast 0.2.17), passing in Edition 2027.01.1:
 
 ```python
 """Backtest AutoETS for MT_115, a late starter, on three February cutoffs: once on its raw eight weeks and once on its history from its first reading.
@@ -707,7 +715,7 @@ On the other two days the raw history's errors are much smaller, at 4.29 kWh on 
 
 ### Start each series at its first reading {#start-each-series-at-its-first-reading}
 
-The start rule says that a series begins at its first reading. It drops every reading before the client's first non-zero reading, and it keeps every reading after that, zeros included, because the zeros after the start are real low use and a model needs them. A window that begins after the first reading keeps all its hours, since the rule removes leading zeros only. The rule lives in `examples/lib/starts.py`, so later chapters call the same code. Its function `history_from_start(df, cutoff)` returns one cutoff's history under the rule: the readings in the eight weeks before the cutoff, from the first reading onward. It finds that first reading from the rows before the cutoff only, so no reading after the cutoff reaches the model. It raises an error if a client has no reading before the cutoff, or fewer than 48 hours of history.
+In this book, the start rule says that each time series begins at its first non-zero reading, and the zeros before it are dropped, because they mean that the meter hadn't started, not that demand was zero. It keeps every reading after that, zeros included, because the zeros after the start are real low use and a model needs them. A window that begins after the first reading keeps all its hours, since the rule removes leading zeros only. The rule lives in `examples/lib/starts.py`, so later chapters call the same code. Its function `history_from_start(df, cutoff)` returns one cutoff's history under the rule: the readings in the eight weeks before the cutoff, from the first reading onward. It finds that first reading from the rows before the cutoff only, so no reading after the cutoff reaches the model. It raises an error if a client has no reading before the cutoff, or fewer than 48 hours of history.
 
 Before the rule is used, check that it does what the flag says. `check_start_rule` counts the rows the rule would drop across the whole series, and raises an error unless those rows are exactly the rows flagged `before_first_reading`. On the subset, the rule drops 9072 hours, and the flag marks 9072. They match. The only late starter in the subset is `MT_115`.
 
@@ -725,7 +733,7 @@ The fits show how the rule loses on Feb 15. The start history is still short, 76
 
 ## Why the book avoids automatic ARIMA at season 24 {#why-the-book-avoids-autoarima}
 
-AutoARIMA searches for the orders instead of fixing them. It runs a stepwise search over candidate orders, picks the best by AICc, which is its default, and stops after at most 94 candidate models (statsforecast 2.1.1, `statsforecast/models.py`, and the stop message in `statsforecast/arima.py`). Each candidate is a full state-space fit. With a season of 24, each candidate that has seasonal terms at lag 24 is slow, and the search tries dozens of them, so it takes far longer than the fits in this chapter.
+AutoARIMA is a procedure that chooses the form of an ARIMA model, which forecasts a series from its past values and past errors. The procedure sets how many of each to use, and how many rounds of differencing (taking step-to-step changes), mostly by a score that weighs fit against complexity. Those are the orders that [the book's model](#fit-a-fixed-seasonal-arima) fixes in the call. AutoARIMA runs a stepwise search over candidate orders, picks the best by AICc, which is its default, and stops after at most 94 candidate models (statsforecast 2.1.1, `statsforecast/models.py`, and the stop message in `statsforecast/arima.py`). Each candidate is a full state-space fit. With a season of 24, each candidate that has seasonal terms at lag 24 is slow, and the search tries dozens of them, so it takes far longer than the fits in this chapter.
 
 On the book's pinned setup, two CPUs with statsforecast 2.1.1, one window for one client took about 75 seconds. That was one run on `MT_014` at the first standard cutoff. The subset needs 24 such windows, so one backtest of it would take about half an hour, against the 45 seconds the book allows an example. That is this book's own measurement, not an example in it, and it depends on the setup, so time it on your own machine before you plan a schedule around it. The fixed order costs one fit per window, which is the difference that matters here. Its weak point is a client whose pattern differs from the order's assumptions. The backtest is the check for that, and the [scores in the comparison section](#compare-models-on-the-same-cutoffs) are the place to look.
 
