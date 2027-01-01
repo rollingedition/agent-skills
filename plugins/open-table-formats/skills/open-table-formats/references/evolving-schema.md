@@ -3,13 +3,13 @@ title: "Open Table Formats"
 chapter: "Add and rename columns without rewriting files"
 chapter_id: evolving-schema
 book: open-table-formats
-edition: 2026.12.12
-verified: 2026-12-31
-edition_code: VQTV-JBN2
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 7Q58-M7BN
 canonical: https://rollingedition.com/open-table-formats/evolving-schema
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Add and rename columns without rewriting files,” chapter 3 of Open Table Formats, Edition 2026.12.12, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/evolving-schema. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Add and rename columns without rewriting files,” chapter 3 of Open Table Formats, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/open-table-formats/evolving-schema. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Add and rename columns without rewriting files
 
@@ -25,11 +25,13 @@ A data file holds values for some columns, and the table's schema says which col
 
 A reader that matches by name and finds no column under the old name has two bad options: fail the query, or fill the column with null without saying so. The second is the quieter failure, and a dashboard can show it for weeks before anyone looks. We count the quiet null as the worse failure, which is a judgement, not a measured result. Matching by identity avoids both, because the column keeps its identity whatever its name is.
 
-Iceberg gives every column an integer field ID when the column is created, and it matches columns by that ID. The name is a label that can change, and the Iceberg specification says that renaming a field "must change the name, but not the field ID" [1]. When a reader opens an old file, it matches each column by field ID. If the file holds no value for a field, the spec's projection rule first checks two cases that do not apply here, an identity-partition value and a name mapping. Then it returns the field's `initial-default` when one is set, and null in every other case [1]. The spec defines `initial-default` for a column added with a default. This chapter does not set one, so an added column reads as null in every old row.
+Iceberg's identity for a column is its field ID. A field ID is a permanent integer that Apache Iceberg gives each column of a table when the column is created. Files are read by ID, not by name or position, so a column can be renamed or moved without rewriting data. The name is a label that can change, and the Iceberg specification says that renaming a field "must change the name, but not the field ID" [1]. When a reader opens an old file, it matches each column by field ID. If the file holds no value for a field, the spec's projection rule first checks two cases that do not apply here, an identity-partition value and a name mapping. Then it returns the field's `initial-default` when one is set, and null in every other case [1]. The spec defines `initial-default` for a column added with a default. This chapter does not set one, so an added column reads as null in every old row.
 
 You can see the IDs yourself. The schema of an Iceberg table lists each field with its ID, and [the example in the rename section](#rename-column-without-rewrite) prints the ID of one column before and after a rename. The ID is the value to check when you want to know whether a rename kept the column's identity.
 
-Delta Lake starts from a different place. Its table schema names each column, and a reader matches by name. The Delta Lake protocol defines an optional column mapping feature that separates the name in the files from the name readers see: with it on, every column gets a physical name stored in the files, and the name readers use is a display name that can change without touching the files. The protocol says column mapping supports "the renaming and dropping of columns without having to rewrite all the data" [2]. Whether a given library release does that is a separate question. [The section on Delta Lake](#rename-in-delta-lake) answers it for the pinned release.
+Delta Lake starts from a different place. Its table schema names each column, and a reader matches by name unless the table turns on column mapping. Column mapping is an optional Delta Lake feature that separates a column's name in the data files from the name that readers see. In tools that support it, a column can then be renamed or dropped without rewriting the files. The Delta Lake protocol says column mapping supports "the renaming and dropping of columns without having to rewrite all the data" [2].
+
+Every column then has two names, and only one of them can change. A physical name is the name that a column has inside the data files of a Delta Lake table with column mapping turned on. It stays the same for as long as the column exists, whatever name readers see. A display name is the column name that people see and query in a Delta Lake table with column mapping turned on. It can change without rewriting any data, because the data files hold the column's physical name instead. Whether a given library release can make that change is a separate question. [The section on Delta Lake](#rename-in-delta-lake) answers it for the pinned release.
 
 **Working rule:** Expect an Iceberg column to keep its data through a rename, because the reader matches by field ID. Expect a Delta Lake column to match by name unless column mapping is on. Test a rename on a copy of the table before you rely on it, and read the column names back afterwards.
 
@@ -46,7 +48,7 @@ with table.update_schema() as update:
 
 To see what the add does to rows already on disk, commit hours 00 to 02, add the column, and append hours 03 to 05, each stamped with its hour number in `load_batch`. Counting rows by hour of the day splits the table at the add: hours 00 to 02 were written before it, and hours 03 to 05 after. Each hour is one write, so the split is also the split by load.
 
-Example `add-column-to-existing-files` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `add-column-to-existing-files` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Adds load_batch to a table that already holds three hours, in Iceberg and then in Delta Lake, and counts the nulls on each side of the add.
@@ -163,7 +165,7 @@ with table.update_schema() as update:
 
 To check that the ID survives, write three hours, read the field ID of `page_title`, rename the column and read the ID again. The example also counts data files on both sides and queries DuckDB under the new name.
 
-Example `rename-by-id` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `rename-by-id` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Renames a column in an Iceberg table and reads the old files back under the new name.
@@ -238,7 +240,7 @@ The trap creates a table with column mapping on, which is the protocol's route t
 DeltaTable(path).alter.set_column_metadata("page_title", {"name": "article_title"})
 ```
 
-Example `delta-rename-trap` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `delta-rename-trap` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Calls set_column_metadata with a name key on a Delta Lake table with column mapping on, then reads the names back and queries
@@ -291,7 +293,7 @@ The trap is that the call looks like a rename and succeeds as one. Nothing in th
 
 Column mapping gives no rename at this pin. The trap's table has `delta.columnMapping.mode` set to `name`, and the call still changes no name. The protocol's column mapping section describes a rename [2], but deltalake 1.7.0 has no call that performs one.
 
-Example `delta-rename-by-rewrite` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `delta-rename-by-rewrite` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Renames a Delta Lake column by overwriting the table with renamed data and schema, then reads the version before the rewrite back.

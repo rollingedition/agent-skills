@@ -3,13 +3,13 @@ title: "Open Table Formats"
 chapter: "Read a table as it was at an earlier snapshot"
 chapter_id: snapshots-and-time-travel
 book: open-table-formats
-edition: 2026.12.12
-verified: 2026-12-31
-edition_code: VQTV-JBN2
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 7Q58-M7BN
 canonical: https://rollingedition.com/open-table-formats/snapshots-and-time-travel
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Read a table as it was at an earlier snapshot,” chapter 2 of Open Table Formats, Edition 2026.12.12, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/snapshots-and-time-travel. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Read a table as it was at an earlier snapshot,” chapter 2 of Open Table Formats, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/open-table-formats/snapshots-and-time-travel. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Read a table as it was at an earlier snapshot
 
@@ -21,11 +21,13 @@ Suppose a dashboard total for `wiki.pageviews_hourly`, which sums `views` by hou
 
 [Chapter 1](#append-each-hour) lands the three hours as three commits. Each of those [commits](#what-a-table-format-adds) adds data and leaves a [snapshot](#files-metadata-and-commit), which is what you read later.
 
-A commit changes the table's metadata in one atomic step, so a reader sees the table either before the commit or after it, never in between. In Apache Iceberg, each data commit, such as these appends, leaves a snapshot; a schema-only change need not, as [chapter 3](#add-response-bytes) shows. The [Iceberg spec](https://iceberg.apache.org/spec/) defines a snapshot as "the state of a table at some time", used to access the complete set of data files in the table, and it describes each change as an atomic swap of metadata files. A snapshot has a unique ID, a creation time, and a summary. A snapshot's summary has a required field, `operation`, which is one of [`append`](#files-metadata-and-commit), `replace`, `overwrite` or `delete`. An `append` added data files and removed none. A later data commit adds a snapshot and leaves the earlier ones alone, which is what lets the dashboard owner ask about a state that is no longer the newest.
+A commit changes the table's metadata in one atomic step, so a reader sees the table either before the commit or after it, never in between. In Apache Iceberg, each data commit, such as these appends, leaves a snapshot; a schema-only change need not, as [chapter 3](#add-response-bytes) shows. The [Iceberg spec](https://iceberg.apache.org/spec/) defines a snapshot as "the state of a table at some time", used to access the complete set of data files in the table, and it describes each change as an atomic swap of metadata files.
+
+A snapshot has a unique ID, a creation time, and a summary. In Apache Iceberg, the operation is the field in a snapshot's summary that says what kind of change made the snapshot: [`append`](#files-metadata-and-commit), `replace`, `overwrite` or `delete`. A program that reads the table's history can use it to skip the snapshots it has no use for. The spec requires the field in every summary. An `append` added data files and removed none. A later data commit adds a snapshot and leaves the earlier ones alone, which is what lets the dashboard owner ask about a state that is no longer the newest.
 
 Before any scan, read the history: the example lists the three commits in order, each with its operation and the rows it added, first for Iceberg and then for Delta Lake.
 
-Example `snapshot-history` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `snapshot-history` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Commit three hours to an Iceberg table and a Delta Lake table, then list each commit with its operation and rows added.
@@ -84,11 +86,11 @@ version 2 operation: WRITE
 version 2 rows added: 500
 ```
 
-All three commits used `append`, so none of them rewrote or removed a file. Hour 00 added 499 rows, one fewer than the others because the data cut dropped one row from it, as the [data README](https://github.com/rollingedition/book-open-table-formats/blob/33d63f9d797a405cd34538242416fc161d6fd893/examples/data/README.md) explains. Hours 01 and 02 each added 500. The history names the table's three states, and the owner's question starts there.
+All three commits used `append`, so none of them rewrote or removed a file. Hour 00 added 499 rows, one fewer than the others because the data cut dropped one row from it, as the [data README](https://github.com/rollingedition/book-open-table-formats/blob/6720c387903db5294422691c03b0b7fb4144bb82/examples/data/README.md) explains. Hours 01 and 02 each added 500. The history names the table's three states, and the owner's question starts there.
 
 pyiceberg gives each snapshot a long integer ID, which the output never prints: `snapshot_labels` maps the IDs, in commit order, to the labels "snapshot 1", "snapshot 2" and "snapshot 3".
 
-The same three hours went to a Delta Lake table through `write_deltalake`, one write per hour. Delta Lake calls each commit a version, and its history lists the operation and the rows written for each one. Delta numbers its versions from 0, so the first write is version 0. The example sorts the history by version and prints Delta's own numbers. Each Delta write is a `WRITE` operation that adds the same rows as the matching Iceberg snapshot: 499 rows for version 0, then 500 and 500.
+The same three hours went to a Delta Lake table through `write_deltalake`, one write per hour, and each write made a version. A version, in Delta Lake, is the state of a table after one commit, numbered from 0 upwards. Each commit makes a new one, and you can query an earlier one by its number as long as its files are kept. The first write is therefore version 0. Delta's history lists the operation and the rows written for each version, and the example sorts it by version and prints Delta's own numbers. Each Delta write is a `WRITE` operation that adds the same rows as the matching Iceberg snapshot: 499 rows for version 0, then 500 and 500.
 
 The history answers the first half of the owner's question. It says which commit changed the table and how many rows that commit added. An `append` adds files and removes none, so it cannot have removed rows, but late or repeated rows can raise an hour's total: in [chapter 1](#first-table-production-failures), a second append of hour 00 takes the table from 1499 rows to 1998. Read the affected rows before you blame an operation. The history does not say what a query did; the reads in [the next section](#read-an-earlier-snapshot) answer that.
 
@@ -116,7 +118,7 @@ The owner's first question is what the total was before the third hour landed. T
 
 In pyiceberg 0.12.0, `scan(snapshot_id=...)` reads the table as of that snapshot, and a scan with no snapshot ID reads the current snapshot. Two scans by ID answer the owner's first question from the table's own history, and the example also reads the current table and compares it with snapshot 3.
 
-Example `read-as-of-snapshot` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `read-as-of-snapshot` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Read an Iceberg table as of snapshot 2 and snapshot 3, by ID, then compare the current table with snapshot 3.
@@ -187,11 +189,11 @@ The error names the number it was given, which is not a snapshot ID, and nothing
 
 Delta Lake reads an earlier [version](#every-commit-is-a-snapshot) with `DeltaTable(path, version=n)`. The version is the commit's position in the table's history, counted from 0, so version 0 is the first write. The helper `read_delta` takes the path and an optional version and returns the rows as a sorted Arrow table. In this book, every Delta read goes through deltalake's `QueryBuilder`, which the helper calls for you. The [decisions section](#snapshot-decisions) gives the reason.
 
-DuckLake keeps a snapshot for each change to the catalog, and the change includes creating a schema and creating a table. DuckLake numbers its snapshots from 0 as well, so the first insert in a new catalog is not number 1. The [DuckLake time travel page](https://ducklake.select/docs/stable/duckdb/usage/time_travel) shows the clause for reading one, `SELECT * FROM tbl AT (VERSION => 3);`, and says the snapshot to query can be specified by timestamp or "explicitly using a snapshot identifier". The book uses the identifier. You read the number from `ducklake_snapshots`, not from your own count of inserts.
+A DuckLake snapshot is the numbered state of everything in a DuckLake catalog, its schemas, tables and data, after one commit. Unlike an Iceberg snapshot, which covers one table, it lets you query the whole catalog as it was then. Creating a schema or a table is a commit too, and DuckLake numbers its snapshots from 0 as well, so the first insert in a new catalog is not number 1. The [DuckLake time travel page](https://ducklake.select/docs/stable/duckdb/usage/time_travel) shows the clause for reading one, `SELECT * FROM tbl AT (VERSION => 3);`, and says the snapshot to query can be specified by timestamp or "explicitly using a snapshot identifier". The book uses the identifier. You read the number from `ducklake_snapshots`, not from your own count of inserts.
 
 The three-version example makes the numbers diverge while the row counts agree: it writes the same three hours to a Delta table and a DuckLake table, one commit per hour in each format. It reads each commit back by its number, prints both row counts, counts the DuckLake snapshots before the first insert, and shows one failure.
 
-Example `three-version-numbers` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `three-version-numbers` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Commit the same three hours to Delta Lake and DuckLake, then read each commit back by its own number.

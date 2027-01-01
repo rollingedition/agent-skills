@@ -3,17 +3,17 @@ title: "Open Table Formats"
 chapter: "Compact the small files that hourly appends leave"
 chapter_id: compaction
 book: open-table-formats
-edition: 2026.12.12
-verified: 2026-12-31
-edition_code: VQTV-JBN2
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 7Q58-M7BN
 canonical: https://rollingedition.com/open-table-formats/compaction
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Compact the small files that hourly appends leave,” chapter 6 of Open Table Formats, Edition 2026.12.12, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/compaction. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Compact the small files that hourly appends leave,” chapter 6 of Open Table Formats, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/open-table-formats/compaction. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Compact the small files that hourly appends leave
 
-This chapter shows you how to count the data files a table holds, merge them into fewer files in Delta Lake, DuckLake and Iceberg, and say what each merge leaves on disk. The trouble starts with the loads. The pageviews table from the [first chapter](#first-table) is loaded once an hour into each of the three formats. Each load is a commit, and each commit writes its own data files. A data file is a file, Parquet in this book, that holds rows of a table.
+This chapter shows you how to count the data files a table holds, merge them into fewer files in Delta Lake, DuckLake and Iceberg, and say what each merge leaves on disk. The trouble starts with the loads. The pageviews table from the [first chapter](#first-table) is loaded once an hour into each of the three formats. Each load is a commit, and each commit writes its own data files. A data file is a file, often Parquet, that holds some of a table's rows, as opposed to the metadata that tracks which files make up the table. A table is usually spread over many of them. Every data file in this book is Parquet.
 
 ## Hourly appends leave small files {#hourly-appends-leave-small-files}
 
@@ -21,7 +21,7 @@ Every commit that appends rows writes at least one data file. A table that takes
 
 The count of files is the number to watch, because it grows with time. File size matters too, but this book prints no file sizes, since a size in bytes changes from one run to the next. Counting files is also the honest check on a compaction. The rows should be the same before and after, and the file count should drop.
 
-The fix is compaction. Compaction rewrites many small data files into fewer, larger ones. A compaction is a commit like any other. It writes the replacement files, lists them in the metadata, and leaves the old files on disk for as long as the table's history still refers to them. [Chapter 7](#expiry-and-cleanup) covers when those old files can go.
+The fix is compaction. Compaction, in an open table format, is rewriting many small data files into fewer, larger ones without changing the table's rows. A query then has fewer files to open, and the table's metadata has fewer to list. A compaction is a commit like any other. It writes the replacement files, lists them in the metadata, and leaves the old files on disk for as long as the table's history still refers to them. [Chapter 7](#expiry-and-cleanup) covers when those old files can go.
 
 The three formats have three different calls for it. The table below shows what each one did to the six hourly files this chapter builds.
 
@@ -43,7 +43,7 @@ Delta Lake is the first of the three formats in the table above. Its Python libr
 
 You load the six hours into a Delta table, one append each, then count the files the table lists, compact, and count again. Each count comes from the table's own list of files for its current version.
 
-Example `file-counts-before-after` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `file-counts-before-after` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Load six hourly appends into a Delta Lake table, compact it, and count its files and rows before and after.
@@ -103,9 +103,9 @@ Figure 6.1 follows the same six appends and the compaction version by version. T
 
 *Figure 6.1. The files each table version lists, and the Parquet files on disk after it.*
 
-![A compaction cuts the files the table lists, while the files on disk still grow](https://rollingedition.ai/books/open-table-formats/2026.12.12/figures/files-live-and-on-disk.svg)
+![A compaction cuts the files the table lists, while the files on disk still grow](https://rollingedition.ai/books/open-table-formats/2027.01.1/figures/files-live-and-on-disk.svg)
 
-Example `figure-files-live-and-on-disk` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · matplotlib 3.11.2 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `figure-files-live-and-on-disk` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · matplotlib 3.11.2 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Compact six hourly appends into a Delta Lake table, and count the files each version lists and the Parquet files on disk after it.
@@ -189,7 +189,7 @@ DuckLake has compaction as a maintenance function that you call from SQL. The fu
 
 What does the merge leave for a snapshot from before it? The example below reads one. It attaches the catalog with inlining off, inserts the six hours one insert each, and calls the merge once. The table lives in the `wiki` schema, so the call names it. It reads the snapshot number before the merge, so it can read the table as it was at that point.
 
-Example `compact-ducklake` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `compact-ducklake` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Merge six DuckLake data files, then read a snapshot from before the merge to see what the merge left behind.
@@ -266,7 +266,7 @@ Compaction in Iceberg, at the pinned version of pyiceberg, is a rewrite by overw
 
 A rewrite is judged by what it leaves behind. The check below reads the table's files and rows after six appends and one overwrite, and reads a snapshot from before the rewrite.
 
-Example `iceberg-rewrite-by-overwrite` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `iceberg-rewrite-by-overwrite` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Rewrite an unpartitioned Iceberg table by overwriting it with its own scan, then check its data files, its snapshot

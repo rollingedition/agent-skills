@@ -3,13 +3,13 @@ title: "Model Context Protocol in Practice"
 chapter: "Test a server and watch it run"
 chapter_id: test-and-observe
 book: model-context-protocol-in-practice
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: ZJSB-WTJS
+edition_code: PVFG-SY3P
 canonical: https://rollingedition.com/model-context-protocol-in-practice/test-and-observe
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Test a server and watch it run,” chapter 11 of Model Context Protocol in Practice, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/test-and-observe. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Test a server and watch it run,” chapter 11 of Model Context Protocol in Practice, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/test-and-observe. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Test a server and watch it run
 
@@ -31,7 +31,7 @@ What the in-memory path skips matters as much as what it covers. With no HTTP la
 
 The shop's tests run against chapter 3's server, `lib.shop_tools`, from [Design tools a model can use](#design-tools), with the shop's API on loopback for each test, served by the fixture `shop_api_env` from `lib.testing`. Three tests run in memory: an order's status comes back as structured fields, an unknown order comes back as a [tool execution error](#tool-errors) that names `find_orders`, and an order ID in the wrong form is refused before the tool runs. The fourth serves the same tools over Streamable HTTP on loopback and sends a `tools/call` whose `Mcp-Name` header names a different tool from its body: a request the SDK's client never sends, and one an in-memory client can't express. Run as a script, the file runs its own tests with pytest 9.2.0.
 
-Example `test-tools-in-memory` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pytest 9.2.0 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `test-tools-in-memory` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pytest 9.2.0 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Four pytest tests of the shop's tools: three through the SDK's in-process client, and one over Streamable HTTP on
@@ -107,7 +107,7 @@ The Python SDK's client does validate, and it validates against its own copy. It
 
 In the shop's case, release 2 of the server renames the per-warehouse `on_hand` field of `check_stock` to `count`. To see the break, a client connects to release 1 in memory and lists the tools. It keeps its connection while the server swaps `check_stock` for release 2's version, as a rolling deploy would. Then the client calls the tool, lists again and calls once more. Last, a contract test runs the two checks it makes before a release ships: `lib.contract.breaking_changes`, a diff of the two releases' schemas, and a validation of release 2's real result against release 1's published output schema with `jsonschema`, the library the client uses.
 
-Example `schema-change-breaks-a-client` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pytest 9.2.0 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `schema-change-breaks-a-client` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pytest 9.2.0 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """What a client connected before a release sees when the release renames check_stock's on_hand to count, and what
@@ -186,7 +186,7 @@ Breaking changes aren't symmetric. On the output side, removing, renaming or ret
 
 The diff answers only half of a reviewer's question. A change that breaks no client can still let a tool accept calls it refused before, which changes what a model can ask the server to do. `lib.contract.widened_inputs` lists those input changes: a new argument, a required argument made optional, an `enum` or `const` that admits more values, a `pattern`, `maxLength`, `maximum` or `minimum` that is dropped or relaxed, and a new or wider `additionalProperties`. Its docstring says what it leaves out. To try it, the example compares `find_orders` with a variant made for this example, not a tool the shop's server ships: `find_orders` with `find_orders_v2`'s optional `sku` argument added in place, and every other argument kept.
 
-Example `input-widening` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `input-widening` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """A release of find_orders that gains find_orders_v2's optional sku argument breaks no client, yet accepts calls the
@@ -255,7 +255,7 @@ The replay also gives the queue's results a second reading. [Work through the ti
 
 `queue_replay.replay_queue` replays the whole queue, with the support host set up exactly as chapter 10's `work-the-ticket-queue` sets it up. The run prints one ticket's tool sequence, counts the refunds and the replies that promise one, and replays the first ticket after one sentence has been added to `quote_refund`'s description.
 
-Example `replay-ticket-runs` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `replay-ticket-runs` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Replay chapter 10's queue run, the recording ticket-runs, through the support host, and check each reply's promise
@@ -325,13 +325,15 @@ The rewording at the end shows the tripwire. After one sentence was added to one
 
 ## Trace calls with OpenTelemetry {#trace-with-opentelemetry}
 
-Tests run before a release; traces show what a server does after it. OpenTelemetry is the common way to get them: an application creates spans, each a named, timed operation with attributes and, unless it starts a trace, a parent, and an exporter sends them to a tracing backend. MCP adds one thing of its own. At the pinned revision, the `_meta` keys `traceparent`, `tracestate` and `baggage` are reserved for trace context, and their values **MUST** follow the W3C Trace Context and Baggage formats ([base protocol](https://modelcontextprotocol.io/specification/2026-07-28/basic/index.md)). That is how a client's trace and a server's trace join into one, whatever the transport.
+Tests run before a release; traces show what a server does after it. OpenTelemetry is the common way to get them: an application creates spans, and an exporter sends them to a tracing backend. A span is the record of one timed operation, such as a database query or a model call, with its name, start, end and attributes. Each span except the one that starts the trace names its parent, the span whose work it is part of, and together the spans of one request make up its trace.
+
+MCP adds one thing of its own. At the pinned revision, the `_meta` keys `traceparent`, `tracestate` and `baggage` are reserved for trace context, and their values **MUST** follow the W3C Trace Context and Baggage formats ([base protocol](https://modelcontextprotocol.io/specification/2026-07-28/basic/index.md)). That is how a client's trace and a server's trace join into one, whatever the transport.
 
 The Python SDK traces with no setup in your server's code. Every server installs `OpenTelemetryMiddleware`, which wraps each inbound message in a `SERVER` span and does nothing until an OpenTelemetry SDK and exporter are installed (`mcp/server/lowlevel/server.py`; [OpenTelemetry](https://py.sdk.modelcontextprotocol.io/v2/run/opentelemetry/index.md)). The source marks the middleware provisional, so its details may change in a 2.x minor release. On the client side, the JSON-RPC paths, which are URLs, stdio and the legacy in-memory mode, open a `CLIENT` span named `MCP send {method} {target}` and inject `traceparent` into the request's `_meta`, and the server extracts it as the parent of its span (`mcp/shared/jsonrpc_dispatcher.py`, `mcp/shared/_otel.py`). The in-process path from [Test tools in memory](#in-memory-tests) sends no JSON-RPC, so it creates no client span and injects nothing.
 
 The shop wants a trace for each tool call, findable by tool name and showing whether it failed. The script installs OpenTelemetry's SDK, `opentelemetry-sdk` 1.46.2, with an `InMemorySpanExporter`, which keeps finished spans in a list that a test can read (`opentelemetry/sdk/trace/export/in_memory_span_exporter.py`). The script serves chapter 3's tools from [Design tools a model can use](#design-tools) over Streamable HTTP on loopback in the same process, so the client's and the server's spans land in the same list. It calls `find_orders` and then `quote_refund` for an order that doesn't exist. Then it makes the same `find_orders` call in memory twice, the second time inside a span of the test's own.
 
-Example `trace-a-tool-call` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · opentelemetry-api 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · pydantic 2.14.4 · pytest 9.2.0 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `trace-a-tool-call` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · opentelemetry-api 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · pydantic 2.14.4 · pytest 9.2.0 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """The OpenTelemetry spans the SDK emits for the shop's tool calls, over Streamable HTTP on loopback and in memory.
@@ -423,7 +425,7 @@ For logs, the pinned revision deprecates MCP's own Logging messages, `notificati
 
 ## Measure how often the right tool is chosen {#tool-selection-accuracy}
 
-The replay in [Replay recorded host runs](#replay-host-runs) asks whether the host still does what it did. A second question is how often the model chooses well with the tools and descriptions the shop gives it. The usual first measure is tool-selection accuracy: the share of cases in which the model's first call uses the tool a correct agent would use, often called top-1 accuracy. Benchmarks also score the arguments. The Berkeley Function Calling Leaderboard, for example, checks each call's name and arguments together against the expected ones by matching their abstract syntax trees ([BFCL](https://proceedings.mlr.press/v267/patil25a.html)).
+The replay in [Replay recorded host runs](#replay-host-runs) asks whether the host still does what it did. A second question is how often the model chooses well with the tools and descriptions the shop gives it. That question has a usual first measure. Tool-selection accuracy is the share of test cases in which a model picks the right tool for the request. It doesn't say whether the arguments were right. Here it scores the model's first call, which is right when it uses the tool a correct agent would use, a version often called top-1 accuracy. Benchmarks score the arguments too. The Berkeley Function Calling Leaderboard, for example, checks each call's name and arguments together against the expected ones by matching their abstract syntax trees ([BFCL](https://proceedings.mlr.press/v267/patil25a.html)).
 
 A number from a fixed recording measures something narrow: the shop's tool names and descriptions, against one model, Qwen3-4B-Instruct-2507, quantized as Q4_K_M and sampled at temperature 0.7 ([Work through the ticket queue](#work-the-queue)), with the book's one prompt and one seed, over the 48 tickets the book wrote.
 
@@ -431,7 +433,7 @@ It is one draw from that setup, and the groups are small: the smallest has 8 tic
 
 To score the replay, the script takes each ticket's first tool call and prints the accuracy overall, per expected tool and for each confusion. For the right calls that name an order, it also scores the `order_id` argument two ways: against the ID as the ticket wrote it, and against the order the customer meant. The two differ for the 5 tickets where a customer mistyped the number.
 
-Example `tool-choice-accuracy` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `tool-choice-accuracy` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Score the first tool call of every ticket in chapter 10's queue run against the tool each ticket is tagged with,
@@ -524,7 +526,7 @@ There are three such parts. A client asks for tool list changes with `subscripti
 
 The shop is replacing `find_orders` with `find_orders_v2`, which can also filter by SKU. To walk through the three releases, the script serves chapter 3's tools from [Design tools a model can use](#design-tools) over Streamable HTTP on loopback, with a TTL of one minute on the tool list, and connects two clients: one that listens for list changes, and one that only caches. Release 2 adds `find_orders_v2` and rewords `find_orders`, and the server publishes the change. Release 3 replaces `find_orders` with a function that raises `ToolError`. An in-memory client wouldn't do here, because the in-process path doesn't deliver list changes ([Test tools in memory](#in-memory-tests)).
 
-Example `deprecate-a-tool` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pytest 9.2.0 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `deprecate-a-tool` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · pytest 9.2.0 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Retire find_orders in favour of find_orders_v2 over three releases, watched by a listening client and a caching

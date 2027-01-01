@@ -1,17 +1,17 @@
 ---
 title: "Glossary"
 book: "Document Parsing and Extraction"
-edition: "2027.01.1"
+edition: "2027.01.2"
 canonical: "https://rollingedition.com/document-parsing-and-extraction/glossary"
 ---
 
 # Glossary of *Document Parsing and Extraction*
 
-The 42 terms this book defines, as Edition 2027.01.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/document-parsing-and-extraction/glossary
+The 42 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/document-parsing-and-extraction/glossary
 
 ## bootstrap
 
-The interval here is a 95% percentile bootstrap over documents, which follows the companion book Evaluating LLM Applications, chapter 8: we draw the documents with replacement, 2,000 times, take the mean of each draw, and report the 2.5th and 97.5th percentiles of those means.
+The bootstrap is a way to measure the uncertainty of an estimate: draw many samples of the same size from the data, with replacement, and recompute the estimate each time. The spread of the results gives a confidence interval.
 
 - A kind of: https://rollingedition.com/concepts/artificial-intelligence/percentile-bootstrap
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/bootstrap
@@ -21,7 +21,7 @@ The interval here is a 95% percentile bootstrap over documents, which follows th
 
 ## born-digital
 
-A born-digital document has a text layer and no large image over it.
+A born-digital document is one that was created on a computer, such as a PDF exported from a word processor, and not scanned or photographed from paper. It usually holds its text as characters, which a program can read directly without optical character recognition (OCR).
 
 - Comes before: triage
 - Contrasts with: scanned document
@@ -30,7 +30,7 @@ A born-digital document has a text layer and no large image over it.
 
 ## character error rate
 
-The character error rate, or CER, is the number of edits needed to turn what the engine read into what the page printed, divided by the number of characters printed.
+The character error rate (CER) measures the mistakes in text recognized from an image or from speech. It is the smallest number of characters to insert, delete or replace to turn the output into the correct text, divided by the number of characters in the correct text.
 
 - Also: CER
 - Measured from: optical character recognition
@@ -40,7 +40,7 @@ The character error rate, or CER, is the number of edits needed to turn what the
 
 ## confidence for each field
 
-A confidence for each field ranks the fields, so that a queue can send the least certain ones to a person.
+A confidence for each field is a score given to every field extracted from a document, used to rank the fields so that a person can check the least certain ones. By itself, it gives an order, not the chance that a value is right.
 
 - Computed from: optical character recognition
 - Computed from: https://rollingedition.com/concepts/large-language-models/log-probability
@@ -50,7 +50,7 @@ A confidence for each field ranks the fields, so that a queue can send the least
 
 ## constrained decoding
 
-Constrained decoding means the model may choose only tokens that keep the reply valid against a grammar.
+Constrained decoding is generating text from a language model while blocking every token that would break a required format, such as a JSON schema. A reply that isn't cut off then has the right form, but its values can still be wrong.
 
 - Part of: route
 - Contrasts with: free decoding
@@ -59,7 +59,7 @@ Constrained decoding means the model may choose only tokens that keep the reply 
 
 ## content stream
 
-A PDF file is a set of pages, and each page is drawn by a content stream: a list of operators that place text, paths and images at positions on the page.
+A content stream is the list of instructions in a PDF file that draws a page, placing text, shapes and images at set positions. It records where text goes, not which words or paragraphs it forms, so a program reading it has to work those out.
 
 - Comes before: text layer
 - Comes before: triage
@@ -68,7 +68,7 @@ A PDF file is a set of pages, and each page is drawn by a content stream: a list
 
 ## detector
 
-A detector finds the regions of the page that hold text and draws a box around each one.
+A detector, in text recognition, is the model that finds where text sits in an image and draws a box around each piece. It doesn't read the text: another model, the recognizer, does that.
 
 - Part of: optical character recognition
 - Defined in: [Detect, rotate, recognize](read-scans-with-ocr.md#detect-rotate-recognize)
@@ -76,7 +76,7 @@ A detector finds the regions of the page that hold text and draws a box around e
 
 ## DoclingDocument
 
-The DoclingDocument is a tree of elements.
+A DoclingDocument is the structured form that the open-source library Docling gives a parsed file. It is a tree of elements in reading order, such as headings, paragraphs, tables and pictures, and it records each one's position on the page where that is known.
 
 - True for: docling-core 2.110.0
 - Computed from: TableFormer
@@ -87,21 +87,21 @@ The DoclingDocument is a tree of elements.
 
 ## DocTags
 
-DocTags, a markup that records each element with its content and its location
+DocTags is a markup format that records the elements of a page, such as paragraphs and tables, each with its content and its location. It was introduced in the SmolDocling paper as what a vision-language model writes when it converts a page image.
 
 - Defined in: [Parse invoice pages with a vision model](read-pages-with-a-vision-model.md#a-vision-model-as-parser)
 - Address: https://rollingedition.com/concepts/document-parsing/doctags
 
 ## document accuracy
 
-Document accuracy is the share of scored fields that are right on each document, averaged over the documents.
+In this book, document accuracy is the share of each document's fields that a system got right, averaged over all the documents. The share of documents with every field right is a stricter measure.
 
 - Defined in: [Put an interval on every score](score-extraction-by-field.md#intervals-over-documents)
 - Address: https://rollingedition.com/concepts/document-parsing/document-accuracy
 
 ## extra value
 
-An extra value is a value the truth does not have under that field.
+In this book, an extra value is an extraction error in which the system returned a value for a field where the correct answer has none. It is the opposite of a missing value.
 
 - Contrasts with: wrong value
 - Defined in: [Count missing, wrong and extra apart](score-extraction-by-field.md#missing-wrong-and-extra)
@@ -109,7 +109,7 @@ An extra value is a value the truth does not have under that field.
 
 ## free decoding
 
-Free decoding means nothing constrains the output: the prompt describes a JSON reply, and the model may write any token.
+Free decoding, or unconstrained decoding, is generating text from a language model with no limit on which token it may pick next. A prompt can describe a format, such as JSON, but nothing forces the output to follow it.
 
 - Part of: route
 - Close to: https://rollingedition.com/concepts/large-language-models/free-decoding
@@ -118,7 +118,7 @@ Free decoding means nothing constrains the output: the prompt describes a JSON r
 
 ## gate
 
-A gate is a rule that stops a change from merging
+A gate is an automated check that a change must pass before it can merge or be released. If the check fails, the change is blocked until someone fixes it or approves an exception.
 
 - Computed from: paired difference
 - Computed from: interval
@@ -132,7 +132,7 @@ A gate is a rule that stops a change from merging
 
 ## grammar
 
-A grammar is a set of rules for which tokens may come next, so it changes what the model can write, not what it should write.
+A grammar, for a language model's output, is a set of rules for which tokens may come next, used to force a reply into a format such as valid JSON. It controls the form of the answer, not whether the answer is right.
 
 - Comes before: constrained decoding
 - The same as: https://rollingedition.com/concepts/prompt-engineering/grammar
@@ -141,7 +141,7 @@ A grammar is a set of rules for which tokens may come next, so it changes what t
 
 ## held-out set
 
-The held-out set is the share of documents kept out of every choice: no rule or cut is set on it, and it is read only for the book's final check.
+A held-out set, also called a test split, is the part of a dataset kept out of training and every tuning decision, then scored once at the end. Because nothing was chosen on it, its score fairly estimates performance on new data.
 
 - Contrasts with: https://rollingedition.com/concepts/llm-evaluation/dev
 - The same as: https://rollingedition.com/concepts/model-evaluation/held-out-set
@@ -152,14 +152,14 @@ The held-out set is the share of documents kept out of every choice: no rule or 
 
 ## hidden text
 
-Hidden text is text in a born-digital PDF's text layer that the page does not show.
+Hidden text, in a PDF, is text stored in the file that a person looking at the page doesn't see, such as white text on white or text under an image. A program that extracts text can return it with no sign that it was hidden.
 
 - Defined in: [Hidden text](read-born-digital-pdf.md#hidden-text)
 - Address: https://rollingedition.com/concepts/document-parsing/hidden-text
 
 ## image tokens
 
-Image tokens are the units the model's processor makes from the picture before the text is read
+Image tokens are the units that a vision-language model turns a picture into, so that it can process the picture alongside text. Like text tokens, they count toward the length of the prompt.
 
 - Part of: https://rollingedition.com/concepts/llm-observability/input-tokens
 - Defined in: [Tokens the recordings count](read-pages-with-a-vision-model.md#seconds-and-tokens-per-page)
@@ -167,7 +167,7 @@ Image tokens are the units the model's processor makes from the picture before t
 
 ## interval
 
-an interval says how far the score could move from one sample to another
+An interval, short for confidence interval, is a range of plausible values for the true figure behind a measurement, such as a system's pass rate. It allows for chance in which cases were sampled, and a wider range means less certainty.
 
 - Comes before: bootstrap
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/interval
@@ -177,7 +177,7 @@ an interval says how far the score could move from one sample to another
 
 ## invalid reply
 
-If the reply does not parse, or it breaks the schema, the reply is invalid
+An invalid reply is output from a language model that fails the required format: it can't be parsed, as JSON for example, or it breaks a rule of the schema it had to follow. A valid reply can still hold wrong values.
 
 - Comes before: retry loop
 - Defined in: [Ask a model for fields](receipt-to-checked-fields.md#ask-a-model-for-fields)
@@ -185,7 +185,7 @@ If the reply does not parse, or it breaks the schema, the reply is invalid
 
 ## late interaction
 
-Late interaction keeps one vector per token instead and postpones the comparison until a query arrives.
+Late interaction is a retrieval method that stores one vector per token of a document, instead of one for the whole document, and compares them with the query's token vectors at search time. It keeps more detail but needs a larger index.
 
 - Comes before: MaxSim
 - Comes before: pool factor
@@ -196,7 +196,7 @@ Late interaction keeps one vector per token instead and postpones the comparison
 
 ## layout model
 
-A layout model first draws a box around each block on the page and gives it a label, such as a section header, a text block, a list item, a table or a footnote.
+A layout model is a trained model that finds the blocks on a page, such as headings, paragraphs, tables and footnotes, and gives each one a box and a label. It says what each part of the page is, not what its text says.
 
 - Comes before: DoclingDocument
 - Comes before: TableFormer
@@ -205,14 +205,14 @@ A layout model first draws a box around each block on the page and gives it a la
 
 ## line item
 
-A line item is a description and an amount
+A line item is one entry in the list of goods or services on an invoice, receipt or order, with details such as its description, quantity and amount.
 
 - Defined in: [Match line items one to one](score-extraction-by-field.md#match-line-items-one-to-one)
 - Address: https://rollingedition.com/concepts/document-parsing/line-item
 
 ## MaxSim
 
-MaxSim is the score in which each query vector finds its best match among the page's vectors and the best matches are added up (the Primer's MaxSim).
+MaxSim is the score used in late-interaction search, where queries and documents keep one vector per token. For each query vector it takes the highest similarity to any document vector, then adds up those maxima.
 
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/maxsim
 - Defined in: [Late interaction on page images](retrieve-page-images.md#late-interaction-on-page-images)
@@ -220,7 +220,7 @@ MaxSim is the score in which each query vector finds its best match among the pa
 
 ## missing value
 
-When the truth has a value and the reply has none, the field is missing.
+A missing value, in document extraction, is an error in which the correct answer has a value for a field and the system returned none. In data work generally, it means any empty entry in a dataset.
 
 - Also: missing field
 - Contrasts with: extra value
@@ -229,7 +229,7 @@ When the truth has a value and the reply has none, the field is missing.
 
 ## NFKC
 
-Each text is folded with NFKC, a Unicode normalization that maps compatibility characters, such as ligatures, to the plain letters they stand for.
+NFKC is a Unicode normalization form that replaces variant forms of characters, such as a ligature stored as one symbol, with the plain characters they stand for. Two texts that differ only in such forms then compare as equal.
 
 - A kind of: https://rollingedition.com/concepts/search-and-recommendation/text-normalization
 - Defined in: [Reading order and ligatures](read-born-digital-pdf.md#reading-order-and-ligatures)
@@ -237,7 +237,7 @@ Each text is folded with NFKC, a Unicode normalization that maps compatibility c
 
 ## null
 
-An optional field holds null, and null means one thing only: the value is not on the document.
+Null is the marker for a field that holds no value, written null in JSON. Zero and an empty string are values, so null isn't the same as either.
 
 - Also: optional key
 - Contrasts with: required field
@@ -246,7 +246,7 @@ An optional field holds null, and null means one thing only: the value is not on
 
 ## optical character recognition
 
-An optical character recognition (OCR) engine reads the text in a page image: a detector finds the text regions, a direction classifier turns any upside-down region, and a recognizer reads each one.
+Optical character recognition (OCR) is turning the text in a picture, such as a scan or a photo of a page, into characters that a program can read. It works from pixels, so it can misread characters or miss them.
 
 - Also: OCR
 - Part of: route
@@ -258,7 +258,7 @@ An optical character recognition (OCR) engine reads the text in a page image: a 
 
 ## paired difference
 
-Each document gives one difference, constrained minus free, in whether its reply is valid, and the mean of those differences is the paired difference.
+A paired difference is the gap between two systems' scores, or two versions' of one system, on the same item, usually averaged over all the items. Because both versions face the same items, differences in how hard the items are cancel out.
 
 - The same as: https://rollingedition.com/concepts/artificial-intelligence/paired-difference
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/paired-comparison
@@ -268,14 +268,14 @@ Each document gives one difference, constrained minus free, in whether its reply
 
 ## pool factor
 
-The pool factor says how many page vectors are merged into each stored vector: factor 2 keeps about half of them, and factor 4 about a quarter.
+The pool factor, in search that stores many vectors for each document, says roughly how many of them are merged into each stored vector. A factor of 2 keeps about half the vectors, and 4 about a quarter, which shrinks the index.
 
 - Defined in: [The index size](retrieve-page-images.md#the-index-size)
 - Address: https://rollingedition.com/concepts/document-parsing/pool-factor
 
 ## provenance
 
-An element's page number and box are its provenance.
+Provenance is the record of where a piece of data or an answer came from and how it was produced: its source, the steps that made it and when. It lets someone check the result or trace a mistake back.
 
 - True for: docling-core 2.110.0
 - Part of: DoclingDocument
@@ -285,7 +285,7 @@ An element's page number and box are its provenance.
 
 ## Recall at five
 
-Recall at five is the share of a query's relevant pages that land in the top five (the Primer's recall at k).
+Recall at five (recall@5) is the share of all the documents relevant to a query that appear in its first five results, usually averaged over queries. It measures how much was found, not how well those five are ordered.
 
 - Also: recall@5
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/recall-at-k
@@ -294,7 +294,7 @@ Recall at five is the share of a query's relevant pages that land in the top fiv
 
 ## required field
 
-A required field must hold a value.
+A required field is one that must hold a value for a record to be valid, such as an invoice's total. In JSON Schema, required means less: the field has to be present, and whether it may be null is a separate rule.
 
 - Also: required key
 - Comes before: invalid reply
@@ -303,7 +303,7 @@ A required field must hold a value.
 
 ## retry loop
 
-The retry loop sends a failed reply back with pydantic's error message and asks again, until a reply validates or the caller's limit runs out.
+A retry loop is code that repeats a failed request until it succeeds or a set limit is reached. With a language model, it can send the invalid reply back with the error message, so that the model can correct it.
 
 - True for: instructor 1.18.0
 - Contrasts with: constrained decoding
@@ -313,7 +313,7 @@ The retry loop sends a failed reply back with pydantic's error message and asks 
 
 ## route
 
-A way to read the page, a model and a decoding, joined together, make a route.
+In this book, a route is one way to get fields out of a document, made of three choices: how the page is read, which model answers, and which decoding method controls how the model writes its reply.
 
 - Comes before: router
 - Defined in: [The rough pipeline](receipt-to-checked-fields.md#the-rough-pipeline)
@@ -321,7 +321,7 @@ A way to read the page, a model and a decoding, joined together, make a route.
 
 ## router
 
-A router is a rule that reads a document's class and sends it to one route.
+A router is the part of a system that looks at each input, such as a message or a document, and sends it to one of several handlers: a model, a processing pipeline, a team or a person.
 
 - Computed from: document accuracy
 - Defined in: [Route with triage](choose-a-route.md#route-with-triage)
@@ -329,7 +329,7 @@ A router is a rule that reads a document's class and sends it to one route.
 
 ## scanned document
 
-A scanned document is a page image with no text layer.
+A scanned document is a file of page pictures made by a scanner, so its words are shapes in an image and not characters that a program can read. Unless the file also has a text layer, text recognition has to turn them into characters first.
 
 - Comes before: triage
 - Defined in: [Triage the inbox](read-born-digital-pdf.md#triage-the-inbox)
@@ -337,7 +337,7 @@ A scanned document is a page image with no text layer.
 
 ## skipping extraction
 
-Skipping extraction means indexing the page image instead of the text that parsing writes out.
+In this book, skipping extraction means indexing a picture of each page for search instead of the text that parsing writes out. Charts and layout that the text would lose then stay in what is searched.
 
 - Also: skip extraction
 - Contrasts with: optical character recognition
@@ -346,7 +346,7 @@ Skipping extraction means indexing the page image instead of the text that parsi
 
 ## TableFormer
 
-TableFormer, the accurate variant used here, predicts each table's cells from the table's image.
+TableFormer is a model that recovers the structure of a table from its picture: where the rows, columns, headers and merged cells are. The open-source parser Docling uses it to read the tables in PDFs.
 
 - True for: docling-ibm-models 4.0.5
 - Defined in: [Table structure](recover-layout-and-tables.md#table-structure)
@@ -354,7 +354,7 @@ TableFormer, the accurate variant used here, predicts each table's cells from th
 
 ## text layer
 
-A born-digital PDF stores its characters with their positions on the page, and that stored set of characters is the text layer.
+A text layer is the text stored in a PDF as characters with positions on the page, and not as part of a picture. A program can read it directly, while a scan without one needs text recognition first.
 
 - Comes before: born-digital
 - Comes before: hidden text
@@ -364,7 +364,7 @@ A born-digital PDF stores its characters with their positions on the page, and t
 
 ## triage
 
-Triage sorts each document as born-digital or scanned, from two things it reads on each page with pdfplumber: the number of text characters on the page, and the share of the page the largest image covers.
+Triage, in document processing, is a first check that sorts incoming files by how each should be handled, such as separating PDFs that already hold text from scans that need text recognition. Each file then goes to a method that suits it.
 
 - True for: pdfplumber 0.11.11
 - Defined in: [Triage the inbox](read-born-digital-pdf.md#triage-the-inbox)
@@ -372,14 +372,14 @@ Triage sorts each document as born-digital or scanned, from two things it reads 
 
 ## untrusted file
 
-An untrusted file, such as an invoice from a supplier, is one whose page count, size and reading time the pipeline cannot vouch for, so it must reject the file or stop reading it.
+An untrusted file is one from a source that a system doesn't control, such as an invoice sent by a supplier. It may be far larger or slower to read than expected, or made to cause harm, so a program should limit what it spends on reading it.
 
 - Defined in: [Limit untrusted files](keep-the-pipeline-right.md#limit-untrusted-files)
 - Address: https://rollingedition.com/concepts/document-parsing/untrusted-file
 
 ## wrong value
 
-When both have values and the values differ, the field is wrong.
+A wrong value, in document extraction, is an error in which the system returned a value for a field and the correct answer has a different one.
 
 - Also: wrong field
 - Contrasts with: invalid reply

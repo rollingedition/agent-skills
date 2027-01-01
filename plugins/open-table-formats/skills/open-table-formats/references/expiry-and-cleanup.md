@@ -3,13 +3,13 @@ title: "Open Table Formats"
 chapter: "Expire snapshots and remove unreferenced files"
 chapter_id: expiry-and-cleanup
 book: open-table-formats
-edition: 2026.12.12
-verified: 2026-12-31
-edition_code: VQTV-JBN2
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 7Q58-M7BN
 canonical: https://rollingedition.com/open-table-formats/expiry-and-cleanup
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Expire snapshots and remove unreferenced files,” chapter 7 of Open Table Formats, Edition 2026.12.12, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/expiry-and-cleanup. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Expire snapshots and remove unreferenced files,” chapter 7 of Open Table Formats, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/open-table-formats/expiry-and-cleanup. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Expire snapshots and remove unreferenced files
 
@@ -21,7 +21,9 @@ After this chapter you can expire old snapshots in each of the three formats, re
 
 Every snapshot records which data files make up the table at that commit. [What a snapshot points to](#what-a-snapshot-points-to) covers how each format stores that list. The point for this chapter is that a commit that replaces rows does not delete the files it replaces. It writes files for the replacement rows, and the snapshots from before the commit still list the old ones, so time travel keeps working. A data file becomes an [orphan](#find-orphan-files) only when no snapshot you keep lists it.
 
-Removing a file takes two steps in Iceberg and DuckLake: expiry, which drops the snapshots that list it, and cleanup, which deletes it. The Iceberg maintenance page gives the same order: expiry removes snapshots from the metadata, so time travel can't reach them, and "data files are not deleted until they are no longer referenced by a snapshot that may be used for time travel or rollback" ([Apache Iceberg, maintenance](https://iceberg.apache.org/docs/latest/maintenance/)). After expiry, cleanup deletes the files that no remaining snapshot lists, and in Delta Lake [vacuum](#vacuum-in-delta-lake) also deletes a file that an older version still lists once its tombstone is past the retention.
+Removing a file takes two steps in Iceberg and DuckLake. The first drops the snapshots that list it. Expiry, or snapshot expiry, removes old saved states of a table, called snapshots, from the table's metadata, so queries can no longer go back to them. Data files that no remaining snapshot uses can then be deleted to free storage. The Iceberg maintenance page gives the same order: "data files are not deleted until they are no longer referenced by a snapshot that may be used for time travel or rollback" ([Apache Iceberg, maintenance](https://iceberg.apache.org/docs/latest/maintenance/)).
+
+The second step deletes the file. Cleanup, in an open table format, is the maintenance step that deletes files the table no longer needs, to free storage. In Apache Iceberg and DuckLake, those are files that no remaining snapshot lists. In Delta Lake, an older version may still list them, and that version can't be read in full afterwards. Delta Lake's cleanup is [vacuum](#vacuum-in-delta-lake), which waits for a file's tombstone to pass the retention, and not for expiry.
 
 `wiki.pageviews_hourly` takes three hourly appends, and then hour 02 is corrected by an overwrite of that hour. Each append writes one file. The overwrite writes a file with the corrected hour-02 rows, and it removes the old file from the current snapshot. The snapshot that appended the old file still lists it. Until that snapshot is expired, the old file cannot be deleted without breaking time travel to it. [Upserting a corrected hour](#upsert-corrected-hour) shows the other way to write the same correction, and it leaves the same kind of old file behind.
 
@@ -43,7 +45,7 @@ The overwrite adds two snapshots, not one. pyiceberg writes a delete snapshot th
 
 The expiry call deletes no data files, so the example counts them itself, before and after: the distinct files that the snapshots list, and the files on disk that none of them lists. Watch the last count, which is where the replaced file shows up:
 
-Example `expire-iceberg-snapshots` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `expire-iceberg-snapshots` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Expire the three append snapshots by ID, then count what the snapshots still reference. The point rests on the
@@ -119,9 +121,9 @@ Which file the expiry left unreferenced, and why, shows in Figure 7.1, which dra
 
 *Figure 7.1. Which data files each snapshot lists, and which snapshots the expiry removes.*
 
-![Once the three appends expire, the one file only they listed is in no kept snapshot](https://rollingedition.ai/books/open-table-formats/2026.12.12/figures/snapshots-keep-files.svg)
+![Once the three appends expire, the one file only they listed is in no kept snapshot](https://rollingedition.ai/books/open-table-formats/2027.01.1/figures/snapshots-keep-files.svg)
 
-Example `figure-snapshots-keep-files` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · matplotlib 3.11.2 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `figure-snapshots-keep-files` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · matplotlib 3.11.2 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Expire the three append snapshots, then draw which data files each snapshot lists. The figure rests on the printed
@@ -201,9 +203,11 @@ Printed, the file no kept snapshot lists is file 3, and 1 unreferenced file is s
 
 ### Find orphan files after expiry {#find-orphan-files}
 
-A file that no snapshot lists is an orphan. Spark and Java offer a `deleteOrphanFiles` action: it lists the table location, compares the files with the metadata and deletes the difference, and its default age interval is 3 days ([Apache Iceberg, maintenance](https://iceberg.apache.org/docs/latest/maintenance/)). The pyiceberg API page lists no orphan-file step, and the 0.12.0 package has none either. Its maintenance methods expire snapshots ([PyIceberg API](https://py.iceberg.apache.org/api/)).
+An orphan, or orphan file, is a file in a table's storage location that is neither part of the table's metadata nor listed in it, left by a failed write or by the removal of old snapshots. Queries never read it, but it takes up space until a cleanup job deletes it. The old hour-02 file is now one.
 
-A helper in the book's shared module, [`examples/lib/lakehouse.py`](https://github.com/rollingedition/book-open-table-formats/blob/33d63f9d797a405cd34538242416fc161d6fd893/examples/lib/lakehouse.py), `orphan_data_files`, makes the comparison by hand. It lists the Parquet files under the table location, subtracts the files that any remaining snapshot lists, and returns the rest. The output shows only the count, because the file names carry UUIDs. That count is the line that shows the expired file is still on disk.
+Spark and Java offer a `deleteOrphanFiles` action: it lists the table location, compares the files with the metadata and deletes the difference, and its default age interval is 3 days ([Apache Iceberg, maintenance](https://iceberg.apache.org/docs/latest/maintenance/)). The pyiceberg API page lists no orphan-file step, and the 0.12.0 package has none either. Its maintenance methods expire snapshots ([PyIceberg API](https://py.iceberg.apache.org/api/)).
+
+A helper in the book's shared module, [`examples/lib/lakehouse.py`](https://github.com/rollingedition/book-open-table-formats/blob/6720c387903db5294422691c03b0b7fb4144bb82/examples/lib/lakehouse.py), `orphan_data_files`, makes the comparison by hand. It lists the Parquet files under the table location, subtracts the files that any remaining snapshot lists, and returns the rest. The output shows only the count, because the file names carry UUIDs. That count is the line that shows the expired file is still on disk.
 
 A listing cannot tell an orphan from a file that a writer has written and not yet committed. The commit links the file to the table, and until then the file looks unreferenced. This is why the age guards matter. [DuckLake's `ducklake_delete_orphaned_files`](#expire-and-clean-up-in-ducklake) keeps young files by default, and the Spark action takes an age interval for the same reason. pyiceberg has no interval, so the check is yours to make. Deleting an orphan is a separate decision, and it belongs after the writers that could commit it have stopped.
 
@@ -211,13 +215,13 @@ A listing cannot tell an orphan from a file that a writer has written and not ye
 
 ## Vacuum a table with deltalake {#vacuum-in-delta-lake}
 
-Delta Lake does not delete a file when a commit replaces it. A Delta commit that removes or replaces a file adds a `remove` action to the log, a tombstone that says the file is no longer part of the table, and the file stays on disk. The protocol states that such files "can be lazily deleted by the vacuum command after a user-specified retention period (default 7 days)" ([Delta transaction log protocol, v4.4.1](https://raw.githubusercontent.com/delta-io/delta/v4.4.1/PROTOCOL.md)). The output in this section uses Delta's own version numbers, which start at 0.
+Delta Lake does not delete a file when a commit replaces it. A tombstone, in Delta Lake, is an entry that a commit adds to the table's log when it removes or replaces a data file. It says that the file is no longer part of the table, while the file itself stays on disk until a vacuum deletes it. The protocol calls the entry a `remove` action, and states that files removed in this way "can be lazily deleted by the vacuum command after a user-specified retention period (default 7 days)" ([Delta transaction log protocol, v4.4.1](https://raw.githubusercontent.com/delta-io/delta/v4.4.1/PROTOCOL.md)). The output in this section uses Delta's own version numbers, which start at 0.
 
-Vacuum deletes the files whose tombstones are older than the retention, and the files older than it that the log never mentions. Until then, every version can be read, because every file it lists still exists. The Delta utility page states the cost: "The ability to time travel back to a version older than the retention period is lost after running vacuum" ([Delta Lake, VACUUM](https://docs.delta.io/delta-utility/)).
+Vacuum, in Delta Lake, is the command that permanently deletes files that the table stopped using longer ago than a set retention period. It frees storage, but versions that need those files can't be read in full afterwards. A file's tombstone dates the moment when the table stopped using it. With `full=True`, deltalake's `vacuum` also deletes files older than the retention that the log never mentions, such as those left by a failed write; its default call leaves them alone ([deltalake source](https://github.com/delta-io/delta-rs/blob/python-v1.7.0/python/deltalake/table.py)). Until a vacuum runs, every version can be read, because every file it lists still exists. The Delta utility page states the cost: "The ability to time travel back to a version older than the retention period is lost after running vacuum" ([Delta Lake, VACUUM](https://docs.delta.io/delta-utility/)).
 
-Log retention is Delta's expiry, and it deletes no data file. `cleanup_metadata` removes old log entries by `delta.logRetentionDuration`, 30 days by default ([deltalake source](https://github.com/delta-io/delta-rs/blob/python-v1.6.6/python/deltalake/table.py)), but only entries older than a checkpoint, a file in the log that records the whole table state at one version ([Delta protocol, metadata cleanup](https://raw.githubusercontent.com/delta-io/delta/v4.4.1/PROTOCOL.md)). The example uses zero seconds:
+Log retention is Delta's expiry, and it deletes no data file. `cleanup_metadata` removes old log entries by `delta.logRetentionDuration`, 30 days by default ([deltalake source](https://github.com/delta-io/delta-rs/blob/python-v1.7.0/python/deltalake/table.py)), but only entries older than a checkpoint, a file in the log that records the whole table state at one version ([Delta protocol, metadata cleanup](https://raw.githubusercontent.com/delta-io/delta/v4.4.1/PROTOCOL.md)). The example uses zero seconds:
 
-Example `delta-log-retention` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `delta-log-retention` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Show that Delta Lake's log retention removes old versions from the log and deletes no data file, not even the old
@@ -290,9 +294,9 @@ The default retention in deltalake is 168 hours, seven days. A table can set its
 
 ### Dry run first {#vacuum-dry-run-first}
 
-A dry run lists what a real call, such as a vacuum, would delete and deletes none of it. Run one before every vacuum, and compare its count with the table's history. A short list can be checked by hand: here, each file in the list is one that a delete removed, and the one that matters is the delete in version 3. Two dry runs on that history ask vacuum, at two retentions, what it would delete:
+A dry run is a run of a command that reports what it would do without doing it. Before a vacuum or another cleanup, it lists what would be deleted and deletes none of it. Run one before every vacuum, and compare its count with the table's history. A short list can be checked by hand: here, each file in the list is one that a delete removed, and the one that matters is the delete in version 3. Two dry runs on that history ask vacuum, at two retentions, what it would delete:
 
-Example `vacuum-delta-dry-run` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `vacuum-delta-dry-run` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Show that vacuum's default retention keeps a file that a delete has just removed, and that a read of an older version
@@ -347,7 +351,7 @@ The table is at version 4. With the default retention, the dry run lists 0 files
 
 The next call sets the retention to zero, and deltalake refuses it with DeltaError. The library's own message says that the minimum retention is 168 hours, so the check protects the default.
 
-The teaching run turns that check off with `enforce_retention_duration=False`. The code marks it as teaching-only. With the check off, the dry run lists 1 file, and the real vacuum removes 1 file, the old hour-02 file. Zero retention suits a demo, because it deletes the file at once. In production it is wrong: any reader that started before the vacuum, or that pinned an older version, loses the files it reads in the middle of a query. A short retention also deletes the files of a writer that has written but not yet committed. The Delta utility page warns that "tables can be corrupted when VACUUM deletes files that have not yet been committed" ([Delta Lake, VACUUM](https://docs.delta.io/delta-utility/)).
+The teaching run turns that check off with `enforce_retention_duration=False`. The code marks it as teaching-only. With the check off, the dry run lists 1 file, and the real vacuum removes 1 file, the old hour-02 file. Zero retention suits a demo, because it deletes the file at once. In production it is wrong: any reader that started before the vacuum, or that pinned an older version, loses the files it reads in the middle of a query. With a short retention, Delta Lake's `VACUUM` command, and deltalake's `vacuum` with `full=True`, can also delete the files of a writer that has written but not yet committed. The Delta utility page warns that "tables can be corrupted when VACUUM deletes files that have not yet been committed" ([Delta Lake, VACUUM](https://docs.delta.io/delta-utility/)).
 The read at the end shows what the vacuum cost. Version 0 still reads, with 499 rows, because every file it lists still exists. Version 2 still loads from the log, but its read fails with `ArrowInvalid`, shown as "read version 2: ArrowInvalid". That class is the one the query engine raises for a failed Parquet read, and the message names the missing object. The read prints only the class. Read the message in your own logs before you decide that the table is damaged: it says which object is missing, and so whether a vacuum removed it.
 
 A dry run is not a promise about the real run. A writer that commits between the two calls changes the table, and the real run works from the table state it finds. Treat the dry-run count as a check on what you expect, and read the real count next to it.
@@ -364,7 +368,7 @@ A third call, `ducklake_delete_orphaned_files`, handles files that no snapshot l
 
 Attaching the catalog and creating the schema and the table through the helpers makes three snapshots before any rows: the attach makes snapshot 1, and the two `CREATE` statements make snapshots 2 and 3, labelled from 1 with setup included, as [chapter 2](#snapshot-decisions) does. Then the loading helper inserts hours 00 to 02, deletes hour 02 and inserts the corrected hour 02. That makes 8 snapshots, which the example labels "snapshot 1" up to the last one. The last is the corrected insert. The one before it is the delete, which drops the old hour-02 file. The insert before that, snapshot 6, is the last snapshot that lists it.
 
-Example `ducklake-expire-cleanup` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `ducklake-expire-cleanup` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Expire every snapshot before the correction, clean up what expiry released, and run the orphan check as a dry run. The
@@ -453,7 +457,7 @@ Last, the read of the delete, snapshot 7, fails: "read snapshot 7: InvalidInputE
 
 ## What goes wrong in production {#maintenance-production-failures}
 
-**Removing a file that a reader still uses.** A query that started before a vacuum or a cleanup reads a file that is then gone, and the read fails partway through. You will see it as a read error that names a missing object, in a job that ran during a maintenance window. Schedule maintenance outside the long reads, and keep retention longer than the longest of them. A short retention can also delete a file that a writer has written and not yet committed, which corrupts the table rather than failing one read, so keep retention longer than the longest running write as well.
+**Removing a file that a reader still uses.** A query that started before a vacuum or a cleanup reads a file that is then gone, and the read fails partway through. You will see it as a read error that names a missing object, in a job that ran during a maintenance window. Schedule maintenance outside the long reads, and keep retention longer than the longest of them. Where the cleanup removes files that the table doesn't list, a short retention can also delete a file that a writer has written and not yet committed, which corrupts the table rather than failing one read, so keep retention longer than the longest running write as well.
 
 **Retention shorter than the longest query.** The seven-day default in Delta Lake is a margin, not a measurement. A dashboard that reads a version from a month ago is outside it. If a reader must see an older version, the retention has to cover it, or the reader has to copy the data first.
 

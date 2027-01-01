@@ -3,13 +3,13 @@ title: "Model Context Protocol in Practice"
 chapter: "Build a host that works through tickets"
 chapter_id: build-a-host
 book: model-context-protocol-in-practice
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: ZJSB-WTJS
+edition_code: PVFG-SY3P
 canonical: https://rollingedition.com/model-context-protocol-in-practice/build-a-host
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build a host that works through tickets,” chapter 10 of Model Context Protocol in Practice, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/build-a-host. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build a host that works through tickets,” chapter 10 of Model Context Protocol in Practice, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/build-a-host. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build a host that works through tickets
 
@@ -23,7 +23,9 @@ This chapter builds that host, which we call **the support host**, in a new modu
 
 ## Connect one client per server {#one-client-per-server}
 
-A host that uses several servers holds several clients, and the specification is exact about the shape: the host creates each client, and each client talks to exactly one server ([architecture](https://modelcontextprotocol.io/specification/2026-07-28/architecture/index.md)). At the pinned revision there is no `initialize` handshake to share, because every request carries its version and the client's capabilities in `_meta` ([versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning.md)), as [Carry the version and capabilities on every request](#request-meta) explains. A client still learns its server's era: the pinned revision's, or legacy, the `initialize`-based revisions up to 2025-11-25. The specification asks clients to cache that era "for the lifetime of the server process (stdio) or origin (HTTP)" ([versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning.md)).
+A host that uses several servers holds several clients, and the specification is exact about the shape: the host creates each client, and each client talks to exactly one server ([architecture](https://modelcontextprotocol.io/specification/2026-07-28/architecture/index.md)). At the pinned revision there is no `initialize` handshake to share, because every request carries its version and the client's capabilities in `_meta` ([versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning.md)), as [Carry the version and capabilities on every request](#request-meta) explains.
+
+What a client still has to learn is which revisions its server speaks. An **era**, in the Model Context Protocol, is a group of protocol revisions that start a connection the same way: legacy ones, up to 2025-11-25, open with an `initialize` handshake, and later ones, from 2026-07-28, send their version with every request instead. A client and a server need one in common. The specification asks clients to cache the server's era "for the lifetime of the server process (stdio) or origin (HTTP)" ([versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning.md)).
 
 The Python SDK offers a class for several servers, `ClientSessionGroup`, and it looks like the natural choice. At `mcp` 2.4.1 it isn't one. Its `connect_to_server` always calls `session.initialize()`, the 2025 handshake, and never sends the `server/discover` probe that the pinned revision starts with (`mcp/client/session_group.py`; [session groups](https://py.sdk.modelcontextprotocol.io/v2/client/session-groups/index.md)). The SDK's own servers speak both eras, so a group still connects, but on the older revision, where a server pushes its input requests instead of returning them in a Multi Round-Trip Request. That would quietly undo chapter 5.
 
@@ -31,7 +33,7 @@ A group can also take a session you already hold, through `connect_with_session`
 
 The support host uses one `mcp.Client` per server instead. Each runs in its default auto mode, which probes `server/discover` and falls back to the handshake only for a server that doesn't answer it (`mcp/client/client.py`). The host keeps the clients in a map keyed by a prefix its own configuration assigns: `shop` for the shop's server, launched over stdio from `lib.support_shop`, and `partner` for the partner's server, `lib.partner`, connected in-process. The code connects both, gives the shop's server to a `ClientSessionGroup`, and reconnects to the shop's server with the era the first connection learned.
 
-Example `connect-two-servers` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `connect-two-servers` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Two clients under their own prefixes each settle their own revision, and the SDK's ClientSessionGroup settles the
@@ -104,7 +106,7 @@ The shop's case makes the collision concrete. Suppose the partner's next release
 
 The support host names every tool `{prefix}.{tool}`. It uses `.` as the separator because `.` is in the allowed set and reads like a path. `TicketHost.route` turns a name the model used back into the server's prefix and the tool's name on the wire, and returns nothing for an unknown name.
 
-Example `tool-name-collision` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `tool-name-collision` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """The partner's next release adds its own get_order_status, and ClientSessionGroup refuses it beside the shop's. The
@@ -188,7 +190,7 @@ That is why `lib.support_shop` derives each `quote_id` from a counter, hashed wi
 
 Ticket T-0009 shows the loop when the first guess is wrong. The customer asks what a refund would be on order "o7144". The order they mean is O-1744, and O-7144 doesn't exist.
 
-Example `work-one-ticket` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `work-one-ticket` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """The support host works one ticket and prints each model turn: the tool call, its outcome, and what went back to the
@@ -278,7 +280,7 @@ The Python SDK splits the work. `Client.call_tool` runs the retry loop itself, u
 
 The shop's API holds a refund above the refund policy's limit of €150.00 until a support lead releases it, and `issue_refund` asks for that release with a one-field form. Two such refunds run through the support host's own `call` method, the path a model's tool call takes, and a scripted lead accepts the first and declines the second.
 
-Example `host-answers-elicitation` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `host-answers-elicitation` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Two refunds above the policy limit, each held by an input request from the shop's server. The host shows the lead
@@ -363,11 +365,11 @@ In URL mode, an `accept` means only that the user agreed to the interaction, not
 
 ## Put resources in the model's context {#resources-in-context}
 
-Input requests bring the user into a call; resources bring documents into the model's context, and the host decides which. The specification calls resources **application-driven**: hosts decide how to use them, whether by letting the user pick, by their own heuristics, or by asking the model ([resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources.md)). Nothing arrives in a model's context because a server listed it. A server can help with annotations: `audience` says whether a resource is for the `user` or the `assistant`, and `priority`, from 0 to 1, says how much it matters. Clients can use both to filter and to choose what to include ([resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources.md)).
+Input requests bring the user into a call; resources bring documents into the model's context, and the host decides which. **Application-driven** is how the Model Context Protocol describes resources, the data a server offers: the application running the model decides how to use them. Tools, by contrast, are chosen by the model, and prompts by the user. A host may let the user pick the resources, follow heuristics of its own, or ask the model ([resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources.md)). Nothing arrives in a model's context because a server listed it. A server can help with annotations: `audience` says whether a resource is for the `user` or the `assistant`, and `priority`, from 0 to 1, says how much it matters. Clients can use both to filter and to choose what to include ([resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources.md)).
 
 The shop's server lists its 6 policies as resources, with the annotations that [Expose the policies as resources](#policies-as-resources) gave them. All are for the assistant. The refund policy has priority 1.0, and the others have 0.5. The refund policy matters most to the model, because it says what may be refunded and that a refund above the limit waits for a lead. The support host's rule is its own: attach every resource the server marks for the assistant with a priority of at least 0.8, once, after the tools in the system prompt. The model never chooses, so a ticket's text can't pull a document into the context.
 
-Example `attach-a-policy-resource` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `attach-a-policy-resource` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """The host attaches the shop's policies that the server marks for the assistant at a high priority, and the model never
@@ -449,7 +451,7 @@ The recording `ticket-runs` holds the model's replies for this run's 101 model c
 
 Of those batches, 1 worked a single ticket, T-0007, and the rest worked the queue. The queue's replay uses the single-ticket batch's replies for T-0007, because its messages match. By the manifest's timings, a call took 17.2 seconds on average on the CPU, and the longest batch took 8.0 minutes. The manifest, in `examples/data/recorded/ticket-runs/`, lists the batches, the model file by revision and hash, the sampling, the prompt's hash and the host's settings.
 
-Example `work-the-ticket-queue` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `work-the-ticket-queue` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """The host works every one of the shop's tickets against both servers and counts the outcomes, the first tools and the
@@ -552,7 +554,7 @@ This is one run of one model, on one prompt, with one seed, sampled at temperatu
 
 The support host works the queue on one machine, against two servers it can see. In production the same parts fail in ways a replayed run never shows, and each is visible if you know where to look.
 
-**The tool list outgrows the context.** Every tool's definition goes into every model call. The support host's 6 tools and one policy already make a system prompt of 6239 characters, as [Put resources in the model's context](#resources-in-context) measured. Each server you add pays that again on every turn of every ticket. The client best practices page suggests switching to progressive discovery, which gives the model a small search tool and loads definitions on demand, once definitions take more than a threshold share of the context window, "for example, 1%-5%" ([client best practices](https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices.md)). That threshold is a rule of thumb, not a measurement. The sign is time to first token rising with each server, and tool choices getting worse as the list grows.
+**The tool list outgrows the context.** Every tool's definition goes into every model call. The support host's 6 tools and one policy already make a system prompt of 6239 characters, as [Put resources in the model's context](#resources-in-context) measured. Each server you add pays that again on every turn of every ticket. Progressive discovery is a way to offer a language model many tools without filling its prompt: the model starts with a small search tool, and another tool's full definition is loaded only when it's needed. The client best practices page suggests switching to it once definitions take more than a threshold share of the context window, "for example, 1%-5%" ([client best practices](https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices.md)). That threshold is a rule of thumb, not a measurement. The sign is time to first token rising with each server, and tool choices getting worse as the list grows.
 
 **A changing tool list breaks the prompt cache.** A server that adds or removes a tool mid-conversation changes the `tools` array, and the provider's prompt cache with it ([client best practices](https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices.md)). The support host lists tools once per connection and prefixes every name, so a new tool on one server doesn't rename the others. When a `list_changed` notification arrives, apply the new list between tickets, not inside one, and run it past chapter 9's pins first ([Pin tool definitions and flag changes](#pin-tool-definitions)).
 

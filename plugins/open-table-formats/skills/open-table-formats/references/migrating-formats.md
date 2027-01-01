@@ -3,13 +3,13 @@ title: "Open Table Formats"
 chapter: "Move a table between formats and check the copy"
 chapter_id: migrating-formats
 book: open-table-formats
-edition: 2026.12.12
-verified: 2026-12-31
-edition_code: VQTV-JBN2
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 7Q58-M7BN
 canonical: https://rollingedition.com/open-table-formats/migrating-formats
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Move a table between formats and check the copy,” chapter 9 of Open Table Formats, Edition 2026.12.12, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/open-table-formats/migrating-formats. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Move a table between formats and check the copy,” chapter 9 of Open Table Formats, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/open-table-formats/migrating-formats. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Move a table between formats and check the copy
 
@@ -21,7 +21,7 @@ The examples in this chapter pin 0.12.0 for pyiceberg, 1.7.0 for deltalake and 2
 
 ## What a copy keeps and loses {#what-a-copy-keeps-and-loses}
 
-A copy reads the rows of one table at one moment and writes them into another table, here in another format. Each target library writes its own data files, its own metadata and its own history. What survives the trip is what both sides can represent: the rows, and the columns whose types both sides support. Everything else stays with the source, or has to be set again on the target by hand.
+A copy of a table is a second table filled with the first one's rows as they stood at one moment. It is independent from then on: later changes to the original don't reach it. Here the second table is in another format. Each target library writes its own data files, its own metadata and its own history. What survives the trip is what both sides can represent: the rows, and the columns whose types both sides support. Everything else stays with the source, or has to be set again on the target by hand.
 
 The losses are easiest to see as a table. Each row names a part of the table, what the copy does with it, and where this chapter shows the result.
 
@@ -47,7 +47,7 @@ The copy reads the Iceberg table with `scan_arrow`, then gives those rows to Duc
 
 The source is partitioned by the hour of `hour_utc`, which is the layout that [moving from daily to hourly partitions](#daily-to-hourly-partitions) arrives at. Here pyiceberg builds that source with the hourly spec, then appends three hours, one commit each:
 
-Example `iceberg-to-ducklake-copy` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `iceberg-to-ducklake-copy` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Copy an Iceberg table into DuckLake through Arrow, then print what the copy kept of the layout and the history.
@@ -117,7 +117,7 @@ copy snapshot 4: tables_altered
 copy snapshot 5: tables_inserted_into
 ```
 
-The helper `scan_arrow` reads the source at its current snapshot and returns every row of that snapshot as one Arrow table. The copy therefore holds the rows of one moment, the last commit that the scan saw. Writers that commit after the scan are not in the copy, and nothing in the copy tells you so. Commits that land after a copy's scan and never reach the copy are the cutover problem, which the production section returns to.
+The helper `scan_arrow` reads the source at its current snapshot and returns every row of that snapshot as one Arrow table. The copy therefore holds the rows of one moment, the last commit that the scan saw. Rows that are committed after the scan are not in the copy, and nothing in the copy tells you so. In this book, the cutover problem is that writes keep reaching the original table after a job has copied it, so the copy is out of date when readers switch to it. The writers have to stop before the copy, or their later changes have to be copied too. The [production section](#migration-production-failures) returns to it.
 
 Two questions decide the copy: did the rows and layout arrive, and what history came with them? The output answers both.
 
@@ -139,7 +139,7 @@ The attach helper also sets `DATA_INLINING_ROW_LIMIT` to 0, so the copied rows a
 
 The Delta source is built the way a team's pipeline would build it: three appends with deltalake, one per hour. The three appends are versions 0, 1 and 2. The copy reads the current rows with `read_delta` and appends them to an Iceberg table made with the target schema:
 
-Example `delta-to-iceberg-copy` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `delta-to-iceberg-copy` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Copy a Delta Lake table into Iceberg through Arrow, then compare the copy with its source.
@@ -226,7 +226,7 @@ pyiceberg is strict about names. It checks the Arrow schema against the table's 
 
 Timestamps are a place where the formats disagree, sometimes silently. The Iceberg specification defines nanosecond timestamps as a version 3 type, so a version 2 table has no type for them ([the Iceberg specification](https://iceberg.apache.org/spec/), version 3 section). The example's table is version 2, the default. At this pin, pyiceberg refuses to write version 3, so the nanosecond values can only be kept by a format other than Iceberg. This example writes two values that differ only below a microsecond, 1000000500 and 1000000999 nanoseconds, to each format:
 
-Example `timestamp-precision-check` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `timestamp-precision-check` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Write two timestamps that differ only below a microsecond to Iceberg, Delta Lake and DuckLake, and show what each kept.
@@ -304,9 +304,9 @@ The pageviews table records hours, so the case never reaches the problem. A tabl
 
 ## Check each copy with a sorted digest {#check-copy-with-digest}
 
-A matching row count does not prove that the values match. A copy can keep the count and change one value, and the count will not show it. A digest does. The digest of a table is a hash of its sorted rows: `digest_rows` sorts the rows, writes each one out as a line of text and hashes the result. The sort makes the digest independent of the order in which the rows come back, so two copies with the same rows get the same digest, however each format returns them. `digest_rows` runs on both copies, and on a copy with one view count changed on purpose:
+A matching row count does not prove that the values match. A copy can keep the count and change one value, and the count will not show it. A digest does. A digest is a short value computed from data by a hash function, used to check whether two copies hold the same content. For a table, sorting the rows first makes the digest ignore the order they're stored in. The book's `digest_rows` sorts the rows, writes each one out as a line of text and hashes the result, so two copies with the same rows get the same digest, however each format returns them. It runs on both copies, and on a copy with one view count changed on purpose:
 
-Example `verify-copies-by-digest` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2026.12.12:
+Example `verify-copies-by-digest` (Python 3.12.15 · deltalake 1.7.0 · duckdb 2.0.1 · pyarrow 27.0.0 · pyiceberg 0.12.0), passing in Edition 2027.01.1:
 
 ```python
 """Check each copy against its source with a sorted digest, and show that one changed value fails it.

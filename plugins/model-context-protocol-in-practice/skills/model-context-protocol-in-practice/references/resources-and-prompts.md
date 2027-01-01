@@ -3,13 +3,13 @@ title: "Model Context Protocol in Practice"
 chapter: "Serve data as resources and prompts"
 chapter_id: resources-and-prompts
 book: model-context-protocol-in-practice
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: ZJSB-WTJS
+edition_code: PVFG-SY3P
 canonical: https://rollingedition.com/model-context-protocol-in-practice/resources-and-prompts
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Serve data as resources and prompts,” chapter 4 of Model Context Protocol in Practice, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/resources-and-prompts. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Serve data as resources and prompts,” chapter 4 of Model Context Protocol in Practice, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/resources-and-prompts. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Serve data as resources and prompts
 
@@ -29,7 +29,9 @@ Resources are [application-driven](#resources-in-context): the host decides how 
 
 The six are **the shop's policies**, short rules written for this book on refunds, returns, shipping, stock, data handling and escalation. They are Markdown files in `examples/data/shop/policies/`, licensed CC BY 4.0 with the book's text and listed in the data card, `examples/data/shop/README.md`. `lib.policies` reads each one's title, `Updated:` date and one-sentence summary, so the server can describe every policy without opening the files on each request.
 
-The server publishes each policy as a static resource at `shop://policies/{slug}`. The refund policy keeps the URI `shop://policies/refund` and the name `refund-policy` that chapter 2 gave it. The SDK's `FileResource` reads the file again on every `resources/read`, so an edited policy reaches the next read without a restart (`mcp/server/mcpserver/resources/types.py`). A resource's **annotations** are three hints the host may use or ignore ([resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources)):
+The server publishes each policy as a static resource at `shop://policies/{slug}`. The refund policy keeps the URI `shop://policies/refund` and the name `refund-policy` that chapter 2 gave it. The SDK's `FileResource` reads the file again on every `resources/read`, so an edited policy reaches the next read without a restart (`mcp/server/mcpserver/resources/types.py`).
+
+A **resource annotation**, in the Model Context Protocol, is an optional hint a server attaches to a piece of data: who it's meant for, how important it is or when it last changed. The application may use it or ignore it. The specification defines three ([resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources)):
 
 - `audience` says who the content is for. The policies are for `assistant`, the model.
 - `priority`, from 0.0 to 1.0, says how important the content is, and 1 means "effectively required". We give the refund policy 1.0 and the others 0.5. That is a judgement: every refund answer must follow the refund policy, while the other five matter only for some tickets.
@@ -37,7 +39,7 @@ The server publishes each policy as a static resource at `shop://policies/{slug}
 
 At the pinned revision, `resources/list` and `resources/read` results carry two cache hints. `ttlMs` says how long a result stays fresh, and `cacheScope` says whether a cache may share it across callers ([caching](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching)). The SDK's default is a `ttlMs` of 0 with the `private` scope (`mcp/server/caching.py`). The policies are the same for every caller and change rarely, so this server marks both methods `public` for an hour. Listing and reading the policies shows both hints.
 
-Example `list-policy-resources` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `list-policy-resources` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Serves the shop's six policies as static resources, then lists them and reads the refund policy from a client.
@@ -119,7 +121,7 @@ That exchange never put the refund policy in front of a model. The server publis
 
 ## Address records with resource templates {#resource-templates}
 
-The six policies in [the previous section](#policies-as-resources) suit a list, but the shop's orders don't. The data holds 501 orders whose IDs start with `O-2` alone, and a resource for each would be useless to a host and expensive to serve. A **resource template** names many resources with one URI template, written in the syntax of RFC 6570 ([RFC 6570](https://datatracker.ietf.org/doc/html/rfc6570)). A client lists templates with `resources/templates/list`, fills in the variables, and reads the result with `resources/read` ([resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources)).
+The six policies in [the previous section](#policies-as-resources) suit a list, but the shop's orders don't. The data holds 501 orders whose IDs start with `O-2` alone, and a resource for each would be useless to a host and expensive to serve. A **resource template**, in the Model Context Protocol, is an address with blanks in it, such as `shop://orders/{order_id}`, that stands for many pieces of data instead of one. The client fills in the blanks to read one of them. The address is a URI, and its blanks, called variables, follow the syntax of RFC 6570 ([RFC 6570](https://datatracker.ietf.org/doc/html/rfc6570)). A client gets the list of templates with `resources/templates/list`, and reads a filled-in address with `resources/read` ([resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources)).
 
 In the Python SDK, the URI passed to `@server.resource()` picks the kind. Braces around a variable register a template, and the function's parameters must match the variables. A URI without braces registers a static resource (`mcp/server/mcpserver/server.py`, `resource`). The return value sets the contents: a `str` gives text, `bytes` give a blob, and anything else is converted to JSON.
 
@@ -129,7 +131,7 @@ The shop's order template is `shop://orders/{order_id}`, and its function wraps 
 
 Four reads, one success and three kinds of miss: a real order, one that doesn't exist, one ID in the wrong format, and one URI whose variable tries to climb out of the order's path.
 
-Example `order-resource-template` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `order-resource-template` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Reads orders through the template shop://orders/{order_id} and prints what each kind of miss returns.
@@ -216,7 +218,7 @@ This template reads any order for whoever holds the server's API key, which suit
 
 ## Complete arguments for the user {#argument-completion}
 
-A host that shows the order template from [the previous section](#resource-templates) to a person needs them to fill in `order_id`, and few people remember order IDs. **Argument completion** lets the host ask the server for suggestions for an argument of a prompt or a resource template while the user types. The host sends `completion/complete` with a reference, either `ref/resource` with a template's URI or `ref/prompt` with a prompt's name, plus the argument's name and its partial value. It may add `context.arguments`, the values the user has already chosen for other arguments. The result holds `values`, at most 100 of them, with an optional `total` and `hasMore`. A server that offers completion declares the `completions` capability ([completion](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/completion)).
+A host that shows the order template from [the previous section](#resource-templates) to a person needs them to fill in `order_id`, and few people remember order IDs. **Argument completion**, in the Model Context Protocol, is a way for a server to suggest values while the user fills in an argument of one of its prompts or resource templates, such as an order number. It works like autocomplete in a code editor. As the user types, the host sends `completion/complete` with a reference, either `ref/resource` with a template's URI or `ref/prompt` with a prompt's name, plus the argument's name and its partial value. It may add `context.arguments`, the values the user has already chosen for other arguments. The result holds `values`, at most 100 of them, with an optional `total` and `hasMore`. A server that offers completion declares the `completions` capability ([completion](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/completion)).
 
 One `@server.completion()` handler, in the Python SDK, serves every template and prompt on the server. It receives the reference, the argument and the context, and returns a `Completion` or `None`. Registering it declares the capability. The SDK doesn't filter what it returns, so whatever goes in `values` is what the UI shows ([completions](https://py.sdk.modelcontextprotocol.io/v2/servers/completions/)). It does enforce the 100-item cap: when a handler returns more values, the client gets the first 100, with `has_more` set (`mcp/server/mcpserver/server.py`). So a handler should put the likeliest values first.
 
@@ -228,7 +230,7 @@ The handler asks the shop's API for that customer's orders and keeps those that 
 
 The API's response also carries the customer's total order count. When that total is more than the API returned, older orders might match too, so the handler leaves `total` out and sets `has_more`. Otherwise it reports the number of matches as `total`. The order template applies the same scope to reads: another customer's order gets the same not-found answer as an order that doesn't exist. A shared module, `lib.shop_reads`, holds the async helper both handlers use to call the shop's API. The run types two prefixes and reads two orders the caller can't see.
 
-Example `complete-order-ids` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `complete-order-ids` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Completes order IDs for shop://orders/{order_id} from the orders of the one customer the server acts for, and answers another customer's order as if it didn't exist.
@@ -328,7 +330,7 @@ In the Python SDK, server code publishes a change with `await ctx.notify_resourc
 
 The shop's stock policy says a negative count means a recount is due, and KG-1018 has a negative count in the `south` warehouse. To show a change within one process, the example keeps the counts in the server's memory, standing in for the shop's stock system. It publishes each product's counts as `shop://stock/{sku}`, and it adds a tool, `set_on_hand`, that a warehouse's host would call after a recount. The tool replaces one count and publishes an update for that product's URI. The client watches KG-1018 and KG-9999, which doesn't exist. It records a recount of another product, then one of KG-1018, and later closes the stream and opens it again.
 
-Example `stock-resource-changes` (Python 3.12.15 · anyio 4.16.0 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `stock-resource-changes` (Python 3.12.15 · anyio 4.16.0 · cryptography 51.0.1 · httpx2 2.18.4 · jsonschema 4.26.0 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Watches two products with subscriptions/listen, records recounts while a stream is open and while it is closed, and re-reads after each.
@@ -421,7 +423,7 @@ The support team reviews each refund request against the refund policy, which sa
 
 Filling the prompt in for order O-1145, whose customer asks for €343.49, shows the messages a model would receive. Three bad calls follow: a path where an order ID belongs, a missing argument and a misspelled prompt name.
 
-Example `refund-review-prompt` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `refund-review-prompt` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Packages a refund review as a prompt, with the refund policy embedded, the order quoted and the arguments checked first.

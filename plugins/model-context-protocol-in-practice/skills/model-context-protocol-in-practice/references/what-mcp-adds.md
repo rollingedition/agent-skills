@@ -3,13 +3,13 @@ title: "Model Context Protocol in Practice"
 chapter: "What MCP adds to an API"
 chapter_id: what-mcp-adds
 book: model-context-protocol-in-practice
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: ZJSB-WTJS
+edition_code: PVFG-SY3P
 canonical: https://rollingedition.com/model-context-protocol-in-practice/what-mcp-adds
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“What MCP adds to an API,” chapter 2 of Model Context Protocol in Practice, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/what-mcp-adds. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“What MCP adds to an API,” chapter 2 of Model Context Protocol in Practice, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/model-context-protocol-in-practice/what-mcp-adds. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # What MCP adds to an API
 
@@ -23,13 +23,19 @@ Both questions turn on what MCP adds to an API that already works. An HTTP clien
 
 The server from [Wrap one endpoint as a tool](#wrap-an-endpoint-as-a-tool) ran behind a client that the code in that chapter drove. Before the shop adds more to it, be exact about which part does what, because MCP's guarantees attach to the roles, not the processes.
 
-The specification names three roles ([architecture](https://modelcontextprotocol.io/specification/2026-07-28/architecture)). The **host** is the application the user works in, which uses a model. It creates clients, holds the conversation with the model, and enforces security policies and consent. A **client** is the host's connection to one server: "Each client is created by the host and communicates with exactly one server". A **server** exposes capabilities, such as tools, and knows about the host only what its requests tell it. The same page sets a design principle that follows from that split: a server should not see the whole conversation, nor look into other servers. The host decides what each server sees, and anything that crosses servers happens in the host.
+The specification names three roles ([architecture](https://modelcontextprotocol.io/specification/2026-07-28/architecture)). A **host**, in the Model Context Protocol (MCP), is the application the user works in, such as a chat app or code editor. It runs the conversation with the model, connects to MCP servers and decides which of their tools the model may call. It also creates the clients, and enforces security policies and consent.
+
+The host doesn't talk to a server directly. A **client**, in the Model Context Protocol, is the component inside an application that holds the connection to one server. It passes the application's requests to that server and brings back the results; an application runs one client for each server it uses. The specification puts it as "Each client is created by the host and communicates with exactly one server".
+
+At the other end is the server. A **server**, in the Model Context Protocol, is a program that offers tools, data or [prompts](#prompts-user-chooses) to AI applications through a standard interface. The application that connects to it, called the host, decides what its model sees of them. A server gets nothing about the host beyond what the host's requests tell it.
+
+The same page sets a design principle that follows from that split: a server should not see the whole conversation, nor look into other servers. The host decides what each server sees, and anything that crosses servers happens in the host.
 
 The support team's host plays the host role and runs the book's host loop. Each server it uses gets its own client: in this chapter one, `shop-support`, and in [Catch poisoned tool descriptions](#tool-poisoning) a second server from a partner, which must never learn what the shop's server returned. `shop-support` is this chapter's server. It keeps chapter 1's `get_order_status` tool and adds a resource, the refund policy, and a prompt, `review_refund`, so that each kind of capability appears once. Like every server example here, the file defines the server and, run with no arguments, starts a client that launches it with `--serve`.
 
-The first thing a client does is ask the server what it offers. A **capability** is something a client or server declares it supports, such as a server that offers tools or a client that can answer a request for input. At the pinned revision that takes one request, `server/discover`, whose answer holds the versions the server supports, its capabilities and its name, so a client can show everything a server supports from that one answer ([discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover)). The client then lists each kind of capability with `tools/list`, `resources/list` and `prompts/list`. In its default auto mode, `mcp.Client` sends `server/discover` when it opens, and keeps the answer as `client.session.discover_result` (`mcp/client/session.py`).
+The first thing a client does is ask the server what it offers. A **capability**, in the Model Context Protocol, is a feature that a client or a server declares it supports, such as offering tools or putting a question to the user. Neither side may count on a feature the other hasn't declared. At the pinned revision, asking takes one request, `server/discover`, whose answer holds the versions the server supports, its capabilities and its name, so a client can show everything a server supports from that one answer ([discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover)). The client then lists each kind of capability with `tools/list`, `resources/list` and `prompts/list`. In its default auto mode, `mcp.Client` sends `server/discover` when it opens, and keeps the answer as `client.session.discover_result` (`mcp/client/session.py`).
 
-Example `list-what-the-server-offers` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `list-what-the-server-offers` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """shop-support, the chapter 2 server, offers one tool, one resource and one prompt. Run bare, the file starts it as a
@@ -111,11 +117,11 @@ The client's code never names any of the three. It learned them from the server,
 
 ## Put each capability in the right primitive {#choose-a-primitive}
 
-The `shop-support` server from [the previous section](#host-client-server) offers one tool, one resource and one prompt. A server's three primitives are its tools, resources and prompts, and they differ less in what they return than in who decides when they're used. The specification's server overview puts it in a table: prompts are user-controlled, resources are application-controlled, and tools are model-controlled ([server features](https://modelcontextprotocol.io/specification/2026-07-28/server)). So the question to ask of each capability is not whether it reads or writes, but who should decide when it runs: the model, the host's own code, or the person at the desk.
+The `shop-support` server from [the previous section](#host-client-server) offers one tool, one resource and one prompt: one of each primitive. A **primitive**, in the Model Context Protocol, is one of the basic kinds of thing that a server or a client can offer the other. A server's three are tools the model can call, resources the application can read, and prompts the user can choose. They differ less in what they return than in who decides when they're used. The specification's server overview puts it in a table: prompts are user-controlled, resources are application-controlled, and tools are model-controlled ([server features](https://modelcontextprotocol.io/specification/2026-07-28/server)). So the question to ask of each capability is not whether it reads or writes, but who should decide when it runs: the model, the host's own code, or the person at the desk.
 
 The [tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) page mandates no particular interface for a tool. The [resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources) and [prompts](https://modelcontextprotocol.io/specification/2026-07-28/server/prompts) pages do the same for their primitives. A host can show them however it likes, but one that respects the control model gives each to the party the table names. The next script uses each of `shop-support`'s three once, the way a host would.
 
-Example `three-primitives-side-by-side` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `three-primitives-side-by-side` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Use each of shop-support's three primitives once, as a host would: the tool for the model, the resource for the
@@ -174,7 +180,7 @@ prompt starts: Review the refund request for order O-2476. …
 
 ### Tools are actions the model chooses {#tools-model-chooses}
 
-A **tool** is a named action with a description and an input schema, and the model decides whether to call it and with what ([tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)). The host lists the tools for the model and runs the calls it asks for. The lookup of order O-2476 succeeded without an error, and the order's status came back as `shipped`.
+A **tool**, in the Model Context Protocol, is a function that a server offers for a language model to use, described by its name, what it does and the arguments it takes. The model decides when to call it and with what, but the application makes the call and can refuse. The host lists the tools for the model, each with its arguments declared in an input schema ([tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)). The lookup of order O-2476 succeeded without an error, and the order's status came back as `shipped`.
 
 A lookup belongs here because the ticket decides whether it's needed. One customer quotes an order ID and asks where the parcel is; another asks whether a frying pan comes in 28 cm. Only something that reads the ticket can choose, and in this host that is the model. [Let a model choose the tool](#let-a-model-choose) showed the model making that choice on a recording.
 
@@ -182,7 +188,7 @@ A lookup belongs here because the ticket decides whether it's needed. One custom
 
 ### Resources are data the application chooses {#resources-application-chooses}
 
-A **resource** is data a server exposes under a URI, and the application decides when to read it and what to do with it ([resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources)). The host might attach a resource to the model's context, show it to the user or index it. `shop-support` serves the shop's refund policy, one of the short policy documents written for the book, under `shop://policies/refund`. Reading it returned `text/markdown` text, whose first line is `# Refund policy`.
+A **resource**, in the Model Context Protocol, is a piece of data, such as a file or a database record, that a server offers at an address (a URI) of its own. The application decides when to read it and what to do with it. The host might attach it to the model's context, show it to the user or index it ([resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources)). `shop-support` serves the shop's refund policy, one of the short policy documents written for the book, under `shop://policies/refund`. Reading it returned `text/markdown` text, whose first line is `# Refund policy`.
 
 The refund policy is a resource because the shop knows in advance when it matters: on every ticket about money. The host's code can attach it to the model's context for those tickets without asking the model. As a tool, it would depend on the model remembering to fetch it, and cost a turn each time. A resource is not the same as a read-only tool: both return data, but a resource's reader is the host's code, and its result can be cached under the rules in [Cache list results](#cache-list-results). [Expose the policies as resources](#policies-as-resources) serves the rest of the shop's policies the same way.
 
@@ -190,7 +196,7 @@ The refund policy is a resource because the shop knows in advance when it matter
 
 ### Prompts are templates the user chooses {#prompts-user-chooses}
 
-A **prompt** is a template of messages, with optional arguments, that the server defines and the user picks ([prompts](https://modelcontextprotocol.io/specification/2026-07-28/server/prompts)). The specification is precise about the word: "user-controlled" refers to "who decides when the prompt is used, not who authors its content". The server writes the content, and a host typically offers prompts in a menu or as commands. `review_refund` takes one argument, `order_id, required`. Filled in for order O-2476, it returned 1 message from the `user` role, beginning "Review the refund request for order O-2476. …".
+A **prompt**, in the Model Context Protocol, is a template for one or more messages to a language model, offered by a server. The user chooses when to use it, and it can take arguments, such as an order number, that fill in its blanks. The specification calls prompts "user-controlled" and is precise about the word, which refers to "who decides when the prompt is used, not who authors its content" ([prompts](https://modelcontextprotocol.io/specification/2026-07-28/server/prompts)). The server writes the content, and a host typically offers prompts in a menu or as commands. `review_refund` takes one argument, `order_id, required`. Filled in for order O-2476, it returned 1 message from the `user` role, beginning "Review the refund request for order O-2476. …".
 
 `review_refund` is a prompt because a person on the support team decides to start a refund review, usually after reading the ticket, and the shop wants every review to follow the same steps. The prompt's text names the tool and the resource the review needs, so the model starts from the policy and the order, not a guess. A prompt isn't a system prompt the user writes: the shop writes it once, on the server, and every host that connects gets the same text. [Package a workflow as a prompt](#workflows-as-prompts) grows `review_refund` into the full review, with the refund amount as a second argument.
 
@@ -210,7 +216,7 @@ Three rules on the same page shape how the shop's server uses these fields:
 
 To see the envelope, the client calls `get_order_status` through `lib.wire`, which logs every line between the client and the server. It passes one key of the shop's own, a request ID that support staff can quote. It then sends a `tools/list` request without the client's capabilities, through a second small module, `lib.raw_stdio`, which starts a stdio server and writes JSON-RPC lines by hand. The code needs that because `mcp.Client` never sends a malformed request.
 
-Example `request-meta-on-the-wire` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `request-meta-on-the-wire` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Show the _meta that every request and result carries, add one key of the shop's own, and send a request without
@@ -288,7 +294,7 @@ Every request in [Carry the version and capabilities on every request](#request-
 
 The shop meets this when a host built for a later revision connects to `shop-support`. Showing the error means sending a version the server doesn't know, and the obvious way fails first: `mcp.Client` accepts as its `mode` only `"auto"`, `"legacy"` or one of the SDK's per-request revisions, such as `2026-07-28`, and raises before it sends anything (`mcp/client/client.py`). So the script tries that first, then uses `lib.raw_stdio` from [the previous section](#request-meta) to write the request by hand. It asks for `2099-01-01`, a made-up revision that stands for any the server lacks, then retries with a version from the server's list.
 
-Example `unsupported-version-error` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `unsupported-version-error` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Ask shop-support for a revision it doesn't implement, read its -32022 error, and retry with the newest revision both
@@ -349,8 +355,8 @@ Two details of the SDK at 2.4.1 matter when you read this error from someone els
 
 The `server/discover` answer and the tool list in [Separate the host, the client and the server](#host-client-server) change only when the shop deploys, but a stateless client could ask before every model turn. Each result of `server/discover`, `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list` and `resources/read` must carry two caching hints at the pinned revision ([caching](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching)):
 
-- `ttlMs`, how many milliseconds the result stays fresh, like HTTP's `max-age`. Zero means stale at once.
-- `cacheScope`, either `"public"`, which a cache may share across callers, or `"private"`, which it MUST NOT share across authorization contexts.
+- `ttlMs` is the result's TTL, in milliseconds. A TTL (time to live), in the Model Context Protocol since revision 2026-07-28, is how long a client may treat a cached result, such as a tool list, as fresh. After that, the client should fetch a fresh copy the next time the data is needed. A TTL works like HTTP's `max-age`, and zero means stale at once.
+- `cacheScope`, in the Model Context Protocol since revision 2026-07-28, is a field on a cacheable result, such as a tool list, that says who may reuse a cached copy. `"public"` means a cache may serve it to any caller, and `"private"` means it may be reused only under the same authorization, such as the same [access token](#token-audience). A cache MUST NOT share a private result across authorization contexts.
 
 The same page limits what the hints mean. A TTL is a freshness hint, not a polling interval: a client checks freshness when it needs the data, and any polling must use jitter and backoff. A `list_changed` notification invalidates a cached result that is still fresh. And `cacheScope` is no access control: a server "MUST NOT rely on cacheScope alone to prevent unauthorized access".
 
@@ -358,7 +364,7 @@ Caching a tool list works only if the list is stable. The specification says a s
 
 In the SDK, a server's hints default to `ttl_ms=0` and `"private"`, so nothing is reused unless the server opts in. `shop-support` opts in for its tool list with `cache_hints={"tools/list": CacheHint(ttl_ms=300_000, scope="public")}`, five minutes and shareable (`mcp/server/caching.py`). On the other side, `mcp.Client` caches by default, in memory, by the server's hints, and each list call takes a `cache_mode` of `"use"`, `"refresh"` or `"bypass"`. A call that passes its own `meta` always reaches the server, and the client caps any TTL at 24 hours (`mcp/client/caching.py`). To count what caching saves, list the tools twice from chapter 1's server, which sets no hint, then twice from `shop-support`, and count on the wire, with `lib.wire`, how many `tools/list` requests reached each server.
 
-Example `cache-the-tool-list` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `cache-the-tool-list` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Call list_tools() twice on each of two servers, one that sets no cache hint and one with a five-minute public hint,
@@ -429,7 +435,7 @@ We recommend MCP where a model or a user's host chooses among capabilities at ru
 
 This run prices the adapter, so the trade-off rests on numbers. The script fetches order O-2476 twice: once from the shop's API, with `GET /orders/O-2476`, and once through `shop-support`'s `get_order_status` tool over Streamable HTTP, the transport [Move the server from stdio to HTTP](#stdio-to-http) teaches. `lib.byte_meter`, a small module for this measurement, puts a TCP relay in front of each server and counts every byte both ways, headers included, and counts the HTTP requests each server handles. Everything runs in one process on 127.0.0.1, over HTTP/1.1 without TLS. On the MCP side, the count covers a host's setup on opening a client, including the tool listing, but not the tool call. That setup is measured twice: in the default auto mode, which first probes the server with `server/discover`, and with the version pinned. The tool call itself is made with the version pinned. No times are measured, because times on one machine's loopback say little about a network.
 
-Example `api-call-versus-tool-call` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.1:
+Example `api-call-versus-tool-call` (Python 3.12.15 · cryptography 51.0.1 · httpx2 2.18.4 · mcp 2.4.1 · mcp-types 2.4.1 · pydantic 2.14.4 · starlette 1.11.2 · uvicorn 0.58.0), passing in Edition 2027.01.2:
 
 ```python
 """Fetch order O-2476 from the shop's API, then through shop-support's tool over Streamable HTTP, and count the cost.
