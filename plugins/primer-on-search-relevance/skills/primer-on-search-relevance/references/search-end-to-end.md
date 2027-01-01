@@ -3,13 +3,13 @@ title: "A Primer on Search Relevance"
 chapter: "Search, end to end"
 chapter_id: search-end-to-end
 book: primer-on-search-relevance
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 91EX-CQ15
+edition_code: 188V-NW49
 canonical: https://rollingedition.com/primer-on-search-relevance/search-end-to-end
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Search, end to end,” chapter 1 of A Primer on Search Relevance, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/primer-on-search-relevance/search-end-to-end. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Search, end to end,” chapter 1 of A Primer on Search Relevance, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/primer-on-search-relevance/search-end-to-end. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Search, end to end
 
@@ -21,11 +21,15 @@ The store has what it needs to answer them: a catalog, a set of real queries, an
 
 ## Load the store's data {#store-data}
 
-Before you can improve a search system, you need three things: the items it searches, the queries people type, and judgments that say which items match which query. Search engines call the items documents. In this book they are products. A **judgment** is a person's label for one pair of a query and a product, and a **grade** is the number that stands for a judgment's label. Without judgments, you can look at results and form opinions, but you can't tell a fix from a regression.
+Before you can improve a search system, you need three things: the items it searches, the queries people type, and judgments that say which items match which query. Search engines call the items documents. In this book they are products.
+
+A **judgment** is a rating, by a person or a language model, of how relevant one result is to one query. A collection of them lets you score a search system, and compare changes to it, without showing either to users. Without judgments, you can look at results and form opinions, but you can't tell a fix from a regression.
+
+A **grade**, in search evaluation, is the number that stands for how well a result was judged to match a query, for example 2 for an exact match, 1 for a partial one and 0 for an irrelevant one. Measures of ranking quality are computed from these numbers. In the store's data, each judgment is a label for one pair of a query and a product, and its grade stands for that label.
 
 The store's data, which the book's examples search and score, is real. It is a sample of WANDS, a public product-search dataset that Wayfair published with a paper at ECIR 2022 ([Chen et al., 2022](https://easychair.org/publications/preprint/wm4R)), under the MIT licence ([licence](https://github.com/wayfair/WANDS/blob/main/LICENSE)). The full dataset has 42,994 products, 480 queries and 233,448 judgments ([repository](https://github.com/wayfair/WANDS)). The queries are a stratified sample of real shopper queries from a quarter's search log in 2021, and each label is the majority vote of up to three trained annotators (Chen et al., sections 4.1 and 5). The script `prep/wands_sample.py` draws the book's sample, and the sample's data card, `examples/data/wands/README.md`, says how. Setup code that many examples need lives in the book's shared modules, short files in `examples/lib/` that you can open and read. `lib.store`, one of those modules, loads the sample, and the next example prints what comes back:
 
-Example `load-the-store` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `load-the-store` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Loads the store's sample and prints its size, how its queries split, and how its judgments are labelled. The prose quotes the split from the `train queries` and `test queries` lines."""
@@ -78,7 +82,9 @@ The sample has 12,000 products and 80 queries. It splits the queries once, befor
 
 WANDS judged some pairs more than once. The sample keeps one row per pair, 13,077 in all. When a pair's labels differ, it keeps the lower grade and lists the pair in `label_conflicts.csv`, which holds 7 pairs. Code that scores a ranking reads the judgments through `lib.store.qrels`, which returns them as `{query_id: {product_id: grade}}`. [Chapter 2](#what-relevance-means) reads the judgments closely.
 
-Each judgment is one of three labels, defined by the dataset's authors (Chen et al., section 3.2). Exact means the product fully matches the search query. Partial means it "only matches the target entity of the query, but does not satisfy the modifiers for the query." Irrelevant means the product is not relevant to the query. The book's grades are 2, 1 and 0. Of the judged pairs, 3,252 are exact, 7,972 partial and 1,853 irrelevant. In this book, a **relevant** product is one judged exact for the query, unless a sentence says otherwise.
+Each judgment is one of three labels, defined by the dataset's authors (Chen et al., section 3.2). Exact means the product fully matches the search query. Partial means it "only matches the target entity of the query, but does not satisfy the modifiers for the query." Irrelevant means the product is not relevant to the query. The book's grades are 2, 1 and 0. Of the judged pairs, 3,252 are exact, 7,972 partial and 1,853 irrelevant.
+
+**Relevant** describes a search result that meets the need behind the query. When judgments have several grades, such as exact, partial and irrelevant, a rule has to say which grades count as relevant. In this book, a relevant product is one judged exact for the query, unless a sentence says otherwise.
 
 Three warnings come with the store's data. First, each query's `query_class` is WANDS's predicted class for it, not a judgment (Chen et al., Table 1): `foutains with brick look` is classed as `Wallpaper`. Treat it as a hint. Second, nobody judged every product for every query. That would have taken about 60 million judgments, so WANDS judged candidates gathered from products shoppers clicked or added to their carts and from several search systems, and stopped when few new exact matches turned up (Chen et al., sections 4.2 and 4.3). A product without a judgment for a query is [**unjudged**](#pooled-judgments): unknown, not irrelevant. Third, nearly every product in the sample, 11,917 of 12,000, is judged for at least one of its queries, so the sample holds fewer distractors than a full catalog would: products that compete for a query's top places without matching it.
 
@@ -86,15 +92,17 @@ Three warnings come with the store's data. First, each query's `query_class` is 
 
 ## Rank products with BM25 {#rank-with-bm25}
 
-Searching the store's catalog takes two jobs. **Retrieval** finds the products that might match a query, out of the whole catalog. **Ranking** puts the retrieved products in order, best first. The lexical approach does both by comparing the words of the query with the words of each product's text, and scoring the overlap.
+Searching the store's catalog takes two jobs. **Retrieval** is the first stage of search: quickly finding, out of a whole collection, the items that might match a query. It aims not to miss anything relevant, and can leave careful ordering to a later ranking stage. Here the collection is the whole catalog, and the items are its products.
 
-BM25 is a lexical scoring function with three parts. A product scores higher when it contains the query's words, and more so for rare words, because a word that appears in few products says more about them. Repeating a word adds less and less, up to a cap, which the BM25 literature calls saturation. And a long text is discounted against a short one, so it can't win by containing more words; the parameter `b` sets how much, from 0 (no discount) to 1 (full) ([Robertson and Zaragoza, 2009](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf)). [Chapter 5](#bm25-from-scratch) builds the formula by hand.
+**Ranking** is the step in a search system that puts the retrieved results in order, the most relevant first. The ordered list it produces is called a ranking too. The lexical approach, also called keyword search, does both jobs at once: it compares the words of the query with the words of each product's text, and scores the overlap.
 
-The book's BM25 runs on bm25s 0.3.18, a Python library for BM25. By default it scores with the variant of BM25 used by the Lucene search library, with `k1=1.5` (the saturation setting) and `b=0.75` ([bm25s source](https://raw.githubusercontent.com/xhluca/bm25s/0.3.15/bm25s/__init__.py)). Its scores differ a little from the textbook formula, but a reproducibility study on three newswire collections found no significant differences in effectiveness between BM25's variants ([Kamphuis et al., 2020](https://cs.uwaterloo.ca/~jimmylin/publications/Kamphuis_etal_ECIR2020_preprint.pdf)). Before scoring, bm25s splits text into tokens. It lowercases them, keeps words of two or more characters, removes English stopwords such as `and`, and doesn't reduce words to a common stem ([bm25s tokenizer](https://raw.githubusercontent.com/xhluca/bm25s/0.3.15/bm25s/tokenization.py)). The ranker this book uses, `lib.lexical.LexicalSearch`, indexes each product's name, class, category and description, joined into one text.
+BM25 is a scoring function for keyword search. It ranks documents by the query words they contain, giving rarer words more weight, counting each repeat of a word for less, and marking down long documents. Each of those three parts has a reason. A rare word gets more weight because a word that appears in few products says more about them. Repeating a word adds less and less, up to a cap, which the BM25 literature calls saturation. And a long text is discounted against a short one, so it can't win by containing more words; the parameter `b` sets how much, from 0 (no discount) to 1 (full) ([Robertson and Zaragoza, 2009](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf)). [Chapter 5](#bm25-from-scratch) builds the formula by hand.
+
+The book's BM25 runs on bm25s 0.3.18, a Python library for BM25. By default it scores with the variant of BM25 used by the Lucene search library, with `k1=1.5` (the saturation setting) and `b=0.75` ([bm25s source](https://raw.githubusercontent.com/xhluca/bm25s/0.3.18/bm25s/__init__.py)). Its scores differ a little from the textbook formula, but a reproducibility study on three newswire collections found no significant differences in effectiveness between BM25's variants ([Kamphuis et al., 2020](https://cs.uwaterloo.ca/~jimmylin/publications/Kamphuis_etal_ECIR2020_preprint.pdf)). Before scoring, bm25s splits text into tokens. It lowercases them, keeps words of two or more characters, removes English stopwords such as `and`, and doesn't reduce words to a common stem ([bm25s tokenizer](https://raw.githubusercontent.com/xhluca/bm25s/0.3.18/bm25s/tokenization.py)). The ranker this book uses, `lib.lexical.LexicalSearch`, indexes each product's name, class, category and description, joined into one text.
 
 The store's test query `clear shower curtain` shows BM25 at work. A shopper who types it wants a transparent curtain, and the catalog holds many curtains that aren't clear, plus accessories that share the words. Here are BM25's top 10:
 
-Example `first-bm25-search` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `first-bm25-search` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Searches the store's catalog with BM25 for one test query and prints the top 10 products. The prose's point that BM25 matches words rather than things rests on the names at the bottom of the list."""
@@ -140,7 +148,7 @@ A ranking means little until you know what the shopper wanted. Judgments supply 
 
 Next, set each of BM25's top 10 products for `clear shower curtain` beside its judgment. A product nobody judged for this query shows as `unjudged`:
 
-Example `judge-first-results` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `judge-first-results` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Puts BM25's top 10 for `clear shower curtain` beside each product's judgment, and counts the labels. The prose's reading of the top 10 rests on the labelled rows and the `in the top 10` lines after them."""
@@ -216,7 +224,7 @@ The WANDS paper scores search with nDCG@10 too, with gains of 1.0, 0.5 and 0 for
 
 Take [BM25's ranking of `clear shower curtain`](#check-against-judgments): a partial product first, then exact and partial curtains, then three irrelevant hooks. Compute DCG, the ideal DCG and their ratio by hand, then compare with `lib.metrics`, the shared module of the book's metrics:
 
-Example `ndcg-for-one-query` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `ndcg-for-one-query` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Computes nDCG@10 for one test query step by step, then checks it against `lib.metrics`. The prose's point rests on the `ndcg@10` line and on the library line that prints the same value."""
@@ -264,13 +272,13 @@ That one number sums up what the judgments showed: a ranking that found the righ
 
 ## Score every test query {#score-every-test-query}
 
-One query is an anecdote. To judge a ranker, score it on a fixed set of queries and average: in this book, the test queries. The rankings for every query in a set form a **run**, written as `{query_id: [product_id, ...]}`, best first. `lib.metrics.evaluate` scores a run against the judgments and returns one row per query.
+One query is an anecdote. To judge a ranker, score it on a fixed set of queries and average: in this book, the test queries. In search evaluation, a **run** is the full set of rankings one system returns for a fixed set of queries. It's scored against relevance judgments and compared with another system's run. This book writes a run as `{query_id: [product_id, ...]}`, with each ranking best first. `lib.metrics.evaluate` scores a run against the judgments and returns one row per query.
 
 Next to nDCG@10, `evaluate` reports [**judged@10**](#unjudged-results): the share of the top 10 that has any judgment for the query. Because unjudged products count as grade 0, a low judged@10 means the score is partly a guess. It can't tell an irrelevant product from a relevant one that nobody judged.
 
 Now run [BM25](#rank-with-bm25) on every test query, keep its top 100 products for each, and score the run:
 
-Example `bm25-test-scores` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `bm25-test-scores` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Scores BM25 on every test query, keeping each query's top 100, and prints the averages and the spread. The prose's point rests on the mean and judged@10 lines and on the three lowest queries printed after them."""
@@ -342,9 +350,9 @@ Figure 1.1 draws each test query as one bar, sorted from lowest to highest, with
 
 *Figure 1.1. BM25's nDCG@10 on each test query, sorted, with the mean as a dashed line.*
 
-![Sorted from lowest to highest, more than half of the test queries' nDCG@10 bars sit under the mean line, so the average alone hides the spread.](https://rollingedition.ai/books/primer-on-search-relevance/2027.01.2/figures/bm25-test-query-scores.svg)
+![Sorted from lowest to highest, more than half of the test queries' nDCG@10 bars sit under the mean line, so the average alone hides the spread.](https://rollingedition.ai/books/primer-on-search-relevance/2027.01.3/figures/bm25-test-query-scores.svg)
 
-Example `figure-bm25-test-query-scores` (Python 3.12.15 · bm25s 0.3.18 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `figure-bm25-test-query-scores` (Python 3.12.15 · bm25s 0.3.18 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Draws BM25's nDCG@10 on each test query as one bar, sorted from lowest to highest, with the mean as a dashed line. The prose rests on the count-below-mean line; the other printed lines repeat bm25-test-scores and match it."""
@@ -395,7 +403,9 @@ The lowest-scoring query, `beach blue headboard`, has a judged@10 of 0.500. Anot
 
 ## Search by meaning with embeddings {#search-by-meaning}
 
-Lexical retrieval fails when the shopper's words and the product's words differ, or when shared words mean different things, as with [the hooks that BM25 ranks](#rank-with-bm25) for `clear shower curtain`. **Semantic retrieval** compares the meanings of the query and the product instead of their words. It rests on embeddings. An **embedding** is a list of numbers, a vector, that a neural network computes for a piece of text. The network is trained so that texts with similar meanings get vectors pointing in similar directions. You embed every product once, ahead of time. At search time, you embed the query and return the products whose vectors are closest to it. With every vector scaled to length 1, closeness is the dot product of two vectors, which equals the cosine of the angle between them.
+Lexical retrieval fails when the shopper's words and the product's words differ, or when shared words mean different things, as with [the hooks that BM25 ranks](#rank-with-bm25) for `clear shower curtain`. **Semantic retrieval** is search that finds documents by meaning instead of shared words, usually by comparing vectors that a model computes for the query and each document. A search for `sofa` can then find a page that only says `couch`.
+
+Those vectors are embeddings. An **embedding** is a list of numbers, a vector, that a trained model computes for a text or another item, such as an image, so that items with similar meanings get nearby vectors. It lets software compare meanings by measuring how close two vectors are. Here the items are texts, the model is a neural network, and nearby vectors are ones that point in similar directions. You embed every product once, ahead of time. At search time, you embed the query and return the products whose vectors are closest to it. With every vector scaled to length 1, closeness is the dot product of two vectors, which equals the cosine of the angle between them.
 
 Embedding the products ahead of time is what makes this fast. In the paper that introduced Sentence-BERT, finding the most similar pair among 10,000 sentences took about 65 hours on a V100 GPU when BERT read every pair. Embedding each sentence once and comparing the embeddings took about 5 seconds, almost all of it spent computing the embeddings: the comparison itself took about 0.01 seconds ([Reimers and Gurevych, 2019](https://arxiv.org/abs/1908.10084)).
 
@@ -403,7 +413,7 @@ The store's embeddings come from the open model `Snowflake/snowflake-arctic-embe
 
 Every product is a vector of 768 numbers, and semantic retrieval compares the query's vector with each one; here are the ten closest, with their judgments:
 
-Example `first-semantic-search` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `first-semantic-search` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Ranks the store's products for `clear shower curtain` by the similarity of their recorded embeddings to the query's, and prints the top 10 with each judgment. The prose's point rests on the top 10 counts and the similarity spread line."""
@@ -467,7 +477,7 @@ On this query, semantic retrieval does better than BM25. Its top 10 holds 5 exac
 
 One query can mislead, so compare the two rankers on every test query:
 
-Example `compare-lexical-semantic` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `compare-lexical-semantic` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Scores BM25 and semantic retrieval on every test query and counts the queries each one is better on. The prose's point that the test set is too small to show a pattern rests on the `better` and `size in inches` lines."""
@@ -545,7 +555,7 @@ RRF is short enough to write by hand, as two functions: `rrf_scores` scores one 
 
 [BM25 scores 0.725 and semantic retrieval 0.830](#search-by-meaning), so the weaker ranker gets an equal vote. Will its vote drag the fused run down, or will the two cover each other's misses well enough to beat semantic retrieval? Settle on one of three answers before you read the output: above semantic retrieval, between the two, or below BM25.
 
-Example `hybrid-rrf` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `hybrid-rrf` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Fuses BM25 and semantic retrieval with reciprocal rank fusion, by hand for one query and then for every test query. The prose's point rests on the hybrid's `ndcg@10` line and on the two scores printed for the first product, which agree."""
@@ -631,15 +641,15 @@ If you chose above semantic retrieval, the lesson is that combining two rankings
 
 ## Rerank the top 50 with a cross-encoder {#rerank-with-cross-encoder}
 
-Every stage so far has been retrieval, which has to score every product in the catalog for every query and so must be cheap. **Reranking** reorders a short list from retrieval with a slower model, one that can afford to look at the query and each product together because it only sees a few dozen products.
+Every stage so far has been retrieval, which has to score every product in the catalog for every query and so must be cheap. **Reranking**, in search, is reordering the short list of results that a fast first stage has retrieved, with a slower model that looks more closely at each one. That model would be too slow or costly to run on the whole collection. Here it only sees a few dozen products, so it can afford to look at the query and each product together.
 
-One kind of reranking model is a **cross-encoder**, which reads the query and the product text together, as one input, and outputs one relevance score for the pair, scoring each pair independently ([Nogueira and Cho, 2019](https://arxiv.org/abs/1901.04085)). An embedding model reads the product alone, so its vectors can be computed ahead of time. A cross-encoder needs the query, so it can't compute anything ahead of time, and running it on every pair costs time: the slow side of [the Sentence-BERT comparison](#search-by-meaning) was BERT reading every pair of sentences as a cross-encoder. So a cross-encoder reranks a shortlist that a cheaper first stage retrieves (Nogueira and Cho, section 2; [Retrieve & Re-Rank](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html)). In return for that cost, it can relate every word of the query to every word of the product through attention, the part of the model that lets each word draw on the others in its input. [Reimers and Gurevych (2019, section 4.3)](https://arxiv.org/abs/1908.10084) note that BERT can use attention to compare the two sentences directly. In 2019, on the MS MARCO passage benchmark, reranking BM25's top 1,000 passages this way improved MRR@10, a measure of how high the first relevant passage lands, by 27% relative to the best earlier result (Nogueira and Cho).
+A **cross-encoder** is a model that reads a query and a document together, as one input, and outputs one relevance score for the pair. It has to run on every pair at search time, which is too slow for a large collection, so it's used to rerank a short list of results. It's one kind of reranking model, and it scores each pair independently ([Nogueira and Cho, 2019](https://arxiv.org/abs/1901.04085)). An embedding model reads the product alone, so its vectors can be computed ahead of time. A cross-encoder needs the query, so it can't compute anything ahead of time. The slow side of [the Sentence-BERT comparison](#search-by-meaning) was BERT reading every pair of sentences as a cross-encoder. So a cheaper first stage retrieves the shortlist (Nogueira and Cho, section 2; [Retrieve & Re-Rank](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html)). In return for its cost, a cross-encoder can relate every word of the query to every word of the product through attention, the part of the model that lets each word draw on the others in its input. [Reimers and Gurevych (2019, section 4.3)](https://arxiv.org/abs/1908.10084) note that BERT can use attention to compare the two sentences directly. In 2019, on the MS MARCO passage benchmark, reranking BM25's top 1,000 passages this way improved MRR@10, a measure of how high the first relevant passage lands, by 27% relative to the best earlier result (Nogueira and Cho).
 
 A cross-encoder is a language model, but not a **large language model (LLM)**. An LLM is a model trained on large amounts of text to generate text in response to a prompt. Later chapters use LLMs to judge, rewrite and rerank. A cross-encoder generates nothing: it outputs one number.
 
 The store's cross-encoder is the open model `Alibaba-NLP/gte-reranker-modernbert-base`, chosen for the same reason as [the embedding model](#search-by-meaning): it is open and under the Apache 2.0 licence, so anyone can rerun the recording. Its recording, `recordings/cross_encoder.py`, saves the model's scores once, for every product in the union of BM25's and semantic retrieval's top 100 for each query, so every product in the hybrid's top 50 has a score. The rerank step reorders the top 50 of [the hybrid run](#fuse-with-rrf), BM25 and semantic retrieval fused with RRF, by those scores, keeps the rest in place, and scores the result, which the book calls the reranked hybrid:
 
-Example `cross-encoder-rerank` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `cross-encoder-rerank` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Reorders the top 50 of the hybrid run by cross-encoder score, keeps the rest in place, and scores the result. The prose's point rests on the reranked nDCG@10 line, set beside the hybrid's score, and on the better and worse counts."""
@@ -696,7 +706,7 @@ Here the reranker doesn't help. It scores 0.798 against 0.812 for the hybrid run
 
 One query it made worse, `refrigerator with ice an water in door`, shows how a reranker loses ground:
 
-Example `rerank-one-query` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `rerank-one-query` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Shows the hybrid and reranked top 5 for one query whose nDCG@10 the reranker lowered, with each product's cross-encoder score and judgment. The prose's point rests on the two rank lines and the two nDCG@10 lines."""
@@ -775,9 +785,9 @@ The judges marked that refrigerator exact, so by the dataset's definition it ful
 
 ## What goes wrong in production {#search-end-to-end-in-production}
 
-**The tokenizer drops words without telling you.** bm25s's default tokenizer keeps only tokens of two or more characters and doesn't stem words ([bm25s tokenizer](https://raw.githubusercontent.com/xhluca/bm25s/0.3.15/bm25s/tokenization.py)). Run it on a train query and a test query, and count the products it can't match:
+**The tokenizer drops words without telling you.** bm25s's default tokenizer keeps only tokens of two or more characters and doesn't stem words ([bm25s tokenizer](https://raw.githubusercontent.com/xhluca/bm25s/0.3.18/bm25s/tokenization.py)). Run it on a train query and a test query, and count the products it can't match:
 
-Example `tokenizer-drops-terms` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `tokenizer-drops-terms` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Tokenizes one train query, one test query and the products' text with bm25s, and counts the products that have `chairs` or only `chair`. The prose's points rest on the printed token lists and on the two product counts."""

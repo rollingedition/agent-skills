@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Read the effect at a threshold"
 chapter_id: read-the-effect-at-a-threshold
 book: causal-inference-for-data-scientists
-edition: 2026.12.5
-verified: 2026-12-24
-edition_code: FNWE-4NYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: A1BQ-CVHM
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/read-the-effect-at-a-threshold
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Read the effect at a threshold,” chapter 11 of Causal Inference for Data Scientists, Edition 2026.12.5, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/read-the-effect-at-a-threshold. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Read the effect at a threshold,” chapter 11 of Causal Inference for Data Scientists, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/read-the-effect-at-a-threshold. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Read the effect at a threshold
 
@@ -17,19 +17,21 @@ By the end of this chapter you can read what a rule does at its own line, using 
 
 The app's delivery rule has one line in it. A basket of 4,000 cents or more ships with free delivery, and a smaller basket pays the fee. Nobody picks which side a user lands on, since the rule places each basket by its total. A user with a 3,990-cent basket and one with a 4,010-cent basket differ by 20 cents of basket, and only the second gets free delivery. So comparing users on the two sides can say what the rule does, without randomising anyone, if nothing else changes at the line. The catch is that the rule is visible to the users it sorts. A user with 3,700 cents can add an item and reach the line, and some of them do.
 
-This is a **regression discontinuity** (RD): an estimate of the effect at a threshold of a running variable, from the units on either side of it. Here the running variable is the basket, in cents, and the threshold is the line. The quantity this chapter estimates is the **effect at the line**: how much free delivery changes the share of users who return, for baskets at the line, in the free-delivery scenario only. It is not the effect for every user, and the last section says why that matters.
+This kind of comparison has a name. A **regression discontinuity** (RD) is a way to estimate a treatment's effect when a cutoff on some score determines who gets it. If nothing else changes at the cutoff, the jump in the outcome between the cases closest to it on each side estimates the effect there. The score is called the running variable. Here it is the basket, in cents, and the cutoff, or threshold, is the line. The quantity this chapter estimates is the effect at the line. In this book, the **effect at the line** is the average effect of a treatment on cases right at the cutoff that determines who gets it, which is what a regression discontinuity design estimates. Here it is how much free delivery changes the share of users who return, for baskets at the line, in the free-delivery scenario only. It is not the effect for every user, and the last section says why that matters.
 
 The scenario has 60,000 users, each with one basket. The simulator has a known effect at the line, and the examples print it beside every estimate: 6.0%. No estimate from the data ever sees that number, so it is the only check on how far an estimate is off.
 
 ## Fit each side of the line at 4,000 cents {#a-sharp-line-at-4000-cents}
 
-The rule has no exceptions, so the line is **sharp**: every user at or above it gets free delivery, and no user under it does. With a sharp line, the estimate is the gap between the two sides where they meet the line, so the outcome on each side has to be read at the line itself.
+The rule has no exceptions, so the line is **sharp**. A **sharp regression discontinuity** is a study design for a treatment that a cutoff on some score decides alone: everyone on one side gets it and no one on the other does. Comparing cases on the two sides, right at the cutoff, estimates the effect there. In a fuzzy design, crossing the cutoff only changes the chance of treatment. Here every user at or above the line gets free delivery, and no user under it does. With a sharp line, the estimate is the gap between the two sides where they meet the line, so the outcome on each side has to be read at the line itself.
 
-Take the users within a **bandwidth** of the line, a distance in cents on each side, and fit a straight line to the return indicator on each side. That is a **local linear fit**: local, because only the users inside the bandwidth count, and linear, because the fit is a line. Each fit's value at the line is its intercept, and the difference between the two intercepts is the estimate at the line. The window weights users by distance, so the users nearest the line count most.
+The first choice is which users count as near the line. In a regression discontinuity study, the **bandwidth** is how far from the cutoff, on each side, an observation may lie and still be used. A narrow one compares more similar cases, and a wide one uses more data. Here it is a distance in cents.
+
+Take the users within the bandwidth, and fit a straight line to the return indicator on each side. A **local linear fit** is a straight line fitted only to the data near a point of interest, often with more weight on the closer points. Regression discontinuity designs fit one on each side of a cutoff and compare them there. Here each fit's value at the line is its intercept, and the difference between the two intercepts is the estimate at the line. The window weights users by distance, so the users nearest the line count most.
 
 Cattaneo, Idrobo and Titiunik, in their monograph, [*A Practical Introduction to Regression Discontinuity Designs: Foundations*](https://arxiv.org/abs/1911.09511) (2019), treat the local linear fit as the default point estimator in most applications. They warn that higher-order polynomials overfit and give unreliable results near the boundary, and at the line the boundary of each fit is the line itself. They also recommend choosing the bandwidth in a data-driven, automatic way, so that the choice is not a specification search. This chapter does not implement a data-driven choice. It uses three fixed bandwidths, 200, 400 and 600 cents, and asks how far the estimate moves across them.
 
-Example `rd-by-hand` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `rd-by-hand` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The local linear effect at the free-delivery line, by a fit on each side at bandwidths 200, 400 and 600 cents, each with
@@ -102,7 +104,7 @@ Figure 11.1 draws the binned shares of users who returned, in 100-cent bins of b
 
 *Figure 11.1. The share of users who returned, binned by 100 cents of basket, with a local linear fit on each side of the line.*
 
-![The two fitted lines meet the free-delivery line at different heights, and the gap between them at the line is larger than the simulator's true effect](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.5/figures/binned-outcomes.svg)
+![The two fitted lines meet the free-delivery line at different heights, and the gap between them at the line is larger than the simulator's true effect](https://rollingedition.ai/books/causal-inference-for-data-scientists/2027.01.1/figures/binned-outcomes.svg)
 
 **Working rule:** Report the estimate at the line at more than one bandwidth. When it moves a lot across them, say that the answer depends on the bandwidth, and do not report the one that looks best. A stable estimate across bandwidths is not evidence that the assumption holds: a bias from who sits at the line moves every bandwidth together, as here.
 
@@ -110,11 +112,13 @@ Figure 11.1 draws the binned shares of users who returned, in 100-cent bins of b
 
 The [local linear fit](#a-sharp-line-at-4000-cents) is a straight line, and a line cannot bend to follow a curve, so the estimate carries a bias at the line that depends on how the curve bends there. That is the bias the correction below is built for. Cattaneo, Idrobo and Titiunik show that the leading bias of a local linear estimator depends on the second derivatives of the regression functions. A conventional interval treats the estimate as if that bias were negligible. They warn that such an interval gives incorrect inferences unless the bias is negligible, and recommend a robust bias correction instead (section 4.3).
 
-A **bias correction** subtracts an estimate of the bias from the conventional estimate. The one used here is the construction of Calonico, Cattaneo and Farrell, set out in the supplemental appendix to their paper on optimal bandwidth choice, sections S.2.2 and S.2.3 of [arXiv 1809.00236](https://arxiv.org/abs/1809.00236), which credits Calonico, Cattaneo and Titiunik (2014) with the robust correction. The bias estimate comes from a second fit, the **pilot**: a quadratic, one order higher than the straight line, fitted on each side with its own bandwidth. The pilot's curvature gives the bias, and the corrected estimate is the conventional one less that bias. Here the pilot bandwidth equals the bandwidth, so the ratio between them is one. The monograph's practical recipe sets the pilot equal to the bandwidth and picks that bandwidth to minimise mean squared error. This chapter keeps the first half and fixes the bandwidths.
+A **bias correction** is a step that removes an estimated systematic error from a result: work out how far off the method tends to be, then subtract that. The error's estimate is uncertain too, so the corrected result usually needs a wider interval. Here an estimate of the straight line's bias is subtracted from the conventional estimate. The correction used is the construction of Calonico, Cattaneo and Farrell, set out in the supplemental appendix to their paper on optimal bandwidth choice, sections S.2.2 and S.2.3 of [arXiv 1809.00236](https://arxiv.org/abs/1809.00236), which credits Calonico, Cattaneo and Titiunik (2014) with the robust correction.
+
+The bias estimate comes from a second fit. In this book, a **pilot fit** is an extra curve fitted near the cutoff of a regression discontinuity study, one degree more flexible than the main line. It estimates how far that line is off at the cutoff, so that the result can be corrected. Here the **pilot** is a quadratic, fitted on each side with its own bandwidth. The pilot's curvature gives the bias, and the corrected estimate is the conventional one less that bias. The pilot bandwidth in this chapter equals the bandwidth, so the ratio between them is one. The monograph's practical recipe sets the pilot equal to the bandwidth and picks that bandwidth to minimise mean squared error. This chapter keeps the first half and fixes the bandwidths.
 
 The robust interval adds the variability of the bias estimate to the variance. The standard correction leaves that variability out, which is why it performs poorly in applications, Cattaneo, Idrobo and Titiunik report (section 4.3). The robust interval is therefore wider. The bandwidths here are fixed and chosen from no data, so this chapter claims no coverage for its intervals. In one sample, an interval either contains the true effect or does not, and that is all these examples can say.
 
-Example `rd-bias-corrected` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `rd-bias-corrected` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The effect at the free-delivery line at bandwidth 400 cents: the local linear estimate with its conventional interval, and
@@ -189,13 +193,13 @@ The robust interval's lower end is below zero, so in this sample it does not sho
 
 ## Test whether users pile up at the line {#bunching-at-the-line}
 
-The estimate at the line assumes users cannot move across it, and here they can. Users who top up to reach the line are the book's **bunchers**, and their top-ups leave fewer baskets under the line and more over it. The word for that pile-up, bunching, comes from Saez (2010), who uses it for people at a kink in a budget set. A kink is a change of slope, and this line makes a jump, so the book uses the word for the pile-up at the line as its own term.
+The estimate at the line assumes users cannot move across it, and here they can. In this book, a **buncher** is someone who changes their behaviour to land barely on one side of a cutoff, such as adding an item to reach free delivery. Bunchers make the people on the two sides harder to compare. Here they are the users who top up to reach the line, and their top-ups leave fewer baskets under the line and more over it. The word for that pile-up, bunching, comes from Saez (2010), who uses it for people at a kink in a budget set. A kink is a change of slope, and this line makes a jump, so the book uses the word for the pile-up at the line as its own term.
 
-The **density test** looks for that pile-up as a jump in the density of the running variable at the line. McCrary's test, cited by the title of its 2006 working paper, *Manipulation of the Running Variable in the Regression Discontinuity Design: A Density Test*, is a Wald test that the log density jumps by zero at the line. The book's version reports McCrary's log ratio, with each side's density estimated from a local quadratic of the empirical distribution, the kind of smoothing Cattaneo, Jansson and Ma use, without binning the data first. Cattaneo, Idrobo and Titiunik date the test to McCrary's 2008 article and state the concern behind it: if units can systematically raise their score, the density above the cutoff is higher, and an RD with an abrupt change in counts at the cutoff is less credible (section 5.2).
+A **density test**, in a regression discontinuity study, checks whether unusually many units sit right on one side of the cutoff that determines treatment. A jump in the count there suggests that people moved themselves across it, so the two sides may not be comparable. Here it looks for the bunchers' pile-up as a jump in the density of the running variable at the line. McCrary's test, cited by the title of its 2006 working paper, *Manipulation of the Running Variable in the Regression Discontinuity Design: A Density Test*, is a Wald test that the log density jumps by zero at the line. The book's version reports McCrary's log ratio, with each side's density estimated from a local quadratic of the empirical distribution, the kind of smoothing Cattaneo, Jansson and Ma use, without binning the data first. Cattaneo, Idrobo and Titiunik date the test to McCrary's 2008 article and state the concern behind it: if units can systematically raise their score, the density above the cutoff is higher, and an RD with an abrupt change in counts at the cutoff is less credible (section 5.2).
 
 The book's version takes its standard error from a bootstrap over users rather than from the analytic variance. The quadratic is the natural choice Cattaneo, Jansson and Ma name, and the default in their software. The chapter has a second reason for it: a line is least reliable at exactly the boundary the test looks across.
 
-Example `bunching` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `bunching` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """Bunching at the free-delivery line, and the density test at the line by hand (lib/rd.py). It counts the observed baskets
@@ -256,9 +260,9 @@ A log ratio is read through its exponential: the exponential of the value is the
 
 ## Drop the users near the line {#the-donut-design}
 
-If the [bunchers](#bunching-at-the-line) are the trouble, the direct check is to drop the users nearest the line and fit again. Cattaneo, Idrobo and Titiunik name this the donut hole approach. It excludes the units near the cutoff, repeats the estimation on the rest, and uses the result as a sensitivity check even when no manipulation is suspected (section 5.4). The **donut design** is that check, with a **donut** of chosen width around the line. It costs two things: precision, because the fit runs on fewer users, and the extrapolation across the 150 cents on each side, which leans harder on the second assumption.
+If the [bunchers](#bunching-at-the-line) are the trouble, the direct check is to drop the users nearest the line and fit again. A **donut design** is a check on a regression discontinuity, which compares units on either side of a cutoff. It drops the units closest to the cutoff, where people may have manipulated their position, and estimates again to see whether the result holds. Cattaneo, Idrobo and Titiunik call it the donut hole approach, and use it as a sensitivity check even when no manipulation is suspected (section 5.4). Here the **donut** is a band of chosen width around the line. The check costs two things: precision, because the fit runs on fewer users, and the extrapolation across the 150 cents on each side, which leans harder on the second assumption.
 
-Example `donut` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `donut` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The effect at the free-delivery line with a donut: the users whose baskets fall within 150 cents of the line, on both

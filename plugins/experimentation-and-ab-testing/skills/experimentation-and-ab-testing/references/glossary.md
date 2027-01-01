@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Experimentation and A/B Testing"
-edition: "2027.01.2"
+edition: "2027.01.3"
 canonical: "https://rollingedition.com/experimentation-and-ab-testing/glossary"
 ---
 
 # Glossary of *Experimentation and A/B Testing*
 
-The 80 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/experimentation-and-ab-testing/glossary
+The 80 terms this book defines, as Edition 2027.01.3 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/experimentation-and-ab-testing/glossary
 
 ## 95% confidence interval
 
@@ -23,7 +23,7 @@ A 95% confidence interval is a range of values around an estimate, computed so t
 
 ## A/A test
 
-An A/A split gives both arms no change, so every difference that it finds is chance, and the number of times it flags one shows how often the test makes a false win.
+An A/A test is an experiment in which both groups get the same version, so any difference it finds comes from chance or from a fault in the setup. Repeated, it shows how often the setup reports a winner when there is none.
 
 - Also: A/A split
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/aa-test
@@ -33,7 +33,7 @@ An A/A split gives both arms no change, so every difference that it finds is cha
 
 ## A/B test
 
-An A/B test, or controlled experiment, assigns users at random to the unchanged app or to the change, and compares a metric chosen before the test starts.
+An A/B test, or controlled experiment, compares two versions of something, such as a web page, by giving each to a random share of the users and measuring the same thing for both. Because the shares are random, a difference larger than chance would explain can be put down to the change.
 
 - Also: controlled experiment
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/ab-test
@@ -69,7 +69,7 @@ An arm is one of the versions being compared in an experiment, such as the curre
 
 ## Autonomy
 
-Autonomy means respecting a person's right to make their own choice.
+Autonomy, in the ethics of experiments on people, is the principle that a person's right to make their own choices should be respected. A test puts it at risk when people don't know that they are in it or can't opt out.
 
 - Defined in: [Experiments on people](test-model-backed-features-and-make-the-call.md#experiments-on-people)
 - Address: https://rollingedition.com/concepts/experimentation/autonomy
@@ -183,7 +183,7 @@ A decision rule is a statement, written before an experiment starts, of what the
 
 ## Expected loss
 
-the expected loss of choosing the treatment, which is the average amount, over the posterior, by which that choice would be wrong
+Expected loss, in a Bayesian test, is the average amount by which the chosen version would turn out worse than the other, given the data and a prior belief. Where the chosen version is the better one, the loss counts as zero.
 
 - Computed from: Posterior
 - Defined in: [Reading the odds](stop-early-without-fooling-yourself.md#reading-the-odds)
@@ -191,7 +191,7 @@ the expected loss of choosing the treatment, which is the average amount, over t
 
 ## Experiment
 
-An experiment is a planned test of one change, written down before its data, in which who gets the change is left to chance.
+An experiment, in product work, is a planned test in which a change is given to some users, or some cities, chosen at random. The groups then differ only by the change and by chance, so comparing them gives an estimate of what the change does.
 
 - Defined in: [The app and the question](test-one-change-on-the-app.md#the-app-and-the-question)
 - Address: https://rollingedition.com/concepts/experimentation/experiment
@@ -213,7 +213,7 @@ The false discovery rate is the expected share of false positives among all the 
 
 ## Family-wise error rate
 
-The family-wise error rate is the chance of at least one false win among the tests read.
+The family-wise error rate is the chance of at least one false positive among a group of significance tests that are read together. Unless each test is made stricter, it usually grows as more tests are read.
 
 - Comes before: Bonferroni
 - Defined in: [Twenty metrics give false wins](test-many-metrics-and-variants.md#twenty-metrics-give-false-wins)
@@ -221,7 +221,7 @@ The family-wise error rate is the chance of at least one false win among the tes
 
 ## Global effect
 
-The global effect is the difference between everyone treated and everyone in control.
+The global effect, in an experiment, is the difference between the average outcome if everyone got the change and the average if nobody did. It's what launching to everyone would do, and a test that treats only some users can miss it when users affect one another.
 
 - Measured from: Cluster randomisation
 - Measured from: Switchback
@@ -230,7 +230,7 @@ The global effect is the difference between everyone treated and everyone in con
 
 ## Group-sequential test
 
-A group-sequential test fixes a few looks and gives each one a boundary: a critical value that the test statistic has to pass for the test to stop there.
+A group-sequential test is a statistical test whose results are read at a few planned times, and that stops early if a reading passes the limit set for it. The limits keep the chance of a false positive, over all the readings together, at the chosen level.
 
 - Defined in: [Planned looks and alpha spending](stop-early-without-fooling-yourself.md#planned-looks-and-alpha-spending)
 - Address: https://rollingedition.com/concepts/experimentation/group-sequential-test
@@ -246,7 +246,7 @@ A guardrail metric is a measure that an experiment watches for harm, such as can
 
 ## Heterogeneous treatment effect
 
-A heterogeneous treatment effect is one that differs between groups of users.
+A heterogeneous treatment effect is an effect that isn't the same for everyone, such as a change that helps new users and does nothing for returning ones. A single average over all users hides it.
 
 - Contrasts with: https://rollingedition.com/concepts/causal-inference/average-treatment-effect
 - Defined in: [Effects in segments](test-many-metrics-and-variants.md#effects-in-segments)
@@ -279,21 +279,21 @@ An intent-to-treat estimate is an experiment's result computed over everyone ass
 
 ## Interference
 
-Interference is one user's arm changing another user's outcome
+Interference, in an experiment, is when one user's outcome depends on which version other users get, such as when they share the same couriers. Comparing the groups then may not show what giving the change to everyone would do.
 
 - Defined in: [Users who share couriers](find-what-time-and-users-do-to-a-test.md#users-who-share-couriers)
 - Address: https://rollingedition.com/concepts/causal-inference/interference
 
 ## Layer
 
-A layer is a set of experiments that share one salt and take separate ranges of its buckets, so no user is in two of them.
+A layer, in online experiments, is a group of tests that share out the users, so that no user is in two of them. Tests in different layers split the same users independently, so many can run at once.
 
 - Defined in: [Who counts as in the test](assign-users-and-check-the-split.md#who-counts-as-in-the-test)
 - Address: https://rollingedition.com/concepts/experimentation/layer
 
 ## Margin
 
-A margin is how far a guardrail may move the wrong way before the team treats the change as harm.
+A margin, in an experiment, is the largest worsening that a team will accept in a metric it watches for harm, such as page load time. It's set before the data arrive, so that the result can't influence it.
 
 - Part of: Guardrail metric
 - Defined in: [Name one primary metric before the test](choose-and-compute-the-metrics.md#one-primary-metric-decided-first)
@@ -301,7 +301,7 @@ A margin is how far a guardrail may move the wrong way before the team treats th
 
 ## Metric
 
-A metric is a number that a test computes for each arm, from a definition written down before the test.
+A metric, in an experiment, is a number computed in the same way for every group, such as orders per user, so that the groups can be compared on it. Its definition is written down before the test, so that the results can't shape what is measured.
 
 - Measured from: Arm
 - Defined in: [Name one primary metric before the test](choose-and-compute-the-metrics.md#one-primary-metric-decided-first)
@@ -309,7 +309,7 @@ A metric is a number that a test computes for each arm, from a definition writte
 
 ## Minimum detectable effect
 
-The minimum detectable effect (MDE) is the smallest true effect that a test is sized to detect at its power and level.
+The minimum detectable effect (MDE) is the smallest real effect that a test, given its size and significance level, has a good chance of detecting, usually 80%. Choosing it first lets a team work out how many users the test needs.
 
 - Also: MDE
 - Implemented by: tea-tasting 2.0.0
@@ -318,7 +318,7 @@ The minimum detectable effect (MDE) is the smallest true effect that a test is s
 
 ## Multi-armed bandit
 
-A multi-armed bandit shifts traffic toward the arm that looks best as data arrives
+A multi-armed bandit, in product testing, is a method that shifts users toward whichever version looks best so far, as results arrive. The aim is to lose less during the test than a fixed split would, but the final estimate is harder to trust.
 
 - Contrasts with: A/B test
 - Defined in: [Bandits against a fixed split](test-many-metrics-and-variants.md#bandits-against-a-fixed-split)
@@ -335,7 +335,7 @@ A non-inferiority test checks that a change isn't worse than the current version
 
 ## Novelty effect
 
-A novelty effect starts high and fades as users get used to a change
+A novelty effect is the part of a change's effect that comes from its being new: it starts high and fades as users get used to it. A test that ends too early can then overstate what the change will do in the long run.
 
 - Measured from: Exposed
 - Defined in: [Novelty and primacy](find-what-time-and-users-do-to-a-test.md#novelty-and-primacy)
@@ -369,7 +369,7 @@ Offline evaluation scores a model on logged cases with known answers, held out f
 
 ## Online evaluation
 
-Online evaluation runs the model on users, assigned at random, and reads what they do.
+Online evaluation measures a model by what real users do when it serves them, such as whether they buy. Comparing two models fairly takes randomisation, usually of users, as in an A/B test.
 
 - A kind of: A/B test
 - Defined in: [Offline accuracy against online effect](test-model-backed-features-and-make-the-call.md#offline-accuracy-against-online-effect)
@@ -377,7 +377,7 @@ Online evaluation runs the model on users, assigned at random, and reads what th
 
 ## p-value
 
-The p-value is the probability, if the null hypothesis and the test's assumptions hold, of a difference at least as large as the one measured, in either direction.
+A p-value is the probability, if there were no real difference and the test's assumptions held, of measuring a difference at least as large as the one seen. A small one means that chance alone would rarely produce such a result.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/p-value
 - Comes before: Significant
@@ -387,7 +387,7 @@ The p-value is the probability, if the null hypothesis and the test's assumption
 
 ## Peeking
 
-Peeking is checking an experiment's results while it is still running and stopping as soon as they look significant. Each extra look is another chance to be fooled by noise, so false positives become more common.
+Peeking is checking an experiment's results while it is still running and stopping as soon as they look significant, with a test planned for a single look. Each extra look is another chance to be fooled by noise, so false positives become more common.
 
 - Comes before: Group-sequential test
 - Defined in: [Peeking at an A/A test](stop-early-without-fooling-yourself.md#peeking-at-an-a-a-test)
@@ -435,7 +435,7 @@ A potential outcome is the result a person would have under one condition, such 
 
 ## Power
 
-Power is the chance that a test detects a true effect of a given size.
+Power, in statistics, is the chance that a test detects a real effect of a given size. It grows with the number of independent observations, and a test with low power will often miss an effect that is there.
 
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/power
 - Computed from: Type II error
@@ -453,7 +453,7 @@ The primary metric is the one measure, chosen before an experiment starts, that 
 
 ## Ramp-up
 
-A ramp-up gives the change to a growing share of users in steps, checking each step before the next.
+A ramp-up is the release of a change to a growing share of users in steps, such as 1%, then 5%, then half, with a check at each step before the next. A fault caught at an early step reaches few people.
 
 - Defined in: [Ramp up in steps](assign-users-and-check-the-split.md#ramp-up-in-steps)
 - Address: https://rollingedition.com/concepts/experimentation/ramp-up
@@ -515,7 +515,7 @@ The sample size is the number of users or items in an experiment, given for each
 
 ## Sample-ratio mismatch
 
-A sample-ratio mismatch is a split whose counts differ from the planned shares by more than chance allows.
+A sample-ratio mismatch (SRM) is when an experiment's group sizes differ from the planned split by more than chance explains, such as 52/48 instead of 50/50 over many users. It signals a fault, so the results shouldn't be trusted until the cause is known.
 
 - Also: SRM
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/sample-ratio-mismatch
@@ -527,7 +527,7 @@ A sample-ratio mismatch is a split whose counts differ from the planned shares b
 
 ## Sampling distribution
 
-The sampling distribution is the distribution of an estimate over re-runs of the same test on the same population.
+A sampling distribution is the spread of values that an estimate would take over many repeats of the same study, with only chance differing between them. Its centre is the estimate's average, and its width shows how far from it a single run tends to land.
 
 - Comes before: Standard error
 - Defined in: [Re-running the test shows how far an estimate moves](tell-a-difference-from-noise.md#the-spread-of-an-estimate)
@@ -570,7 +570,7 @@ Significant, or statistically significant, describes a result that would be unli
 
 ## Standard error
 
-The standard error is the standard deviation of an estimate's sampling distribution; for a difference of two arm means, the square root of the sum of each arm's variance divided by its number of users.
+A standard error is the standard deviation of an estimate across repeated samples: how far one estimate typically lands from the average of them all. For a mean of independent values, it's the standard deviation of the values divided by the square root of their number.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/standard-error
 - Defined in: [Standard error and the Welch test by hand](tell-a-difference-from-noise.md#standard-error-and-the-welch-test)
@@ -586,7 +586,7 @@ Surrogacy is the assumption that a treatment affects a long-term outcome only th
 
 ## Surrogate metric
 
-a surrogate metric is a short-term measure chosen because it predicts a long-term one
+A surrogate metric is a short-term measure chosen to stand in for a long-term outcome that takes too long to observe, such as early activity for a year's spending. It's a sound guide only if a change's effect on it predicts the effect on the outcome.
 
 - A kind of: Metric
 - Defined in: [Holdouts and surrogates](find-what-time-and-users-do-to-a-test.md#holdouts-and-surrogates)
@@ -611,7 +611,7 @@ The treatment is the change that an experiment tests, such as a new checkout pag
 
 ## Trigger
 
-A trigger is a condition that limits analysis to users the change can affect.
+A trigger, in an experiment, is a condition that users must meet to be counted in the analysis, such as opening the page that changed. It leaves out those whom the change couldn't have affected, whose results would only dilute the effect and add noise. The change mustn't affect who meets it.
 
 - Defined in: [Who counts as in the test](assign-users-and-check-the-split.md#who-counts-as-in-the-test)
 - Address: https://rollingedition.com/concepts/experimentation/trigger
@@ -627,7 +627,7 @@ A triggered analysis of an experiment counts, in every group, only the users the
 
 ## Type I error
 
-A type I error calls a difference that isn't there
+A type I error is a false positive: a test finds a significant difference where there is none. When nothing has changed and the test's assumptions hold, the chance of one is the significance level, often 5%.
 
 - Measured from: A/A test
 - Comes before: Family-wise error rate
@@ -637,7 +637,7 @@ A type I error calls a difference that isn't there
 
 ## Type II error
 
-A type I error calls a difference that isn't there; a type II error misses one that is.
+A type II error is a false negative: a test finds no significant difference although there is one. It's more likely when the real difference is small or the data are few, so a result that isn't significant doesn't prove that nothing changed.
 
 - Also: type II error rate
 - Defined in: [What an interval and a p-value say, and what they don't](tell-a-difference-from-noise.md#what-an-interval-and-a-p-value-say)
@@ -645,7 +645,7 @@ A type I error calls a difference that isn't there; a type II error misses one t
 
 ## Type M error
 
-Among significant results, a type M error is an estimate that exaggerates the true effect
+A type M error, where M stands for magnitude, is a statistically significant estimate that exaggerates the true effect. The lower a test's power, the larger the exaggeration tends to be, so a win from a small test usually promises too much.
 
 - Also: exaggeration
 - Defined in: [Underpowered tests exaggerate](size-a-test-before-it-starts.md#underpowered-tests-exaggerate)
@@ -653,7 +653,7 @@ Among significant results, a type M error is an estimate that exaggerates the tr
 
 ## Type S error
 
-Among significant results, a type M error is an estimate that exaggerates the true effect, and a type S error one with the wrong sign.
+A type S error, where S stands for sign, is a statistically significant estimate that points the wrong way, such as a gain from a change that does harm. It's rare when a test has enough users, and becomes more likely as the test's power falls.
 
 - Defined in: [Underpowered tests exaggerate](size-a-test-before-it-starts.md#underpowered-tests-exaggerate)
 - Address: https://rollingedition.com/concepts/experimentation/type-s-error
@@ -685,7 +685,7 @@ A wash-out period is a stretch of time left out of an experiment's analysis righ
 
 ## Winner's curse
 
-Among many tests, the largest raw effects are, on average, too large, because a large raw effect is often one whose noise was also large.
+The winner's curse is the tendency of the best of many measured results to look better than it is, because the one that came out on top was probably also helped by luck. Measured again on new data, it usually drops.
 
 - Close to: https://rollingedition.com/concepts/model-evaluation/winners-curse
 - Defined in: [A prior from many tests](stop-early-without-fooling-yourself.md#a-prior-from-many-tests)

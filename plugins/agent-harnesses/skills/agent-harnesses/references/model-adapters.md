@@ -3,19 +3,21 @@ title: "Agent Harnesses"
 chapter: "One interface for scripted, replayed, local and hosted models"
 chapter_id: model-adapters
 book: agent-harnesses
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: RS8F-4ZAR
+edition_code: B4HJ-HMQT
 canonical: https://rollingedition.com/agent-harnesses/model-adapters
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“One interface for scripted, replayed, local and hosted models,” chapter 4 of Agent Harnesses, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/model-adapters. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“One interface for scripted, replayed, local and hosted models,” chapter 4 of Agent Harnesses, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/model-adapters. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # One interface for scripted, replayed, local and hosted models
 
 By the end of this chapter you can run the same loop on a scripted model, a replayed run, a local model and an OpenAI-compatible endpoint, without changing the loop. You can also say what each adapter keeps from a reply, and what it reads out of the reply's text.
 
-Chapter 1 ran the maintenance agent for `unitcraft` on a scripted model, then on a stored run, and the loop took both without a change. The next question is what a model has to hand over for that to work. For T-01, the issue that `format_quantity` drops trailing zeros, so `3.5 kg` prints as `3.5 kg` where the default of two places gives `3.50 kg`, every step needs the same three things back: the model's text, the tool calls the harness can read from that text, and the counts of tokens the request and the reply used. A scripted list of strings can supply all three. So can a file on disk, a model loaded in memory, or an HTTP endpoint. The adapter is the code that makes each source, from a scripted list of strings to an HTTP endpoint, look the same to the loop, and the rest of this chapter takes the four adapters in the order the loop meets them.
+Chapter 1 ran the maintenance agent for `unitcraft` on a scripted model, then on a stored run, and the loop took both without a change. The next question is what a model has to hand over for that to work. For T-01, the issue that `format_quantity` drops trailing zeros, so `3.5 kg` prints as `3.5 kg` where the default of two places gives `3.50 kg`, every step needs the same three things back: the model's text, the tool calls the harness can read from that text, and the counts of tokens the request and the reply used. A scripted list of strings can supply all three. So can a file on disk, a model loaded in memory, or an HTTP endpoint.
+
+A model adapter is a small layer of code around one source of model replies, such as a hosted API, a local model or a scripted stand-in for tests, that gives it the same interface as every other source. The rest of the program then works the same with any of them. Here the rest of the program is the loop, and this chapter takes the four adapters in the order the loop meets them.
 
 ## Ask every model the same question {#model-protocol}
 
@@ -26,7 +28,7 @@ class Model(Protocol):
     def reply(self, messages: list[dict], tools: list[dict]) -> Reply: ...
 ```
 
-The `Reply` is a small dataclass. It holds the model's raw `text`, the tool calls the adapter read from that text, any malformed blocks it could not read, the prompt and completion token counts, and the finish reason, which says why the model stopped, such as on its own or because it ran out of tokens. A [token](#token-counts) here is the unit that [chapter 1](#what-goes-wrong) counts, from the pinned model's own tokenizer, so the counts belong to that model and mean nothing for another. The adapter never edits `text`. The loop acts on the calls, but the transcript keeps the text as the model wrote it, so a reader can see what the model actually said.
+The `Reply` is a small dataclass. It holds the model's raw `text`, the tool calls the adapter read from that text, any malformed blocks it could not read, the prompt and completion token counts, and the finish reason. A finish reason is a field in a language model's response that says why the model stopped writing, such as because it was done or because it reached the token limit. A [token](#token-counts) here is the unit that [chapter 1](#what-goes-wrong) counts, from the pinned model's own tokenizer, so the counts belong to that model and mean nothing for another. The adapter never edits `text`. The loop acts on the calls, but the transcript keeps the text as the model wrote it, so a reader can see what the model actually said.
 
 Keeping both the text and the calls matters because parsing can fail. A reply may hold a `<tool_call>` block whose JSON does not parse, or a block that is never closed. The adapter cannot quietly turn such a reply into a call, and it cannot throw the reply away, because the loop has to tell the model what went wrong. So the parse leaves the text as it is, records a short reason for each bad block beside it, and lets the loop decide what the model sees next. [The local model section](#local-model) shows the parser at work.
 
@@ -40,13 +42,13 @@ Two adapters need no model at all. [Chapter 1's scripted run](#scripted-run) use
 
 `ScriptedModel` takes strings or `Reply` objects. A string is parsed into a `Reply` for you, and its tool calls are read from the `<tool_call>` blocks in the text. A `Reply` object is passed through unchanged. That second form lets a test set the token counts or a malformed entry directly, instead of writing JSON that must fail in exactly the right way. If the loop asks for more replies than the script holds, the model raises an `IndexError`, so a short script fails loudly rather than returning nothing. The script also keeps a test readable. The reply that causes a behaviour sits in the test beside the assertion about it, and the reader does not have to open a recording to find it.
 
-`ReplayModel` reads one run's rows from the recording's `replies.jsonl`, in step order. Each row holds the request's hash as it was sent, the reply's text and the token counts. When the loop asks for a step, `ReplayModel` hashes the request it was given, the sha256 of its messages and tool schemas as JSON with sorted keys, no spaces and ASCII escapes, and compares that hash with the row's. A difference raises `ReplayMismatch`, which names the step. The counts come from the stored row, so a replay never tokenizes again.
+`ReplayModel` reads one run's rows from the recording's `replies.jsonl`, in step order. Each row holds the request's hash as it was sent, the reply's text and the token counts. A request hash is a fixed-length fingerprint computed from the content of a request, such as the messages and tool definitions sent to a model. Identical requests give the same hash, so comparing two hashes shows whether a request has changed. That is its use here. When the loop asks for a step, `ReplayModel` hashes the request it was given and compares that hash with the row's. The hash is the sha256 of the messages and tool schemas as JSON with sorted keys, no spaces and ASCII escapes. A difference raises `ReplayMismatch`, which names the step. The counts come from the stored row, so a replay never tokenizes again.
 
 The rows come from a logger, not from a script. `LoggedModel` wraps a live model and appends each reply to a JSON-lines file before the loop sees it. A run that stops partway leaves its rows on disk, and the recording script removes them before it resumes.
 
 Chapter 1's T-01 run goes through the loop twice in the first example: once on a `ScriptedModel` that holds the stored reply texts, and once on the `ReplayModel` for the same run. The scripted replies are read from the stored file, so both runs start from the same source.
 
-Example `same-loop-two-models` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `same-loop-two-models` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Chapter-1-t01 runs through the loop twice: once with a ScriptedModel holding the stored reply texts, once with a
@@ -100,7 +102,7 @@ The loop made the same calls both times, and the example stops if the two runs d
 
 The second example checks the recording itself, against its manifest, and then replays it.
 
-Example `replay-byte-for-byte` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `replay-byte-for-byte` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The stored chapter-1 run is the recording its manifest describes, and replaying it hands the loop each stored reply text
@@ -164,7 +166,7 @@ Then the run goes through the loop. `ReplayModel` refuses any step whose request
 
 ## A local model, and why its settings are fixed {#local-model}
 
-`LlamaModel` runs a local model. It loads a GGUF file, the single-file format llama.cpp reads, through llama-cpp-python. The adapter imports the library only when a model is built, so the examples never load it. No example loads the GGUF file, and the book has no test of `LlamaModel`. The recording used it, and the examples read the replies that recording stored. Its `reply()` calls `create_chat_completion` with the messages and the tools, and it reads the text and the usage from the answer.
+`LlamaModel` runs a local model, which it loads from a GGUF file through llama-cpp-python. GGUF is a file format that packs a language model's weights, often shrunk to lower precision, and its settings and tokenizer into one file. Programs such as llama.cpp load it to run the model on ordinary computers. The [GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) lists what such a file holds. The adapter imports the library only when a model is built, so the examples never load it. No example loads the GGUF file, and the book has no test of `LlamaModel`. The recording used it, and the examples read the replies that recording stored. Its `reply()` calls `create_chat_completion` with the messages and the tools, and it reads the text and the usage from the answer.
 
 The library's defaults are not the book's. At the pinned release, [llama-cpp-python's `create_chat_completion`](https://raw.githubusercontent.com/abetlen/llama-cpp-python/v0.3.36/llama_cpp/llama.py) defaults to a temperature of 0.2 and a top k of 40. An adapter that leaves those alone samples differently from this one. `LlamaModel` passes `temperature=0` and `top_k=1` on every call, so the sampling is written in the code rather than inherited from the library.
 
@@ -198,7 +200,7 @@ No example in this book sends a request that returns a structured `tool_calls` f
 
 The recording used the same file and the same sampling as the local model. It ran the pinned llama-cpp-python's own server on loopback, and sent T-01's first step through the adapter twice. The stored file holds each request as sent and each raw response body. A loopback `http.server` serves those bodies in order, and it answers `409` to any request whose body differs from the recorded one. The stub compares the request body, every message and every setting. It does not compare the path, the method or the headers, so a change to the endpoint's path or to the `Authorization` header would pass. If a change to the adapter alters the body it sends, the request fails before any reply is read. The stored bodies keep the server's own `id` and `created` fields. Nothing compares or prints them. Because no model is loaded, the adapter's HTTP and parsing code runs every time the book's examples are checked.
 
-Example `openai-compatible-loopback` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `openai-compatible-loopback` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The OpenAI-compatible adapter, run live against a loopback stub that serves the bodies recorded from llama.cpp's own
@@ -255,7 +257,7 @@ The helper that builds the adapter for the recordings and the example, `loopback
 
 The proxy works as it does for any `urllib` request, except for loopback hosts, `127.0.0.1`, `::1` and `localhost`, which are reached directly. A remote `http` URL goes through the proxy the environment names. A stub stands in for the proxy in the refusal example, and it shows both halves: the loopback requests never reach it, and the remote request arrives with its full URL.
 
-Example `adapter-refuses-unsafe-endpoints` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `adapter-refuses-unsafe-endpoints` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """The OpenAI-compatible adapter refuses a redirect, a key over plain http to a remote host, and a non-http scheme. It sends

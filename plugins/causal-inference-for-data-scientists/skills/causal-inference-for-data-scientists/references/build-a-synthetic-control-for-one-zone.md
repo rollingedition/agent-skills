@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Build a synthetic control for one zone"
 chapter_id: build-a-synthetic-control-for-one-zone
 book: causal-inference-for-data-scientists
-edition: 2026.12.5
-verified: 2026-12-24
-edition_code: FNWE-4NYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: A1BQ-CVHM
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/build-a-synthetic-control-for-one-zone
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build a synthetic control for one zone,” chapter 10 of Causal Inference for Data Scientists, Edition 2026.12.5, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/build-a-synthetic-control-for-one-zone. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build a synthetic control for one zone,” chapter 10 of Causal Inference for Data Scientists, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/build-a-synthetic-control-for-one-zone. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build a synthetic control for one zone
 
@@ -19,7 +19,11 @@ By the end of this chapter you can build a synthetic control for one zone: fit n
 
 A synthetic control is a counterfactual built from untreated units over the same weeks, not a [forecast of the pilot's own future](https://rollingedition.com/time-series-forecasting/s/the-case-and-its-data). The pilot's counterfactual is what its orders would have been from week 40 with no store. The simplest guess is the average of the other zones, and that guess has a flaw that the chapter can state before running anything. An average of many zones has one level and one week-to-week movement, and nothing forces either to match the pilot's. An equal-weight average also gives every zone the same say, whether it resembles the pilot or not. The first example, in the next section, prints how far that average misses.
 
-A **synthetic control** is a weighted average of untreated units, with non-negative weights summing to one, chosen to track the treated unit before treatment. The untreated units it draws on are the **donor pool**. The weights are fitted on the **pre-period**, the weeks before the store, and the **gap** is the pilot's orders less its synthetic control's orders after the store opens. The estimand is the average treatment effect on the treated (ATT) for the pilot over weeks 40 to 51: the mean, over those weeks, of the orders the pilot placed less the orders it would have placed with no store. Here the [naive difference](#the-naive-difference) of chapter 1 has been replaced by a counterfactual built from other zones. The estimate is the mean of the gap, in orders per zone-week.
+A **synthetic control** is a stand-in for one treated unit, such as a region with a new policy, built as a weighted average of untreated ones. Its weights are chosen to track the treated unit before the treatment, so that it can estimate what would have happened without it. Here the treated unit is the pilot zone, and the weights are non-negative and sum to one.
+
+Those untreated units come from a list drawn up before any weight is fitted. A **donor pool** is the set of untreated units, such as regions without a new policy, that the synthetic control method can combine into a comparison for the treated one. Units that the treatment also touched have to be left out. Here the pool is the zones of North and Hill, and [a later section](#leaving-out-harbour) says why the other Harbour zones are not in it.
+
+The weights are fitted on the **pre-period**, the weeks before the store, and the result is read from the gap. A **synthetic control gap** is the difference, in each period, between a treated unit's outcome and that of its synthetic control, a weighted mix of untreated units. If the two moved together before the treatment, the gap after it starts is the estimate of the effect. Here the **gap** is the pilot's orders less its synthetic control's orders. The estimand is the average treatment effect on the treated (ATT) for the pilot over weeks 40 to 51: the mean, over those weeks, of the orders the pilot placed less the orders it would have placed with no store. Here the [naive difference](#the-naive-difference) of chapter 1 has been replaced by a counterfactual built from other zones. The estimate is the mean of the gap over the same weeks, in orders per zone-week.
 
 ```text
 gap[t] = pilot[t] - sum over donors j of w[j] * donor[j, t]
@@ -35,7 +39,7 @@ The gap estimates the effect only if the weighted donors would have kept trackin
 
 The first example fits the weights by hand. It takes the North and Hill zones as the donor pool, 32 of them, fits their weights to weeks 0 to 39 only, and builds the synthetic control for every week from those same weights. The solver is sequential least squares programming (SLSQP), started from equal weights. The module's tests check its answer against a projected-gradient solver on the pilot's panel and on the Proposition 99 table.
 
-Example `synthetic-by-hand` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `synthetic-by-hand` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The pilot zone against its synthetic control, fitted by hand: non-negative weights on the 32 North and Hill zones
@@ -137,13 +141,13 @@ Figure 10.1 draws the pilot and its synthetic control over all 52 weeks. Before 
 
 *Figure 10.1. The pilot against its synthetic control.*
 
-![Before the vertical line at week 40, the pilot's orders run close to the dashed synthetic control. After it, the pilot's line sits above the dashed line.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.5/figures/pilot-against-synthetic.svg)
+![Before the vertical line at week 40, the pilot's orders run close to the dashed synthetic control. After it, the pilot's line sits above the dashed line.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2027.01.1/figures/pilot-against-synthetic.svg)
 
 ## Check the weights with pysyncon {#check-the-weights-with-pysyncon}
 
 A second implementation checks [the fit by hand](#weights-by-hand) without sharing its code. The check uses pysyncon, version 1.7.1, and its `Synth` class, with the predictor weights fixed to ones through `custom_V`, so only the donor weights are fitted, as in the book. With `custom_V` set, `Synth` skips its outer search over predictor weights, so `optim_method`, which defaults to Nelder-Mead, is never used. The donor weights come from pysyncon's inner solver, SLSQP as in the book, run at SciPy's default tolerance with numerical gradients.
 
-Example `pysyncon-agrees` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · pysyncon 1.7.1 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `pysyncon-agrees` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · pysyncon 1.7.1 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """pysyncon's Synth, given the pilot's pre-period matrix, beside the book's hand-fitted weights. The predictor weights
@@ -237,9 +241,9 @@ The fit says nothing about the post-period, because the weights never saw weeks 
 
 ## Placebo zones and rank {#placebo-zones-and-rank}
 
-One gap has no spread a reader can see. The **placebo test** supplies the comparison. It treats each donor in turn as if it had opened in week 40, builds that donor's synthetic control from the other units, and divides the donor's post-period RMSPE by its pre-period RMSPE. That ratio says how far the series moved away from its own pre-period fit. The pilot's ratio is then ranked among the placebo ratios, largest first. A placebo donor's control leaves out the pilot, because the pilot is treated from week 40 and would otherwise sit inside it.
+One gap has no spread a reader can see, so the comparison has to come from somewhere else. A **placebo test** is a check that repeats a causal analysis where no effect should exist, such as on places or dates that had no treatment. If it finds effects as large as the real one, the real result may come from chance or from the method, not the treatment. Here it treats each donor in turn as if it had opened in week 40, builds that donor's synthetic control from the other units, and divides the donor's post-period RMSPE by its pre-period RMSPE. That ratio says how far the series moved away from its own pre-period fit. The pilot's ratio is then ranked among the placebo ratios, largest first. A placebo donor's control leaves out the pilot, because the pilot is treated from week 40 and would otherwise sit inside it.
 
-Example `placebo-ranks` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `placebo-ranks` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """Where the pilot zone ranks among placebo zones. Each of the 32 North and Hill zones is treated in turn as if it had
@@ -295,7 +299,7 @@ The pilot is in Harbour, so the donor pool leaves out the other Harbour zones an
 
 This is the no-interference assumption from [chapter 2](#the-assumptions-behind-an-estimate), applied to a donor pool. The exclusion is decided before any weight is fitted, and no fit can detect it. The simulator plants the spillover: from week 40, every other Harbour zone's orders rise by 3.0%. So here the exclusion is known to be needed, where real data would give only a reason to suspect it. The example below lets those zones in as donors, to show what they do.
 
-Example `harbour-as-donors` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `harbour-as-donors` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """What the pilot's synthetic control does when the other Harbour zones are let in as donors. The book's fit uses the 32
@@ -371,7 +375,7 @@ The donor rule comes before any weight. Abadie, Diamond and Hainmueller drop fro
 
 The design is outcome-only. Its weights use pre-period cigarette sales alone, 1970 to 1988, with no covariates. Abadie, Diamond and Hainmueller also match on retail price, income, the share of the population aged 15 to 24, beer consumption and lagged sales. This example drops those predictors, so its weights are not theirs, and its estimate is not theirs either. The book reports its own design.
 
-Example `proposition-99` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `proposition-99` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """California's per-capita cigarette sales against a synthetic California, from the CDC table. The donor pool is the 38

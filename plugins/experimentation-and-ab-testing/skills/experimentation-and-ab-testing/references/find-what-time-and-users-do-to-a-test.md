@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Find what time and other users do to a test"
 chapter_id: find-what-time-and-users-do-to-a-test
 book: experimentation-and-ab-testing
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: T8EQ-SMVZ
+edition_code: V4T2-Q9YD
 canonical: https://rollingedition.com/experimentation-and-ab-testing/find-what-time-and-users-do-to-a-test
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Find what time and other users do to a test,” chapter 9 of Experimentation and A/B Testing, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/find-what-time-and-users-do-to-a-test. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Find what time and other users do to a test,” chapter 9 of Experimentation and A/B Testing, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/find-what-time-and-users-do-to-a-test. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Find what time and other users do to a test
 
@@ -19,11 +19,11 @@ The redesigned home feed drew more orders in its first days than in its fourth w
 
 ## Novelty and primacy {#novelty-and-primacy}
 
-A change's effect isn't fixed on the day that users first meet it. A novelty effect starts high and fades as users get used to a change; a primacy effect starts low and grows as they learn it. A test read after two weeks reads whatever the change is doing at that point, which may be one of these and not the lasting effect. Sadeghi and colleagues define both terms and build a long-term estimator for them with a difference-in-differences method ([Sadeghi et al., 2022](https://doi.org/10.1080/00401706.2022.2124309)). This chapter's example does not use that estimator. It reads each day's treatment and control means directly.
+A change's effect isn't fixed on the day that users first meet it. A novelty effect is the part of a change's effect that comes from its being new: it starts high and fades as users get used to it. A test that ends too early can then overstate what the change will do in the long run. A primacy effect is the opposite: it starts low and grows as users learn the change. A test read after two weeks reads whatever the change is doing at that point, which may be one of these and not the lasting effect. Sadeghi and colleagues define both terms and build a long-term estimator for them with a difference-in-differences method ([Sadeghi et al., 2022](https://doi.org/10.1080/00401706.2022.2124309)). This chapter's example does not use that estimator. It reads each day's treatment and control means directly.
 
 The home feed's test gives established users their first look on day 0, and lapsed users come back over the first week. Each user's days since first exposure run from their own first look, so the same calendar day can be an early day for one user and a late day for another.
 
-Example `effect-by-exposure-day` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `effect-by-exposure-day` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Home-feed's effect on orders per user, by day since each user's first exposure and by calendar day, against the truth.
@@ -145,7 +145,7 @@ Figure 9.1 draws each day's estimate as a dot with its interval, with the truth 
 
 *Figure 9.1. Each day's relative effect in percent, with its interval, against the expected effect (dashed), by days since exposure (left) and calendar day (right).*
 
-![Two panels of dots with intervals: each day's estimate of the home feed's effect lies with its interval, and a dashed line for the true effect starts higher on the left and falls more smoothly than the dots](https://rollingedition.ai/books/experimentation-and-ab-testing/2027.01.2/figures/effect-by-days-since-exposure.svg)
+![Two panels of dots with intervals: each day's estimate of the home feed's effect lies with its interval, and a dashed line for the true effect starts higher on the left and falls more smoothly than the dots](https://rollingedition.ai/books/experimentation-and-ab-testing/2027.01.3/figures/effect-by-days-since-exposure.svg)
 
 The simulator plants a novelty effect, which the decaying truth shows, and no primacy effect. The run's single days are too noisy to show either. What the run shows is that single days are too noisy to read the shape. The next section pools the days into a window, the one that the team would have read.
 
@@ -155,7 +155,7 @@ The simulator plants a novelty effect, which the decaying truth shows, and no pr
 
 Whole weeks are the convention [chapter 4](#whole-weeks-and-the-plan) gives for a test's length, and the two-week window in this section keeps to it.
 
-Example `two-week-vs-long-run` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `two-week-vs-long-run` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Home-feed's two-week estimate against the 8-week estimate and the planted long-run effect, in relative orders per user.
@@ -225,7 +225,7 @@ The eight-week estimate uses all of the test's days, and its interval also inclu
 
 Neither window in [the last section](#two-weeks-against-the-long-run) reaches the long run, and two designs exist to reach it. In product experiments, a holdout is a small share of users, chosen at random, who don't get a change after it launches to everyone else, often for months. Comparing them with the rest estimates the change's long-term effect. A holdout answers the long-run question directly, because its users are still on the old experience when the team reads the change later.
 
-The other design uses a stand-in: a surrogate metric is a short-term measure chosen because it predicts a long-term one. It answers the question sooner, using a measure that moves within weeks, and the price is an assumption about how well that measure stands in for the outcome. Hohnhold and colleagues report that a short-term effect is not always predictive of the long-term effect, because users change how they behave once a product has launched ([Hohnhold et al., 2015](https://doi.org/10.1145/2783258.2788583)).
+The other design uses a stand-in. A surrogate metric is a short-term measure chosen to stand in for a long-term outcome that takes too long to observe, such as early activity for a year's spending. It's a sound guide only if a change's effect on it predicts the effect on the outcome. A surrogate answers the question sooner, using a measure that moves within weeks, and the price is an assumption about how well that measure stands in for the outcome. Hohnhold and colleagues report that a short-term effect is not always predictive of the long-term effect, because users change how they behave once a product has launched ([Hohnhold et al., 2015](https://doi.org/10.1145/2783258.2788583)).
 
 Surrogacy is the assumption that a treatment affects a long-term outcome only through earlier measurements, called surrogates. An effect on something quick to measure, such as first-month use, can stand in for the effect on yearly revenue only if the assumption holds. It is the key assumption among those that Athey and colleagues state for a surrogate index to recover the long-run effect. In their terms, the primary outcome must be independent of the treatment once the surrogates are known ([Athey et al., 2026](https://doi.org/10.1093/restud/rdaf087)). That is a stronger claim than "the surrogate correlates with the outcome," and it is the one a team has to check. A 2026 preprint by Chen reports that a surrogate's coverage collapses when that condition fails, though the index is efficient when it holds ([Chen, 2026](https://arxiv.org/abs/2609.30528)). That is a single author's simulation, not a settled result.
 
@@ -235,7 +235,7 @@ No example in this chapter runs a holdout or a surrogate. The eight-week window 
 
 ## Users who share couriers {#users-who-share-couriers}
 
-The delivery discount raises a different problem from the home feed's: its users aren't alone. Interference is one user's arm changing another user's outcome; SUTVA is the assumption that it doesn't happen. Strictly, that is SUTVA's no-interference part, the one that this chapter needs. A test that compares arm with arm is fair only when each user's outcome depends on their own arm and not on how others were assigned. Johari and colleagues state the assumption as the observation on one unit being unaffected by the particular assignment of treatments to the other units ([Johari et al., 2022](https://doi.org/10.1287/mnsc.2021.4247)).
+The delivery discount raises a different problem from the home feed's: its users aren't alone. Interference, in an experiment, is when one user's outcome depends on which version other users get, such as when they share the same couriers. Comparing the groups then may not show what giving the change to everyone would do. SUTVA is the assumption that this doesn't happen. Strictly, that is SUTVA's no-interference part, the one that this chapter needs. A test that compares arm with arm is fair only when each user's outcome depends on their own arm and not on how others were assigned. Johari and colleagues state the assumption as the observation on one unit being unaffected by the particular assignment of treatments to the other units ([Johari et al., 2022](https://doi.org/10.1287/mnsc.2021.4247)).
 
 In the delivery discount, the other units are the couriers. The simulator is built so that a treated user's extra orders load the couriers that control users in the same city also use. That load reaches control users as surely as treated ones, so it shows between a world in which everyone has the discount and one in which nobody does, not between the arms of one test. Johari and colleagues analyse this kind of two-sided market, and their result is a model result, not a measurement: which randomisation is biased depends on whether demand or supply is the constraint. Where supply is the constraint, randomising customers is biased; in a highly demand-constrained market, in their model's limit, it is not ([Johari et al., 2022](https://doi.org/10.1287/mnsc.2021.4247)). The simulator's couriers are shared within a city, so the app is the kind of market that their result describes; the book doesn't test their model. The user-level estimate is the right answer to a narrower question, and the next section shows the gap to the one that the team decides on.
 
@@ -245,7 +245,7 @@ The user-level estimate randomises users and reads each user's orders. It answer
 
 Before you read the output, decide whether a test that gives the discount to some users should find the same effect as shipping it to everyone.
 
-Example `user-level-vs-global` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `user-level-vs-global` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """A user-level test of delivery-discount against the global effect of shipping it to everyone.
@@ -317,7 +317,9 @@ figure: figures/delivery-time-by-hour.svg
 
 Here the user-level test of the delivery discount, randomised by user, is read against its truths. The split check passes at p 0.865, and the user-level estimate is +7.3% (95% interval [+3.4%, +11.2%]), n = 20,017 and 19,983, where n is control then treatment.
 
-Its truth for the user-level population is +8.0%. The global effect is the difference between everyone treated and everyone in control. The global truth comes from two other worlds, one where everyone is treated and one where everyone is in control, computed over all the app's users in the two simulated worlds: it is +4.0%. The gap between the two truths is +4.0 percentage points.
+Its truth for the user-level population is +8.0%.
+
+The global effect, in an experiment, is the difference between the average outcome if everyone got the change and the average if nobody did. It's what launching to everyone would do, and a test that treats only some users can miss it when users affect one another. The global truth comes from two other worlds, one where everyone is treated and one where everyone is in control, computed over all the app's users in the two simulated worlds: it is +4.0%. The gap between the two truths is +4.0 percentage points.
 
 The estimate is close to the user-level truth, and its interval includes both truths. So this run does not separate the two by its interval. What it shows is that the quantity that a user-level test can estimate and the quantity that the team needs differ by the gap between two truths, which the simulator states in advance. The global truth is labelled as a truth, not as an estimate, and no test in this example produces it.
 
@@ -325,7 +327,7 @@ Delivery time, hour by hour, is where the courier load shows, but not between th
 
 *Figure 9.2. Delivery minutes per order at each hour of the user-day, in the all-control and all-treated worlds (simulator, dashed) and in the test's two arms (solid).*
 
-![Delivery minutes per order for each hour of the day: the all-treated world's dashed line lies on or above the all-control world's, and the test's control and treatment lines lie on top of each other](https://rollingedition.ai/books/experimentation-and-ab-testing/2027.01.2/figures/delivery-time-by-hour.svg)
+![Delivery minutes per order for each hour of the day: the all-treated world's dashed line lies on or above the all-control world's, and the test's control and treatment lines lie on top of each other](https://rollingedition.ai/books/experimentation-and-ab-testing/2027.01.3/figures/delivery-time-by-hour.svg)
 
 **Working rule:** A user-level test of a change that shares a resource reports its user-level effect, labelled as that. A decision to ship to everyone needs the global effect, and a design that randomises whole groups estimates something closer to it, at a price in units.
 
@@ -341,7 +343,7 @@ design effect = 1 + (users per city - 1) × ICC
 
 The intracluster correlation (ICC) is the share of a measure's total variation that lies between groups rather than within them, such as between schools. The higher it is, the less new information each extra member of a group adds. Here the measure is a user's orders, and the groups are the cities. A small ICC still matters when a city holds many users, because the product of the two is what counts.
 
-Example `cluster-power` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `cluster-power` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Users a 5% orders-per-user effect needs when users are randomised, and when whole cities are (3 cities).
@@ -420,7 +422,7 @@ A block, in an experiment that switches whole markets between versions over time
 
 The sharp null is the hypothesis that a change has no effect on any single unit, not only that the average effect is zero. If it holds, every outcome would have been the same under any other assignment, and randomisation tests rely on that. In a switchback, it says that the change has no effect at any time point. Bojinov and colleagues propose an exact test for it. Their test resamples the assignment paths from the schedule's known mechanism, and their intervals come from a separate asymptotic result ([Bojinov et al., 2023](https://doi.org/10.1287/mnsc.2022.4583)). The book's test does the same. It re-draws the schedule many times from the mechanism that drew it, with half of each city's days treated, and counts how often a re-drawn schedule gives an estimate at least as far from zero as the real one. The simulator carries nothing from one day into the next, so no block needs dropping. The estimate compares blocks within the same city and the same day: a fit with one level for each city and one for each day (city and day fixed effects), so that the cities' levels and the days' shared swings drop out of the comparison. Its interval is a t interval from that fit.
 
-Example `switchback` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `switchback` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """A switchback of delivery-discount, analysed as it was drawn: within city and day, with its p-value from re-drawing the schedule.
@@ -479,7 +481,7 @@ A wash-out period is a stretch of time left out of an experiment's analysis righ
 
 The app's simulator starts its couriers fresh each day, so it has no backlog to carry from one block to the next. To see carryover, this example uses a small queue model that is separate from the simulator. It runs eight cities over four weeks in four-hour blocks, and a share of the unserved courier work carries into the next hour. In this model the change acts only through the backlog that it leaves, so every effect arrives an hour or more late. The model's own truth is the effect of treating every hour against no hour, on the same orders.
 
-Example `carryover` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `carryover` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """A switchback of a courier change with and without a one-hour wash-out, on a small queue model.

@@ -3,13 +3,13 @@ title: "Agent Harnesses"
 chapter: "Keep the context useful as the task grows"
 chapter_id: context-budgets
 book: agent-harnesses
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: RS8F-4ZAR
+edition_code: B4HJ-HMQT
 canonical: https://rollingedition.com/agent-harnesses/context-budgets
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Keep the context useful as the task grows,” chapter 5 of Agent Harnesses, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/context-budgets. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Keep the context useful as the task grows,” chapter 5 of Agent Harnesses, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/context-budgets. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Keep the context useful as the task grows
 
@@ -23,11 +23,11 @@ The problem shows up in the case's longest runs. The maintenance agent for `unit
 
 The recorded model is Qwen3-4B-Instruct-2507, run from the GGUF file that [chapter 1](#tools-and-a-loop) introduced. The harness loads it with a context of 8192 tokens, and the recording's manifest stores that same value as `n_ctx`. That is a load setting the harness chose. The model itself supports far more: its model card gives a native context length of 262,144 tokens ([model card](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507)), read on the card's main branch. This book runs the model in the smaller window, so the number the budget needs is the one the run loads.
 
-The manifest also stores `max_tokens`, the most the reply may take: 1024 tokens. The reply comes out of the same window as the prompt, so the prompt gets whatever the reply leaves.
+The reply comes out of the same window as the prompt, so the room for the reply has to be settled first. `max_tokens` is a setting on a language model request that caps how many tokens the reply may use. A reply that reaches the cap is cut off, even in mid-sentence. The manifest stores this setting too: 1024 tokens. The prompt gets whatever the reply leaves.
 
-The arithmetic is short. 8192 tokens, less 1024 for the reply, leaves 7168 tokens for everything the model reads on one step. The prompt holds the system prompt, the tool schemas, the issue, the notes, the earlier steps and the last tool result, and all of it counts against that budget. A refusal is a tool result like any other: the harness returns its text to the model as a tool message, so it counts against the budget too. This chapter calls the tokens left for everything the model reads on one step the prompt budget.
+A prompt budget, or token budget, is the most tokens that one model call's prompt may use, after leaving room for the reply. It keeps a prompt within the model's context window and its cost in check, and forces a choice about what to include. The arithmetic is short. 8192 tokens, less 1024 for the reply, leaves 7168 tokens for everything the model reads on one step. The prompt holds the system prompt, the tool schemas, the issue, the notes, the earlier steps and the last tool result, and all of it counts against that budget. A refusal is a tool result like any other: the harness returns its text to the model as a tool message, so it counts against the budget too.
 
-Example `budget-counts-tokens` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `budget-counts-tokens` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The context the harness loads the model with, the room the reply keeps, and each run's largest prompt against them.
@@ -111,9 +111,9 @@ The line with dots is T-16, the run with the largest prompt. It climbs to 6556 t
 
 *Figure 5.1. The prompt at each step of the recorded runs, against the prompt budget.*
 
-![The prompt climbs at every step of every recorded run, and the largest one stops short of the budget line](https://rollingedition.ai/books/agent-harnesses/2027.01.1/figures/prompt-per-step.svg)
+![The prompt climbs at every step of every recorded run, and the largest one stops short of the budget line](https://rollingedition.ai/books/agent-harnesses/2027.01.2/figures/prompt-per-step.svg)
 
-Example `figure-prompt-per-step` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `figure-prompt-per-step` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Each recorded run's prompt tokens at every step, against the prompt budget. The point rests on the largest prompt line
@@ -179,13 +179,13 @@ That result says less than it seems. The recorded task set ran tool set v1 with 
 
 ## Estimate the prompt when the harness can't count it {#estimate}
 
-The exact count comes from the model's own tokenizer, which is part of the model file. This book's examples run offline and never open that file, which is about 2.5 GB and not in the book. So the harness estimates. The estimate counts the characters of every message and of the tool schemas, and divides by three, rounding up: one token for every 3 characters.
+The exact count comes from the model's own tokenizer, which is part of the model file. This book's examples run offline and never open that file, which is about 2.5 GB and not in the book. So the harness estimates. A prompt estimate is a quick guess at how many tokens a prompt will use, made from its length in characters rather than by running the tokenizer. If it errs on the high side, it's enough to keep a request under a model's limit. This harness counts the characters of every message and of the tool schemas, and divides by three, rounding up: one token for every 3 characters.
 
 We chose three by looking at the task-set recording. The first rule we tried was four characters per token. On the 220 task-set steps, four came out under the true count on 216 of them. An estimate under the count is the dangerous direction, because the harness would believe it had room the model did not have. So we moved to three.
 
 Each step's estimate can be set against the count the model reported for that same step.
 
-Example `estimate-vs-recorded` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `estimate-vs-recorded` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The estimate of each recorded request against the prompt count the model reported for it. The rule was chosen on
@@ -281,15 +281,15 @@ The layout has a cost. Compaction puts the summary of the older steps between th
 
 ## Compact the older steps, and keep the last pair {#compaction}
 
-When the [estimate](#estimate) goes over the [prompt budget](#window), the harness compacts. Compaction here is local: the harness writes the summary itself, and the model never sees it being written. The older steps become one message with one line per step: the call, its arguments cut to 60 characters, and the first line of its result, also cut to 60 characters. The system prompt and the issue stay as they are. The last step, its call and its result, goes in word for word, so the model sees the most recent evidence in full.
+When the [estimate](#estimate) goes over the [prompt budget](#window), the harness compacts, and it does so locally. Local compaction is shortening an agent's conversation history in the agent's own program, which replaces older messages with a summary so that the rest fits. The alternative is to have the model's provider do it. Here the harness writes the summary itself, and the model never sees it being written. The older steps become one message with one line per step: the call, its arguments cut to 60 characters, and the first line of its result, also cut to 60 characters. The system prompt and the issue stay as they are. The last step, its call and its result, goes in word for word, so the model sees the most recent evidence in full.
 
-Vendors also offer compaction on their servers. Anthropic's compaction guide describes one: compaction "replaces the older turns of a conversation with a summary that Claude writes on the server" ([compaction](https://platform.claude.com/docs/en/build-with-claude/compaction)). Its on-demand form is a beta, behind the header `compact-2026-09-04`. The book does not use the server form, and nothing in this chapter depends on how it behaves. We read that page and did not run it.
+Some vendors offer that alternative, compaction on their servers. Anthropic's compaction guide describes one: compaction "replaces the older turns of a conversation with a summary that Claude writes on the server" ([compaction](https://platform.claude.com/docs/en/build-with-claude/compaction)). Its on-demand form is a beta, behind the header `compact-2026-09-04`. The book does not use the server form, and nothing in this chapter depends on how it behaves. We read that page and did not run it.
 
 The cut rule is the one that matters for a local harness. The vendor's guide to keeping recent turns states it plainly: "Put the cut where no tool call is left open, with each tool call and its result on the same side" ([keeping recent turns](https://platform.claude.com/docs/en/build-with-claude/compaction-keep-recent-turns.md)). A cut that falls on a tool result leaves that result without the call that asked for it, so the harness refuses such a cut.
 
 Four reads and a finish, under a budget of 2000 estimated tokens, are enough to cross it. That budget is far below the real 7168, on purpose, so that compaction happens on a small task. The real budget is not reached by this task.
 
-Example `compact-keeps-last-result` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `compact-keeps-last-result` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Four reads of the case, then finish, under a small budget that the reads cross. The point rests on the calls
@@ -357,7 +357,9 @@ cut before the last result alone, clean: False
 cut before the last call, clean: True
 ```
 
-The run compacted 3 older calls, and the last call and its result came through whole: a read of `README.md`, whose result was 42 lines long. The fixed part, the system prompt, the tool schemas and the issue, came to 1289 estimated tokens. Compaction cannot cut that part, so a budget under it cannot be met by any compaction.
+The run compacted 3 older calls, and the last call and its result came through whole: a read of `README.md`, whose result was 42 lines long.
+
+In this book, the fixed part is the portion of an agent's prompt that is sent unchanged at every step: the system prompt, the tool descriptions and the task. In this run, where the task is the issue, it came to 1289 estimated tokens. Compaction cannot cut that part, so a budget under it cannot be met by any compaction.
 
 Two cuts are printed last. A cut before the last result on its own is refused, and a cut before its call is clean. The code asserts both, so a change to either fails the run.
 
@@ -369,9 +371,9 @@ Compaction loses detail by design. Anthropic's engineering post on context engin
 
 A 2026 preprint does measure a design of this kind. Semantic Context Handoff, by Zheng and colleagues, keeps a compact state, the agent's current reading of the task, apart from the earlier calls and results, which stay addressable and can come back into the context when a later step makes them relevant ([Zheng and colleagues, arXiv:2611.24357v1, preprint, read Nov 21, 2026](https://arxiv.org/abs/2611.24357)). In a controlled study of 150 SWE-bench tasks, run on a DeepSeek model in the authors' primary setting, they report that bringing that evidence back raised [pass@1](#score) from 80.0% to 86.9% at essentially unchanged token use. They judged what the context kept by the tasks it let the agent finish, not by the tokens it saved, which is the measure [the measurement section](#measure) asks of this book's own runs.
 
-The harness adds a `note` tool: the model writes one line per fact, and the harness sends the notes after the issue at every step. Compaction does not cut them, because they are not part of the older steps. A fact the model writes as a note survives every compaction. A fact that stays only in an older result is kept at most as the first line of that result.
+Notes are short facts that an AI agent writes down as it works, kept outside the conversation and put back into its prompt at later steps. They survive when older messages are dropped to save space. The harness adds a `note` tool for them: the model writes one line per fact, and the harness sends the notes after the issue at every step. Compaction does not cut them, because they are not part of the older steps. A fact that stays only in an older result is kept at most as the first line of that result.
 
-Example `notes-survive` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `notes-survive` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A note the agent writes keeps a fact that an older read result had, after a compaction. The summary keeps only the
@@ -442,7 +444,7 @@ One caution comes from a single 2026 preprint with open code, which this book di
 
 The recording `chapter-5-notes` was made with tool set v2 from [chapter 3](#tool-schemas), the note tool, and the stop rules from [chapter 2](#stop-rules). Its three runs are T-01, T-02 and T-06. Seven task-set runs reached the step cap of 16 (T-01, T-02, T-06, T-10, T-11, T-13, T-16), and the recording's script names these three as the long runs that each hit that cap. It does not run the other four. We replayed the three runs with compaction on, to see what the model did with the tools and the budget.
 
-Example `recorded-context-use` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `recorded-context-use` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The three recorded runs of chapter 5, replayed with the compaction on: how each ended, whether its check passed,
@@ -540,7 +542,7 @@ The second is an estimate that drifts. The estimate is only as good as the chara
 
 The third is a summary that drops what a later step needs. A compacted run can call the same tool again, because the first result is now one line in a summary. The stop rules from [chapter 2](#stop-rules) catch exact repeats, but a near-repeat, such as a read of the same file with a slightly different path, passes them. Count the reads a run makes of the same file, and treat a repeat as a sign that the summary lost something.
 
-The fourth is a notes block that grows. The notes are sent at every step and compaction never cuts them, and nothing caps a note's length or how many there are. A run that writes many notes grows its fixed part until compaction cannot meet the budget. The context counts the calls still over the budget after compaction in `over_budget`, and a count above zero is the sign.
+The fourth is a notes block that grows. The notes are sent at every step and compaction never cuts them, and nothing caps a note's length or how many there are. A run that writes many notes adds to what compaction can't cut, until compaction cannot meet the budget. The context counts the calls still over the budget after compaction in `over_budget`, and a count above zero is the sign.
 
 **Working rule:** Log the estimate and the reported count on every step of a real run, and treat an estimate under the count as a fault. When a run asks for a file that its own summary already covers, check what the summary kept before the run reads the file again.
 

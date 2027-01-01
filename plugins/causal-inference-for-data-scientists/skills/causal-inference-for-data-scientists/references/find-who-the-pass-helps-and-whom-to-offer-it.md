@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Find who the pass helps and whom to offer it"
 chapter_id: find-who-the-pass-helps-and-whom-to-offer-it
 book: causal-inference-for-data-scientists
-edition: 2026.12.5
-verified: 2026-12-24
-edition_code: FNWE-4NYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: A1BQ-CVHM
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/find-who-the-pass-helps-and-whom-to-offer-it
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Find who the pass helps and whom to offer it,” chapter 5 of Causal Inference for Data Scientists, Edition 2026.12.5, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/find-who-the-pass-helps-and-whom-to-offer-it. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Find who the pass helps and whom to offer it,” chapter 5 of Causal Inference for Data Scientists, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/find-who-the-pass-helps-and-whom-to-offer-it. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Find who the pass helps and whom to offer it
 
@@ -21,7 +21,7 @@ The pass adds 0.237 orders per user on average, and that average says nothing ab
 
 This chapter uses two kinds of data, and each number says which. The first is the pass's effect in the observational logs of 20,000 users, from [chapter 1](#the-naive-difference). Its **average treatment effect** (ATE) is 0.237 orders per user, and its **average treatment effect on the treated** (ATT), over the buyers, is 0.245. Both are simulator truths. The two averages are close, and close averages do not make the effect one number: the effect can differ from user to user while the averages over two groups agree. The bands below show why these two agree.
 
-A group of users who share given covariates has a **conditional average treatment effect** (CATE). The CATE is the average treatment effect among units that share given covariates. The companion's [section on effects in segments](https://rollingedition.com/experimentation-and-ab-testing/s/effects-in-segments) narrows the idea to segments chosen by hand. Here a model chooses the groups, from the covariates that the logs record. The simulator holds each user's planted effect, so we can check those groups against it. No learner can recover what the covariates do not show.
+One average can be split by what the logs record about each user. A **conditional average treatment effect** (CATE) is a treatment's average effect among people who share the same measured characteristics, such as new customers in one city. Comparing several shows how the effect differs between groups, though not what it is for any one person. The companion's [section on effects in segments](https://rollingedition.com/experimentation-and-ab-testing/s/effects-in-segments) narrows the idea to segments chosen by hand. Here a model chooses the groups, from the covariates that the logs record. The simulator holds each user's planted effect, so we can check those groups against it. No learner can recover what the covariates do not show.
 
 The bands of pre-period orders show the spread. Among users with no pre-period orders the true effect is 0.055 orders per user. For users with one to six pre-period orders it is 0.262, and for users with more than six it is 0.950. One average hides a difference of many times over.
 
@@ -31,11 +31,17 @@ If you work with real logs, there is no per-user effect column, and the rest of 
 
 ## Meta-learners by hand {#meta-learners-by-hand}
 
-A **meta-learner** builds a CATE estimate out of ordinary prediction models. Five appear here, and each turns outcome predictions and a treatment model into a per-user effect in a different way.
+A **meta-learner**, in causal inference, is a recipe for using ordinary prediction models to estimate how a treatment's effect differs between people. The recipe is fixed, and any prediction model can be put into it, such as a linear regression or boosted trees. What the recipe estimates is the CATE, and this chapter puts boosted trees into it. Five meta-learners appear here, and each turns predictions into a per-user effect in a different way.
 
-The **S-learner** fits one model to all users with the pass as an ordinary feature, and reads each user's effect as the difference in predictions with the pass switched. [Künzel and colleagues (2019)](https://doi.org/10.1073/pnas.1804597116) describe this construction and the two that follow. The **T-learner** fits one model for the buyers and another for the others, and takes their difference. The **X-learner** imputes each user's effect from the other arm's model, fits a model to those imputed effects in each arm, and combines the two.
+The first two read the effect off outcome predictions alone. The **S-learner** is a way to estimate, with a single prediction model, how a treatment's effect varies between people. The treatment is one of the model's inputs, and a person's estimated effect is the model's prediction with the treatment switched on minus its prediction with it switched off. Here the model is fitted to all users, with the pass as an ordinary feature. [Künzel and colleagues (2019)](https://doi.org/10.1073/pnas.1804597116) describe this construction and the two that follow.
 
-The **R-learner** works with residuals, in two steps from [Nie and Wager (2021)](https://doi.org/10.1093/biomet/asaa076): the first predicts the outcome and the pass choice, as [chapter 3](#the-choice-model-by-hand) did for the choice, and the second fits the effect to what those predictions leave over. The **DR-learner** is a two-stage doubly robust estimator. [Kennedy (2020, revised 2023)](https://arxiv.org/abs/2004.14497), a preprint, gives it a model-free error bound. It applies the doubly robust idea of [chapter 4](#doubly-robust-by-hand) to each user.
+The **T-learner** fits two prediction models, one to the treated and one to the untreated, to estimate how a treatment's effect varies between people. A person's estimated effect is the difference between the two models' predictions for them. Here the two groups are the buyers and the others.
+
+The other three go on to fit a model to the effect itself. The **X-learner** estimates how a treatment's effect varies between people by filling in the outcomes that nobody observed. It predicts what each group would have had under the other treatment, fits a model to the resulting effects in each group, and combines the two models. It suits groups of unequal size. Here the buyers are the smaller group, and the filled-in effects are called imputed effects below.
+
+The **R-learner** is a method for estimating how a treatment's effect varies from person to person. It first predicts the outcome and the treatment from each person's traits, then fits the effect to what those predictions leave unexplained. The two steps are from [Nie and Wager (2021)](https://doi.org/10.1093/biomet/asaa076), and the treatment that the first one predicts is the pass choice, as in [chapter 3](#the-choice-model-by-hand).
+
+The **DR-learner**, short for doubly robust learner, is a method for estimating how a treatment's effect varies between people. It models both the outcome and the chance of treatment, combines them into an effect score for each person, then fits a model to those scores. The score applies the idea of [chapter 4](#doubly-robust-by-hand) to each user. [Kennedy (2020, revised 2023)](https://arxiv.org/abs/2004.14497), a preprint, gives this two-stage estimator a model-free error bound.
 
 Two of the formulas are short enough to write out. The DR-learner's pseudo-outcome for a user is (T − e)(Y − μ_T)/(e(1 − e)) + μ1 − μ0, where T is the pass, Y the orders, e the pass probability and μ_T the outcome model for the arm the user is in. It is chapter 4's AIPW score for that user, and the DR-learner regresses it on the covariates. The X-learner combines its two arm effects as τ = e·τ0 + (1 − e)·τ1, where τ0 and τ1 are the models fitted to the imputed effects in each arm. The functions `dr_scores` and `two_stage_learners` in `examples/lib/metalearners.py` compute them.
 
@@ -43,7 +49,7 @@ The five learners read the same covariates: pre-period orders, log basket, new, 
 
 These learners rest on the assumptions of [chapter 2](#the-assumptions-behind-an-estimate): the covariates block every backdoor path, and no interference holds. No data can check those assumptions. The simulator meets them by design, and it keeps each user's true effect, which is the only reason the per-user errors below can be printed.
 
-Example `five-learners` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `five-learners` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Five meta-learners by hand on the delivery pass: each learner's effect for every user, set against the simulator's true
@@ -123,15 +129,17 @@ R-learner, correlation with each user's true effect (simulator): 0.136
 
 Each learner's mean estimate lies within about a third of the ATE, which is 0.237. The S-learner's mean, 0.170, and the R-learner's, 0.189, run lowest.
 
-The **error per user** is the root mean squared error between a learner's estimate and the simulator's true effect, averaged over users. It needs each user's true effect, which only a simulator has, so on real data no one can compute it. The DR-learner's is 2.743 orders, more than ten times the ATE it averages to. The S-learner's is 0.441 orders.
+In this book, the **error per user** is how far a model's estimates of each person's treatment effect are from the true effects, summarised as a root mean squared error. It needs simulated data, because real data never shows both outcomes for one person. Here the simulator supplies each user's true effect. The square of this error, taken over a whole population and not a sample, is what [Shalit, Johansson and Sontag (2017)](https://arxiv.org/abs/1606.03976) call the expected precision in estimation of heterogeneous effect (PEHE), after Hill (2011).
+
+The DR-learner's error per user is 2.743 orders, more than ten times the ATE it averages to. The S-learner's is 0.441 orders.
 
 The correlation with each user's true effect orders the learners in the same way the error does. The S-learner's is 0.431, the highest of the five, and the DR-learner's is 0.122, the lowest. The S-learner has both the lowest error per user and the highest correlation on this sample. This is one sample from one simulated world, so we do not rank the learners on it. The lesson is that a learner can match the average and still get each user wrong.
 
 ## Causal forests {#causal-forests}
 
-A **causal forest** grows many trees, each of which splits users into groups by covariates, and averages their effects. The estimator here is `CausalForestDML` from EconML, which cross-fits its nuisance models as [chapter 4](#double-machine-learning) does and grows its trees honestly. [Wager and Athey (2018)](https://doi.org/10.1080/01621459.2017.1319839) write that "an example of an honest tree is one where the tree is grown using one subsample, while the predictions at the leaves of the tree are estimated using a different subsample." That is an **honest split**. It removes one source of bias from the leaf values.
+A **causal forest** is a random forest adapted to estimate treatment effects. Its trees split people into groups whose effects differ, and together they estimate how the effect varies with a person's characteristics. The estimator here is `CausalForestDML` from EconML, which cross-fits its nuisance models as [chapter 4](#double-machine-learning) does and grows its trees honestly. [Wager and Athey (2018)](https://doi.org/10.1080/01621459.2017.1319839) write that "an example of an honest tree is one where the tree is grown using one subsample, while the predictions at the leaves of the tree are estimated using a different subsample." That is an **honest split**. It removes one source of bias from the leaf values.
 
-Example `causal-forest` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `causal-forest` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """A causal forest on the delivery pass: the average effect, doubly robust, with its standard error and 95% interval, and
@@ -202,7 +210,7 @@ The forest's per-user numbers are better than any of the five learners: its erro
 
 Without a truth, you can still group users by a model's predicted effect and estimate each group's effect from the data. The model here is the [causal forest](#causal-forests) above.
 
-Example `quintile-effects` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `quintile-effects` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Effects by quintile of a forest's predicted effect, from doubly robust scores. The forest is fitted on one half of the
@@ -309,17 +317,19 @@ The discount offer is the randomised test of [chapter 4](#hold-the-methods-to-a-
 
 The mean effect of being offered, over all 60,000 test users, is the offer's true ITT, the [intention-to-treat effect](#hold-the-methods-to-a-randomised-benchmark) that chapter 4 defines. It is 0.049 orders per user. That is the offer's truth, not the pass's, whose ATE is 0.237 in the logs above.
 
-A unit's **uplift** is the change in its outcome that the treatment causes, used to rank whom to treat. The learners estimate it, and a ranking orders users by its score, highest first.
+**Uplift** is the change in an outcome that a treatment causes, usually estimated for people with the same characteristics, such as the extra orders that a discount brings. Ranking people by their predicted uplift is a way to choose whom to treat when the budget can't cover everyone. The learners estimate it, and a ranking orders users by its score, highest first.
 
-A **Qini curve** plots the orders gained against the share of test users offered. The value at share k is the orders gained if the top k of the test users were offered, counted over all test users: the offered-minus-held-out difference in means among those users, times their number. So the curve ends at the gain from offering everyone, and the gain at a budget is its value at that budget's share. The figure, the table and the budget section all use this one scale. The **Qini area** is the area under that curve, measured against offering in a random order. We use the raw area, in orders, not the normalised ratio that scikit-uplift returns.
+A **Qini curve** is a chart for judging uplift models, which rank people by how much a treatment is predicted to change their outcome. It plots the extra outcomes gained against the share of people treated, highest predicted effect first; a better ranking's curve tends to climb faster at the start. Here the outcome is orders, and the treatment is the offer. The value at share k is the orders gained if the top k of the test users were offered, counted over all test users: the offered-minus-held-out difference in means among those users, times their number. So the curve ends at the gain from offering everyone, and the gain at a budget is its value at that budget's share. The figure, the table and the budget section all use this one scale.
+
+One number can sum up a whole curve. The **Qini area** is a score for how well a model ranks people by how much a treatment will change their outcome. It's the area between the Qini curve, which plots the extra outcomes gained by treating people in that order, and the line for treating them in random order. We use the raw area, in orders, not the normalised ratio that scikit-uplift returns.
 
 That library, at version 0.8.0, takes a binary outcome and returns the ratio of the areas. Its normaliser is an unattainable oracle, so the ratio is small for any real ranking. The check uses the library's own scale, on a binary outcome: a user ordered at least once in the 8 weeks, which holds for a share of 0.583 of users. On that outcome the hand version matches the library to six decimals.
 
 *Figure 5.1. Orders gained against the share of all test users offered, highest score first, one curve per ranking.*
 
-![Each ranking's curve starts at zero and climbs with the share of test users offered, highest score first. The true-effect curve is dashed. A dotted line from zero shows a random order. Every curve ends at the same total, the gain from offering everyone.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.5/figures/qini-curves.svg)
+![Each ranking's curve starts at zero and climbs with the share of test users offered, highest score first. The true-effect curve is dashed. A dotted line from zero shows a random order. Every curve ends at the same total, the gain from offering everyone.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2027.01.1/figures/qini-curves.svg)
 
-Example `qini-by-hand` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scikit-uplift 0.8.0 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `qini-by-hand` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scikit-uplift 0.8.0 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Qini curves by hand on the discount offer's test users, for five learners and the pre-period ranking, with the simulator's
@@ -410,9 +420,9 @@ Every ranking's area is above the random line's, which is zero by definition. Th
 
 The Qini curve of [the uplift section](#uplift-on-the-discount-offer) gives each ranking a value at every share. This section turns one of those values into a decision.
 
-A budget turns a ranking into a decision. The budget here is the top 20% of the test users, 12,000 users. For a ranking, the **gain at the budget** is the budget times the difference in mean orders between the offered and held-out users among the users it picks, and it is the curve's value at 20% on the scale above. Its standard error comes from the two groups' sample variances. Its estimand is the mean effect among the users the ranking offers to, scaled by the budget. The gap between that mean and the offer's ITT is what a targeting rule can gain over offering to everyone, so the tables below set the two side by side.
+A budget turns a ranking into a decision. The budget here is the top 20% of the test users, 12,000 users. In this book, the **gain at the budget** is the total extra outcome from treating only as many people as the budget allows, those that a ranking puts first, compared with treating none of them. The test estimates it as the budget times the difference in mean orders between the offered and held-out users among the users that the ranking picks, and that estimate is the curve's value at 20% on the scale above. Its standard error comes from the two groups' sample variances. Its estimand is the mean effect among the users the ranking offers to, scaled by the budget. The gap between that mean and the offer's ITT is what a targeting rule can gain over offering to everyone, so the tables below set the two side by side.
 
-Example `offer-budget` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `offer-budget` (Python 3.13.16 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Orders gained by offering the discount to 20% of the test users, under each ranking, under a random fifth and under the

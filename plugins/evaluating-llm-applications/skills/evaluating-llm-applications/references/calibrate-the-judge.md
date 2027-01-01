@@ -3,13 +3,13 @@ title: "Evaluating LLM Applications"
 chapter: "Measure a judge's errors against human ratings, then correct a pass rate"
 chapter_id: calibrate-the-judge
 book: evaluating-llm-applications
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: KRXV-BNVE
+edition_code: 0NJG-WC4N
 canonical: https://rollingedition.com/evaluating-llm-applications/calibrate-the-judge
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Measure a judge's errors against human ratings, then correct a pass rate,” chapter 6 of Evaluating LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/calibrate-the-judge. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Measure a judge's errors against human ratings, then correct a pass rate,” chapter 6 of Evaluating LLM Applications, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/calibrate-the-judge. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Measure a judge's errors against human ratings, then correct a pass rate
 
@@ -33,9 +33,11 @@ The split decides how the numbers may be used. Dev is where the book sets anythi
 
 ## Agreement and kappa {#agreement-and-kappa}
 
-Agreement, or observed agreement, is the share of items on which two judges give the same label, such as pass or fail. It includes matches that would happen by chance, which measures such as Cohen's kappa correct for. Here one judge is the model, the other is the human rating, and the items are the calibration rows. Agreement can mislead when one verdict dominates. A judge that passes everything agrees well with a sample that is mostly PASS, and agreement alone cannot tell that judge from a careful one. The fix is to ask what agreement the two verdicts would reach by chance, from their two PASS rates alone, and then take the chance out. Kappa does that. For two raters on pass or fail, kappa is the observed agreement minus the chance agreement, divided by one minus the chance agreement. [The kappa statistic, a review by McHugh](https://hrcak.srce.hr/file/132393), gives that formula. Kappa is one when the two raters agree on every row.
+Agreement, or observed agreement, is the share of items on which two judges give the same label, such as pass or fail. It includes matches that would happen by chance, which measures such as Cohen's kappa correct for. Here one judge is the model, the other is the human rating, and the items are the calibration rows. Agreement can mislead when one verdict dominates. A judge that passes everything agrees well with a sample that is mostly PASS, and agreement alone cannot tell that judge from a careful one.
 
-Example `calibration-agreement` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+The fix is to ask what agreement the two verdicts would reach by chance, from their two PASS rates alone, and then take the chance out. Kappa does that. Kappa, or Cohen's kappa, measures how far two raters agree beyond what chance alone would give. It is 1 when they agree on every item, 0 when they agree no more often than chance would, and negative when they agree less often. For two raters on pass or fail, it is the observed agreement minus the chance agreement, divided by one minus the chance agreement. [The kappa statistic, a review by McHugh](https://hrcak.srce.hr/file/132393), gives that formula, and a range from −1 to 1.
+
+Example `calibration-agreement` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """How often the reference-free correctness judge agrees with the human ratings on the HelpSteer2 sample, and Cohen's kappa
@@ -73,8 +75,6 @@ kappa, held-out: 0.40
 
 Agreement on all rows is 70.6% (127 of 180). Chance agreement, from the two PASS rates alone, is 50.3%. Kappa is 0.41, with two decimals and no percent sign, because it is a statistic on its own scale, not a rate. Agreement and chance agreement are both percentages, so they can be compared directly. Kappa is the figure that already has the chance taken out, so it is the one to read as the judge's agreement beyond chance.
 
-Kappa runs from −1 to 1. It is 0 at chance agreement, and it is negative when the two raters agree less often than chance would, as [McHugh's review](https://hrcak.srce.hr/file/132393) notes.
-
 Read the three figures in order: agreement, then the chance figure beside it, then kappa. If agreement rises while chance rises with it, the gain may come from the base rate rather than from the judge.
 
 The two splits read the same way. On dev, agreement is 71.1% (64 of 90). Kappa on dev is 0.42. On held-out, agreement is 70.0% (63 of 90), and kappa is 0.40.
@@ -85,7 +85,7 @@ Agreement measures closeness to the human labels, not whether the replies are ri
 
 Chapter 5 described a second calibration wording, rubric B. The calibration rubric, rubric A from here on, says that a reply which makes no false claim is "not incorrect". Rubric B rewords it: it says "right" where A says "not incorrect", and it drops the points about misleading and confidence. Rubric B was recorded on dev only. The next example sets the two wordings side by side on the same dev rows, and compares them by their paired difference. A paired difference is the gap between two versions' scores on the same item, usually averaged over all the items. Because both versions face the same items, differences in how hard the items are cancel out.
 
-Example `rubric-b-agreement` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `rubric-b-agreement` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """How often the second rubric's verdicts agree with the human ratings on the HelpSteer2 sample, beside the first rubric's,
@@ -189,7 +189,7 @@ The true negative rate (TNR), also called specificity, is the share of truly neg
 
 A judge that passes too much has a high TPR and a low TNR, because its errors are false passes. A judge that fails too much is the reverse. The correction in the next section needs both rates, since each one fixes a different error.
 
-Example `tpr-tnr` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `tpr-tnr` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """The judge's true positive rate and true negative rate on the HelpSteer2 sample, with the counts beside each, on dev, on
@@ -240,7 +240,7 @@ A corrected pass rate is an estimate of the share of answers that people would p
 
 The correction has a limit. It divides by TPR + TNR - 1. A judge whose two rates sit near what chance would give has a denominator near zero, and then small errors in either rate become large swings in the corrected rate. The book's code refuses to correct when that denominator is below 0.1, and it raises an error instead of printing a rate. The run below stays well clear of that floor. In practice a team does four things in order: measure TPR and TNR on a calibration set kept apart from the set it will correct, check that the denominator clears the floor, apply the correction to the observed rate over the readable replies, and write the transfer assumption beside the result.
 
-Example `corrected-pass-rate` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
+Example `corrected-pass-rate` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.3:
 
 ```python
 """The baseline's answer-judge pass rate over the test items the judge gave a readable verdict, corrected for the judge's errors
@@ -326,7 +326,7 @@ The result is also close to the code's ceiling. The code clips the corrected rat
 
 ## How much one row moves the corrected rate {#how-much-one-row-moves-it}
 
-Example `correction-sensitivity` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
+Example `correction-sensitivity` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.3:
 
 ```python
 """How much the corrected pass rate of corrected-pass-rate depends on its inputs. A 95% bootstrap interval resamples both the
@@ -380,9 +380,9 @@ The example resamples both the dev rows and the readable items, 2,000 times, wit
 
 *Figure 6.1. The corrected pass rate over the bootstrap resamples, with the cap and the interval's ends.*
 
-![The resamples pile up at the 100% cap, a bar taller than any bin below it, so the interval's top end is the cap](https://rollingedition.ai/books/evaluating-llm-applications/2027.01.2/figures/corrected-resamples.svg)
+![The resamples pile up at the 100% cap, a bar taller than any bin below it, so the interval's top end is the cap](https://rollingedition.ai/books/evaluating-llm-applications/2027.01.3/figures/corrected-resamples.svg)
 
-Example `figure-corrected-resamples` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
+Example `figure-corrected-resamples` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.3:
 
 ```python
 """Draws the bootstrap distribution of the corrected pass rate over the 2,000 resamples of correction-sensitivity: the bars
@@ -470,13 +470,13 @@ The better fix is labels on the book's own replies. The book has none, because n
 
 ## Pairwise calibration {#pairwise-calibration}
 
-A pairwise judge reads two replies and picks the better one, rather than passing or failing each. The human side is the HelpSteer2 preference between the two responses to a prompt. A pairwise judge has a known weakness: which reply sits in position A and which in B can decide the pick. [Chapter 5](a-judge-with-a-rubric#one-answer-or-two) explains why the book asks the judge about each pair in both orders, and [chapter 7](when-the-judge-stops-being-reliable#position) analyses the order changes that position causes. This section asks what agreement with the human preference looks like when both orders are counted. The order-changed count it prints is the one chapter 5 printed, and it is shown here only to explain the gap.
+A pairwise judge is a language model that reads two replies to the same request and picks the better one, instead of grading each on its own. A known weakness is position: the order in which it's shown the two can change the pick. Here the two positions are called A and B, and the human side is the HelpSteer2 preference between the two responses to a prompt. [Chapter 5](a-judge-with-a-rubric#one-answer-or-two) explains why the book asks the judge about each pair in both orders, and [chapter 7](when-the-judge-stops-being-reliable#position) analyses the order changes that position causes. This section asks what agreement with the human preference looks like when both orders are counted. The order-changed count it prints is the one chapter 5 printed, and it is shown here only to explain the gap.
 
 Each pair is a HelpSteer2 prompt with two responses and a human preference between them. Pairs with a tie were dropped, so every pair has a human pick. A TIE from the judge is a miss, because the judge said the two replies were equal when the human chose one. A single order gives a rate that depends on which letter the judge favoured, so a team that reports one order reports a number that the position of the replies can move. Counting both orders removes that freedom at the cost of a lower number. We recommend reporting the stricter rate for a pairwise judge, and reading the single-order rates only as a diagnostic of the gap between them.
 
 Before you run the example, predict whether a pair that counts only when both orders pick the human's response will score above or below either order taken alone. Then check the guess against the output.
 
-Example `pairwise-agreement` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `pairwise-agreement` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """How often the pairwise judge's verdict agrees with the human preference on each HelpSteer2 pair, dev and held-out apart.

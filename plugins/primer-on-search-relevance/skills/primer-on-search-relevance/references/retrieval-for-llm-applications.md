@@ -3,19 +3,21 @@ title: "A Primer on Search Relevance"
 chapter: "Retrieval for LLM applications"
 chapter_id: retrieval-for-llm-applications
 book: primer-on-search-relevance
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 91EX-CQ15
+edition_code: 188V-NW49
 canonical: https://rollingedition.com/primer-on-search-relevance/retrieval-for-llm-applications
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Retrieval for LLM applications,” chapter 10 of A Primer on Search Relevance, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/primer-on-search-relevance/retrieval-for-llm-applications. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Retrieval for LLM applications,” chapter 10 of A Primer on Search Relevance, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/primer-on-search-relevance/retrieval-for-llm-applications. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Retrieval for LLM applications
 
 By the end of this chapter you can measure the retrieval behind an LLM that answers from it: score an answer by the products it cites, check each citation against what retrieval returned, measure the products the LLM reads, choose what to index as one retrievable unit, and read an agent's searches from the record of its tool calls.
 
-Every search at [the store](#store-data) ends in a ranked list of furniture and home goods that shoppers read for themselves. A shopping assistant could answer in words instead. A shopper writes what they want, and an [LLM](#rerank-with-cross-encoder) recommends a few products and cites each one by its ID. The prompt tells the LLM to recommend only the products that search puts in front of it, so the assistant can be no better than its retrieval. The same holds for an **agent**, an LLM that runs the searches itself and decides how many to run.
+Every search at [the store](#store-data) ends in a ranked list of furniture and home goods that shoppers read for themselves. A shopping assistant could answer in words instead. A shopper writes what they want, and an [LLM](#rerank-with-cross-encoder) recommends a few products and cites each one by its ID. The prompt tells the LLM to recommend only the products that search puts in front of it, so the assistant can be no better than its retrieval.
+
+The same holds when an agent does the searching. An **agent** is a program in which a language model chooses its own next step: it calls tools, reads the results and decides when to stop. A fixed pipeline, by contrast, follows steps written in advance. The agent here has one tool, the store's search, so it runs the searches itself and decides how many to run.
 
 So this chapter scores the answers, the citations, the context and the agent's searches against the store's human judgments. Every finding about the LLM holds for this model, these prompts and the 30 [test queries](#store-data), not for LLMs in general. For an answer, the LLM read each product's name, class, category, description and attributes as text, and the agent's search tool shows it less. The human judges also saw each product's image and web page ([what the LLM saw](#what-the-llm-saw)). [Semantic retrieval](#search-by-meaning) ranks by the recorded embeddings of `Snowflake/snowflake-arctic-embed-m-v1.5`, and [BM25](#rank-with-bm25) is the book's unstemmed baseline, `lib.lexical`.
 
@@ -28,7 +30,11 @@ The 2 planned comparisons split [the book's 0.05](#when-a-difference-is-establis
 
 ## Put retrieved products in the prompt {#put-retrieved-products-in-the-prompt}
 
-**Retrieval-augmented generation** (RAG), the design behind a shopping assistant, pairs an LLM with a retriever. For each request, the retriever finds a few texts in an index, and the LLM writes its answer from them. Lewis et al.'s RAG models keep their non-parametric memory as a dense vector index of Wikipedia, which a pretrained neural retriever searches. Those authors also call two problems of language models on their own open research problems: giving provenance for their decisions, and updating their world knowledge ([Lewis et al., 2020](https://arxiv.org/abs/2005.11401)). A store has both problems: its catalog changes, and an answer should say which products it recommends. The retrieved text goes into the **prompt**, the input the model reads, and the retrieved text in a prompt is the **context**. A model's **context window** is the most [tokens](#turn-text-into-embeddings) it can hold at once, its prompt and its answer together, a fixed number of the word pieces in its own vocabulary.
+**Retrieval-augmented generation** (RAG) is a design in which a system first searches a collection for passages relevant to a question, then gives them to a language model to answer from. It lets the model use current or private information and cite its sources. It is the design behind a shopping assistant: for each request, a retriever finds a few products in an index, and the LLM writes its answer from them. Lewis et al.'s RAG models keep their non-parametric memory as a dense vector index of Wikipedia, which a pretrained neural retriever searches. Those authors also call two problems of language models on their own open research problems: giving provenance for their decisions, and updating their world knowledge ([Lewis et al., 2020](https://arxiv.org/abs/2005.11401)). A store has both problems: its catalog changes, and an answer should say which products it recommends.
+
+What the retriever finds reaches the model in its prompt. A **prompt** is the input given to a language model: its instructions, the question and any material to work from, such as retrieved documents. The model writes its reply from what the prompt holds and what it learned in training. **Context**, in retrieval-augmented generation, is the retrieved text placed in the prompt beside the question, so that the model can answer from it instead of from memory alone. Here it is the text of the products that search returned.
+
+A prompt can't grow without limit. A **context window** is the most text that a language model can work with at once, counted in [tokens](#turn-text-into-embeddings), the words and pieces of words it reads, with the prompt and the answer together. Anything that doesn't fit has to be shortened or left out. Each model has its own limit, and its own vocabulary of word pieces to count it in.
 
 Why not put the whole catalog in the prompt and skip retrieval? It has to fit, and even when it fits, models don't read a long prompt evenly. Liu et al. found that models often do best when the relevant information sits at the start or end of the input, and that performance degrades significantly when it sits in the middle of a long context ([Liu et al., 2024](https://aclanthology.org/2024.tacl-1.9/)). A later study calls this the lost-in-the-middle (LiM) effect. It finds the effect strongest when inputs occupy up to 50% of a model's context window, and near the limit it gives way to a bias toward the end ([Veseli et al., 2025](https://arxiv.org/abs/2508.07479)). More passages aren't always better either. As Jin et al. gave long-context LLMs more retrieved passages, output quality first improved and then declined, and they count retrieved hard negatives, passages that look relevant but aren't, as a key contributor to the decline ([Jin et al., 2024](https://arxiv.org/abs/2410.05983)). One vendor's engineering post suggests the opposite for small collections: put all of a knowledge base in the prompt when it holds under 200,000 tokens, about 500 pages of material ([Anthropic, 2024](https://www.anthropic.com/news/contextual-retrieval)). That is a vendor's rule of thumb, not a measurement.
 
@@ -36,7 +42,7 @@ The store's LLM is the open model `gemma4:12b-it-q4_K_M`. Its **recordings**, `r
 
 The store's recorded answers ([Score each answer](#retrieval-bounds-the-answer)) put five products in each prompt, after these instructions: "You help shoppers at an online furniture and home-goods store. Using only the products listed below, answer the shopper. Recommend up to three products that fit, cite each one by its ID, and say plainly if none of them fit. Don't mention products that aren't listed." How many prompts' worth is the catalog? Counting its words as the LLM reads them answers that.
 
-Example `catalog-against-the-context` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `catalog-against-the-context` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Counts the catalog's words as the LLM reads each product, then sets them against a median prompt of the
@@ -85,7 +91,7 @@ the catalog against the recording's window, at one token per word: 133 times
 the catalog against 200,000 tokens, at one token per word: 5.5 times
 ```
 
-Even with the book's sample cutting descriptions to about 400 characters ([data card](https://github.com/rollingedition/book-primer-on-search-relevance/blob/1bc062ccdafeb54225ecee29e5810fdfb4a4050a/examples/data/wands/README.md)), the catalog holds 1,091,544 words, and a prompt with five products holds a median of 536 words. The catalog is 2,035 times larger than one prompt.
+Even with the book's sample cutting descriptions to about 400 characters ([data card](https://github.com/rollingedition/book-primer-on-search-relevance/blob/f357147b8500e0cd38577d18510f48428a6295f2/examples/data/wands/README.md)), the catalog holds 1,091,544 words, and a prompt with five products holds a median of 536 words. The catalog is 2,035 times larger than one prompt.
 
 Without a tokenizer for this model, the counts are of words. The recording set a context window of 8192 tokens. If every word were a single token, the catalog would fill that window 133 times over, and the vendor's 200,000 tokens 5.5 times over. The store has to retrieve.
 
@@ -95,9 +101,11 @@ Without a tokenizer for this model, the counts are of words. The recording set a
 
 An LLM told to answer from a [context](#put-retrieved-products-in-the-prompt) should recommend only what the context holds, and [the ID check](#check-citations-against-context) tests that it does. If no exact product is in the context, no prompt makes a grounded answer recommend one. Retrieval sets a ceiling on the answer, and what else the context holds matters too.
 
-Cuconasu et al. found that the retriever's highest-scoring documents that aren't directly relevant, ones that don't contain the answer, hurt answers. More surprisingly, adding random documents to the prompt improved LLM accuracy by up to 35% ([Cuconasu et al., 2024](https://arxiv.org/abs/2401.14887)). Products that look right but aren't are **distractors**, the store's version of those passages. In question answering, Joren et al. found a related pattern. When the context lacked what was needed, the larger models they tested, Gemini 1.5 Pro, GPT 4o and Claude 3.5, often gave incorrect answers instead of abstaining. Smaller ones, Mistral 3 and Gemma 2 among them, often hallucinated or abstained even when the context was sufficient ([Joren et al., 2024](https://arxiv.org/abs/2411.06037)).
+A **distractor**, in retrieval-augmented generation, is a retrieved item that looks relevant but isn't, such as a passage on the question's subject that doesn't hold the answer. Distractors in the prompt can make the model's answer worse. Cuconasu et al. found that the retriever's highest-scoring documents that aren't directly relevant, ones that don't contain the answer, hurt answers. More surprisingly, adding random documents to the prompt improved LLM accuracy by up to 35% ([Cuconasu et al., 2024](https://arxiv.org/abs/2401.14887)). The store's distractors are products that look right but aren't.
 
-A **citation** here is the ID an answer gives for a product it recommends. With judgments, you can score an answer without reading it: look up each cited product's grade. The **exact share** of an answer is the share of its cited products that people judged [exact](#store-data). An answer that cites nothing scores 0, because it gives the shopper nothing that fits, whether or not that was the right call. A separate count of answers that recommend nothing covers that case.
+In question answering, Joren et al. found a related pattern. When the context lacked what was needed, the larger models they tested, Gemini 1.5 Pro, GPT 4o and Claude 3.5, often gave incorrect answers instead of abstaining. Smaller ones, Mistral 3 and Gemma 2 among them, often hallucinated or abstained even when the context was sufficient ([Joren et al., 2024](https://arxiv.org/abs/2411.06037)).
+
+A **citation**, in an answer written by a language model, is a reference, attached to a statement, that names the source passage or record said to support it. It lets a reader, or a program, check the statement against its source. Here the statement is a recommendation, and the citation is the product's ID. With judgments, you can score an answer without reading it: look up each cited product's grade. The **exact share** of an answer is the share of its cited products that people judged [exact](#store-data). An answer that cites nothing scores 0, because it gives the shopper nothing that fits, whether or not that was the right call. A separate count of answers that recommend nothing covers that case.
 
 ```text
 exact share = (cited products judged exact) / (products cited),   0 when the answer cites nothing
@@ -107,7 +115,7 @@ The store's recording answered each test query three times, with the query follo
 
 How many answers will recommend nothing, given five random products and a prompt that tells the LLM to say plainly if none of them fit?
 
-Example `rag-answers-by-context` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `rag-answers-by-context` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Scores the recorded answers on the human grades, context by context, and makes the first planned comparison. The
@@ -232,13 +240,15 @@ Semantic retrieval's lead on [nDCG@10](#score-one-ranking) is established ([chap
 
 ## Check every citation against the context {#check-citations-against-context}
 
-**Grounding** means that an answer rests on the context it was given, as [the exact share](#retrieval-bounds-the-answer) assumes, not on what the model remembers or invents. Citations make grounding checkable, and **attribution** asks whether a cited source supports the statement it is attached to. Audits find that citations often don't. In a 2023 audit of generative search engines, only 51.5% of generated sentences were fully supported by their citations, and only 74.5% of citations supported the sentence they were attached to ([Liu et al., 2023](https://arxiv.org/abs/2304.09848)). On ELI5, the ALCE benchmark's long-form questions from the Reddit forum Explain Like I'm Five, even the best of 2023's models lacked complete citation support 50% of the time ([Gao et al., 2023](https://arxiv.org/abs/2305.14627)).
+**Grounding** means basing a model's answer on source text it's given, such as retrieved documents, instead of on what it remembers from training. A grounded answer can be checked against those sources. [The exact share](#retrieval-bounds-the-answer) assumes that the store's answers are grounded in their context, not remembered or invented. Citations say where to check.
+
+**Attribution**, in an answer written by a language model, is whether each statement is supported by the source cited for it. A citation can point to a real source and still fail, because the source doesn't say what the answer claims. Audits find that this happens often. In a 2023 audit of generative search engines, only 51.5% of generated sentences were fully supported by their citations, and only 74.5% of citations supported the sentence they were attached to ([Liu et al., 2023](https://arxiv.org/abs/2304.09848)). On ELI5, the ALCE benchmark's long-form questions from the Reddit forum Explain Like I'm Five, even the best of 2023's models lacked complete citation support 50% of the time ([Gao et al., 2023](https://arxiv.org/abs/2305.14627)).
 
 Check citations at two levels, cheapest first. The first is exact and needs no model: every cited ID must be one the context held. An ID from outside the context names a product the model remembered or made up, and either way the answer isn't grounded. The second level asks whether the cited product's text supports what the answer says about it, which needs a reader ([Check what the cited product supports](#check-citation-support)).
 
 The recording's schema asked for the cited IDs as a list of integers in a field of their own (`schemas` in the manifest). The schema describes the field's form; it says nothing about which IDs go in it, or how many. The check reads each [recorded answer](#retrieval-bounds-the-answer) against its context, and compares the field with the context IDs the answer's text writes out. The text can't reveal an ID from outside the context, which would look like any other number an answer writes, such as a size. That is why the IDs belong in a field:
 
-Example `citations-inside-the-context` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `citations-inside-the-context` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Checks every recorded answer's cited IDs against its context, and its text against its cited field. The point
@@ -283,13 +293,13 @@ On this recording, the ID check finds no ungrounded citation. That is the result
 
 ## Check what the cited product supports {#check-citation-support}
 
-The [second level of checking](#check-citations-against-context) asks whether the cited text supports the claim. **Faithfulness** is the share of an answer's claims that the context supports. In the Ragas documentation's words (its pages name no version; the ones opened were dated 2025-12-09), "A response is considered **faithful** if all its claims can be supported by the retrieved context" ([Ragas documentation](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/)). Checking it takes a reader. ALCE uses a model for natural language inference (NLI), the task of deciding whether one text entails another: a T5-11B model fine-tuned on a collection of NLI datasets. A statement's citation recall is 1 only when its citations together entail it ([Gao et al., 2023, sections 3.2 and 3.3](https://arxiv.org/html/2305.14627)). An LLM can judge support too, with limits. In the 2024 RAG track of TREC, the Text REtrieval Conference's shared evaluations, Thakur et al. found that human and GPT-4o predictions matched perfectly on a three-level scale for 56% of judgments made from scratch, and for 72% when people started from GPT-4o's support label and edited it. They also found that an independent human judge correlated more closely with GPT-4o than another person did, so part of the disagreement lies between people ([Thakur et al., 2025](https://arxiv.org/abs/2504.15205)).
+The [second level of checking](#check-citations-against-context) asks whether the cited text supports the claim. **Faithfulness** is whether the claims in a generated answer are supported by the context the model was given. It's often scored as the share of claims supported, and it says nothing about whether that context was itself right. In the Ragas documentation's words (its pages name no version; the ones opened were dated 2025-12-09), "A response is considered **faithful** if all its claims can be supported by the retrieved context" ([Ragas documentation](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/)). Checking it takes a reader. ALCE uses a model for natural language inference (NLI), the task of deciding whether one text entails another: a T5-11B model fine-tuned on a collection of NLI datasets. A statement's citation recall is 1 only when its citations together entail it ([Gao et al., 2023, sections 3.2 and 3.3](https://arxiv.org/html/2305.14627)). An LLM can judge support too, with limits. In the 2024 RAG track of TREC, the Text REtrieval Conference's shared evaluations, Thakur et al. found that human and GPT-4o predictions matched perfectly on a three-level scale for 56% of judgments made from scratch, and for 72% when people started from GPT-4o's support label and edited it. They also found that an independent human judge correlated more closely with GPT-4o than another person did, so part of the disagreement lies between people ([Thakur et al., 2025](https://arxiv.org/abs/2504.15205)).
 
 Support isn't relevance. A citation can be faithful to the product's text and still recommend the wrong product: the text says what the answer claims, and the product isn't what the shopper asked for. Only the judgments catch that.
 
 Start with one of the store's answers by hand, the one for the test query `medium size chandelier` from the semantic context. Then count the human grades of every product cited in the [recorded answers](#retrieval-bounds-the-answer) from the semantic and BM25 contexts.
 
-Example `faithful-but-partial` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `faithful-but-partial` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Reads one recorded answer by hand, checking its claim against the cited product's text and the judges' label,
@@ -349,18 +359,22 @@ Across both retrievers' answers, the 153 cited products break down as 112 exact,
 
 ## Measure the context, then the answer {#measure-the-context}
 
-A RAG system can fail at retrieval or at generation, so measure the context as well as [the answers](#retrieval-bounds-the-answer). Ragas, a framework for evaluating RAG, scores several measures without reference answers: how well retrieval identifies relevant and focused context passages, faithfulness, and the answer's relevance. Its context recall needs a reference ([Es et al., 2024](https://aclanthology.org/2024.eacl-demo.16/)). Its context measures carry [chapter 3's metrics](#count-relevant-in-top-k) over, with an LLM as the judge. Ragas's **context precision** is the rank-aware one of its context measures, the mean of precision@k over the positions that hold a relevant chunk ([Ragas documentation](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_precision/)). Its **context recall** is the share of a reference answer's claims that the context supports, and an ID-based variant compares the retrieved IDs with reference IDs ([Ragas documentation](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/)). With judgments in hand, the reference is the set of exact products, and the ID-based context recall is [recall@k](#count-relevant-in-top-k).
+A RAG system can fail at retrieval or at generation, so measure the context as well as [the answers](#retrieval-bounds-the-answer). Ragas, a framework for evaluating RAG, scores several measures without reference answers: how well retrieval identifies relevant and focused context passages, faithfulness, and the answer's relevance. Its context recall needs a reference ([Es et al., 2024](https://aclanthology.org/2024.eacl-demo.16/)). Its context measures carry [chapter 3's metrics](#count-relevant-in-top-k) over, with an LLM as the judge.
+
+**Context precision** is a score for the passages retrieved to answer a question, used by the Ragas library. At each relevant passage, take the share of results so far that are relevant, then average those shares. It's higher when relevant passages come first. In chapter 3's terms, it is the mean of precision@k over the positions that hold a relevant chunk ([Ragas documentation](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_precision/)).
+
+**Context recall**, in retrieval-augmented generation, is a score for the text retrieved to answer a question: the share of a correct reference answer's claims that the text supports. A low score means that the search missed something the answer needs. Ragas also has an ID-based variant, which compares the retrieved IDs with reference IDs ([Ragas documentation](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/)). With judgments in hand, the reference is the set of exact products, and the ID-based context recall is [recall@k](#count-relevant-in-top-k).
 
 ```text
 context recall@k    = (exact products in the top k) / (exact products judged for the query)
 context precision@k = mean of precision@i over the positions i ≤ k that hold an exact product
 ```
 
-Which measure tracks the answers? Salemi and Zamani found that relevance labels correlate only weakly with a RAG system's downstream performance, and they score each retrieved passage by the answer the LLM gives from it instead ([Salemi and Zamani, 2024](https://arxiv.org/abs/2404.13781)). **Spearman's rank correlation** is the correlation between two measures' ranks rather than their values, 1 when they order the cases the same way and near 0 when the orders are unrelated, and it answers the question for one recording.
+Which measure tracks the answers? Salemi and Zamani found that relevance labels correlate only weakly with a RAG system's downstream performance, and they score each retrieved passage by the answer the LLM gives from it instead ([Salemi and Zamani, 2024](https://arxiv.org/abs/2404.13781)). **Spearman's rank correlation** shows how closely two sets of scores for the same items agree on their order, by comparing ranks rather than values. It is 1 for the same order, −1 for the reverse and near 0 when the orders are unrelated. Here the items are the contexts of one recording, and each measure's scores are compared with the answers'.
 
 We measure every context a retriever built for the [recorded answers](#retrieval-bounds-the-answer), a semantic and a BM25 one per test query. This example builds context recall and context precision by hand, checks them against `lib.metrics.recall_at_k` and the copies in `lib.generation`, and works through one context:
 
-Example `context-measures-by-hand` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `context-measures-by-hand` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Builds context precision and context recall by hand and checks each against the library's version, then works
@@ -427,7 +441,7 @@ For the semantic context of `door jewelry organizer`, the grades in order are 1 
 
 Correlating each measure with the answer's [exact share](#retrieval-bounds-the-answer) answers that question. This example computes Spearman's correlation as Pearson's correlation of the ranks and checks it against SciPy's `spearmanr`:
 
-Example `context-measures-against-answers` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `context-measures-against-answers` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Correlates three context measures with the exact share of each recorded answer, computing Spearman's correlation
@@ -482,11 +496,13 @@ Read these correlations as a description of one recording, not a test. Both side
 
 ## Choose the retrievable unit {#choose-the-retrievable-unit}
 
-A **retrievable unit** is the piece of text that retrieval scores and returns, and that a [context](#measure-the-context) holds: a whole document, a passage or a sentence. A long document gets cut into **chunks**, and **chunking** is the rule that cuts a document, such as a fixed number of tokens, sentences, paragraphs, or breaks chosen by meaning. Chen et al. call the retrieval unit an often-overlooked design choice, and in their study, indexing propositions, short self-contained statements, beat indexing passages ([Chen et al., 2023](https://arxiv.org/abs/2312.06648)). Beyond that, the studies disagree. One finds that the best size depends on the questions and the embedding model: 64 to 128 tokens for datasets with concise, fact-based answers, and 512 to 1,024 tokens for questions that need broader context ([Bhat et al., 2025](https://arxiv.org/abs/2505.21700)). Another finds that the computational costs of semantic chunking aren't justified by consistent performance gains ([Qu et al., 2024](https://arxiv.org/abs/2410.13070)). A comparison of 36 methods ranks chunking by groups of paragraphs first, and finds that simple fixed-size character chunks performed poorly as baselines ([Shaukat et al., 2026](https://arxiv.org/abs/2603.06976)).
+A **retrievable unit** is the piece of text that a search system indexes, scores and returns as one result, such as a whole document, a passage or a sentence. Its size sets how much surrounding text comes back with each match. In a RAG system, it's also what a [context](#measure-the-context) is made of. A long document is usually cut up first. **Chunking** is cutting documents into smaller pieces, called chunks, before indexing them for search, by a fixed number of tokens, by sentence or paragraph, or where the subject changes. A chunk takes up less of a model's prompt than the whole document, but one that is too small can lose what it is about.
 
-A small unit can also lose what it is about. A vendor's engineering post reports that adding chunk-specific context to each chunk before embedding it cut the top-20-chunk retrieval failure rate by 35%. That is the vendor's claim about its own method ([Anthropic, 2024](https://www.anthropic.com/news/contextual-retrieval)).
+Chen et al. call the retrieval unit an often-overlooked design choice, and in their study, indexing propositions, short self-contained statements, beat indexing passages ([Chen et al., 2023](https://arxiv.org/abs/2312.06648)). Beyond that, the studies disagree. One finds that the best size depends on the questions and the embedding model: 64 to 128 tokens for datasets with concise, fact-based answers, and 512 to 1,024 tokens for questions that need broader context ([Bhat et al., 2025](https://arxiv.org/abs/2505.21700)). Another finds that the computational costs of semantic chunking aren't justified by consistent performance gains ([Qu et al., 2024](https://arxiv.org/abs/2410.13070)). A comparison of 36 methods ranks chunking by groups of paragraphs first, and finds that simple fixed-size character chunks performed poorly as baselines ([Shaukat et al., 2026](https://arxiv.org/abs/2603.06976)).
 
-The store's products are short, partly because the book's sample cuts every description to about 400 characters ([data card](https://github.com/rollingedition/book-primer-on-search-relevance/blob/1bc062ccdafeb54225ecee29e5810fdfb4a4050a/examples/data/wands/README.md)). Of the descriptions, 5,933 end in that cut, and 1,568 products have none.
+One remedy for a chunk that has lost its subject is to put the subject back. A vendor's engineering post reports that adding chunk-specific context to each chunk before embedding it cut the top-20-chunk retrieval failure rate by 35%. That is the vendor's claim about its own method ([Anthropic, 2024](https://www.anthropic.com/news/contextual-retrieval)).
+
+The store's products are short, partly because the book's sample cuts every description to about 400 characters ([data card](https://github.com/rollingedition/book-primer-on-search-relevance/blob/f357147b8500e0cd38577d18510f48428a6295f2/examples/data/wands/README.md)). Of the descriptions, 5,933 end in that cut, and 1,568 products have none.
 
 Non-empty descriptions run to a median of 68 words, and the whole text that search reads runs to at most 140 words per product. The store's full product pages would be longer.
 
@@ -494,7 +510,7 @@ Even so, each product is a short text about one thing, so cutting it into chunks
 
 The recorded embeddings cover each product's whole text, so we try the units with BM25 only, on the 50 train queries, because choosing a unit is tuning. We index five units: the whole product (the text `lib.lexical` indexes), the name alone, the description alone, each of the 35,061 description sentences on its own, and each sentence with the product's name, class and category in front, a simple form of adding context to each chunk. The last sentence of a cut description is a fragment. The sentences with the other fields keep every field the whole product has, and a product with no description gets one unit of those fields, the same as its whole text, so the two units differ only in cutting the description. `UnitSearch` in `lib.generation` ranks each product by its best-scoring unit, so each run still lists products. We report the precision@5 and recall@5 a five-product context would have, with judged@5, the share of the top 5 with a judgment. `UnitSearch` orders equal scores by `product_id`, so the code also reverses that rule and counts the train queries whose top 5 changes:
 
-Example `retrievable-unit-on-train` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `retrievable-unit-on-train` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Compares five ways of cutting products into retrievable units under BM25 on the train queries, by precision@5,
@@ -598,7 +614,13 @@ The other units also drop fields. The description alone can never return the pro
 
 ## Read an agent's searches from its trace {#read-agent-searches}
 
-Unlike the [recorded answers](#retrieval-bounds-the-answer), an agent searches for itself: it is an LLM that runs in a loop and acts. A **tool** is a function the program offers the model, described by a name, a description and its parameters. A **tool call** is the model's request to run a tool with arguments. In the **agent loop**, the program runs each tool call, sends back the result, and the model decides what to do next. In Ollama, which ran the store's model, an agent loop lets the model decide when to invoke tools and fold their results into its replies ([Ollama documentation](https://docs.ollama.com/capabilities/tool-calling)). `recordings/agent_trace.py` is such a loop. ReAct agents interleave reasoning traces with task-specific actions. On question answering (HotpotQA) and fact verification (Fever), with a Wikipedia API as the tool, they overcome the hallucination and error propagation that are common in chain-of-thought reasoning ([Yao et al., 2023](https://arxiv.org/abs/2210.03629)). The **trace** is the record of every tool call and its result.
+Unlike the [recorded answers](#retrieval-bounds-the-answer), an agent searches for itself: it is an LLM that runs in a loop and acts. It acts through tools. A **tool**, for a language model, is a function that a program lets the model ask for, described by its name, what it does and the arguments it takes. The model writes the request, and the program decides whether to run it.
+
+Each search that the store's agent makes is one such request. A **tool call** is a language model's request to run a named tool, such as a search or a database query, with arguments it has filled in. The program around the model decides whether to allow it, runs the tool and sends back the result.
+
+Repeat that, and the agent has a loop. An **agent loop** is the cycle that runs an AI agent: the language model asks for a tool, the program runs it and sends back the result, and the model decides what to do next, until it gives its final answer. In Ollama, which ran the store's model, an agent loop lets the model decide when to invoke tools and fold their results into its replies ([Ollama documentation](https://docs.ollama.com/capabilities/tool-calling)). `recordings/agent_trace.py` is such a loop. ReAct agents interleave reasoning traces with task-specific actions. On question answering (HotpotQA) and fact verification (Fever), with a Wikipedia API as the tool, they overcome the hallucination and error propagation that are common in chain-of-thought reasoning ([Yao et al., 2023](https://arxiv.org/abs/2210.03629)).
+
+A **trace** is the ordered record of everything one run or request did: for an AI agent, each model reply, tool call and tool result. It lets you see afterwards how the answer was reached and where it went wrong. The store's traces hold each search the agent made, the products the tool returned, the model's raw replies and its three picks.
 
 An agent's searches are queries, and they need not look like a shopper's. In a log of 14 million agent search requests, more than 90% of multi-turn sessions contain at most ten steps, and on average 54% of the query terms a search adds already appear in the accumulated evidence ([Ning et al., 2026](https://arxiv.org/abs/2601.17617)). The agent picks up words from what it has read.
 
@@ -606,7 +628,7 @@ The recording gave the agent each test query as the shopper's request, with one 
 
 The recording ran twice, with the same model and prompt: once with BM25 behind the tool, and once with semantic retrieval, which embedded the agent's search text with the same embedding model as the products. The traces store each BM25 search's results in bm25s's own tie order, as [the answers' contexts](#retrieval-bounds-the-answer) do, so 7 of the 32 BM25 searches get results that differ from what `lib.lexical` returns, 6 of them only in order. Here is what the agent actually searched for:
 
-Example `agent-searches-in-traces` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `agent-searches-in-traces` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Reads the recorded agent traces for both tools: each agent's first search, how many searches each tool took, and
@@ -679,7 +701,7 @@ The agent rarely looks again. With BM25 it makes 32 searches in all, and 29 trac
 
 Where do the words of a later search come from? To find out, set each later search against the words already searched, and against the names, classes and attributes the tool had shown:
 
-Example `agent-later-searches` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `agent-later-searches` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Counts the words each later search adds to the agent's query so far, and how many of those the tool had already
@@ -730,7 +752,7 @@ An agent told to pick from its search results should pick only what they return,
 
 The store's [recorded agent](#read-agent-searches) searches the catalog up to 3 times with one tool, then picks three products. Scoring those picks under each tool, by [precision@3](#count-relevant-in-top-k), is the second of the chapter's [planned comparisons](#retrieval-for-llm-applications), established if its permutation p-value is below 0.025. Precision@3 is exact picks divided by 3, so a missing pick counts as a miss. First, count where picks went missing, for each tool: picks the tool never returned, picks nobody judged, traces with fewer than three picks, traces whose searches returned no exact product, and traces that saw an exact product and picked none. Then compare the picks with the tool's own top 3 for the first search, an exploratory check:
 
-Example `agent-picks-by-tool` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `agent-picks-by-tool` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Scores each tool's agent picks with precision@3 and counts how the traces went, with an exploratory check

@@ -3,13 +3,13 @@ title: "Agent Harnesses"
 chapter: "Hand a subtask to a child, and hand back a stop"
 chapter_id: subagents-and-handoffs
 book: agent-harnesses
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: RS8F-4ZAR
+edition_code: B4HJ-HMQT
 canonical: https://rollingedition.com/agent-harnesses/subagents-and-handoffs
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Hand a subtask to a child, and hand back a stop,” chapter 8 of Agent Harnesses, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/subagents-and-handoffs. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Hand a subtask to a child, and hand back a stop,” chapter 8 of Agent Harnesses, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/subagents-and-handoffs. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Hand a subtask to a child, and hand back a stop
 
@@ -19,15 +19,21 @@ Take task T-02 from the case: in `unitcraft`, a small units library, a negative 
 
 Size is the second problem. Finding where a rounding rule lives means reading several files, and every file the agent reads stays in the context its next step carries. A side task like that is better done in a context of its own, which returns only what the parent needs. [Anthropic's subagent documentation](https://code.claude.com/docs/en/sub-agents) describes that split for its product: the subagent does the work in its own context and returns only the summary.
 
-This chapter builds the child for that case. A child is the same loop, with a budget of its own. In this book, a *handoff* is a run's end with a question back to a person, instead of a finish: either the model's own `ask_user` call, or the harness's structured handoff after a stop, which carries the stop reason, what the run tried and a question. A child returns its handoff to its parent: how it ended, what it tried, which files it read and changed, and either its summary or the question it stopped on. It never returns its transcript. A stop that ends a child reaches the maintainer as a question.
+This chapter builds the child for that case, which is the same loop with a budget of its own, and the handoff that the child ends with. A *handoff* is the point at which an AI agent stops working and passes the task to a person, with what it has found or a question to answer. Some frameworks also use the word for passing a task to another agent. In this book it goes to a person, as a question in place of a finish, and it comes about in one of two ways: the model calls `ask_user`, or a stop ends the run and the harness writes a structured handoff.
+
+A structured handoff is a report in a fixed format that passes on an agent's unfinished task: why its run stopped, what it tried and what question it leaves open. A person or another agent can act on it without reading the whole run. Here the harness builds it from the run's own record. A child returns its handoff to its parent: how it ended, what it tried, which files it read and changed, and either its summary or the question it stopped on. It never returns its transcript. A stop that ends a child reaches the maintainer as a question.
 
 ## A child is a loop with its own budget {#child-loop}
 
-A side task in the case, such as finding where a rounding rule lives, can take steps that the parent's budget should not pay for. A child is the loop from [chapter 1](#tools-and-a-loop), started by a parent in the middle of its own run. It has the same tools and the same stop rules, and it keeps a transcript of its own. What differs is the count. The child's budget counts the child's own model calls, from its first call, so the parent's steps don't pay for the child's work, and a child that loops runs out of its own budget. That is the count [chapter 5](#context-budgets) promised a child: its own steps, not the parent's. A child's `run_tests` goes through the same sandboxed test runner as its parent's, with the caps, clean environment and no conftest files that [chapter 7](#sandbox-and-secrets) describes, because the child is given the same tool set. The path is `run_tests` in `lib/tools.py`, then `run_pytest` and `run_command` there, then `run_sandboxed` in `lib/sandbox.py`. No example runs a child's command any other way.
+A side task in the case, such as finding where a rounding rule lives, can take steps that the parent's budget should not pay for. A child, or subagent, is an agent started by another agent, its parent, to do one part of a task. It works in its own context and hands back only its result. Here it runs the loop from [chapter 1](#tools-and-a-loop), started in the middle of the parent's own run. It has the same tools and the same stop rules, and it keeps a transcript of its own.
+
+What differs is the count. A child budget is the limit on model calls given to a subagent, counted apart from those of the agent that started it. A subagent stuck in a loop then runs out of its own budget, not its parent's. The count starts at the child's first call, so the parent's steps don't pay for the child's work. That is the count [chapter 5](#context-budgets) promised a child: its own steps, not the parent's.
+
+A child's `run_tests` goes through the same sandboxed test runner as its parent's, with the caps, clean environment and no conftest files that [chapter 7](#sandbox-and-secrets) describes, because the child is given the same tool set. The path is `run_tests` in `lib/tools.py`, then `run_pytest` and `run_command` there, then `run_sandboxed` in `lib/sandbox.py`. No example runs a child's command any other way.
 
 Give the child 4 steps and run it on T-01. The `task-set` recording's first steps, from the model of [chapter 1](#tools-and-a-loop), replay for it, so the child does what the recorded run did at the start.
 
-Example `child-with-budget` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `child-with-budget` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A child loop on T-01 with a budget of 4 steps. The budget counts the child's own model calls, and it ends the child
@@ -70,7 +76,7 @@ Those `4` steps are the child's whole run. It lists the files, reads one, tries 
 
 A parent can start the same child itself, through a tool. In the next example the parent is a loop with two tools, `start_child` and `ask_user`. It starts the child on T-02 under both stop rules, reads the child's handoff as the tool's result, and asks the person the question the handoff carries.
 
-Example `parent-starts-child` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `parent-starts-child` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A parent loop starts the child on T-02 through a tool, reads the child's handoff and asks the person the child's
@@ -140,7 +146,7 @@ The end is a stop like any other. A child that reaches its budget ends without a
 
 ## A brief with four parts {#brief}
 
-The brief is the job as the child receives it. Here the child gets only the issue text: the T-02 child in `summary-to-parent` starts from the task's own issue, and nothing a parent wrote. [Anthropic's account of its multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) names four parts that each subagent's brief needs: an objective, an output format, guidance on the tools and sources to use, and clear task boundaries. Written to those four parts, a brief for a T-02 child might read:
+A brief is the written task that a parent agent gives a subagent: what to do, what to work with and what to hand back. The subagent usually sees only this, not the parent's conversation. In this chapter's examples the child gets only the issue text: the T-02 child in `summary-to-parent` starts from the task's own issue, and nothing a parent wrote. [Anthropic's account of its multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) names four parts that each subagent's brief needs: an objective, an output format, guidance on the tools and sources to use, and clear task boundaries. Written to those four parts, a brief for a T-02 child might read:
 
 ```text
 Objective: find out why the two edits to unitcraft/format.py left the test result where it was.
@@ -161,7 +167,7 @@ The T-02 run leaves a transcript of every file it read, every failed edit and ev
 
 Run T-02 as a child under both stop rules, with the task set's step cap, and print what the parent receives beside the size of the child's transcript.
 
-Example `summary-to-parent` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `summary-to-parent` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """T-02's recorded run as a child, with both stop rules and the task set's step cap. The parent gets the
@@ -234,13 +240,13 @@ The T-02 run ends stuck, and a stop alone doesn't tell the maintainer what to de
 
 The alternative is to log the stop and drop the run. That keeps the parent's context small, and it leaves the decision with nobody. The handoff keeps the decision with the maintainer, and costs the parent one short step in the runs below.
 
-For the three stops that end a child stuck, `step_cap`, `repeated_call` and `no_progress`, the harness builds the handoff from the run's own record: its trace, its streak of repeated calls and its test counts. The stop reason, the counts and the question all come from that record. No model writes them, so a replayed run gives the same handoff every time. The parent is a loop of its own, with a small step budget and two tools, `ask_user` and `finish`. In a live design the parent would be a model that words the question to the maintainer. Here a scripted parent passes the question on exactly as the handoff gives it, so the run shows the wiring and not a model's judgement.
+In this book, a stuck stop is the end of an agent's run that wasn't getting anywhere: it reached its step limit, repeated the same call or stopped making progress. Those are the three endings `step_cap`, `repeated_call` and `no_progress`. For each of them, the harness builds the handoff from the run's own record: its trace, its streak of repeated calls and its test counts. The stop reason, the counts and the question all come from that record. No model writes them, so a replayed run gives the same handoff every time. The parent is a loop of its own, with a small step budget and two tools, `ask_user` and `finish`. In a live design the parent would be a model that words the question to the maintainer. Here a scripted parent passes the question on exactly as the handoff gives it, so the run shows the wiring and not a model's judgement.
 
 A child that ends some other way is not handed back. A run that ends as `no_tool_call`, for example, gives a handoff with no stop reason and no question, so the parent has nothing to put to the person. No run here ended that way (`0` of the runs), so no example shows it.
 
 Run every task-set run as a child under both stop rules. Each child that ends stuck goes to a parent, which asks the person its question.
 
-Example `handoff-on-stuck` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `handoff-on-stuck` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The 20 task-set runs as children, with both stop rules. Each child that ended stuck is handed to a parent, which

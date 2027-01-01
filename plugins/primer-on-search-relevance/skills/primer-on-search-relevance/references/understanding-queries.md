@@ -3,13 +3,13 @@ title: "A Primer on Search Relevance"
 chapter: "Understanding queries"
 chapter_id: understanding-queries
 book: primer-on-search-relevance
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 91EX-CQ15
+edition_code: 188V-NW49
 canonical: https://rollingedition.com/primer-on-search-relevance/understanding-queries
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Understanding queries,” chapter 8 of A Primer on Search Relevance, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/primer-on-search-relevance/understanding-queries. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Understanding queries,” chapter 8 of A Primer on Search Relevance, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/primer-on-search-relevance/understanding-queries. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Understanding queries
 
@@ -17,7 +17,7 @@ By the end of this chapter you can change a shopper's query before retrieval: co
 
 Some of the short queries that shoppers type into [the store](#store-data)'s search box can't match the products they want. `ligth bulb` misspells a word. `7qt slow cooker` writes its size as a term that 0 products contain. For `midcentury tv unit`, [chapter 7 counts](#learned-sparse-splade) 25 [exact](#store-data) products, of which 0 contain `midcentury` and 0 contain `unit`.
 
-A shopper who types `in white` after a search for a desk means a white desk, but the words alone don't say so. **Query understanding** is everything a search system does to a query before retrieval to close gaps like these: it corrects, normalizes, expands, classifies and rewrites. Chapters 5 to 7 changed the retrievers. This chapter changes the query and keeps the retrievers fixed: [BM25](#rank-with-bm25), the book's unstemmed baseline in `lib.lexical`, and [semantic retrieval](#search-by-meaning), which compares the query's embedding with each product's, both computed in advance by `Snowflake/snowflake-arctic-embed-m-v1.5`.
+A shopper who types `in white` after a search for a desk means a white desk, but the words alone don't say so. **Query understanding** is the work a search system does on a query before it looks for results, such as correcting spelling, adding synonyms or predicting a category, so that the search matches what the person meant, not only what they typed. To close gaps like these, it corrects, normalizes, expands, classifies and rewrites. Chapters 5 to 7 changed the retrievers. This chapter changes the query and keeps the retrievers fixed: [BM25](#rank-with-bm25), the book's unstemmed baseline in `lib.lexical`, and [semantic retrieval](#search-by-meaning), which compares the query's embedding with each product's, both computed in advance by `Snowflake/snowflake-arctic-embed-m-v1.5`.
 
 Three of the techniques use the store's LLM. It is `gemma4:12b-it-q4_K_M`, an open model that Google publishes under the Apache 2.0 licence ([model card](https://ai.google.dev/gemma/docs/core/model_card_4)). Nothing in the examples calls it. Two scripts, `recordings/llm_rewrites.py` and `recordings/llm_conversations.py`, ran it once, at temperature 0 with a fixed seed, and saved its outputs as **recordings**, which the examples read through `lib.recorded`. Each recording's `manifest.json` holds the full prompts. The recordings use the same open model and settings as chapter 4's. The LLM sees only the shopper's words, never a product. Every score in the chapter uses the human judgments.
 
@@ -33,17 +33,21 @@ Each planned comparison must clear [the book's rule](#when-a-difference-is-estab
 
 ## Correct spelling against the catalog's words {#correct-spelling-from-catalog}
 
-The first gap is a typo, as in `ligth bulb`. In [BM25](#rank-with-bm25), a misspelled word matches only products with the same misspelling, and it can move the query's embedding away from the products it means, as [chapter 6 shows](#semantic-retrieval-in-production). Search queries hold many such errors. One study of web search, [Cucerzan and Brill (2004)](https://aclanthology.org/W04-3238/), reports that roughly 10 to 15 percent of the queries sent to search engines contain errors. The classic corrector is the **noisy channel** model: for a typed word t, choose the correction c that maximizes P(c) × P(t | c) ([Kernighan et al., 1990](https://aclanthology.org/C90-2036/)). P(c) says how common the candidate word is. P(t | c), the error model, says how likely a shopper who meant c is to type t. Kernighan et al. take as candidates the words one edit from the typo: a deletion, an insertion, a replacement or a swap of two neighbouring letters. The number of insertions, deletions and replacements that turn one string into another is their **edit distance** ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/edit-distance-1.html)), and the corrector here also counts a swap as one edit. A textbook states the two principles in plain terms: of the correct spellings, choose the nearest, and between near ties, choose the more common ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/implementing-spelling-correction-1.html)). Norvig writes such a corrector in a few lines ([Norvig](https://norvig.com/spell-correct.html)).
+The first gap is a typo, as in `ligth bulb`. In [BM25](#rank-with-bm25), a misspelled word matches only products with the same misspelling, and it can move the query's embedding away from the products it means, as [chapter 6 shows](#semantic-retrieval-in-production). Search queries hold many such errors. One study of web search, [Cucerzan and Brill (2004)](https://aclanthology.org/W04-3238/), reports that roughly 10 to 15 percent of the queries sent to search engines contain errors.
+
+The classic corrector works with probabilities. The **noisy channel** model is a way to correct spelling that weighs two probabilities for each possible correction: how common the word is, and how likely someone who meant it is to type what was typed. It picks the word with the highest product of the two. For a typed word t, that is the correction c that maximizes P(c) × P(t | c), where P(c) is the first probability and P(t | c), the error model, the second ([Kernighan et al., 1990](https://aclanthology.org/C90-2036/)). Kernighan et al. take as candidates the words one edit from the typo: a deletion, an insertion, a replacement or a swap of two neighbouring letters.
+
+Counting those edits says how far apart two words are. **Edit distance** is the smallest number of single-character insertions, deletions and replacements that turn one string into another, so `tye` and `tie` are one apart. Spelling correctors use it to find real words close to a typed one. A standard textbook counts only those three kinds of edit ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/edit-distance-1.html)), but the corrector here also counts a swap as one. The same textbook states the two principles in plain terms: of the correct spellings, choose the nearest, and between near ties, choose the more common ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/implementing-spelling-correction-1.html)). Norvig writes such a corrector in a few lines ([Norvig](https://norvig.com/spell-correct.html)).
 
 ```text
 correction(t) = argmax over candidates c of  P(c) × P(t | c)
 ```
 
-The **lexicon**, the list of words that count as correct, decides what gets corrected. Web search engines build theirs from query logs, so the correction they pick is the one most common among other users' queries (Manning et al.). The store has no log, so its lexicon comes from the catalog's text. Where the lexicon comes from matters for brand names, because a corrector in product search has to tell genuine misspellings from new brands spelled unconventionally ([Guo et al., 2024](https://arxiv.org/abs/2410.11655)).
+A **lexicon** is a list of words that a program treats as known. In spelling correction, a word in the lexicon is left alone, and a word outside it may be changed to the closest one inside. So the choice of lexicon settles what gets corrected. Web search engines build theirs from query logs, so the correction they pick is the one most common among other users' queries (Manning et al.). The store has no log, so its lexicon comes from the catalog's text. Where the lexicon comes from matters for brand names, because a corrector in product search has to tell genuine misspellings from new brands spelled unconventionally ([Guo et al., 2024](https://arxiv.org/abs/2410.11655)).
 
 The corrector here uses the crudest error model: a word in the lexicon stays, one edit beats two, and P(c), how common each candidate is, breaks ties between candidates the same number of edits away. Run it on all 80 queries, and see which ones it changes:
 
-Example `catalog-spelling-corrector` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `catalog-spelling-corrector` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """A spelling corrector built from the catalog's word counts, run on every query and checked against
@@ -116,9 +120,13 @@ The catalog uses 19,680 distinct words, and the corrector changes 4 queries. Of 
 
 The corrector leaves the brands alone, because the catalog uses them: `kohler` 71 times and `whitehaven` 60. Some words it keeps are rare, such as `malachi`, used 5 times, and `luau`, used 4. A lexicon that left out rare words would treat both as typos.
 
-The corrector's failures are in test queries. `tye dye duvet cover` becomes `the dye duvet cover`: `tye` is one edit from `tie` (45 times in the catalog) and from `the` (20389), and P(c) picks the common word. And `refrigerator with ice an water in door` keeps its `an`. That `an` is a **real-word error**, a typo in which every word is spelled right, as in "flew form Heathrow" ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/context-sensitive-spelling-correction-1.html)). Both need context. For `tye` and for `an`, count how often each catalog word within one edit of it comes right before the next word of the query, `dye` or `water`:
+The corrector's failures are in test queries. `tye dye duvet cover` becomes `the dye duvet cover`: `tye` is one edit from `tie` (45 times in the catalog) and from `the` (20389), and P(c) picks the common word.
 
-Example `spelling-context-counts` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+And `refrigerator with ice an water in door` keeps its `an`, which is a real-word error. A **real-word error** is a typing or spelling mistake that produces another correct word, such as `form` for `from`. A spelling checker that compares each word with a list misses it, because the word is on the list. In "flew form Heathrow", every word is spelled right ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/context-sensitive-spelling-correction-1.html)).
+
+Both failures need context. For `tye` and for `an`, count how often each catalog word within one edit of it comes right before the next word of the query, `dye` or `water`:
+
+Example `spelling-context-counts` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """For the misspelled word in two test queries, `tye` and the real-word error `an`, counts how often each nearby catalog word comes before the query's next
@@ -163,7 +171,7 @@ catalog count of an water, the corrector's choice: 0
 
 Before `dye`, the catalog's text has `tie` 18 times, and the corrector's choice, `the`, 0. Before `water`, `and` comes 59 times, ahead of `a` at 20, while `an`, the corrector's choice, has 0. For these two queries, a corrector that scored each candidate with its neighbouring word would pick `tie` and `and`. Each corrected query can now be scored against its own judgments, which shows whether the change helps:
 
-Example `measure-spelling-corrections` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `measure-spelling-corrections` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Scores each typo query, and the variant spelling tye dye, with BM25, and with recorded embeddings where the corrected
@@ -244,11 +252,11 @@ For `tye dye duvet cover`, BM25 scores 0.953 either way, because `the` is a stop
 
 ## Normalize units the way the catalog writes them {#normalize-units}
 
-A typo has one right spelling; a size, as in `7qt slow cooker`, often has several. **Normalization** maps the different ways of writing one thing to a single form, on the products and on the query alike. Sizes in this catalog need it. [Chapter 5](#split-text-into-terms) found that `7qt` and `7 qt` never match each other, because the tokenizer drops the one-character `7`. A normalizer that joins each number to its unit, written one way, turns both into one term, `7qt`. It has to run on the product text when you build the index, and on every query. It also has to produce terms the tokenizer keeps whole. The tokenizer splits words at a decimal point, so `3.7qt` would become `7qt`. To prevent that, the shared function `lib.queries.normalize_units` writes the point as an underscore, which the tokenizer keeps inside a word. It also leaves `in` alone when a number or `one` follows, as in `3 in 1`.
+A typo has one right spelling; a size, as in `7qt slow cooker`, often has several. **Normalization**, in search, is turning the different ways of writing one thing into a single form, such as 5 ft, 5 feet and 60 inches. It's applied to documents and queries alike, so that they match. Sizes in this catalog need it. [Chapter 5](#split-text-into-terms) found that `7qt` and `7 qt` never match each other, because the tokenizer drops the one-character `7`. A normalizer that joins each number to its unit, written one way, turns both into one term, `7qt`. It has to run on the product text when you build the index, and on every query. It also has to produce terms the tokenizer keeps whole. The tokenizer splits words at a decimal point, so `3.7qt` would become `7qt`. To prevent that, the shared function `lib.queries.normalize_units` writes the point as an underscore, which the tokenizer keeps inside a word. It also leaves `in` alone when a number or `one` follows, as in `3 in 1`.
 
 A rule written from the queries would cover `qt`, `in`, `inch` and `"`. Before you trust it, count how the catalog writes inches. We count them first, print the terms the tokenizer makes of a few normalized texts, and build BM25 three times: over the text as written, normalized by that first rule, and normalized by `normalize_units`, which also handles the catalog's two apostrophes, `''`, for inches. We score every query, train or test, that gives a number with a unit:
 
-Example `normalize-units-both-sides` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `normalize-units-both-sides` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Counts how the catalog writes inches, prints the terms the tokenizer makes of normalized texts, and scores BM25 on
@@ -338,11 +346,13 @@ The other train query, `48 in entry table with side by side drawer`, scores 0.56
 
 ## Expand queries with a synonym list {#expand-with-synonyms}
 
-Some gaps are neither typos nor units but different words for one thing, as when the exact products for `midcentury tv unit` say `stand`. **Query expansion** adds terms to a query so that it can match products that use other words for the same thing. Expansion generally increases recall, the share of the relevant products that a search finds ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/query-expansion-1.html)). It can also significantly decrease precision, the share of found products that are relevant, particularly when the query contains ambiguous terms ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/automatic-thesaurus-generation-1.html)). A word that expansion adds can match products the shopper didn't ask for, and move the query away from its meaning, which is called **query drift**. Expansion terms can come from a hand-built list of synonyms, or from the results. **Pseudo-relevance feedback** assumes the top results are relevant and adds their terms to the query, which makes drift its known risk ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/pseudo-relevance-feedback-1.html)).
+Some gaps are neither typos nor units but different words for one thing, as when the exact products for `midcentury tv unit` say `stand`. **Query expansion** is adding terms to a search query, such as synonyms, so that it can match documents that use other words for the same thing. Expansion generally increases recall, the share of the relevant products that a search finds ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/query-expansion-1.html)). It can also significantly decrease precision, the share of found products that are relevant, particularly when the query contains ambiguous terms ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/automatic-thesaurus-generation-1.html)). An added word can match products the shopper didn't ask for. **Query drift** is when words added to a search query, such as automatic synonyms, move it away from what the user meant. The results then match the added words instead of the original need.
+
+Expansion terms can come from a hand-built list of synonyms, or from the results. **Pseudo-relevance feedback** is a way to expand a search query automatically: run it, assume that the top results are relevant, add words from them to the query and search again. If those results are off topic, the added words pull the search further from what was meant. So drift is its known risk ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/pseudo-relevance-feedback-1.html)).
 
 Here `lib.queries.SYNONYMS` holds 14 groups of interchangeable words, such as `stand` and `unit`, written by reading the train queries whose exact products miss a query word. When a query contains a word or phrase from a group, `expand` appends the group's other members, and BM25 searches the result. Measure it on the train queries, then make the first of the chapter's [planned comparisons](#understanding-queries) on the test queries:
 
-Example `synonym-expansion-train-and-test` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `synonym-expansion-train-and-test` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Expands each query with the synonym list, scores BM25 on the train and test queries as typed and expanded, and
@@ -440,11 +450,11 @@ On the test queries, the list changes 1 query, `indoor multi tiered plant stand`
 
 ## Train a query classifier on product text {#classify-queries-from-products}
 
-Instead of changing a query's words, a system can predict what kind of product the query asks for. **Query classification** assigns a query to a class in the store's taxonomy, such as `Range Hoods`. In product search, "mapping a query to a pre-defined product taxonomy is an important step in e-commerce query understanding pipeline" ([Skinner and Kallumadi, 2019](https://ceur-ws.org/Vol-2410/paper37.pdf)): a predicted class can steer retrieval toward the right part of the catalog. Training a classifier usually takes labelled queries. Skinner and Kallumadi report that an existing product-taxonomy mapping can improve query classification and reduce the need for labelled data. They pretrain on product titles, whose classes are known, then fine-tune on fewer labelled queries.
+Instead of changing a query's words, a system can predict what kind of product the query asks for. **Query classification** is assigning a search query to one of a fixed set of categories, such as a department or a type of request. Search can then use the category to [filter or boost](#boost-predicted-class) the results. At the store, the categories are the classes of its taxonomy, such as `Range Hoods`. In product search, "mapping a query to a pre-defined product taxonomy is an important step in e-commerce query understanding pipeline" ([Skinner and Kallumadi, 2019](https://ceur-ws.org/Vol-2410/paper37.pdf)): a predicted class can steer retrieval toward the right part of the catalog. Training a classifier usually takes labelled queries. Skinner and Kallumadi report that an existing product-taxonomy mapping can improve query classification and reduce the need for labelled data. They pretrain on product titles, whose classes are known, then fine-tune on fewer labelled queries.
 
 The store goes further and uses no labelled queries, because it has none. WANDS gives each query a `query_class`, "category to which the query falls under" ([WANDS](https://github.com/wayfair/WANDS)), but [chapter 2](#intent-in-product-search) shows that it is a prediction, and some values are wrong. And the book's sample of WANDS holds at most one query per class (`examples/data/wands/README.md`), so no class has two queries to learn from. So train on the products, which carry `product_class`, and apply the classifier to the queries.
 
-A **naive Bayes** classifier can learn classes from product text in a few lines. In words, naive Bayes finds a class likely for a query when the class is common among products, and when the query's words are common in that class's product text. It treats words as independent, which is the "naive" part. Each count gets 1 added, so that a word never seen in a class doesn't rule the class out:
+**Naive Bayes** is a simple classifier that combines how common each class is with how often each word or other [feature](#ranking-features) appears in it. It's called naive because it treats the features as independent of each other within a class. It can learn the store's classes from product text in a few lines of code. A class is then likely for a query when it is common among products, and when the query's words are common in that class's product text. Each count gets 1 added, so that a word never seen in a class doesn't rule the class out:
 
 ```text
 predicted class = argmax over classes c of  log P(c) + sum over the query's words w of  log P(w | c)
@@ -453,7 +463,7 @@ P(w | c)        = (count of w in class c's text + 1) / (number of words in class
 
 We build it by hand from word counts of the product text, check it against scikit-learn's `MultinomialNB` at 1.10.0, then compare its predictions with `query_class` and with the classes of each query's exact products:
 
-Example `query-classes-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `query-classes-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """A naive Bayes query classifier built by hand from product text, checked against scikit-learn's MultinomialNB and
@@ -529,11 +539,13 @@ The sample's design limits what this check can show. Each class is tested by at 
 
 ## Boost the predicted class instead of filtering {#boost-predicted-class}
 
-Here the predicted class comes from [the naive Bayes classifier](#classify-queries-from-products) trained on product text. A predicted class can act on retrieval in two ways. A **filter** keeps only products in the predicted class. A **boost** adds a fixed amount to the scores of products in the predicted class, so that they move up without anything else being removed. A filter is only as good as the classifier: every relevant product outside the predicted class disappears.
+Here the predicted class comes from [the naive Bayes classifier](#classify-queries-from-products) trained on product text. A predicted class can act on retrieval in two ways. The strict way is to filter. A **filter**, in search, is a condition that removes every result that fails it, such as a category or a price limit, however relevant the result is. Here the filter would keep only products in the predicted class, so it is only as good as the classifier: every relevant product outside that class disappears.
+
+The gentler way is to boost. A **boost** is an amount added to, or multiplied into, the search scores of documents that meet a condition, such as being in stock or matching in the title. They move up the ranking, and unlike a filter, a boost removes nothing. The store's condition is being in the predicted class, and its boost adds a fixed amount to the score of each product that meets it.
 
 The store's train judgments show how much a filter would cost: for the train queries, 501 of 1937 exact products lie outside their query's predicted class. We add a boost to the similarities of semantic retrieval, the store's best ranker and so its [ranker to beat](#compare-runs-in-a-harness), and try five boost weights and a filter on the train queries. We take the best boost to the test queries for the second of the chapter's [planned comparisons](#understanding-queries):
 
-Example `class-boost-train-and-test` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `class-boost-train-and-test` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Counts the exact train products outside each query's predicted class, scores a class filter and several boosts on
@@ -620,11 +632,11 @@ On the test queries, judged@10 is 0.990 without the boost and 0.993 with it, and
 
 ## Rewrite queries with an LLM {#rewrite-queries-with-llm}
 
-**Query rewriting** replaces the query with a text written to retrieve better. Where the corrector, the unit rules and the synonym list each fix one kind of gap, an LLM can fix spelling, expand abbreviations and add synonyms in one step, with no list to maintain. In rewrite-retrieve-read, the rewritten query goes to the retriever in place of the original ([Ma et al., 2023](https://arxiv.org/abs/2305.14283)). Studies report gains. With query2doc, which appends an LLM-written passage, a **pseudo-document**, to the query, BM25 improved by 3% to 15% on ad-hoc IR datasets, with text-davinci-003 writing the passages for MS MARCO and TREC DL queries ([Wang et al., 2023](https://arxiv.org/abs/2303.07678)). Other studies report failures. A comparison of 11 expansion methods, 12 datasets and 24 retrievers found that expansion helps weaker models and generally harms stronger ones ([Weller et al., 2024](https://arxiv.org/abs/2309.08541)). Another study found that LLM-based expansion can significantly degrade retrieval when the LLM lacks the knowledge or the query is highly ambiguous ([Abe et al., 2025](https://arxiv.org/abs/2505.12694)).
+**Query rewriting** is replacing a search query with another wording that is meant to retrieve better results, such as a fuller or more standard way of saying the same thing. The new wording can also lose or change something the person asked for. Where the corrector, the unit rules and the synonym list each fix one kind of gap, an LLM can fix spelling, expand abbreviations and add synonyms in one step, with no list to maintain. In rewrite-retrieve-read, the rewritten query goes to the retriever in place of the original ([Ma et al., 2023](https://arxiv.org/abs/2305.14283)). Studies report gains. With query2doc, which appends an LLM-written passage, a **pseudo-document**, to the query, BM25 improved by 3% to 15% on ad-hoc IR datasets, with text-davinci-003 writing the passages for MS MARCO and TREC DL queries ([Wang et al., 2023](https://arxiv.org/abs/2303.07678)). Other studies report failures. A comparison of 11 expansion methods, 12 datasets and 24 retrievers found that expansion helps weaker models and generally harms stronger ones ([Weller et al., 2024](https://arxiv.org/abs/2309.08541)). Another study found that LLM-based expansion can significantly degrade retrieval when the LLM lacks the knowledge or the query is highly ambiguous ([Abe et al., 2025](https://arxiv.org/abs/2505.12694)).
 
 The rewrites that the examples read were recorded with the store's LLM, the open model named in [the chapter's opening](#understanding-queries), run locally on each query alone. The prompt's instruction is: "Rewrite this search query from an online furniture and home-goods store so that a search engine finds what the shopper wants. Fix spelling, expand abbreviations and add common synonyms for the product type, but keep every requirement the shopper stated and add none of your own. Return a single line." The rest of the prompt gives the query and asks for JSON, and the recording's manifest holds it in full. The recording script embedded each rewrite as a query, with the same embedding model as the products. BM25 searches the rewrite's text, and semantic retrieval its embedding. The train queries come first, to see what the rewrites change before any test:
 
-Example `llm-rewrites-on-train` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `llm-rewrites-on-train` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Prints the store's recorded LLM rewrites for a few train queries, then scores BM25 and semantic retrieval on the
@@ -703,7 +715,7 @@ The losses aren't one bad query: the numbers of queries that score better and wo
 
 These train numbers shape expectations and prove nothing. The third and fourth of the chapter's 5 [planned comparisons](#understanding-queries) were fixed in advance, so they go to the test queries whatever the train queries show, and each counts as established if p is below 0.01. Before the test numbers arrive, pick one: does the rewrite help BM25, the weaker retriever, hurt semantic retrieval, the stronger one, or do neither?
 
-Example `llm-rewrites-on-test` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `llm-rewrites-on-test` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Scores BM25 and semantic retrieval on the test queries, as typed and rewritten, as the chapter's planned comparisons,
@@ -797,7 +809,7 @@ One preliminary study found a case where rewriting does help. In a single unrevi
 
 The queries that move most show what a rewrite does. Read them with the number of unjudged products in each rewritten top 10, which the metric counts as irrelevant:
 
-Example `rewrite-largest-changes` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `rewrite-largest-changes` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """For each retriever, finds the test queries whose nDCG@10 moves most under the rewrite, and counts the unjudged
@@ -870,9 +882,11 @@ BM25's largest gain, +0.159 for `refrigerator with ice an water in door`, comes 
 
 ## Search with a hypothetical product (HyDE) {#hyde-hypothetical-products}
 
-Where a [rewrite](#rewrite-queries-with-llm) asks the LLM for a better query, HyDE, short for hypothetical document embeddings, asks it for the document it imagines would answer the query. An encoder embeds the **hypothetical document**, written by an LLM to answer the query, and the vector lands in a neighborhood of the corpus embedding space where real documents lie ([Gao et al., 2023](https://aclanthology.org/2023.acl-long.99/)). The made-up details needn't be true: the authors argue that the encoder's dense bottleneck filters out hallucinated details, which is their argument, not a measurement. Their main results use InstructGPT (text-davinci-003), sampling at temperature 0.7. On TREC DL19, a passage-ranking benchmark, HyDE raised the nDCG@10 of Contriever, an embedding model trained without relevance labels, from 44.5 to 61.3 on a 0 to 100 scale (Gao et al., Table 1). With a Contriever fine-tuned on labels, the result depended on the LLM. The smaller ones lowered nDCG@10 slightly, since weaker instruction models can hurt the fine-tuned retriever's overall performance, while InstructGPT raised it, most on DL19, from 62.1 to 67.4 (Table 4).
+With a [rewrite](#rewrite-queries-with-llm), the LLM writes a better query. It can also write what the query is looking for. HyDE, short for hypothetical document embeddings, is a search technique in which a language model first writes an imagined answer to the query, and the search looks for real documents similar to it. The idea is that an imagined answer reads more like the right document than the query does.
 
-Several expansion methods keep the original query in the mix. HyDE averages the embeddings of the hypothetical documents together with the query's own (Gao et al., section 3.2). **Relevance feedback** improves a query from judgments of its first results, and Rocchio's version moves the query vector toward the results judged relevant while keeping the original vector in its sum ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/the-rocchio71-algorithm-1.html)). For BM25, query2doc repeats the query five times before the generated passage, so that the original terms keep their weight ([Wang et al., 2023](https://arxiv.org/abs/2303.07678)).
+A **hypothetical document** is a made-up answer to a search query, written by a language model and used to find real documents with similar meaning, in place of the query or together with it. Its details may be wrong, because it's used only to search and never shown as an answer. An encoder embeds it, and the vector lands in a neighborhood of the corpus embedding space where real documents lie ([Gao et al., 2023](https://aclanthology.org/2023.acl-long.99/)). The authors argue that the encoder's dense bottleneck filters out the hallucinated details, which is their argument, not a measurement. Their main results use InstructGPT (text-davinci-003), sampling at temperature 0.7. On TREC DL19, a passage-ranking benchmark, HyDE raised the nDCG@10 of Contriever, an embedding model trained without relevance labels, from 44.5 to 61.3 on a 0 to 100 scale (Gao et al., Table 1). With a Contriever fine-tuned on labels, the result depended on the LLM. The smaller ones lowered nDCG@10 slightly, since weaker instruction models can hurt the fine-tuned retriever's overall performance, while InstructGPT raised it, most on DL19, from 62.1 to 67.4 (Table 4).
+
+Several expansion methods keep the original query in the mix. HyDE averages the embeddings of the hypothetical documents together with the query's own (Gao et al., section 3.2). For BM25, query2doc repeats the query five times before the generated passage, so that the original terms keep their weight ([Wang et al., 2023](https://arxiv.org/abs/2303.07678)). An older method, which needs no LLM, can keep the query too. **Relevance feedback** is a way to improve a search from judgments of its top results: someone marks which ones are relevant, the query is changed to be more like those, and the search runs again. Rocchio's version moves the query vector toward the results judged relevant while keeping the original vector in its sum ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/the-rocchio71-algorithm-1.html)).
 
 The HyDE recording holds one hypothetical product per query, which the store's LLM wrote from the query alone: a name, a class and a description, embedded as a product. The `hyde` function here averages it with the query's embedding and scales the result back to length 1, as [chapter 6 advises after any averaging](#compare-with-cosine-similarity). The two embeddings differ in one way: the query's carries the embedding model's query prompt, and the product's has none, as for every product.
 
@@ -882,7 +896,7 @@ hyde(query) = (embedding(hypothetical product) + embedding(query)) / 2,  then sc
 
 On the train queries, we also try the hypothetical product's embedding alone, and, for BM25, the hypothetical product's text alone and with the query repeated five times before it, as query2doc weights it. Then we run the last of the chapter's [planned comparisons](#understanding-queries):
 
-Example `hyde-train-and-test` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `hyde-train-and-test` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Scores HyDE, its parts and their combinations with BM25 and semantic retrieval on the train queries, then runs HyDE
@@ -977,11 +991,13 @@ On the test queries, judged@10 goes from 0.990 to 0.970, and HyDE shows no estab
 
 ## Turn a follow-up into a standalone query {#standalone-follow-ups}
 
-The last gap from [the chapter's opening](#understanding-queries) comes from conversation: a shopper's next message often depends on the last one, as `in white` refines a search for a desk. Retrieval sees one text, so a follow-up has to become a **standalone query**, one that reads without the earlier turns and keeps what the shopper still wants. Conversational query rewriting turns a context-dependent question into a self-contained one with the same answer, and the CANARD dataset holds 40,527 such rewrites ([Elgohary et al., 2019](https://aclanthology.org/D19-1605/)). In TREC CAsT 2019, a conversational search evaluation, people's rewrites beat the best automatic system by 35% in relative terms ([Dalton et al., 2020](https://arxiv.org/abs/2003.13624)). Later work with prompted LLMs found that "informative query rewrites can yield substantially improved retrieval performance compared to human rewrites, especially with sparse retrievers" ([Ye et al., 2023](https://arxiv.org/abs/2310.09716)), and in TREC iKAT 2025, CAsT's successor, most runs used LLMs in their pipelines, for single or multiple query rewriting ([TREC iKAT 2025 overview](https://trec.nist.gov/pubs/trec34/papers/Overview_ikat.pdf)).
+The last gap from [the chapter's opening](#understanding-queries) comes from conversation: a shopper's next message often depends on the last one, as `in white` refines a search for a desk. Retrieval sees one text, so a follow-up has to be made to stand alone. A **standalone query** is a search query rewritten from a conversation so that it makes sense without the earlier messages. After a question about running shoes, for example, "any in red" becomes "red running shoes". It keeps what the shopper still wants, the running shoes, and adds what the last message asked for.
+
+Making such queries is a task of its own. **Conversational query rewriting** is turning a message that depends on earlier ones in a conversation into a query that means the same by itself. Search needs it because a search engine sees only the query it's given, not the conversation. The CANARD dataset holds 40,527 rewrites that turn a context-dependent question into a self-contained one with the same answer ([Elgohary et al., 2019](https://aclanthology.org/D19-1605/)). In TREC CAsT 2019, a conversational search evaluation, people's rewrites beat the best automatic system by 35% in relative terms ([Dalton et al., 2020](https://arxiv.org/abs/2003.13624)). Later work with prompted LLMs found that "informative query rewrites can yield substantially improved retrieval performance compared to human rewrites, especially with sparse retrievers" ([Ye et al., 2023](https://arxiv.org/abs/2310.09716)), and in TREC iKAT 2025, CAsT's successor, most runs used LLMs in their pipelines, for single or multiple query rewriting ([TREC iKAT 2025 overview](https://trec.nist.gov/pubs/trec34/papers/Overview_ikat.pdf)).
 
 WANDS has no conversations, so we wrote the store's conversations for the book: 12 follow-ups, each refining a test query by one attribute, a color, shape, size or finish. The store's LLM, which saw only the two turns, rewrote each to stand alone. For example, after `coat rack for bedroom` comes `something in black`, rewritten as `black coat rack for bedroom`. The judgments grade products for the first query, not for the refined one, so nDCG can't score the follow-up. Instead, count three kinds of product in each top 10: those that keep the refinement, because their `attributes` or text contain the value, such as `black` (the example also prints the count from `attributes` alone); those of the right kind, which the judges graded [exact or partial](#store-data) for the first query; and those that are both. We set the follow-up alone against the two turns joined and against the standalone query, each embedded as a query, with the first query as a baseline. We add a filter on the standalone query's top 100 that keeps products stating the value, taking the value from the recorded conversation; a live system would have to extract it from the follow-up.
 
-Example `follow-up-refinements` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `follow-up-refinements` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Counts, in each conversation's top 10, the products that keep the refinement and the products of the right kind, for

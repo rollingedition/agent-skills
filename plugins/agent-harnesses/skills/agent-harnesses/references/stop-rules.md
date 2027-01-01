@@ -3,23 +3,25 @@ title: "Agent Harnesses"
 chapter: "Stop the loop when it's done or stuck"
 chapter_id: stop-rules
 book: agent-harnesses
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: RS8F-4ZAR
+edition_code: B4HJ-HMQT
 canonical: https://rollingedition.com/agent-harnesses/stop-rules
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Stop the loop when it's done or stuck,” chapter 2 of Agent Harnesses, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/stop-rules. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Stop the loop when it's done or stuck,” chapter 2 of Agent Harnesses, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/stop-rules. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Stop the loop when it's done or stuck
 
 By the end of this chapter you can say why any run stopped, from the one word the harness records for it, and add the two rules that end a run which has stopped making progress.
 
-[Chapter 1](#tools-and-a-loop) built a loop that ends a run in one of three ways: the model calls `finish`, the run reaches its step cap of 8, or the model gives no call twice. That covers a model that finishes. It doesn't cover a model that keeps sending the same edit, which is what an edit that can't find its text invites. Chapter 1's tools have no edit, so that case comes from the task set: the 20 tasks that [testing the agent](#testing-the-agent) scores, first recorded with [tool set v1](#tool-schemas), whose tools include edits. In the running case, unitcraft, a small units library whose visible suite gives a count after each change, a stuck run of that kind goes to the cap, and the only record of its end is that the cap ended it. Each lost step is a model call and a line in the transcript that a reviewer has to read. This chapter names the ways the loop ends a run, adds two rules that end a stuck run early, and measures what they do on the task set.
+[Chapter 1](#tools-and-a-loop) built a loop that ends a run in one of three ways: the model calls `finish`, the run reaches its step cap of 8, or the model gives no call twice. That covers a model that finishes. It doesn't cover a model that keeps sending the same edit, which is what an edit that can't find its text invites. Chapter 1's tools have no edit, so that case comes from the book's task set. A task set is a fixed collection of jobs, each with a way to check the result, that an agent is run on to measure how well it works. Keeping it fixed makes different versions of the agent comparable. This one holds the 20 tasks that [testing the agent](#testing-the-agent) scores, first recorded with [tool set v1](#tool-schemas), whose tools include edits.
+
+In the running case, unitcraft, a small units library whose visible suite gives a count after each change, a run stuck on one edit goes to the cap, and the only record of its end is that the cap ended it. Each lost step is a model call and a line in the transcript that a reviewer has to read. This chapter names the ways the loop ends a run, adds two rules that end a stuck run early, and measures what they do on the task set.
 
 ## Ways a run ends {#ways-to-end}
 
-Every run ends for one stated reason, and the harness writes that reason into the run's `ended` field. Two of the reasons are the model's choice: it calls `finish` to end the run, or it calls `ask_user` with a question for the person. Three are limits the harness sets: the step budget, the repeated-call rule and the no-progress rule. The sixth, `no_tool_call`, is set by a model that gives no call. The loop sets these six, and [permission gates](#permission-gates) adds a seventh in chapter 6. The table lists the six.
+Every run ends for one stated reason, and the harness writes it down. In this book, `ended` is the field in the record of an agent's run that says why the run stopped: the agent said that it had finished, for example, or it reached the step limit, or it kept repeating the same call. Two of the reasons are the model's choice: it calls `finish` to end the run, or it calls `ask_user` with a question for the person. Three are limits the harness sets: the step budget, the repeated-call rule and the no-progress rule. The sixth, `no_tool_call`, is set by a model that gives no call. The loop sets these six, and [permission gates](#permission-gates) adds a seventh in chapter 6. The table lists the six.
 
 | `ended` | Set when | Shown by |
 | --- | --- | --- |
@@ -34,25 +36,27 @@ The task-set counts are the lines the last example in [asking, stopping and coun
 
 When more than one end applies on the same step, the loop checks them in a fixed order. A `finish` or `ask_user` call is handled first, then the repeated-call rule, then the no-progress rule. The budget applies when the loop runs out of steps, so it is checked last. The order matters only on the step where two ends meet, and the rest of the chapter keeps to the single case.
 
-A reply with no call gets one retry. A second reply with no call in a row ends the run as `no_tool_call`. No example in this chapter reaches it, so nothing here depends on it.
+A reply with no call gets one retry. In this book, `no_tool_call` is the status that an agent's run ends with when the model replies twice in a row without calling a tool. No example in this chapter reaches it, so nothing here depends on it.
 
 Each end is a value, not a sentence in the last reply, so a report can say which one happened without reading that reply. In production the difference between these ends is hard to see from outside. A run that ends at `step_cap` looks like a slow run that didn't finish, and a reviewer who reads only the final message can't tell it from a run that was about to finish. The `ended` value is what shows the difference in a report, and it is the first thing to check when a run costs more than its task should.
 
 The names matter beyond this chapter. [Permission gates](#permission-gates) is where the change a `finish` call proposes waits until a person says yes. [Subagents and handoffs](#subagents-and-handoffs) turns a stop into a question for a person, and [testing the agent](#testing-the-agent) counts the endings. Each reads these values, so a name changed here would change there too.
 
-We list the endings the harness can observe, not every reason a run can fail. A model that gives a wrong answer and calls `finish` ends as `finish`, and only the [check](#one-task), the hidden test that scores the final copy, shows that it failed. That is why the done count comes from the check and not from the `ended` value, a point the working rule below returns to. The Agent SDK's documentation, [How the agent loop works](https://code.claude.com/docs/en/agent-sdk/agent-loop), describes its ends the same way: a run that reaches its turn limit ends with a result whose subtype is `error_max_turns` and no final response. In that SDK a turn is one pass through its loop, a model reply with its tool calls, and `max_turns` counts those passes plus one for the final text-only reply. Here that pass is one step. This book keeps "turn" for an exchange with the person who gave the task. The same page warns that a loop with no limit can run for a long time on open-ended prompts. The book doesn't use the SDK, so we cite that page for the design, not for any code.
+We list the endings the harness can observe, not every reason a run can fail. A model that gives a wrong answer and calls `finish` ends as `finish`, and only the [check](#one-task), the hidden test that scores the final copy, shows that it failed. That is why the done count comes from the check and not from the `ended` value, a point the working rule below returns to. The Agent SDK's documentation, [How the agent loop works](https://code.claude.com/docs/en/agent-sdk/agent-loop), describes its ends the same way: a run that reaches its turn limit ends with a result whose subtype is `error_max_turns` and no final response.
+
+The word turn needs care on that page. A turn is one exchange in a conversation with a model: a person's message and the reply to it. An agent may take many steps, each one a call to the model, within a single turn. This book keeps the word for that, an exchange with the person who gave the task. In the SDK, a turn is one pass through its loop, a model reply with its tool calls, and `max_turns` counts those passes plus one for the final text-only reply. Here that pass is one step. The same page warns that a loop with no limit can run for a long time on open-ended prompts. The book doesn't use the SDK, so we cite that page for the design, not for any code.
 
 **Working rule:** Record one `ended` value with every run, and never report a run's result without it. Count a run as done by the rule in [the score](#score), never by its `ended` value alone.
 
 ## The budget counts steps {#step-budget}
 
-A model that never calls `finish` gives the loop no reason to stop, so the loop needs a count that does. A [step](#the-loop) is one call to the model and the reply it returns. The step budget is the most steps a run may take, and the loop stops when it reaches that number. Steps are counted, not timed: the loop reads no clock.
+A model that never calls `finish` gives the loop no reason to stop, so the loop needs a count that does. A [step](#the-loop) is one call to the model and the reply it returns. A step budget, or step cap, is a limit on the number of calls to the model that one run of an agent may make. The run stops at that number, finished or not, so an agent getting nowhere can't go on using tokens. Steps are counted, not timed: the loop reads no clock.
 
 The [task set](#testing-the-agent), the 20 tasks this chapter's last example counts, runs on tool set v1 with a budget of 16 steps. Chapter 1 uses a smaller budget, 8.
 
 The chapter 1 recording of T-01 shows the budget at work. The model, Qwen3-4B-Instruct-2507, is an open model, and its replies were recorded and are replayed here, so every run in this chapter gets the same output on every machine. In that recording the model did not finish within eight steps. Its last step was a malformed tool call, which the harness refused. Replay the run under the budget, with no other rule, and the output shows where the cap ends it:
 
-Example `budget-stops-a-loop` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `budget-stops-a-loop` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The chapter 1 recorded run of T-01 under its step budget of 8. The budget ends the run as step_cap, with no finish;
@@ -96,13 +100,15 @@ Malformed replies count too. A reply the harness cannot parse is still a model c
 
 A model that has seen a tool fail can send the same call again and again, and the loop will run each one until the budget ends the run. It is tempting to think the model will notice that it is looping. The ReAct paper, by Yao and colleagues (2022, published at ICLR 2023), reports repetition as a frequent error pattern: in its question-answering runs, the model repeatedly generated thoughts and actions it had already produced. The paper's tasks are question answering and decision making, not code, so it gives us a reason to watch for repetition and no rate for it. [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/html/2210.03629v3) is the source. The harness has to detect repetition itself.
 
-The rule the book uses is simple. Three identical calls in a row end the run as `repeated_call`. A call is identical when it has the same tool name and the same arguments, compared with the keys sorted. The sort matters. Two replies can carry the same arguments with the keys in a different order, and then the raw text differs even though the call does not. At the pinned Python, 3.12.15, `json.dumps` gives two different strings for the same two keys in two orders, `plain dumps equal: False`, and one string when the keys are sorted, `sort_keys dumps equal: True`. That is a probe we ran, not an example in this book, so read it as a check you can repeat.
+What it can detect is an identical call. In an agent's run, an identical call is a tool call that repeats an earlier one, with the same tool and the same arguments in any order. Several in a row suggest that the agent is stuck.
+
+The rule built on that is simple. In this book, repeated call is a stop rule: the run ends when the agent makes the same tool call, with the same arguments, three times in a row. The `ended` value is then `repeated_call`. The harness compares the tool name and the arguments with the keys sorted, and the sort matters. Two replies can carry the same arguments with the keys in a different order, and then the raw text differs even though the call does not. At the pinned Python, 3.12.15, `json.dumps` gives two different strings for the same two keys in two orders, `plain dumps equal: False`, and one string when the keys are sorted, `sort_keys dumps equal: True`. That is a probe we ran, not an example in this book, so read it as a check you can repeat.
 
 Three is this book's threshold, not a fixed one. It is a judgement, and the working rule below says when to change it. A parsed call that differs from the one before it starts the count again, and so does a reply with a malformed call block, which has no parsed call to compare. A reply cut off at the token limit, or a reply with no call, leaves the streak as it was. The loop skips the streak check on those replies, so identical calls on either side of one still count together.
 
 T-01 never sends the same call three times in a row, so this example replays T-02, where the model does:
 
-Example `repeated-call-stops` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `repeated-call-stops` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The recorded run of T-02 with and without the repeated-call rule. Three identical calls in a row end the run as
@@ -156,7 +162,7 @@ The rule is about the same well-formed call coming back unchanged. A broken repl
 
 ## No progress across edits {#no-progress}
 
-A model that alternates reads with edits never sends the same call three times in a row, so the [repeated-call rule](#repeated-calls) has nothing to count, even when the run goes nowhere. The signal that fits that case is the test counts. After each edit, the harness runs the visible tests, the case's own test suite, on the [scratch copy](#one-task) and keeps the counts line of the summary it builds, such as `8 failed, 22 passed`. The model never sees that run. The harness keeps it for its own decision.
+A model that alternates reads with edits never sends the same call three times in a row, so the [repeated-call rule](#repeated-calls) has nothing to count, even when the run goes nowhere. The signal that fits that case is the counts from the visible tests. Visible tests are the tests that a coding agent can see and run while it works. Hidden tests, which it never sees, are run afterwards to check that it solved the problem and didn't only satisfy the tests it could read. Here the visible tests are the case's own test suite. After each edit, the harness runs them on the [scratch copy](#one-task) and keeps the counts line of the summary it builds, such as `8 failed, 22 passed`. The model never sees that run. The harness keeps it for its own decision.
 
 This is the kind of signal the guidance in [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) asks for. It says it is crucial for an agent to get ground truth from the environment at each step, and a test count is ground truth of that kind. The guidance is an opinion from a December 2024 article, not a measurement.
 
@@ -164,7 +170,7 @@ The rule keeps a count of edits in a row that leave the counts unchanged. The fi
 
 Run T-01 from the task-set recording, which uses tool set v1 and whose edits fail, twice: once with no rules and once with the no-progress rule set to two edits. Read where each run ends:
 
-Example `no-progress-stops` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `no-progress-stops` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The recorded run of T-01 under the no-progress rule. Two edits in a row that leave the test counts where they
@@ -223,7 +229,7 @@ Only `ask_user` asks. The model calls it with a question, the harness hands the 
 
 The last check in this chapter runs all 20 tasks twice, once as recorded and once with both rules, [repeated calls](#repeated-calls) and [no progress](#no-progress). It prints counts only:
 
-Example `stop-rules-over-task-set` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `stop-rules-over-task-set` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The task-set recording's 20 runs, replayed as recorded and again with both stop rules. Counts only: which runs hit
@@ -315,9 +321,9 @@ Figure 2.1 draws each of the 20 runs as steps: an open circle for the run as rec
 
 *Figure 2.1. Steps each run took, as recorded and with both rules.*
 
-![The rules shorten many runs, and the done runs take the same steps with and without them](https://rollingedition.ai/books/agent-harnesses/2027.01.1/figures/steps-with-and-without-rules.svg)
+![The rules shorten many runs, and the done runs take the same steps with and without them](https://rollingedition.ai/books/agent-harnesses/2027.01.2/figures/steps-with-and-without-rules.svg)
 
-Example `figure-steps-with-and-without-rules` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `figure-steps-with-and-without-rules` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The task-set recording's 20 runs, each replayed as recorded and again with both stop rules, drawn as steps per task.
@@ -399,7 +405,7 @@ Each of these is a default the book chose, and none is a law. The working rules 
 
 - The stop rules are optional and off by default in the loop. A run without them makes the same requests as chapter 1's loop.
 - A repeated call is three identical calls in a row, compared by tool name and sorted arguments.
-- No progress is two edits in a row that leave the harness's test counts unchanged. The first edit is compared with the counts before any edit.
+- In this book, no progress is a stop rule: the agent's run ends when two edits in a row leave the numbers of passing and failing tests unchanged. The counts come from the harness's own run of the tests, and the first edit is compared with the counts before any edit.
 - A stop ends the run as a result. No stop rule asks a person, and the handoff waits for [subagents and handoffs](#subagents-and-handoffs).
 - The step budget counts model calls, malformed replies included. This chapter doesn't count it as a limit on time or on tokens.
 - The names of the six endings stay fixed. The gate adds one, in chapter 6.

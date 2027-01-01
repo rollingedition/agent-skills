@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Test the answer against what could break it"
 chapter_id: test-the-answer-against-what-could-break-it
 book: causal-inference-for-data-scientists
-edition: 2026.12.5
-verified: 2026-12-24
-edition_code: FNWE-4NYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: A1BQ-CVHM
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/test-the-answer-against-what-could-break-it
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Test the answer against what could break it,” chapter 6 of Causal Inference for Data Scientists, Edition 2026.12.5, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/test-the-answer-against-what-could-break-it. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Test the answer against what could break it,” chapter 6 of Causal Inference for Data Scientists, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/test-the-answer-against-what-could-break-it. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Test the answer against what could break it
 
@@ -35,7 +35,7 @@ Each estimate below names its estimand. The ATT is [chapter 1's](#the-naive-diff
 
 The truth moves between the worlds too, and the reason is the scaling. The household lifts each user's orders after week 0 in proportion, and the pass's lift is a proportion too, so a bigger household gains more from the pass. That raises the hidden world's true ATT by 0.096 over the clean world's. The ATE, its counterpart over every user, moves from 0.237 to 0.305. Each world is judged against its own truth.
 
-Example `hidden-confounder` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `hidden-confounder` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Every estimator from chapters 1 to 4 on the same users, in the clean world and in the hidden-household world, each
@@ -132,7 +132,7 @@ Figure 6.1 puts each estimate beside its own world's truth. In the hidden world 
 
 *Figure 6.1. Each estimator's estimate in both worlds, against that world's true ATT (simulator).*
 
-![Two panels, one for the clean world and one for the hidden-household world. Each has one row per estimator: the naive difference, g-computation with linear arms, inverse propensity weighting, matching, g-computation with cross-fitted learners and AIPW. Each row has a dot at its estimate, on a horizontal axis of orders per user. A dashed vertical line marks that world's true ATT.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.5/figures/bias-from-the-household.svg)
+![Two panels, one for the clean world and one for the hidden-household world. Each has one row per estimator: the naive difference, g-computation with linear arms, inverse propensity weighting, matching, g-computation with cross-fitted learners and AIPW. Each row has a dot at its estimate, on a horizontal axis of orders per user. A dashed vertical line marks that world's true ATT.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2027.01.1/figures/bias-from-the-household.svg)
 
 The adjusted estimators in the hidden world sit above the truth, with biases (estimate minus truth) from 0.348 for matching to 0.522 for AIPW. The AIPW estimate's bias is 60.5% of the estimate, the largest share of any adjusted estimator here. The naive difference is higher again, and no adjustment in this set moves far enough to remove the gap.
 
@@ -140,9 +140,9 @@ The household is a case no adjustment on the logged columns reaches. The rest of
 
 ## Refuters, and what they miss {#refuters-and-what-they-miss}
 
-A **refuter** reruns an estimate with one thing changed and reports the new value. DoWhy 0.14 ships several refuters, and the example runs three. The refuter aimed at this chapter's gap, `add_unobserved_common_cause`, is not among them: it is a sensitivity analysis that needs a confounder strength the analyst supplies, like DoubleML's bound below, and not a detector. The example runs all three on the linear regression's pass coefficient, which is a weighted average of the users' effects. It is the ATE only if every user's effect is the same, as [chapter 1](#one-adjustment-for-history) warned of its own coefficient. The placebo treatment swaps the pass for a permuted copy, so no real pass remains and the new coefficient should sit near zero. The random common cause adds a random covariate that should not move the answer. The data subset refits on 80 percent of users, and the answer should barely change.
+A **refuter** is a check on a causal estimate: it reruns the analysis with one thing changed, such as swapping the treatment for random values, and compares the results. An estimate that doesn't react as it should is suspect, but one that does can still be wrong. DoWhy 0.14 ships several refuters, and the example runs three. The refuter aimed at this chapter's gap, `add_unobserved_common_cause`, is not among them: it is a sensitivity analysis that needs a confounder strength the analyst supplies, like DoubleML's bound below, and not a detector. The example runs all three on the linear regression's pass coefficient, which is a weighted average of the users' effects. It is the ATE only if every user's effect is the same, as [chapter 1](#one-adjustment-for-history) warned of its own coefficient. The placebo treatment swaps the pass for a permuted copy, so no real pass remains and the new coefficient should sit near zero. The random common cause adds a random covariate that should not move the answer. The data subset refits on 80 percent of users, and the answer should barely change.
 
-Example `refuters` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `refuters` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """DoWhy's three refuters on one cheap estimate, in the clean world and the hidden-household world, with the simulator's
@@ -220,17 +220,17 @@ The regression fit is the cheap one from [chapter 1](#one-adjustment-for-history
 
 ## Negative controls {#negative-controls}
 
-A **negative control outcome** is an outcome that the treatment cannot cause, but that shares, as nearly as possible, the main outcome's common causes with the treatment. [Lipsitch, Tchetgen Tchetgen and Cohen (2010)](https://doi.org/10.1097/EDE.0b013e3181d61eeb), in *Epidemiology*, use it this way: an association between the exposure and the negative control that should not exist points to confounding. Their paper adds that such an association "does not prove unequivocally" that the exposure's association with the main outcome is biased. A negative control gives a warning, not a measurement.
+A **negative control outcome** is an outcome that a treatment can't affect but that shares, as nearly as possible, the hidden causes that could distort the main result. If the same analysis finds an effect on it, beyond chance, that's a warning that the main estimate may be biased too. [Lipsitch, Tchetgen Tchetgen and Cohen (2010)](https://doi.org/10.1097/EDE.0b013e3181d61eeb), in *Epidemiology*, use it this way: an association between the exposure and the negative control that should not exist points to confounding. Their paper adds that such an association "does not prove unequivocally" that the exposure's association with the main outcome is biased. A negative control gives a warning, not a measurement.
 
 These logs hold no such outcome, and the book shows none. The obvious candidate is pre-period orders, the gap that [chapter 1](#the-gap-before-the-pass) started from. The pass cannot cause them, since they were placed before week 0, and they are a logged cause of buying, already in the adjustment set. The household ([a household nobody logged](#a-household-nobody-logged), switched on only in the hidden-household world) does not touch them, because it acts only on the choice and on the orders after week 0. So pre-period orders are the same in both worlds and cannot signal the household. Every logged outcome that the pass can move is a post-week-0 order, and the household moves those too, so no logged outcome is both one the pass cannot cause and one that shares the household's causes.
 
 ## Bound the bias from what was not logged {#bound-the-bias-from-what-was-not-logged}
 
-The **robustness value** comes from [Cinelli and Hazlett (2020)](https://doi.org/10.1111/rssb.12348), in the *Journal of the Royal Statistical Society Series B*. Their abstract describes it as the minimum strength of association that unobserved confounding would need to have, with both the treatment and the outcome, to change the research conclusions. It is a measure of how strong a missed confounder would have to be, which is the question the earlier checks could not answer.
+A **robustness value** is the smallest strength that an unmeasured confounder would need, in its links with both the treatment and the outcome, to change a study's conclusion. A high value means that only a strong confounder could overturn the result, not that there isn't one. It comes from [Cinelli and Hazlett (2020)](https://doi.org/10.1111/rssb.12348), in the *Journal of the Royal Statistical Society Series B*, and the definition follows their abstract. How strong a missed confounder would have to be is the question that the earlier checks could not answer.
 
 The book does not compute Cinelli and Hazlett's value. It runs DoubleML's sensitivity analysis on the partially linear estimate instead.
 
-Example `robustness-value` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `robustness-value` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """DoubleML's sensitivity bound and its robustness values (RV and RVa) for the partially linear estimate, in the clean
@@ -294,7 +294,7 @@ hidden-household world, DoubleML robustness value RV, percent, its own rule at r
 hidden-household world, DoubleML robustness value RVa, percent, its own rule at rho 1: 9.07
 ```
 
-The example's output gives the bound and DoubleML's value for each world, the clean world and the hidden-household world, where [a household nobody logged](#a-household-nobody-logged) is switched on. The **bound** is the interval the partially linear estimate could move across if a confounder of the stated strength were present, with a confidence interval around that. [Chapter 4](#double-machine-learning) explained that this estimate is a weighted average of the users' effects, not the ATE, so its bound is a bound on that average. The bound takes three inputs: the confounder's share of the outcome's residual variation (`cf_y`), the percentage gain in the variation of the Riesz representer that the confounder generates (`cf_d`), and a correlation `rho` between the confounding in the outcome regression and in the Riesz representer, whose size sets how adversarial the confounding is. DoubleML's defaults for the first two, 0.03 each, are kept. `rho` is set to 1, which is DoubleML's default and its worst case, not a value the book changed. Those inputs are a choice, and the bound moves with them.
+The example's output gives a sensitivity bound and DoubleML's value for each world, the clean world and the hidden-household world, where [a household nobody logged](#a-household-nobody-logged) is switched on. A **sensitivity bound** is the range that a causal estimate could move across if an unmeasured common cause of the treatment and the outcome had a given strength. If the range stays away from zero, a cause of that strength couldn't by itself account for the whole estimate. Here the **bound** is that range for the partially linear estimate, and DoubleML puts a confidence interval around it. [Chapter 4](#double-machine-learning) explained that this estimate is a weighted average of the users' effects, not the ATE, so its bound is a bound on that average. The bound takes three inputs: the confounder's share of the outcome's residual variation (`cf_y`), the percentage gain in the variation of the Riesz representer that the confounder generates (`cf_d`), and a correlation `rho` between the confounding in the outcome regression and in the Riesz representer, whose size sets how adversarial the confounding is. DoubleML's defaults for the first two, 0.03 each, are kept. `rho` is set to 1, which is DoubleML's default and its worst case, not a value the book changed. Those inputs are a choice, and the bound moves with them.
 
 DoubleML reports its own robustness value: the value of `cf_y` and `cf_d`, set equal, at which the bound reaches zero, with `rho` at 1. The output labels it "its own rule", because it is not Cinelli and Hazlett's value. Only DoubleML's value is printed:
 
@@ -310,13 +310,13 @@ The bound covers the truth only if the analyst's `cf_y` and `cf_d` are at least 
 
 The hidden world's robustness value is larger, and that does not make its answer sturdier. Its partially linear estimate sits further from zero, at 0.886 against 0.203, and the rule needs more confounding to push that bound to zero. The value reflects the bound's inputs and the estimate, not the size of the household.
 
-The **E-value** is defined in the EValue R package's manual, which cites [VanderWeele and Ding (2017)](https://doi.org/10.7326/M16-2607). It is the minimum strength of association, on the risk ratio scale, that unmeasured confounders would need with both the treatment and the outcome to fully explain away a treatment-outcome association, conditional on the measured covariates. The book does not compute it, because the source the book could open gives the definition and no formula. So no E-value appears in the examples under that name.
+An **E-value**, in causal inference, is the smallest risk ratio that unmeasured confounders would need with both a treatment and an outcome to explain away the whole association seen between them, after allowing for the measured covariates. The larger it is, the stronger the confounding would have to be. The definition is from the EValue R package's manual, which cites [VanderWeele and Ding (2017)](https://doi.org/10.7326/M16-2607). The book does not compute it, because the source the book could open gives the definition and no formula. So no E-value appears in the examples under that name.
 
 ## The causal readout {#the-causal-readout}
 
 The readout puts the pass's main estimate, its checks and its bound on one page, for both worlds: the clean world, and the hidden-household world, where [a household nobody logged](#a-household-nobody-logged) is switched on.
 
-Example `causal-readout` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `causal-readout` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """The causal readout for the delivery pass in the clean world (causal-readout-hidden gives the hidden-household world,
@@ -396,7 +396,7 @@ clean world, sensitivity bound confidence interval, lower: -0.039
 clean world, sensitivity bound confidence interval, upper: 0.445
 ```
 
-Example `causal-readout-hidden` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `causal-readout-hidden` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """The causal readout for the delivery pass in the hidden-household world (causal-readout gives the clean world,

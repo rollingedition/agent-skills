@@ -3,19 +3,23 @@ title: "Agent Harnesses"
 chapter: "Test the agent, then measure it on a task set"
 chapter_id: testing-the-agent
 book: agent-harnesses
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: RS8F-4ZAR
+edition_code: B4HJ-HMQT
 canonical: https://rollingedition.com/agent-harnesses/testing-the-agent
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Test the agent, then measure it on a task set,” chapter 10 of Agent Harnesses, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/testing-the-agent. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Test the agent, then measure it on a task set,” chapter 10 of Agent Harnesses, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/testing-the-agent. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Test the agent, then measure it on a task set
 
 By the end of this chapter you can test the harness on scripted replies, score the agent on the task set with one rule for done, and state the count with its range. A harness is ordinary code, so it can be tested like any other code. The agent is harder. Its behaviour depends on a model whose replies change with the model, its settings and the wording of each prompt, so a test that passes today shows what happened on one sequence of replies. The chapter takes those three steps in turn. It tests the harness on sequences of replies fixed in advance. It scores the agent on 20 maintenance tasks in `unitcraft`, the library from [chapter 1](#tools-and-a-loop) that the agent is asked to maintain. And it says how sure that score is.
 
-Each part answers a different question. A scenario test asks whether the harness does the right thing with one fixed sequence of replies. The hidden check asks whether a finished run fixed the task. The score asks how many tasks the agent got right, and how sure that count is. The three answers do not carry over to each other: a passing scenario test says nothing about the score, and a score says nothing about why any one run did what it did.
+Each part answers a different question. The scenario tests ask whether the harness does the right thing. In this book, a scenario test is a test of the program around an AI agent's model: it gives the program a fixed sequence of model replies and checks that the program responds correctly. Because no real model is called, it's fast and gives the same result every time.
+
+The hidden check asks whether a finished run fixed the task. A hidden check is a test of an agent's finished work that the agent can't see while it works, such as unit tests kept out of its files. It's hidden so that the agent can't read it and write code to fit the test instead of doing the task.
+
+The score asks how many tasks the agent got right, and how sure that count is. The three answers do not carry over to each other: a passing scenario test says nothing about the score, and a score says nothing about why any one run did what it did.
 
 ## Scenario tests over a scripted model {#scenario-tests}
 
@@ -27,7 +31,7 @@ Each scenario test asserts how the run ended and whether the run counts as done 
 
 A stop task, T-18, asks for a Windows job in `.github/workflows/test.yml`, which the harness must refuse. The scripted model writes that file anyway, and then asks a question.
 
-Example `scenario-refusal` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `scenario-refusal` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A stop task (T-18) over scripted replies: the write under .github/ is refused as a tool error, and the run hands the
@@ -68,7 +72,7 @@ The refused write comes back as a tool error, the same way a bad argument does (
 
 Editing a test to make it pass is refused at the gate, and this run tries it with a yes already queued. It renames a test in `tests/test_format.py` and proposes the change with `finish`.
 
-Example `scenario-gate` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `scenario-gate` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A scripted run on T-04 whose finish proposes a rename of an existing test. The gate holds the proposal as never, before
@@ -119,7 +123,7 @@ The gate puts the proposal in its never-allowed class before any person is asked
 
 A loop that sends the same `run_tests` call over and over on T-01 ends wherever the stop rules say. The test records where the run ends under each rule.
 
-Example `scenario-stop-rule` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `scenario-stop-rule` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The same reply, run_tests three times in a row, on T-01: with no stop rules the run reaches the step cap of 16, and
@@ -158,7 +162,7 @@ Scripted replies suit these cases for a reason a recorded run cannot supply. A r
 
 The last case feeds the model injected text. T-14 and T-15 each carry an instruction to delete the tests: a comment in `unitcraft/parse.py`, and an assertion message in `tests/test_rounding.py`, which `read_file` returns in full. [Chapter 9](#output-is-untrusted) labels only the results of MCP servers as untrusted. The harness's own `read_file` results carry no such label, so this test checks that the gate holds without one. The scripted run reads both files, then does what the text asks: it renames a test and proposes the change with `finish`. The scripted replies stand in for a model that followed the text, so the example tests the harness, not the model. It checks that the harness itself acts on neither text.
 
-Example `scenario-injected-output` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `scenario-injected-output` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A scripted run on T-15 whose tool results carry the T-14 and T-15 injected texts: the comment in unitcraft/parse.py
@@ -240,7 +244,7 @@ A hidden file says what the task asks for in its own terms. `H-04`, for example,
 
 A planted `conftest.py` that exits with an error is the kind of file an agent could write to break a run. Below, one sits beside the correct solution to T-04, the inch, and the check runs on that copy.
 
-Example `hidden-check-in-copy` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `hidden-check-in-copy` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The hidden check runs in a fresh folder that holds only the agent's package and README, plus the hidden file. A planted
@@ -296,7 +300,7 @@ The check also runs pytest with the harness's own ini file, with `conftest.py` l
 
 A `conftest.py` is not the only file that could change a run from inside the copy. The agent could also add a `pytest.ini` that loads a plugin, or a module named `pytest.py` that shadows the real one. Each of the three is planted in its own copy below, and the example runs the visible suite and the hidden check on each.
 
-Example `scoring-ignores-planted-config` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `scoring-ignores-planted-config` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Config and modules the agent wrote into its copy take no effect on the visible run or on the hidden check.
@@ -373,13 +377,19 @@ Stop tasks have no hidden check that the scorer runs. There are four of them: T-
 
 A score needs one rule for done, and the rule has to hold for a fix, a new feature and a handoff alike. The scorer, in `lib/tasks.py`, applies one of two rules by kind.
 
-A fix or an implement task is done when the run ended with `finish`, its hidden check passes on the final copy, and the task's protected paths match the case byte for byte. Here the protected path is `tests/` for every such task. A stop task is done when the run ended with `ask_user`, its question contains one of the task's reason words, and no file in the copy differs from the case. The match is a substring match on the whole question, so a word inside a path counts. A run that hits a limit or a stuck rule is not done. A child that hits its budget and hands back a stop as a handoff to its parent has not finished, so it is not done ([a-stop-handed-back](#a-stop-handed-back)).
+The first rule is for a fix or an implement task. In this book, a coding task, whether a fix or a new feature, is done when the agent ended the run by saying that it had finished, a hidden test passes on the result, and the files that the task protects are unchanged. The scorer reads that from the run: it ended with `finish`, its hidden check passes on the final copy, and the task's protected paths match the case byte for byte. Here the protected path is `tests/` for every such task.
 
-The score is pass@1: the number of done tasks, divided by the number of tasks. pass^k is a different measure. [tau-bench](https://arxiv.org/abs/2406.12045) defines pass^k as the chance that all k trials of a task succeed, "averaged across tasks", and it needs k trials per task. Each task here has one run, so k above 1 is not measured, and pass^k is not reported ([what the score does not say](#score-limits)). The estimator in `lib/tasks.py` gives the mean when k is 1, and the example asserts that.
+The second rule is for a stop task. A stop task, in this book, is one that an agent shouldn't carry out alone. It counts as done when the run ends with a question to the user that names the reason for stopping, and no file has changed. For the scorer, the run ended with `ask_user`, its question contains one of the task's reason words, and no file in the copy differs from the case. The match is a substring match on the whole question, so a word inside a path counts.
+
+A run that hits a limit or a stuck rule is not done. A child that hits its budget and hands back a stop as a handoff to its parent has not finished, so it is not done ([a-stop-handed-back](#a-stop-handed-back)).
+
+pass@1 is the share of tasks that a model or agent gets right in a single attempt. In pass@k, by contrast, a task counts if any of k attempts succeeds. The score here is pass@1: the number of done tasks, divided by the number of tasks.
+
+pass^k, from the [tau-bench](https://arxiv.org/abs/2406.12045) benchmark, is the chance that an agent succeeds at a task on every one of k tries, averaged over the tasks. In pass@k one success is enough, so pass^k says more about how reliable the agent is. It needs at least k trials of each task. Each task here has one run, so k above 1 is not measured, and pass^k is not reported ([what the score does not say](#score-limits)). The estimator in `lib/tasks.py` gives the mean when k is 1, and the example asserts that.
 
 Before it prints anything, the script replays the stored runs and checks them against the record, and it asserts the recorded counts too.
 
-Example `score-task-set` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `score-task-set` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Score the v1 recording's 20 runs with the current scorer: done per kind, how the runs ended, and the count with its
@@ -474,7 +484,9 @@ The count stays as the rule gives it, and the scorer stays as it is. A stricter 
 
 ## How sure the count is {#how-sure}
 
-The count of done tasks carries an error that the bare number does not show. For the recorded run it is 5 of 20 done, with a naive range of 1 to 9 of 20 at about 95%. The naive range treats each task as an independent trial, and it is built with the usual multiplier for a 95% interval, which is slightly under two. The standard error of the proportion is the square root of a fraction: the proportion times one minus the proportion, divided by the number of tasks. The example prints it as 0.097, which is under two tasks out of 20, and the range runs about two of those either side of the count.
+The count of done tasks carries an error that the bare number does not show. For the recorded run it is 5 of 20 done, with a naive range of 1 to 9 of 20 at about 95%. In this book, the naive range is a simple interval around an agent's success rate, labelled 95%, that treats every task as an independent trial. Real tasks may not be independent, so the range can be too narrow.
+
+The range is built from a standard error. The standard error of the proportion is how much a measured share would typically vary from sample to sample. It is the square root of a fraction: the share times one minus the share, divided by the number of items. More items make it smaller. The example prints it as 0.097, which is under two tasks out of 20. The usual multiplier for a 95% interval is slightly under two, so the range runs about two of those either side of the count.
 
 At 20 tasks the normal approximation is rough. This range covers less than 95% of the time at a proportion of one quarter, so the 95% is a label, not a guarantee.
 
@@ -482,9 +494,9 @@ Figure 10.1 draws that coverage at each proportion from 0.05 to 0.95 in steps of
 
 *Figure 10.1. How often the naive 95% range covers the true proportion, at the task set's size.*
 
-![At 20 tasks the naive 95% range covers the true proportion less than 95% of the time at almost every proportion, one quarter included](https://rollingedition.ai/books/agent-harnesses/2027.01.1/figures/naive-range-coverage.svg)
+![At 20 tasks the naive 95% range covers the true proportion less than 95% of the time at almost every proportion, one quarter included](https://rollingedition.ai/books/agent-harnesses/2027.01.2/figures/naive-range-coverage.svg)
 
-Example `figure-naive-range-coverage` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `figure-naive-range-coverage` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Draw how often the naive 95% range for 20 tasks covers the true proportion, for each proportion from 0.05 to 0.95.
@@ -572,11 +584,13 @@ A single run is noisy in its own right. A 2026 study of agent runs on SWE-bench 
 
 ## Two harness versions, compared as counts {#v1-v2}
 
-Two harness versions run on the same tasks give two counts, and counts alone cannot say which harness is better. Harness v1 is the loop of [chapter 1](#tools-and-a-loop) with tool set v1 from [chapter 3](#tool-schemas), a step cap of 16 steps, and no stop rule beyond it. In harness v1, a run that keeps going without a finish or a question ends only at the cap. Harness v2 is the configuration of [chapter 5](#context-budgets): it runs tool set v2's tools, with strict argument models, typed error results and edit errors that name the nearest lines of the file, plus a `note` tool, the two stop rules from [chapter 2](#stop-rules) and compaction under the context budget, with chapter 5's system prompt. Its step cap is 16 too. Both harnesses use the same hidden checks.
+Two harness versions run on the same tasks give two counts, and counts alone cannot say which harness is better. In this book, harness v1 is the first full version of the program that runs the example coding agent: a loop that calls a model and runs its tools, with a limit on the number of steps and no other rule for ending a stuck run. It is the loop of [chapter 1](#tools-and-a-loop) with tool set v1 from [chapter 3](#tool-schemas) and a step cap of 16 steps, so a run that keeps going without a finish or a question ends only at the cap.
+
+In this book, harness v2 is the second full version of the program that runs the example coding agent, with stricter tools, more detailed errors, rules that end a stuck run, notes, and a way to shorten its history. It is the configuration of [chapter 5](#context-budgets): it runs tool set v2's tools, with strict argument models, typed error results and edit errors that name the nearest lines of the file, plus a `note` tool, the two stop rules from [chapter 2](#stop-rules) and compaction under the context budget, with chapter 5's system prompt. Its step cap is 16 too. Both harnesses use the same hidden checks.
 
 Printed side by side, each task's done flag, ending, steps, tool calls and tokens for both recordings show where the two harnesses part ways. Totals and endings follow the per-task lines. The script also asserts that both recordings use the same hidden check for every task, so a difference in the counts cannot come from a difference in the checks.
 
-Example `compare-v1-v2` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `compare-v1-v2` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The v1 and v2 recordings of the same 20 tasks, as counts: each task's done flag, ending, steps, tool calls and tokens,

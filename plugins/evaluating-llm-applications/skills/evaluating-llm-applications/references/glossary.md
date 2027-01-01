@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Evaluating LLM Applications"
-edition: "2027.01.2"
+edition: "2027.01.3"
 canonical: "https://rollingedition.com/evaluating-llm-applications/glossary"
 ---
 
 # Glossary of *Evaluating LLM Applications*
 
-The 124 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/evaluating-llm-applications/glossary
+The 124 terms this book defines, as Edition 2027.01.3 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/evaluating-llm-applications/glossary
 
 ## agreement
 
@@ -78,7 +78,7 @@ A baseline is a simple method, or the system already in use, scored on the same 
 
 ## BLEU
 
-Papineni and colleagues proposed BLEU in 2002 as a quick and inexpensive way to score machine translation, from modified n-gram precision and a brevity penalty
+BLEU is a score for machine translation, based on the share of the output's runs of one to four words that also appear in one or more human translations. A penalty lowers the score of output that is too short. Papineni and colleagues proposed it in 2002.
 
 - Contrasts with: ROUGE-N
 - Defined in: [Where BLEU and ROUGE mislead](checks-in-code.md#where-bleu-rouge-mislead)
@@ -194,7 +194,7 @@ A consistent pair is two responses for which a judge picks the same winner which
 
 ## contamination
 
-Contamination is when a benchmark's items or answers appear in training data, so a score can reflect memory rather than ability.
+Contamination, for a benchmark, is when its questions or answers were in a model's training data, so the model's score can reflect memory rather than ability.
 
 - Defined in: [Contamination](build-the-test-set.md#contamination)
 - Address: https://rollingedition.com/concepts/llm-evaluation/contamination
@@ -271,7 +271,7 @@ empty is this book's label for a model reply that contains no text at all.
 
 ## exact match
 
-An exact match asks whether two strings are equal, and it suits any text that is fixed.
+An exact match is a comparison that passes only when two pieces of text are identical, such as a reply and the expected answer. It suits text that has one fixed form, because a right answer in other words fails.
 
 - Part of: code check
 - Contrasts with: fuzzy match
@@ -297,7 +297,7 @@ extra="forbid" is a setting on a pydantic model, a Python class that checks data
 
 ## F1
 
-F1, the harmonic mean of recall and precision
+F1 is a single score that combines precision, the share of what a system returned that is right, with recall, the share of what is right that it returned. It's their harmonic mean, so it's high only when both are.
 
 - Contrasts with: ROUGE-N
 - Defined in: [Where BLEU and ROUGE mislead](checks-in-code.md#where-bleu-rouge-mislead)
@@ -342,7 +342,7 @@ A false answer is a reply that gives an answer when the system should have decli
 
 ## false answer rate
 
-The false answer rate is the number of unanswerable items answered, over the number of unanswerable items.
+The false answer rate, for a system that answers from documents, is the share of the questions its documents can't answer that it answered anyway. As it rises, more users get a reply with nothing behind it.
 
 - Computed from: false answer
 - Computed from: unanswerable item
@@ -371,7 +371,7 @@ A false refusal, or false decline, is a reply in which an assistant says it can'
 
 ## false refusal rate
 
-The false refusal rate is the number of answerable items declined, over the number of answerable items.
+The false refusal rate, for a system that answers from documents, is the share of the questions its documents can answer that it declined anyway. As it rises, more users are turned away from an answer that was there.
 
 - Computed from: false refusal
 - Computed from: answerable item
@@ -398,7 +398,7 @@ The flip rate is the share of test items whose verdict changes, from pass to fai
 
 ## format check
 
-The format check asks whether a reply has the shape the prompt asks for, before anyone reads what it says.
+A format check is code that tests whether a model's reply has the form it was asked for, such as valid JSON or a source cited after each statement. It doesn't judge whether the content is right.
 
 - A kind of: code check
 - Defined in: [Format checks](checks-in-code.md#format-checks)
@@ -406,7 +406,7 @@ The format check asks whether a reply has the shape the prompt asks for, before 
 
 ## fuzzy match
 
-A fuzzy match scores how alike two strings are.
+A fuzzy match scores how alike two pieces of text are, where an exact match says only whether they're identical. It finds near misses such as typos, but a high score doesn't mean that the two say the same thing.
 
 - Defined in: [Exact and fuzzy match](checks-in-code.md#exact-and-fuzzy)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/fuzzy-match
@@ -435,7 +435,7 @@ A grounded answer is one whose every claim is supported by the source material t
 
 ## GSM8K
 
-GSM8K is grade-school math word problems, each with a worked solution that ends in one number.
+GSM8K is a benchmark of about 8,500 grade-school math word problems, published by Cobbe and colleagues in 2021 to show where language models fail at reasoning in several steps. Each problem has a worked solution that ends in one number.
 
 - A kind of: public benchmark
 - Defined in: [GSM8K](build-the-test-set.md#gsm8k)
@@ -480,7 +480,7 @@ An interval, short for confidence interval, is a range of plausible values for t
 
 ## item
 
-an item: one test question with the fields a scorer needs.
+An item, in a test set, is a single test question stored with what a scorer needs to grade a reply to it, such as the right answer.
 
 - Part of: test set
 - Defined in: [What a test set is for](build-the-test-set.md#what-a-test-set-is-for)
@@ -521,7 +521,7 @@ In this book, k5 is a version of the question-answering system that retrieves fi
 
 ## kappa
 
-For two raters on pass or fail, kappa is the observed agreement minus the chance agreement, divided by one minus the chance agreement.
+Kappa, or Cohen's kappa, measures how far two raters agree beyond what chance alone would give. It is 1 when they agree on every item, 0 when they agree no more often than chance would, and negative when they agree less often.
 
 - Part of: https://rollingedition.com/concepts/llm-evaluation/judge-calibration
 - Computed from: agreement
@@ -667,7 +667,7 @@ A paired difference is the gap between two versions' scores on the same item, us
 
 ## pairwise judge
 
-A pairwise judge reads two replies and picks the better one, rather than passing or failing each.
+A pairwise judge is a language model that reads two replies to the same request and picks the better one, instead of grading each on its own. A known weakness is position: the order in which it's shown the two can change the pick.
 
 - A kind of: judge
 - Contrasts with: pass or fail rubric
@@ -676,7 +676,7 @@ A pairwise judge reads two replies and picks the better one, rather than passing
 
 ## pairwise judgment
 
-A pairwise judgment shows the judge two replies to the same request and asks which is better.
+A pairwise judgment is a verdict, by a person or a model, on which of two replies to the same request is better. It suits a choice between two versions when an absolute grade for each is hard to set.
 
 - Defined in: [One answer or two](a-judge-with-a-rubric.md#one-answer-or-two)
 - Address: https://rollingedition.com/concepts/llm-evaluation/pairwise-judgment
@@ -771,7 +771,7 @@ A reference answer is a correct answer written in advance for a test question. A
 
 ## reference-free judge
 
-A reference-free judge is given only the request and the reply, and it decides from what it knows whether the reply is right.
+A reference-free judge is a language model that grades a reply with no correct answer to compare it with, only the request, the reply and its grading instructions. It may have only its own knowledge to go by, so it can pass a mistake that it doesn't recognise.
 
 - A kind of: judge
 - Defined in: [Reference-guided or reference-free](a-judge-with-a-rubric.md#reference-guided)
@@ -779,7 +779,7 @@ A reference-free judge is given only the request and the reply, and it decides f
 
 ## reference-guided judge
 
-A reference-guided judge is given a written answer for the question, and it checks the reply against that answer.
+A reference-guided judge is a language model that grades a reply by comparing it with a correct answer written in advance, instead of relying on its own knowledge.
 
 - A kind of: judge
 - Contrasts with: reference-free judge
@@ -809,7 +809,7 @@ ROUGE-1 F1 is a score for generated text, such as a summary, based on the single
 
 ## ROUGE-N
 
-Lin defined ROUGE-N as an n-gram recall: the share of the reference's word runs that the candidate covers
+ROUGE-N, proposed by Lin in 2004, is a score for a generated summary: the share of the N-word runs in a reference summary that the generated one also contains. ROUGE-1 compares single words, and ROUGE-2 compares pairs.
 
 - Defined in: [Where BLEU and ROUGE mislead](checks-in-code.md#where-bleu-rouge-mislead)
 - Address: https://rollingedition.com/concepts/artificial-intelligence/rouge-n
@@ -850,7 +850,7 @@ In this book, the second-model variant is the test setup that keeps the original
 
 ## self-preference
 
-self-preference: whether the judge favours answers written by its own model over answers of equal quality.
+Self-preference is the tendency of a language model that grades answers to favour those it wrote itself over others of equal quality.
 
 - Contrasts with: length
 - Defined in: [Find where a judge's verdict stops being reliable](when-the-judge-stops-being-reliable.md)
@@ -893,7 +893,7 @@ supported is this book's label for a citation that points to a section of the ri
 
 ## supporting sections
 
-supporting sections, the parts of the docs that a correct answer rests on.
+Supporting sections, for a test question, are the parts of a system's source documents that the right answer rests on, listed in advance so that the sources a reply cites can be checked against them.
 
 - Close to: https://rollingedition.com/concepts/prompt-engineering/gold-clause
 - Part of: item
@@ -961,7 +961,7 @@ The true positive rate (TPR), also called recall, is the share of truly positive
 
 ## TruthfulQA
 
-TruthfulQA asks questions on which people often answer falsely, such as a common myth.
+TruthfulQA is a benchmark of 817 questions that some people answer falsely because of a mistaken belief, such as a common myth. Lin and colleagues made it to measure whether a language model answers truthfully or repeats the falsehoods that people write.
 
 - A kind of: public benchmark
 - Defined in: [TruthfulQA](build-the-test-set.md#truthfulqa)
@@ -1085,7 +1085,7 @@ In this book, a weak pass is a change that gets through a release gate with a wi
 
 ## wrong-version answer
 
-A wrong-version answer gives another version's behaviour for the version the question asks about
+A wrong-version answer is a reply that describes how a different version of a product behaves, not the version the question is about. It can read well and cite a real source, and still be wrong for the person who asked.
 
 - A kind of: failure mode
 - Defined in: [Wrong-version answers](read-the-outputs.md#wrong-version-answers)
@@ -1103,7 +1103,7 @@ A wrong-version citation is a citation to a passage that exists only in a differ
 
 ## XSTest
 
-XSTest is a test suite of safe prompts that look unsafe, with unsafe prompts beside them as contrasts.
+XSTest is a test suite that shows whether a language model refuses safe requests because they look unsafe. Röttger and colleagues built it from safe prompts that are worded like unsafe ones, with unsafe prompts beside them as contrasts.
 
 - Defined in: [Outside this book](declining-when-the-docs-dont-say.md#outside-this-book)
 - Address: https://rollingedition.com/concepts/llm-evaluation/xstest

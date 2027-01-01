@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Stop early without fooling yourself"
 chapter_id: stop-early-without-fooling-yourself
 book: experimentation-and-ab-testing
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: T8EQ-SMVZ
+edition_code: V4T2-Q9YD
 canonical: https://rollingedition.com/experimentation-and-ab-testing/stop-early-without-fooling-yourself
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Stop early without fooling yourself,” chapter 7 of Experimentation and A/B Testing, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/stop-early-without-fooling-yourself. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Stop early without fooling yourself,” chapter 7 of Experimentation and A/B Testing, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/stop-early-without-fooling-yourself. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Stop early without fooling yourself
 
@@ -19,13 +19,13 @@ The product lead has asked for a dashboard that shows every running test's p-val
 
 If a team reads a running test every day and stops at the first significant result, how often does it stop on a difference that isn't there? An A/A test answers that question. Both of its arms get the same app, so every significant result in it is a false win.
 
-A test read once, at its planned end, is significant by chance about as often as the level allows, as [chapter 2](#a-a-tests-and-the-level) showed. [Chapter 1](#what-is-still-rough) named the gap that this chapter fills: its own test was read once, after its last day, and nothing yet said what an earlier look would cost. Peeking is checking an experiment's results while it is still running and stopping as soon as they look significant. Each extra look is another chance to be fooled by noise, so false positives become more common. A test read every day for two weeks gets fourteen such chances, and the question is how far they add up. Peeking is one form of optional stopping, in which the decision to stop depends on what the looks showed. The [Primer on Search Relevance](https://rollingedition.com/primer-on-search-relevance/s/aa-tests-with-peeking) has a section on A/A tests with peeking. This section counts the looks and the share of tests that stop on them, in a run of simulated tests.
+A test read once, at its planned end, is significant by chance about as often as the level allows, as [chapter 2](#a-a-tests-and-the-level) showed. [Chapter 1](#what-is-still-rough) named the gap that this chapter fills: its own test was read once, after its last day, and nothing yet said what an earlier look would cost. Peeking is checking an experiment's results while it is still running and stopping as soon as they look significant, with a test planned for a single look. Each extra look is another chance to be fooled by noise, so false positives become more common. A test read every day for two weeks gets fourteen such chances, and the question is how far they add up. Peeking is one form of optional stopping, in which the decision to stop depends on what the looks showed. The [Primer on Search Relevance](https://rollingedition.com/primer-on-search-relevance/s/aa-tests-with-peeking) has a section on A/A tests with peeking. This section counts the looks and the share of tests that stop on them, in a run of simulated tests.
 
 Before you read the run, predict two shares. Out of many A/A tests, what share is significant at the end of a fourteen-day test? And what share is significant at any of its fourteen daily looks? Are the two the same, and if they differ, which one is larger?
 
 Simulation starts from the covariance of users' running totals in one run of `aa-split`, the A/A test with no planted change, at 20,000 users per arm. Each simulated test then draws its fourteen daily differences together, from that covariance, as Normal draws. They are drawn together because a user who orders on one day is more likely to order on another, so the days are not independent: a user's fourteen-day orders have a variance of 1.327, against 0.641 for the days' variances added up. The Normal draw is an approximation, close here because with 20,000 users per arm the arms' running means are close to jointly Normal. Simulating every user's orders for every test would take far longer than the example's time budget, so this section uses the shortcut and checks it. The check resamples the run's users 200 times, runs each resample as a full test with both arms drawn from the same pool, and compares those shares with the shortcut's.
 
-Example `peeking-aa` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `peeking-aa` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Looking at an A/A test every day and stopping at the first "win": the false-win share, against the share at the end.
@@ -87,7 +87,7 @@ The full-user check gives 8 of 200 (4.0%, [2.0%, 7.7%]) at the end and 43 of 200
 
 ## Planned looks and alpha spending {#planned-looks-and-alpha-spending}
 
-A team that has to look during a test, but not every day, can fix its looks before the data arrive. Each look is a chance to stop, and the chances add up, so the test has to share its level across the looks. The level, written α (alpha), is the share of false wins the team accepts when nothing has changed. A group-sequential test fixes a few looks and gives each one a boundary: a critical value that the test statistic has to pass for the test to stop there. The boundaries are set so that the whole sequence of looks has the level.
+A team that has to look during a test, but not every day, can fix its looks before the data arrive. Each look is a chance to stop, and the chances add up, so the test has to share its level across the looks. The level, written α (alpha), is the share of false wins the team accepts when nothing has changed. A group-sequential test is a statistical test whose results are read at a few planned times, and that stops early if a reading passes the limit set for it. The limits keep the chance of a false positive, over all the readings together, at the chosen level. Each limit is called a boundary: a critical value that the test statistic has to pass at that look for the test to stop there.
 
 Alpha spending is a rule for experiments whose results are checked more than once: it divides the allowed false positive rate among the checks. Each look uses up a share, so looking early doesn't raise the overall chance of a false positive. The share of the level that a look uses is its spend.
 
@@ -99,7 +99,7 @@ The spend at each look comes from the Lan–DeMets spending function of each typ
 
 Three planned looks are read. Their information, the share of the test's final precision that each look carries, is 0.381, 0.650, 1.000. These shares are larger than the days' own shares of the test, 0.214, 0.429, 1.000, because a user's orders are correlated across days, as [the first section](#peeking-at-an-a-a-test) printed, so the later days add less precision than the early ones. The O'Brien-Fleming-type boundaries are 3.193, 2.451, 2.021, in the order of the looks. The Pocock-type boundaries are 2.243, 2.331, 2.302. The O'Brien-Fleming-type boundary at the first look is high, so an early look has to show a very large statistic to stop, and the last one is close to the 1.96 that a fixed test uses. The Pocock-type boundaries stay near one another, and each one is lower than the O'Brien-Fleming-type boundary at the first look.
 
-Example `group-sequential` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `group-sequential` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """A test read at three planned looks, with alpha spent across them: boundaries, false wins, power and stopping days.
@@ -181,7 +181,7 @@ The first test here is the mixture sequential probability ratio test, mSPRT. At 
 
 The second is a confidence sequence, the interval version of the same idea. Its limits cover the true effect, zero or not, at every look at once, with the chance the level allows. [Howard and colleagues (2021)](https://doi.org/10.1214/20-AOS1991) give the normal-mixture form of this interval for a mean with a known spread, and they call the normal mixture "preferable in many practical situations". The price of covering every look is width. A confidence sequence is wider at the planned end than the fixed interval that a team reading once would report, and [what each rule costs](#what-each-rule-costs) prints by how much.
 
-Example `msprt` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `msprt` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """An always-valid test: a mixture likelihood ratio read at every day, and its confidence sequence.
@@ -264,7 +264,7 @@ A simulated test has a truth, and a real archive doesn't. A team needs to know w
 
 Each series is read at its own checkpoints. The peeking rule flags it at the first checkpoint where a fixed two-sided test is significant at the level. The planned looks read three checkpoints, nearest to one third, two thirds and the end of the series' count, with [O'Brien-Fleming-type boundaries](#planned-looks-and-alpha-spending). [The mixture](#always-valid-tests) reads every checkpoint. Its prior scale is a tenth of the control's standard deviation at the series' first checkpoint, so no read uses data from a later one. The planned looks' boundaries are those for looks at exactly one third and two thirds of the count, so they are approximate for a series whose checkpoints fall elsewhere. Not every series can be read this way. Three conditions skip a series: one whose treatment count falls from one checkpoint to the next, which a running count should never do, one with a missing variance at some checkpoint, and one with fewer than three distinct looks. Each skip is counted.
 
-Example `asos-three-ways` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `asos-three-ways` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """The ASOS Digital Experiments series read three ways: at every checkpoint, at three planned looks, and always-valid.
@@ -353,7 +353,7 @@ Figure 7.1 draws one of these series: the first, by ID, that peeking flags and t
 
 *Figure 7.1. One ASOS series: its z-statistic at each checkpoint, and its mixture ratio against the reject line.*
 
-![One ASOS series crosses the fixed 5% lines at some checkpoint and ends inside them, and its mixture ratio stays under the reject line, at one over alpha, which is 20](https://rollingedition.ai/books/experimentation-and-ab-testing/2027.01.2/figures/asos-series-and-sequence.svg)
+![One ASOS series crosses the fixed 5% lines at some checkpoint and ends inside them, and its mixture ratio stays under the reject line, at one over alpha, which is 20](https://rollingedition.ai/books/experimentation-and-ab-testing/2027.01.3/figures/asos-series-and-sequence.svg)
 
 ## Reading the odds {#reading-the-odds}
 
@@ -361,11 +361,15 @@ A p-value answers a question about a fixed threshold: how often would a test wit
 
 The posterior is what a Bayesian analysis concludes about an unknown quantity after seeing the data. It is a probability distribution that combines the prior, what was believed beforehand, with the evidence. For a share of users, such as the share who ordered, the prior is a Beta distribution. The uniform prior is a Beta distribution with both parameters set to one. After some users order out of the users in an arm, the posterior is again a Beta distribution, with the orders added to the first parameter and the users who did not order added to the second. [Russo and colleagues (2018)](https://arxiv.org/abs/1707.02038), in their tutorial on Thompson sampling, describe this beta posterior for a success probability. The tutorial is about bandits, which [chapter 8](#bandits-against-a-fixed-split) takes up, and this section uses only the posterior. Chapter 8's bandit draws from the same Beta posterior.
 
-From the two arms' posteriors, the difference of the shares is drawn, and three things are read from those draws. The first is an interval for the difference. The second is a probability. Chance to beat control is the probability, given the data and a prior belief, that the treatment in an experiment is better than the control. It comes from a Bayesian analysis, and a p-value doesn't measure it. Here it is the posterior probability that the treatment's share is higher than control's. The third is the expected loss of choosing the treatment, which is the average amount, over the posterior, by which that choice would be wrong. The run uses `reorder-button`, the test from chapter 1, and the share of users who ordered, the same metric that [chapter 5](#kinds-of-metric) printed with its frequentist interval.
+From the two arms' posteriors, the difference of the shares is drawn, and three things are read from those draws. The first is an interval for the difference. The second is a probability. Chance to beat control is the probability, given the data and a prior belief, that the treatment in an experiment is better than the control. It comes from a Bayesian analysis, and a p-value doesn't measure it. Here it is the posterior probability that the treatment's share is higher than control's.
+
+The third is what a wrong choice would cost. Expected loss, in a Bayesian test, is the average amount by which the chosen version would turn out worse than the other, given the data and a prior belief. Where the chosen version is the better one, the loss counts as zero. Here the choice is the treatment, and the average is taken over the posterior's draws.
+
+The run uses `reorder-button`, the test from chapter 1, and the share of users who ordered, the same metric that [chapter 5](#kinds-of-metric) printed with its frequentist interval.
 
 The split is checked first, as [chapter 3](#check-the-split) taught. A sample-ratio mismatch (SRM) is a split whose counts differ from the planned shares by more than chance allows, and the SRM p-value is printed before any estimate, with an assertion that it is at least 0.001.
 
-Example `beta-binomial` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `beta-binomial` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """A Beta-binomial posterior for the share of users who order on reorder-button, beside the normal-approximation interval.
@@ -435,7 +439,7 @@ Each test contributes one contrast, its second arm by position minus its first, 
 
 A normal prior is fitted to the contrasts by the method of moments, which matches its mean and spread to the contrasts and their standard errors. Each test's raw effect is then pulled toward the prior mean, by an amount set by its own standard error. A test with a large standard error moves further, because its own number tells less about its effect. The pulled value is the posterior mean, and the pull is called shrinkage.
 
-Example `upworthy-prior` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `upworthy-prior` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """A prior for test effects from the Upworthy tests the flags left in, and the shrinkage it gives the largest raw effects.
@@ -501,7 +505,7 @@ raw minus shrunk, top 1%, points: 0.94 (n = 42, 95% interval [0.78, 1.10])
 
 The prior's mean is -0.04 points of click-through rate, and its spread is 0.50 points. The mean is a little below zero, so the first arm by position tends to do slightly better; the archive doesn't say why. The median standard error of a test's contrast is 0.27 points. A test at the median standard error keeps 0.77 of its distance from the prior mean, and a noisier test keeps less.
 
-Shrinkage matters most for the largest raw effects. Among many tests, the largest raw effects are, on average, too large, because a large raw effect is often one whose noise was also large. This is the winner's curse. It is the exaggeration that [chapter 4](#underpowered-tests-exaggerate) measured as a type M error among significant results, seen here at the top of a ranking. The archive has no truth, so the run cannot show that the shrunken values are closer to the truth. It shows how far the prior pulls the top of the list. The output lists the ten largest raw effects beside their shrunken values, by test ID only. The mean pull on the top 1% of tests is 0.94 (n = 42, 95% interval [0.78, 1.10]) points.
+Shrinkage matters most for the largest raw effects. The winner's curse is the tendency of the best of many measured results to look better than it is, because the one that came out on top was probably also helped by luck. Measured again on new data, it usually drops. Among many tests, the largest raw effects are, on average, too large, since a large raw effect is often one whose noise was also large. This is the exaggeration that [chapter 4](#underpowered-tests-exaggerate) measured as a type M error among significant results, seen here at the top of a ranking. The archive has no truth, so the run cannot show that the shrunken values are closer to the truth. It shows how far the prior pulls the top of the list. The output lists the ten largest raw effects beside their shrunken values, by test ID only. The mean pull on the top 1% of tests is 0.94 (n = 42, 95% interval [0.78, 1.10]) points.
 
 ## Stopping at a 95% chance {#stopping-at-95-percent-chance}
 
@@ -509,7 +513,7 @@ A team that has read a posterior may think a Bayesian rule can be read every day
 
 A flat prior, one that gives every effect the same weight, is used, so the difference's posterior is Normal, and the chance to beat control is the normal distribution's value at the test's z-statistic. At a single look, the rule passing 95% is a one-sided test at the level: it counts only the treatment's gains, while the p-value rule counts both directions. The z-statistics come from the same simulated paths as [the first section](#peeking-at-an-a-a-test), so the two rules read exactly the same data.
 
-Example `bayesian-peeking` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `bayesian-peeking` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Stopping an A/A test when the chance to beat control passes 95%: the false-win share, on the paths of peeking-aa.

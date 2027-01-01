@@ -3,13 +3,13 @@ title: "A Primer on Search Relevance"
 chapter: "Testing changes"
 chapter_id: testing-changes
 book: primer-on-search-relevance
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 91EX-CQ15
+edition_code: 188V-NW49
 canonical: https://rollingedition.com/primer-on-search-relevance/testing-changes
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Testing changes,” chapter 11 of A Primer on Search Relevance, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/primer-on-search-relevance/testing-changes. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Testing changes,” chapter 11 of A Primer on Search Relevance, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/primer-on-search-relevance/testing-changes. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Testing changes
 
@@ -21,11 +21,15 @@ The chapter plans one comparison on the test queries: semantic retrieval against
 
 ## Diff two runs query by query {#diff-runs-per-query}
 
-The first two questions, whether the average went up and which queries got worse, are answered on a **regression set**: fixed queries, with judgments, that every change runs against before it ships. The ranker the store runs today is the **baseline**, and the ranker with the change is the **candidate** ranker. Each produces a [run](#score-every-test-query), its rankings for every query in the set. Comparing the runs' means isn't enough, because a change can raise the average and still make some queries worse. TREC, the Text REtrieval Conference's shared evaluations of search systems, built a task around that risk in its 2013 Web track, scoring each system's wins and losses per query against a baseline ([Collins-Thompson et al., 2014](https://trec.nist.gov/pubs/trec22/papers/WEB.OVERVIEW.pdf)). So diff the two runs: one row per query, with the baseline's score, the candidate's score and the change. Then count the wins, losses and ties, and read the losses.
+The first two questions, whether the average went up and which queries got worse, are answered on a regression set. A **regression set** is a fixed set of test cases that every change to a system is run on before it ships, to catch anything that got worse. For a search system, the cases are queries whose results have been judged for relevance.
+
+Two rankers meet there. A **baseline** is a simple method, or the system already in use, scored on the same data with the same measure as anything new. The comparison shows whether the new one is worth its cost. Here the baseline is the ranker the store runs today.
+
+A **candidate ranker** is a new or changed ranking system being tested against the one now in use. It takes over only if it passes the test. Each ranker produces a [run](#score-every-test-query), its rankings for every query in the set. Comparing the runs' means isn't enough, because a change can raise the average and still make some queries worse. TREC, the Text REtrieval Conference's shared evaluations of search systems, built a task around that risk in its 2013 Web track, scoring each system's wins and losses per query against a baseline ([Collins-Thompson et al., 2014](https://trec.nist.gov/pubs/trec22/papers/WEB.OVERVIEW.pdf)). So diff the two runs: one row per query, with the baseline's score, the candidate's score and the change. Then count the wins, losses and ties, and read the losses.
 
 The baseline is BM25 and the candidate is semantic retrieval, both scored with [nDCG@10](#score-one-ranking) on the test queries. The example builds the diff with pandas, and its tests come from `lib.significance`, which [chapter 3](#compare-runs-in-a-harness) builds by hand. Those tests are a [permutation test](#permutation-test-on-queries) and a [paired t-test](#paired-t-test-on-queries). A [bootstrap interval](#report-the-size-of-a-gap) sits beside them, at the confidence level that matches the threshold. The bootstrap and the permutation test resample at random, so `lib.significance` seeds SciPy with `rng` ([chapter 3](#permutation-test-on-queries)).
 
-Example `diff-semantic-against-bm25` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `diff-semantic-against-bm25` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Scores each test query under BM25 and semantic retrieval, then runs the chapter's one planned comparison on the difference. The verdict rests on the 'permutation test p' and 'established' lines, read against 'threshold'."""
@@ -100,9 +104,9 @@ The losses are where you learn something. Semantic retrieval wins on 21 queries,
 
 ## Weigh losses more than wins with URisk {#weigh-losses-with-urisk}
 
-[The per-query diff](#diff-runs-per-query) counts the losses, but the mean change still treats a query that got worse by 0.1 and one that got better by 0.1 as cancelling out. A store may not see it that way: a shopper who found a product yesterday and can't find it today has met a regression, and a slightly better ranking elsewhere doesn't repay them. Risk-sensitive evaluation counts losses more heavily than wins.
+[The per-query diff](#diff-runs-per-query) counts the losses, but the mean change still treats a query that got worse by 0.1 and one that got better by 0.1 as cancelling out. A store may not see it that way: a shopper who found a product yesterday and can't find it today has met a regression, and a slightly better ranking elsewhere doesn't repay them. Risk-sensitive evaluation is a way to compare a new search system with the current one, counting a query made worse more heavily than a query made better. It favours changes that improve results without badly hurting any query.
 
-The risk-sensitive measure of the [TREC 2013 Web track](https://trec.nist.gov/pubs/trec22/papers/WEB.OVERVIEW.pdf) is URisk. For each query q, let Δ(q) be the candidate's score minus the baseline's. Add up the gains on the queries that improved, subtract the losses on the queries that got worse, counted α + 1 times, and divide by the number of queries N:
+URisk is a score that compares a new search system with a baseline: the average of the per-query differences, after every drop is multiplied by a penalty. A system that hurts some queries badly can score low even when its plain average has gone up. URisk was the risk-sensitive measure of the [TREC 2013 Web track](https://trec.nist.gov/pubs/trec22/papers/WEB.OVERVIEW.pdf). For each query q, let Δ(q) be the candidate's score minus the baseline's. Add up the gains on the queries that improved, subtract the losses on the queries that got worse, counted α + 1 times, and divide by the number of queries N:
 
 ```text
 URisk = (1 / N) × [ sum of Δ(q) over improved queries  −  (α + 1) × sum of |Δ(q)| over hurt queries ]
@@ -112,7 +116,7 @@ The track describes this as "weighting losses α + 1 times as heavily as success
 
 Compare two candidates against BM25. The first is full semantic retrieval, with all 768 numbers of each [embedding](#search-by-meaning) from `Snowflake/snowflake-arctic-embed-m-v1.5`. The second keeps only the first 128 numbers, a sixth of the memory. That is below the 256 dimensions the model's card documents, and [chapter 6](#truncate-dimensions-test-loss) rejected 128 on the train queries. We use it because on the test queries it trades gains on some queries for losses on others, which is what URisk is for. Chosen for how it behaves on test, it is exploratory, not a planned comparison. URisk takes a few lines; run it on both candidates:
 
-Example `urisk-of-two-candidates` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `urisk-of-two-candidates` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """URisk for full semantic retrieval and for the 128-number version, each against BM25, with every loss counted alpha + 1 times. The prose's point rests on the 'semantic 128 urisk with alpha 1' line, read against its mean change."""
@@ -192,11 +196,13 @@ URisk describes risk without testing it. Dinçer et al. define a related measure
 
 A new ranker's losses, such as the cheaper ranker's in [the URisk example](#weigh-losses-with-urisk), may come from gaps in the judgments, covering only the products that earlier systems found. WANDS, the source of the store's judgments, judged only what earlier systems found ([chapter 2](#pooled-judgments)). A ranker that differs from them surfaces products nobody judged, and the metrics give each one [grade](#store-data) 0, so its score may be too low, or exactly right. You can't tell which until someone judges them. The WANDS authors warn that gaps like these weaken an evaluation "incompleteness in Product Search dataset does negatively impact the discriminative power of the evaluation" ([Chen et al., 2022](https://easychair.org/publications/preprint/wm4R)).
 
-[Chapter 2](#unjudged-results) counts unjudged products with judged@10. For testing a change, one more step helps: a sensitivity check, which rescores both runs under two scenarios, one favouring each side. In one, every unjudged product in the baseline's top 10s is exact; in the other, every unjudged product in the candidate's. Both runs are scored with the same judgments in each scenario, because nDCG's ideal ranking is built from every judgment for the query: a product judged exact raises the ideal, and so lowers the score of every run that doesn't show it. The scenarios aren't bounds, since the true judgments could mix the two. If the leader changes between them, the judgments can't decide yet.
+[Chapter 2](#unjudged-results) counts unjudged products with judged@10. For testing a change, one more step helps. A sensitivity check is a repeat of an analysis under different assumptions, to see whether the conclusion changes. If the result holds in every case tried, it can be trusted more; if it flips, it rests on the assumption.
+
+Here the check rescores both runs under two scenarios, one favouring each side. In one, every unjudged product in the baseline's top 10s is exact; in the other, every unjudged product in the candidate's. Both runs are scored with the same judgments in each scenario, because nDCG's ideal ranking is built from every judgment for the query: a product judged exact raises the ideal, and so lowers the score of every run that doesn't show it. The scenarios aren't bounds, since the true judgments could mix the two. If the leader changes between them, the judgments can't decide yet.
 
 The cheaper semantic retrieval from [the URisk example](#weigh-losses-with-urisk), which keeps 128 of each embedding's 768 numbers, lost 13 of the store's test queries against BM25. Before you read anything into those losses, run the check:
 
-Example `unjudged-score-range` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `unjudged-score-range` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Mean nDCG@10 for BM25, the cheaper ranker and full semantic retrieval, when each run's unjudged top-10 products are judged exact in turn. The prose's point rests on the 'leader changes' line for semantic 128 against BM25, read against the scores printed before it."""
@@ -279,7 +285,7 @@ The test queries in [the regression set](#diff-runs-per-query) are held out, and
 
 The change is a blend of BM25 and semantic retrieval with one weight, the share given to semantic retrieval. [Chapter 7](#tune-blend-on-train) calls it α, a different α from URisk's, and tunes it on the train queries with weighted reciprocal rank fusion, over 0, 0.1, … 1. Choose the semantic weight both ways, the right way on train queries and the wrong way on test queries, and report each choice on the test queries. These test scores show the bias; they are exploratory, not a planned comparison. Then measure how much choosing on the reported queries inflates their score, without touching the test queries again: split the train queries at random, 1,000 times, into 30 to choose on and 20 to report on, and compare the 20 reported queries' score when the weight is chosen on the 30 with their score when it is chosen on the 20 themselves.
 
-Example `tuning-on-test-inflates` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `tuning-on-test-inflates` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Chooses the blend's semantic weight on train queries and on test queries, then measures how much choosing on the queries you report inflates their score. The prose's point rests on the 'average inflation' line, read against the two 'test ndcg@10' lines."""
@@ -343,11 +349,17 @@ The random splits put a number on the bias. On report sets of 20 queries, choosi
 
 ## Run an A/B test {#run-an-ab-test}
 
-Offline tests measure rankings against judgments, but the store earns from shoppers. An **A/B test**, or controlled experiment, assigns users at random to the current system or to the change, and compares a metric chosen before the test starts ([Kohavi et al., 2009](https://exp-platform.com/Documents/controlledExperimentDMKD.pdf)). The current system is the **control**, and the changed system is the **treatment**. Experimentation and A/B Testing gives the full method, in [Tell a difference from noise](https://rollingedition.com/experimentation-and-ab-testing/s/tell-a-difference-from-noise) and [Assign users and check the split](https://rollingedition.com/experimentation-and-ab-testing/s/assign-users-and-check-the-split).
+Offline tests measure rankings against judgments, but the store earns from shoppers. An **A/B test**, or controlled experiment, compares two versions of something, such as a web page, by giving each to a random share of the users and measuring the same thing for both. Because the shares are random, a difference larger than chance would explain can be put down to the change. What to measure, the metric, is chosen before the test starts ([Kohavi et al., 2009](https://exp-platform.com/Documents/controlledExperimentDMKD.pdf)).
 
-Three checks make the result trustworthy. First, an **A/A test**, in which both groups get the same system, should reject the null hypothesis about 5% of the time at a 95% confidence level (Kohavi et al., 2009). Far more than 5% points to a broken setup. Second, read the result once, at the size you planned. Stopping a test the moment it looks significant, called **peeking**, inflates the type-I error rate considerably ([Kohavi et al., 2022](https://exp-platform.com/abtestingintuitionbusters/)). Third, check that the groups came out the size you planned. A **sample ratio mismatch** (SRM) means users went missing from one group or were added to it unevenly, and "Ignoring the SRM without knowing the root cause may result in a bad product modification appearing to be good" ([Fabijan et al., 2019](https://www.microsoft.com/en-us/research/?p=651990)).
+The **control** is the group in an experiment that keeps the current version, while the treatment group gets the change. Comparing the two gives an estimate of what the change did. For the store's switch, the control would keep BM25 and the treatment would get semantic retrieval. Experimentation and A/B Testing gives the full method, in [Tell a difference from noise](https://rollingedition.com/experimentation-and-ab-testing/s/tell-a-difference-from-noise) and [Assign users and check the split](https://rollingedition.com/experimentation-and-ab-testing/s/assign-users-and-check-the-split).
 
-For a conversion metric, the share of shoppers who buy, the test compares two proportions. With rates p_A and p_B over n shoppers in each group, and p̄ their average:
+Three checks make the result trustworthy. First, test the setup itself. An **A/A test** is an experiment in which both groups get the same version, so any difference it finds comes from chance or from a fault in the setup. Repeated, it shows how often the setup reports a winner when there is none. It should reject the null hypothesis about 5% of the time at a 95% confidence level (Kohavi et al., 2009). Far more than 5% points to a broken setup.
+
+Second, read the result once, at the size you planned. **Peeking** is checking an experiment's results while it is still running and stopping as soon as they look significant, with a test planned for a single look. Each extra look is another chance to be fooled by noise, so false positives become more common. Peeking inflates their rate, the type-I error rate, considerably ([Kohavi et al., 2022](https://exp-platform.com/abtestingintuitionbusters/)).
+
+Third, check that the groups came out the size you planned. A **sample ratio mismatch** (SRM) is when an experiment's group sizes differ from the planned split by more than chance explains, such as 52/48 instead of 50/50 over many users. It signals a fault, so the results shouldn't be trusted until the cause is known. Users may have gone missing from one group or been added to it unevenly, and "Ignoring the SRM without knowing the root cause may result in a bad product modification appearing to be good" ([Fabijan et al., 2019](https://www.microsoft.com/en-us/research/?p=651990)).
+
+Once the checks pass, read the result. The **treatment**, in an experiment, is the change being tested, such as a new ranking or price, and also the group that gets it. Its results are compared with those of the control, the group that keeps the current version. For a conversion metric, the share of shoppers who buy, that means comparing two proportions. With rates p_A for the control and p_B for the treatment, over n shoppers in each group, and p̄ their average:
 
 ```text
 z = (p_B − p_A) / sqrt( p̄ × (1 − p̄) × 2 / n ),   p-value = 2 × P(Z > |z|)
@@ -355,7 +367,7 @@ z = (p_B − p_A) / sqrt( p̄ × (1 − p̄) × 2 / n ),   p-value = 2 × P(Z > 
 
 Simulate 2,000 A/A tests under stated assumptions, to see what peeking does: 2,000 shoppers a day in each group, 5% buying, each test planned for 14 days. Read each one at its planned end, and also every day, stopping at the first p-value below 0.05. Then check one split for a mismatch.
 
-Example `aa-tests-with-peeking` (Python 3.12.15 · numpy 2.6.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `aa-tests-with-peeking` (Python 3.12.15 · numpy 2.6.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Simulates A/A tests, where both groups get the same search, read at the planned end and every day, and checks one split for a mismatch. The prose's point rests on the 'significant at the planned end' and 'significant on some day' lines, and on the sample ratio mismatch line."""
@@ -402,9 +414,9 @@ Checking every day makes far more A/A tests look significant. Read at the planne
 
 *Figure 11.1. The share of simulated A/A tests declared significant on some day so far, by day, against the planned 0.05.*
 
-![Checked every day, the share of A/A tests declared significant on some day climbs well past the planned 0.05.](https://rollingedition.ai/books/primer-on-search-relevance/2027.01.2/figures/peeking-false-positives.svg)
+![Checked every day, the share of A/A tests declared significant on some day climbs well past the planned 0.05.](https://rollingedition.ai/books/primer-on-search-relevance/2027.01.3/figures/peeking-false-positives.svg)
 
-Example `figure-peeking-false-positives` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `figure-peeking-false-positives` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Draws the share of simulated A/A tests declared significant on some day so far, checked after each of 14 days, against the planned 0.05. The prose rests on the 'significant at the planned end' and 'significant on some day, checked daily' lines, which are the same lines aa-tests-with-peeking prints."""
@@ -458,7 +470,7 @@ A p-value is often misread: 0.05 doesn't mean a 5% chance that the result is a f
 
 ## Size the test with power {#size-tests-with-power}
 
-Reading [an A/B test](#run-an-ab-test) once, at its planned size, means planning that size first, from the test's **power**: the chance that it detects a real change of a given size. A test with too little power misses real changes, and when it does come out significant, it tends to exaggerate: "a statistically significant finding with low power is likely to highly exaggerate the size of the effect" ([Kohavi et al., 2022](https://exp-platform.com/abtestingintuitionbusters/)). So decide the size before the test starts, from two numbers: how much the metric varies between users, and the smallest change worth detecting. More variance needs more users. A smaller change needs many more, because the change enters squared. Experimentation and A/B Testing works through sizing in full in [Size a test before it starts](https://rollingedition.com/experimentation-and-ab-testing/s/size-a-test-before-it-starts).
+Reading [an A/B test](#run-an-ab-test) once, at its planned size, means planning that size first, from the test's power. **Power**, in statistics, is the chance that a test detects a real effect of a given size. It grows with the number of independent observations, and a test with low power will often miss an effect that is there. When such a test does come out significant, it tends to exaggerate: "a statistically significant finding with low power is likely to highly exaggerate the size of the effect" ([Kohavi et al., 2022](https://exp-platform.com/abtestingintuitionbusters/)). So decide the size before the test starts, from two numbers: how much the metric varies between users, and the smallest change worth detecting. More variance needs more users. A smaller change needs many more, because the change enters squared. Experimentation and A/B Testing works through sizing in full in [Size a test before it starts](https://rollingedition.com/experimentation-and-ab-testing/s/size-a-test-before-it-starts).
 
 For two groups, 95% confidence and 80% power, Kohavi et al. give a rule of thumb, with σ² the metric's variance and Δ the change to detect ([Kohavi et al., 2009](https://exp-platform.com/Documents/controlledExperimentDMKD.pdf)):
 
@@ -468,7 +480,7 @@ users per group ≈ 16 × σ² / Δ²
 
 The 16 comes from the normal distribution: 2 × (z for 97.5% + z for 80%)², about 2 × (1.96 + 0.84)². For 90% power, they replace 16 with 21. SciPy computes the coefficient, and the code checks the rule against their two worked examples: revenue per user with a mean of $3.75 and a standard deviation of $30, and a conversion rate of 5%, each with a 5% relative change to detect. The store's data, from WANDS, has no sales figures, so the code assumes the store converts at 5% too.
 
-Example `sample-size-from-power` (Python 3.12.15 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `sample-size-from-power` (Python 3.12.15 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Kohavi et al.'s rule of thumb for users per group, its coefficient, and the users the store would need for smaller changes, assuming its 5% conversion rate. The prose's point rests on the two 'users per group for a change' lines, read against the coefficient line."""
@@ -512,7 +524,7 @@ The coefficient is 15.7, and the revenue and conversion examples need 409,600 an
 
 The same arithmetic says what the [regression set](#diff-runs-per-query) can detect. Both rankers score the same queries, so the test works on one sample of per-query differences instead of two groups, and the coefficient halves, to 7.8. Take σ as the spread of those differences between two close rankers: semantic retrieval and the [hybrid run](#fuse-with-rrf) that fuses it with BM25.
 
-Example `queries-needed-for-power` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `queries-needed-for-power` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """The smallest change the regression set detects with 80% power, from the spread of per-query changes, and a simulation that checks the power formula. The prose's point rests on the 'smallest change 30 queries detect' line and the simulated power lines."""
@@ -568,9 +580,9 @@ The per-query changes have a spread of 0.062, so with 30 test queries the regres
 
 *Figure 11.2. Power by the normal-approximation formula against the change in nDCG@10, for the test queries and for the larger query set, with the planned 0.8 dashed.*
 
-![Power rises with the change and with the queries: the larger query set reaches 0.8 power at a far smaller change than the test queries do.](https://rollingedition.ai/books/primer-on-search-relevance/2027.01.2/figures/power-curve.svg)
+![Power rises with the change and with the queries: the larger query set reaches 0.8 power at a far smaller change than the test queries do.](https://rollingedition.ai/books/primer-on-search-relevance/2027.01.3/figures/power-curve.svg)
 
-Example `figure-power-curve` (Python 3.12.15 · bm25s 0.3.18 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `figure-power-curve` (Python 3.12.15 · bm25s 0.3.18 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Draws the power the normal approximation gives against the change in nDCG@10, for the test queries and for the query count a change of 0.01 needs, on the regression set. The prose rests on the 'smallest change 30 queries detect', 'queries needed for a change of 0.01' and 'smallest change for the larger query set' lines, which are the same lines that example prints."""
@@ -634,13 +646,13 @@ Figure 11.2 draws power against the change for the test queries in the accent, a
 
 ## Interleave two rankings with team draft {#team-draft-interleaving}
 
-An [A/B test](#run-an-ab-test) shows each group a different ranking, so differences between shoppers add noise. **Interleaving** shows each shopper one list that mixes two rankers' results. Joachims designed it so that "the combined ranking gives (almost) equal presentation bias to both search engines" ([Joachims, 2003](https://cs.cornell.edu/~tj/publications/joachims_02b.pdf)): neither ranker's products sit systematically higher. The ranker whose products draw more clicks wins that search. Interleaving answers a narrower question than an A/B test: which of two rankings users prefer, not an absolute number for either ([Hofmann et al., 2016](https://www.microsoft.com/en-us/research/publication/online-evaluation-information-retrieval/)).
+An [A/B test](#run-an-ab-test) shows each group a different ranking, so differences between shoppers add noise. **Interleaving** is a way to compare two search rankings with real users: each person sees one list that mixes results from both, and the ranking whose results get more clicks wins. It usually needs far less traffic than an A/B test. [Chapelle et al. (2012)](https://www.cs.cornell.edu/people/tj/publications/chapelle_etal_12a.pdf) measured how much less at three search engines. Each search is one such contest, and the wins are counted over many. Joachims designed it so that "the combined ranking gives (almost) equal presentation bias to both search engines" ([Joachims, 2003](https://cs.cornell.edu/~tj/publications/joachims_02b.pdf)): neither ranker's products sit systematically higher. Interleaving answers a narrower question than an A/B test: which of two rankings users prefer, not an absolute number for either ([Hofmann et al., 2016](https://www.microsoft.com/en-us/research/publication/online-evaluation-information-retrieval/)).
 
-**Team draft** interleaves two rankers' lists like picking teams for a game ([Radlinski et al., 2008](https://cs.cornell.edu/~tj/publications/radlinski_etal_08b.pdf), Algorithm 2). The team with fewer picks goes next, and a coin flip decides when both have the same number. Each pick is the team's highest-ranked product that isn't shown yet. A click counts for the team that picked the product. Radlinski et al. show that under team draft, "a randomly clicking user will always produce equally many preferences for A as for B in expectation", which an earlier method didn't guarantee.
+**Team draft** is a way to interleave two search rankings, showing users one list mixed from both to see whose results they click more. The rankings take turns adding their best result not yet in the list, like captains picking teams, and each click counts for the ranking that added the result. In the original ([Radlinski et al., 2008](https://cs.cornell.edu/~tj/publications/radlinski_etal_08b.pdf), Algorithm 2), each ranker is a team. The team with fewer picks goes next, and a coin flip decides when both have the same number. Radlinski et al. show that under team draft, "a randomly clicking user will always produce equally many preferences for A as for B in expectation", which an earlier method didn't guarantee.
 
 Interleave the store's semantic retrieval and BM25 for the test query `clear shower curtain`. Team draft fits in a few lines, with a seeded generator for its coin flips, and the code checks that `lib.experiments` returns the same list:
 
-Example `team-draft-one-query` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `team-draft-one-query` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Team draft over one query's semantic and BM25 rankings: the interleaved list, and the team that picked each place. The prose's point rests on the BM25 pick at the bottom of the list, and on the 'same list' line that checks lib.experiments."""
@@ -705,7 +717,9 @@ Team draft always gives each ranker 5 places of a ten-place list; the coin flips
 
 ## Rehearse interleaving with simulated shoppers {#simulate-interleaving-with-clicks}
 
-WANDS, the source of the store's data, has no clicks, so the store can't run [team-draft interleaving](#team-draft-interleaving) on real shoppers, but it can rehearse with simulated ones. A **click model** is a probabilistic model of how users scan and click a result list, used both to build metrics and to simulate users ([Chuklin et al., 2015](https://staff.fnwi.uva.nl/m.derijke/wp-content/papercite-data/pdf/chuklin-introduction-2015.pdf)). The **cascade model** says users read from the top and "leave as soon as they see a worthwhile document" ([Craswell et al., 2008](https://www.microsoft.com/en-us/research/?p=156688); see [chapter 2](#clicks-are-not-judgments)). The standard simulation follows it: draw a query uniformly at random, walk down its list, click each product with a probability that depends on its grade, and after a click, leave with another probability that depends on the grade ([Oosterhuis and de Rijke, 2018](https://arxiv.org/abs/1809.08415)). Research on interleaving tests its methods this way, with clicks simulated from labelled data ([Hofmann et al., 2011](https://dare.uva.nl/id/628c8aaf-9dec-4c98-a3d8-b6bbf3962581)).
+WANDS, the source of the store's data, has no clicks, so the store can't run [team-draft interleaving](#team-draft-interleaving) on real shoppers, but it can rehearse with simulated ones. A **click model** is a statistical model of how people scan and click a list of search results: it gives the probability of a click on each one, from such things as its position and its relevance. It's used to estimate relevance from clicks, to simulate users and to build search metrics. Chuklin et al. describe both uses ([Chuklin et al., 2015](https://staff.fnwi.uva.nl/m.derijke/wp-content/papercite-data/pdf/chuklin-introduction-2015.pdf)).
+
+The **cascade model** says users read from the top and "leave as soon as they see a worthwhile document" ([Craswell et al., 2008](https://www.microsoft.com/en-us/research/?p=156688); see [chapter 2](#clicks-are-not-judgments)). The standard simulation follows it: draw a query uniformly at random, walk down its list, click each product with a probability that depends on its grade, and after a click, leave with another probability that depends on the grade ([Oosterhuis and de Rijke, 2018](https://arxiv.org/abs/1809.08415)). Research on interleaving tests its methods this way, with clicks simulated from labelled data ([Hofmann et al., 2011](https://dare.uva.nl/id/628c8aaf-9dec-4c98-a3d8-b6bbf3962581)).
 
 The probabilities are assumptions. Oosterhuis and de Rijke's Table 2 gives a "navigational" user for five grades, one looking for a single highly relevant result, which we call the navigational shopper. We map irrelevant, partial and exact to that user's lowest, middle and highest grades, count unjudged products as irrelevant, as the metrics do, and draw every query equally often. The values live in one place, `lib.experiments`:
 
@@ -717,7 +731,7 @@ The probabilities are assumptions. Oosterhuis and de Rijke's Table 2 gives a "na
 
 Send one such shopper down the team-draft list for `clear shower curtain`, by hand:
 
-Example `one-simulated-shopper` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `one-simulated-shopper` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """One simulated navigational shopper walks the team-draft list for clear shower curtain, clicking and leaving by the cascade model. The prose's point rests on the two 'clicks for' lines and the verdict line, and on the 'same clicks' line that checks lib.experiments."""
@@ -772,7 +786,7 @@ same clicks from lib.experiments: yes
 
 The shopper's clicks count 1 for semantic retrieval and 1 for BM25, so the verdict for this search is neither, a tie. Simulate 10,000 interleaved searches, with a fixed seed, for two pairs: semantic retrieval against BM25, and the [hybrid run](#fuse-with-rrf) against semantic retrieval. A sign test asks whether wins outnumber losses by more than chance; [Radlinski et al.](https://cs.cornell.edu/~tj/publications/radlinski_etal_08b.pdf) use "a binomial sign test", leaving ties out. Read the verdict at 100, 1,000 and 10,000 searches:
 
-Example `simulated-interleaving-verdict` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `simulated-interleaving-verdict` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Sign tests on simulated interleaved searches, at 100, 1,000 and 10,000 searches, for two pairs of rankers and a third pair with BM25's ties reversed. The prose's point rests on the 'verdict changes' line and the 100-search lines for the hybrid against semantic retrieval."""
@@ -857,7 +871,7 @@ Disagreements have causes you can check. The judgments may miss products the onl
 
 The store can simulate an A/B test with the navigational shopper from [the interleaving rehearsal](#simulate-interleaving-with-clicks): 5,000 searches on BM25 as the control and 5,000 on semantic retrieval as the treatment, all on test queries. Measure clicks per search, and the share of searches with a click on an exact product. Then repeat with Table 2's "perfect" user, the perfect shopper, mapped the same way, who reads all ten results, clicks every exact product and never leaves early. Which ranker do you expect to win more clicks per search, and would every shopper agree?
 
-Example `clicks-per-search-misleads` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `clicks-per-search-misleads` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Clicks per search and the share of searches with an exact click, for BM25 and semantic retrieval run as simulated A/B arms, for the navigational and the perfect shopper. The prose's point rests on the two 'reverses between shoppers' lines, read with the means and p-values printed before them."""

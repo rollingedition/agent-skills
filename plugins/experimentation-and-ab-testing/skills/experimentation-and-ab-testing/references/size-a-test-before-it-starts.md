@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Size a test before it starts"
 chapter_id: size-a-test-before-it-starts
 book: experimentation-and-ab-testing
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: T8EQ-SMVZ
+edition_code: V4T2-Q9YD
 canonical: https://rollingedition.com/experimentation-and-ab-testing/size-a-test-before-it-starts
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Size a test before it starts,” chapter 4 of Experimentation and A/B Testing, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/size-a-test-before-it-starts. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Size a test before it starts,” chapter 4 of Experimentation and A/B Testing, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/size-a-test-before-it-starts. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Size a test before it starts
 
@@ -25,7 +25,9 @@ The reorder button's question has two parts. How large a change would matter to 
 
 Think of an estimate as a number that moves from one run of the same test to the next, as [chapter 2](#tell-a-difference-from-noise) shows. A change that is large compared with that movement stands out. A change that is small compared with it does not stand out, however carefully the test is run. A sizing fixes how many users it takes for a change of a given size to stand out.
 
-Three terms carry the argument. Power is the chance that a test detects a true effect of a given size. The minimum detectable effect (MDE) is the smallest true effect that a test is sized to detect at its power and level. The level, written α, is defined in [chapter 2](#tell-a-difference-from-noise), and this chapter keeps it at 5%. The power is one minus β, where β is the type II error rate that chapter 2 also defines.
+Three terms carry the argument. Power, in statistics, is the chance that a test detects a real effect of a given size. It grows with the number of independent observations, and a test with low power will often miss an effect that is there. It is one minus β, where β is the type II error rate that [chapter 2](#tell-a-difference-from-noise) defines.
+
+The minimum detectable effect (MDE) is the smallest real effect that a test, given its size and significance level, has a good chance of detecting, usually 80%. Choosing it first lets a team work out how many users the test needs. The level, written α, is also defined in chapter 2. This chapter keeps it at 5% and sizes at 80% power.
 
 The third term is what a sizing usually solves for. The sample size is the number of users or items in an experiment, given for each group or in total, so check which. It should be chosen beforehand, large enough to give the test a good chance of detecting the smallest effect that would matter. In this book's sizing, it is the number of users per arm that gives the test that power at that MDE.
 
@@ -51,7 +53,7 @@ Two books the reader may know write this formula in other forms. [A Primer on Se
 
 The formula's answer for the reorder button's metric, its check against a second library, and the sizes of the other tests in the case all come out of one example.
 
-Example `sample-size-by-hand` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `sample-size-by-hand` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """The users a test needs for a 5% relative effect on orders per user, by formula for a mean and for a rate, checked
@@ -165,7 +167,7 @@ Each simulated test draws its users with replacement from the population of [the
 
 The share of 1,000 simulated tests that come out significant, at three sizes, sits beside the formula's power at the same sizes.
 
-Example `power-by-simulation` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `power-by-simulation` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """The share of simulated reorder-button tests that come out significant at three sizes, against the power the formula
@@ -255,7 +257,7 @@ Figure 4.1 draws the formula's curve from 5,000 to 50,000 users per arm, the thr
 
 *Figure 4.1. Power against users per arm, with the planned size marked.*
 
-![Power against users per arm: a formula curve rises with users, and three simulated shares lie near it, with the planned size marked.](https://rollingedition.ai/books/experimentation-and-ab-testing/2027.01.2/figures/power-against-users.svg)
+![Power against users per arm: a formula curve rises with users, and three simulated shares lie near it, with the planned size marked.](https://rollingedition.ai/books/experimentation-and-ab-testing/2027.01.3/figures/power-against-users.svg)
 
 For this pool the simulation and the formula agree. The simulation needs no assumption about that shape, so it can size a test whose analysis has no formula, provided the test inside the loop is the one the real test will use.
 
@@ -267,7 +269,7 @@ Each series is a sequence of checkpoints. The paper describes the checkpoints as
 
 For each metric, the example gives the median of the control arm's per-user variance across its series, and the users per arm that a 1% relative effect would need at 80% power from that variance.
 
-Example `asos-variances` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `asos-variances` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """The four unnamed ASOS metrics: each comparison's per-user variance at its final time point, and the users per arm a
@@ -359,11 +361,15 @@ A longer test changes the window, so the plan reads its mean and standard deviat
 
 A test with too few users for its MDE can still come out significant, and when it does, its estimate is likely to be too large. Make a guess first: among the significant results from 2,500 users per arm, how far past the true effect will the average one land?
 
-Two errors name what happens. Among significant results, a type M error is an estimate that exaggerates the true effect, and a type S error one with the wrong sign. The exaggeration is measured as the mean significant estimate, using the signed estimates, divided by the true effect, so a value of 2 means that the significant estimates average twice the effect. Gelman and Carlin's exaggeration ratio averages their absolute values, and the two differ only when some estimates have the wrong sign. [Gelman and Carlin (2014)](https://doi.org/10.1177/1745691614551642) define both errors for significant results and show that exaggeration grows as power falls. The [Primer](https://rollingedition.com/primer-on-search-relevance/s/size-tests-with-power) quotes Kohavi and colleagues to the same effect: a significant finding from a low-power test is likely to highly exaggerate the effect's size.
+Two errors name what happens. A type M error, where M stands for magnitude, is a statistically significant estimate that exaggerates the true effect. The lower a test's power, the larger the exaggeration tends to be, so a win from a small test usually promises too much. The exaggeration is measured as the mean significant estimate, using the signed estimates, divided by the true effect, so a value of 2 means that the significant estimates average twice the effect.
+
+A type S error, where S stands for sign, is a statistically significant estimate that points the wrong way, such as a gain from a change that does harm. It's rare when a test has enough users, and becomes more likely as the test's power falls.
+
+[Gelman and Carlin (2014)](https://doi.org/10.1177/1745691614551642) define both errors for significant results and show that exaggeration grows as power falls. Their exaggeration ratio averages the estimates' absolute values, so it differs from this book's only when some estimates have the wrong sign. The [Primer](https://rollingedition.com/primer-on-search-relevance/s/size-tests-with-power) quotes Kohavi and colleagues to the same effect: a significant finding from a low-power test is likely to highly exaggerate the effect's size.
 
 The mechanism is short. A small test is significant only when its estimate happens to be large, so the estimates that clear the threshold are the large ones. The simulation shows how large.
 
-Example `underpowered-wins` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `underpowered-wins` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Among the simulated reorder-button tests that come out significant, how far the estimates overshoot the true effect

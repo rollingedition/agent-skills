@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Use a randomised nudge as an instrument"
 chapter_id: use-a-randomised-nudge-as-an-instrument
 book: causal-inference-for-data-scientists
-edition: 2026.12.5
-verified: 2026-12-24
-edition_code: FNWE-4NYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: A1BQ-CVHM
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/use-a-randomised-nudge-as-an-instrument
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Use a randomised nudge as an instrument,” chapter 7 of Causal Inference for Data Scientists, Edition 2026.12.5, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/use-a-randomised-nudge-as-an-instrument. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Use a randomised nudge as an instrument,” chapter 7 of Causal Inference for Data Scientists, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/use-a-randomised-nudge-as-an-instrument. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Use a randomised nudge as an instrument
 
@@ -17,15 +17,27 @@ By the end of this chapter you can use a randomised nudge as an instrument: chec
 
 ## Compliers, always-takers and never-takers {#compliers-always-takers-and-never-takers}
 
-An **instrument** is a variable, assigned independently of the users, that moves whether a user buys the pass and reaches the orders only through that purchase. Here the instrument is the message. A random draw sent it to half of the users, so the draw, not the household, determines who was messaged. The purchase, buying the pass, is the treatment, and the outcome is the orders each user placed afterwards.
+An **instrument**, in causal inference, is a variable that changes who gets a treatment, affects the outcome only through that treatment, and shares no causes with the outcome. It allows an effect to be estimated even when some confounders weren't measured, though usually only for the people whose treatment it changes. Here the instrument is the message. A random draw sent it to half of the users, so the draw, not the household, determines who was messaged. The purchase, buying the pass, is the treatment, and the outcome is the orders each user placed afterwards.
 
 The draw is the reason the instrument is useful. Buying the pass is tangled up with the household, but whether a user was messaged is not. What the message can do, though, is limited by who responds to it, so the first question is how many users it moves.
 
-Four conditions carry the design. The message must move buying, which the [first stage](#wald-and-the-late) measures and the logs can check. The draw must be unrelated to the users, the exchangeability that [chapter 2](#the-assumptions-behind-an-estimate) sets out, applied to the message, and the draw itself secures it. The **exclusion restriction** (exclusion, for short) holds when the instrument affects the outcome only through the treatment. And no user may buy the pass only because they were left out, which is **monotonicity**. No data can check the last two. Each is a claim about [potential outcomes](#what-the-potential-outcomes-are), what a user would have done under the message they did not get, and that is never seen. The simulator holds all four in the message trial; the reminder scenario later breaks exclusion on purpose.
+Four conditions carry the design. The message must move buying, which the [first stage](#wald-and-the-late) measures and the logs can check. The draw must be unrelated to the users, the exchangeability that [chapter 2](#the-assumptions-behind-an-estimate) sets out, applied to the message, and the draw itself secures it.
 
-Each user falls into one of four types, by what the user would do with and without the message. A **complier** buys if messaged and not otherwise. An **always-taker** buys either way. A **never-taker** does not buy either way. A **defier** buys only if left out, so it does not buy if messaged, and monotonicity rules defiers out. The simulator plants each user's type from the first three, and the example counts them. An analyst never sees the types, because each user shows only whether that user was messaged.
+The **exclusion restriction** (exclusion, for short), in an analysis that uses an instrument such as a random invitation, is the assumption that the instrument affects the outcome only through the treatment. If it also works in another way, that extra effect is wrongly credited to the treatment. Here it says that the message changes orders only by getting users to buy the pass.
 
-Example `who-complies` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+The fourth condition is about direction. **Monotonicity**, in an analysis with an instrument such as a random invitation, is the assumption that the instrument never pushes anyone the opposite way: nobody takes the treatment only because they weren't invited. Without it, the estimated effect is hard to interpret. Here it says that no user buys the pass only because they were left out.
+
+No data can check the last two conditions. Each is a claim about [potential outcomes](#what-the-potential-outcomes-are), what a user would have done under the message they did not get, and that is never seen. The simulator holds all four in the message trial; the reminder scenario later breaks exclusion on purpose.
+
+Each user falls into one of four types, by what the user would do with and without the message. The type that the message works on is the complier. A **complier** is someone who would take a treatment if assigned to it, or encouraged to, and wouldn't otherwise. When people can ignore their assignment, an experiment can usually measure the treatment's effect only for this group. Here a complier buys if messaged and not otherwise.
+
+Two types do the same thing either way. An **always-taker**, in causal inference, is someone who takes the treatment whether or not they're assigned or encouraged to. Encouragement doesn't change what they do, so a study based on it can't measure the treatment's effect on them. A **never-taker**, in an instrumental variable study, is someone who wouldn't take the treatment whether or not they were encouraged or assigned to. They never show an outcome with the treatment, so the study can't say what it would do for them. Here the always-takers buy the pass with or without the message, and the never-takers buy it in neither case.
+
+The fourth type is assumed away. A **defier** is someone who would do the opposite of their assignment, taking the treatment only if not assigned to it. Many analyses of experiments with imperfect compliance assume there are none, an assumption called monotonicity. Here a defier would buy only if left out.
+
+The simulator plants each user's type from the first three, and the example counts them. An analyst never sees the types, because each user shows only whether that user was messaged.
+
+Example `who-complies` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The planted compliance types in the message trial (pass-trial-message): the count and share of compliers, always-takers
@@ -103,11 +115,15 @@ About a quarter of the users are compliers: 10,609 (26.5%). Among new users the 
 
 ## Wald and the LATE {#wald-and-the-late}
 
-Two comparisons between messaged and unmessaged users are clean, because the draw made the groups alike. The first is the [intention-to-treat effect (ITT)](#hold-the-methods-to-a-randomised-benchmark): the mean orders of messaged users minus the mean for the rest. It counts every user the message reached, including the always-takers and never-takers, whose buying the message did not change. So it equals the share the message moved, times what those users added, averaged over all users in the test. The second is the first stage: the difference in the share buying, messaged minus not. Among messaged users that share is their take-up, in [chapter 4's](#hold-the-methods-to-a-randomised-benchmark) sense, but unlike chapter 4's offer the pass can be bought without the message, so the first stage subtracts the share who bought anyway.
+Two comparisons between messaged and unmessaged users are clean, because the draw made the groups alike. The first estimates the [intention-to-treat effect (ITT)](#hold-the-methods-to-a-randomised-benchmark): the mean orders of messaged users minus the mean for the rest. It counts every user the message reached, including the always-takers and never-takers, whose buying the message did not change. So it equals the share the message moved, times what those users added, averaged over all users in the test.
 
-Dividing one by the other gives the **Wald ratio**. The formula is: Wald ratio = (mean orders, messaged minus not) / (share buying, messaged minus not). Under the four conditions, the ratio recovers the **LATE**: the average, over compliers, of how much buying the pass changes their orders. With the conditions now stated, the book can call this difference an effect, and it always names the group: LATE (compliers), never LATE alone. Chapter 4 gives the one-sided case of this ratio. Under [one-sided non-compliance](#hold-the-methods-to-a-randomised-benchmark), nobody buys without the offer, so there are no always-takers, the Wald ratio is chapter 4's ITT over take-up, and its LATE is the ATT among redeemers.
+The second is the difference in who buys. The first stage, in an instrumental variable analysis, is the effect of the instrument on the treatment that people take, such as how far an invitation raises sign-ups. If it's small compared with its own uncertainty, the instrument is [weak](#weak-instruments) and the final estimate is unreliable. Here it is the difference in the share buying, messaged minus not. Among messaged users that share is their take-up, in [chapter 4's](#hold-the-methods-to-a-randomised-benchmark) sense, but unlike chapter 4's offer the pass can be bought without the message, so the first stage subtracts the share who bought anyway.
 
-Example `wald-by-hand` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Dividing the first by the second gives one number for the two comparisons. The **Wald ratio** is the difference that an instrument, such as a random invitation, makes to the outcome, divided by the difference that it makes to who gets treated. If the instrument pushes nobody the opposite way, the ratio estimates the treatment's effect on the people it moved to take it. The formula here is: Wald ratio = (mean orders, messaged minus not) / (share buying, messaged minus not).
+
+Under the four conditions, the ratio recovers the LATE. The **LATE**, the local average treatment effect, is the average effect of a treatment on compliers, the people who take it if assigned to it and not otherwise. It is what an instrumental variable analysis estimates when its assumptions hold, and it can differ from the average effect on everyone. Here it is the average, over compliers, of how much buying the pass changes their orders. With the conditions now stated, the book can call this difference an effect, and it always names the group: LATE (compliers), never LATE alone. Chapter 4 gives the one-sided case of this ratio. Under [one-sided non-compliance](#hold-the-methods-to-a-randomised-benchmark), nobody buys without the offer, so there are no always-takers, the Wald ratio is chapter 4's ITT over take-up, and its LATE is the ATT among redeemers.
+
+Example `wald-by-hand` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The Wald estimate by hand on the message trial (pass-trial-message): the intention-to-treat difference in orders,
@@ -179,9 +195,9 @@ In this trial the message adds buyers who are far more often new users: new user
 
 ## Two-stage least squares, by hand {#two-stage-least-squares}
 
-**Two-stage least squares (2SLS)** does the Wald calculation with regression. The first stage regresses buying on the message and keeps each user's fitted buying. The second stage regresses orders on that fitted value. With one instrument and no other control, the second stage's coefficient is the Wald ratio, so the two methods must agree. The coefficient is right if you run the two regressions yourself, but the second regression's standard error is not; the example computes the residuals with actual buying, as IV2SLS does. The code writes 2SLS out by hand, checks it against the 7.1 IV2SLS class, and then adds pre-period orders as a control, the variable that [chapter 2](#the-backdoor-criterion) put in the adjustment set.
+**Two-stage least squares (2SLS)** is a regression method for estimating an effect using an instrument: something that shifts the treatment, affects the outcome in no other way and shares no causes with it. It first predicts the treatment from the instrument, then regresses the outcome on that prediction. Here the first stage regresses buying on the message and keeps each user's fitted buying, and the second stage regresses orders on that fitted value. With one instrument and no other control, the second stage's coefficient is the Wald ratio, so the two methods must agree. The coefficient is right if you run the two regressions yourself, but the second regression's standard error is not; the example computes the residuals with actual buying, as IV2SLS does. The code writes 2SLS out by hand, checks it against the 7.1 IV2SLS class, and then adds pre-period orders as a control, the variable that [chapter 2](#the-backdoor-criterion) put in the adjustment set.
 
-Example `two-stage-by-hand` (Python 3.13.16 · linearmodels 7.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.5:
+Example `two-stage-by-hand` (Python 3.13.16 · linearmodels 7.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
 
 ```python
 """Two-stage least squares by hand, checked against linearmodels' IV2SLS, on the message trial (pass-trial-message): one
@@ -246,7 +262,7 @@ The first stage is checked by the logs. The difference in buying between the gro
 
 Exclusion is a different kind of claim. It says that a message which changed nothing but the purchase would leave orders where they were. No log holds that counterfactual, so no test on the logs can confirm exclusion, and none would detect this reminder. To see what a breach does, suppose the trial also sent a reminder with the message, and that the reminder raised orders for messaged users whether or not they bought.
 
-Example `exclusion-broken` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `exclusion-broken` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The Wald estimate in two simulated trials: the message alone (pass-trial-message) and the message with a reminder that
@@ -330,9 +346,9 @@ Monotonicity is the last condition. The simulator plants only three types, with 
 
 ## Weak instruments {#weak-instruments}
 
-A weak instrument moves buying so little that the ratio divides a small and noisy number by another small number. [The Effect](https://theeffectbook.net/ch-InstrumentalVariables.html), a textbook on causal inference, gives a rule of thumb: the first-stage F should be 10 or above, and the textbook calls the rule very rough. The rule is a guide for when to worry, not a test that the estimate is right.
+A weak instrument is an instrumental variable that changes who gets the treatment so little that the change is hard to tell from noise. The estimate divides by that small change, so it becomes unstable and can be badly biased, even with a lot of data. A message that moved buying so little would have the Wald ratio divide a small and noisy number by another small number. [The Effect](https://theeffectbook.net/ch-InstrumentalVariables.html), a textbook on causal inference, gives a rule of thumb: the first-stage F should be 10 or above, and the textbook calls the rule very rough. The rule is a guide for when to worry, not a test that the estimate is right.
 
-Example `weak-message` (Python 3.13.16 · linearmodels 7.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.5:
+Example `weak-message` (Python 3.13.16 · linearmodels 7.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
 
 ```python
 """The message trial with a weaker message (pass-trial-weak), in which only 1 in 100 users complies. It prints the
@@ -417,7 +433,7 @@ One draw cannot show a pull toward OLS; here the noise dominates, and the 2SLS e
 
 Real data make a different point with the same tool. [Angrist and Krueger (1991)](https://doi.org/10.2307/2937954) used quarter of birth as the instrument for years of schooling. Their sample is men from the 1980 Census, 5 percent Public Use Sample. Their Table III reports a Wald estimate of the return to education of 0.102 (standard error 0.0239), and OLS of 0.0709 (standard error 0.0003). The book's extract is Angrist and Krueger's posted extract, from Harvard Dataverse, released under CC0. It has 329,509 rows and no sex variable, so this chapter does not call its sample men. Its point estimates match the paper's. On [personal data](https://rollingedition.com/concepts/data-governance/personal-data), the extract is census microdata with no names or addresses, and the book keeps four columns and drops place of birth. [Bound, Jaeger and Baker (1995)](https://doi.org/10.1080/01621459.1995.10476536) point out that in Angrist and Krueger's samples the R² of schooling on quarter of birth was only 0.0001 to 0.0002. A small R² and a large sample can still leave one quarter with a strong first stage on the homoskedastic F, as the next example shows.
 
-Example `quarter-of-birth` (Python 3.13.16 · linearmodels 7.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.5:
+Example `quarter-of-birth` (Python 3.13.16 · linearmodels 7.1 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
 
 ```python
 """Quarter of birth on the shipped census extract (1930 to 1939 cohorts): OLS, and two-stage least squares with one

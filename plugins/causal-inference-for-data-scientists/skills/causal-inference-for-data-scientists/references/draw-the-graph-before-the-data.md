@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Draw the graph before the data"
 chapter_id: draw-the-graph-before-the-data
 book: causal-inference-for-data-scientists
-edition: 2026.12.5
-verified: 2026-12-24
-edition_code: FNWE-4NYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: A1BQ-CVHM
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/draw-the-graph-before-the-data
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Draw the graph before the data,” chapter 2 of Causal Inference for Data Scientists, Edition 2026.12.5, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/draw-the-graph-before-the-data. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Draw the graph before the data,” chapter 2 of Causal Inference for Data Scientists, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/draw-the-graph-before-the-data. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Draw the graph before the data
 
@@ -19,7 +19,7 @@ The logs also record each user's in-app rating and the fee they paid for each or
 
 ## What fills in the missing outcome {#what-the-potential-outcomes-are}
 
-Each user has two potential outcomes, and the logs hold exactly one of them. A buyer's orders with the pass are in the logs. The orders that the same buyer would have placed without it are a **counterfactual**, and they are not in the logs, because that buyer bought the pass. A counterfactual is an outcome under a treatment that the unit did not receive. [Chapter 1](#the-naive-difference) defined the two outcomes and the two averages, and this chapter does not repeat them. What it adds is what an estimate needs beyond the definitions.
+Each user has two potential outcomes, and the logs hold exactly one of them. A **counterfactual** is the outcome that a person, or any other unit, would have had under a treatment they didn't get, such as how a patient would have done without the drug they took. It's never observed, so estimating it takes assumptions. Here a buyer's orders with the pass are in the logs. The orders that the same buyer would have placed without it are the counterfactual, and they are not in the logs, because that buyer bought the pass. [Chapter 1](#the-naive-difference) defined the two outcomes and the two averages, and this chapter does not repeat them. What it adds is what an estimate needs beyond the definitions.
 
 A missing potential outcome has to be filled in from somewhere. The usual source is the users who did not buy. To use them, you have to believe that, once the users are compared on the right variables, a non-buyer's orders stand in for what a buyer's orders would have been. That belief is an assumption.
 
@@ -29,13 +29,13 @@ Every estimate needs two things. The first is the estimand, the average the ques
 
 Four assumptions carry every estimate in this book. Each one is stated in plain words first.
 
-**Consistency** says that the outcome a user has is the outcome that user would have had under the treatment they actually received. Hernán and Robins write it as the observed outcome equalling the potential outcome under the treatment taken, in [*Causal Inference: What If*](https://miguelhernan.org/whatifbook). It is a statement about how the logs are made: a buyer's recorded orders must be the orders under the pass, and a non-buyer's must be the orders without it.
+In causal inference, **consistency** is the assumption that someone's observed outcome is the one they would have had if assigned the treatment that they in fact received. It can fail when one name covers versions of a treatment that work differently. Hernán and Robins write it as an equality, between the observed outcome and the potential outcome under the treatment received, in [*Causal Inference: What If*](https://miguelhernan.org/whatifbook). It is a statement about how the logs are made: a buyer's recorded orders must be the orders under the pass, and a non-buyer's must be the orders without it.
 
-**SUTVA**, the stable-unit-treatment-value assumption, holds when each unit's outcome depends only on its own treatment, and each treatment has one version. The first half is what the companion book calls *interference*, and it treats the topic in its [section on users who share couriers](https://rollingedition.com/experimentation-and-ab-testing/s/users-who-share-couriers). The second half is assumed here, not shown. A buyer who gets a discount through a friend may hold a different version of the pass from anyone else, and the logs cannot tell the two apart. [Chapter 10](#leaving-out-harbour) comes back to the first half when it leaves the Harbour zones out of the [donor pool](#why-an-average-of-donors-fails).
+**SUTVA**, the stable-unit-treatment-value assumption, states that no person's outcome depends on anyone else's treatment, and that the treatment is the same for everyone who gets it. It fails when people affect one another, as when one person's vaccine also protects their neighbours. The first half is what the companion book calls *interference*, and it treats the topic in its [section on users who share couriers](https://rollingedition.com/experimentation-and-ab-testing/s/users-who-share-couriers). The second half is assumed here, not shown. A buyer who gets a discount through a friend may hold a different version of the pass from anyone else, and the logs cannot tell the two apart. [Chapter 10](#leaving-out-harbour) comes back to the first half when it leaves the Harbour zones out of the [donor pool](#why-an-average-of-donors-fails).
 
-**Exchangeability given covariates** says that, among users who share the covariates, buyers and non-buyers have the same distribution of potential outcomes. Hernán and Robins call this conditional exchangeability. It is the assumption the adjustment carries: exchangeability fails unless the logged covariates block every [path](#confounders-colliders-and-mediators) through it.
+**Exchangeability given covariates** is the assumption that, among people with the same measured characteristics, those who got a treatment and those who didn't would have had the same distribution of outcomes if treated alike. Without it, the difference between them may come from who got the treatment, not from what it did. Here it says that, among users who share the logged covariates, buyers and non-buyers have the same distribution of potential outcomes. Hernán and Robins call this conditional exchangeability. It is the assumption the adjustment carries, and it fails when the logged covariates leave a confounding [path](#confounders-colliders-and-mediators) open.
 
-**Positivity** holds when every kind of unit has some chance of each treatment. If no user like a given kind of buyer could be a non-buyer, nobody in the data can stand in for that buyer's missing outcome. Unlike the others, positivity can be checked on the data, and [chapter 3](#overlap-and-trimming) checks it.
+**Positivity** is the assumption that people of every kind, as described by their measured characteristics, have some chance of getting each treatment. Where one kind always gets a treatment, or never does, the data hold nobody like them to compare them with. Here, if every user of some kind bought the pass, nobody could stand in for those buyers' missing outcomes. Unlike the others, positivity can be checked on the data, and [chapter 3](#overlap-and-trimming) checks it.
 
 No data can check exchangeability, and no data can check consistency or SUTVA, because all three are about outcomes that the logs never record. What the logs can check is partly the graph's claims, which [the data can reject a graph](#the-data-can-reject-a-graph) takes up. The simulator satisfies all four, because the book built it so: it gives every user some chance of buying the pass, even if a small one, and it gives every user one version of the pass. The app's real data carries no such guarantee, and nothing in this book claims that it does.
 
@@ -45,9 +45,17 @@ From here on, the chapter says "effect" and "caused" only for estimates whose as
 
 Exchangeability holds given the *right* covariates, and the logs hold variables that must stay out. This section sorts one from the other, starting with the words it needs.
 
-A **causal graph** draws each variable as a node and each direct cause as an arrow. A **path** between two variables is a chain of arrows that connects them, read in either direction. A *directed* path follows the arrows forward. A variable's **descendants** are the variables you reach by following arrows forward from it.
+A **causal graph** is a diagram of what causes what: each variable is a node, and an arrow runs from each direct cause to its effect. It states an analyst's assumptions, and shows which variables to adjust for when estimating an effect.
 
-Three kinds of variable can stand between the pass and orders, and each one needs a different treatment. The first is the confounder that [chapter 1](#the-gap-before-the-pass) held fixed, and it must be held fixed before the groups are compared. A **mediator** is a variable on a directed path from the treatment to the outcome; adjusting for it takes away the part of the treatment's effect that runs through it. A **collider** is a variable on a path where two arrowheads meet. Conditioning on it opens that path, so it stays out of the adjustment unless another variable in the set blocks the opened path. pre_orders is a collider on paths such as city → pre_orders ← U_rate, where two arrowheads meet at it, and it is in the set because city, platform, zone and new, which are in it too, block the paths it opens.
+A **path**, in a causal graph, is a chain of arrows that connects two variables, whichever way each arrow points. A path that runs forward from cause to effect carries some or all of that effect, and any other can carry an association that isn't an effect. The first kind, with every arrow pointing forward, is a *directed* path.
+
+A **descendant** of a variable, in a causal graph, is any variable reached by following the arrows forward from it, directly or through others. It's something that the variable may affect, so controlling for a treatment's descendants can bias the estimated effect.
+
+Three kinds of variable can stand between the pass and orders, and each one needs a different treatment. The first is the confounder that [chapter 1](#the-gap-before-the-pass) held fixed, and it must be held fixed before the groups are compared.
+
+The second sits between the treatment and the outcome, on a directed path. A **mediator** is a variable through which a treatment has some or all of its effect: the treatment changes it, and it changes the outcome. Adjusting for it as if it were a confounder can take that part out of the estimate and add bias.
+
+The third kind works the other way round. A **collider** is a variable caused by two others, so that on a path through a causal graph two arrows point into it. Controlling for it, or selecting cases by it, can make its causes look related when they aren't, or distort how they are related. In the graph's terms, conditioning on it opens that path, so it stays out of the adjustment unless another variable in the set blocks the opened path. pre_orders is a collider on paths such as city → pre_orders ← U_rate, where two arrowheads meet at it, and it is in the set because city, platform, zone and new, which are in it too, block the paths it opens.
 
 The logs hold one collider and one mediator. The pass causes a user's **rating**, and so do the user's orders, so the rating is a collider. The pass also sets the **fee** to zero for every buyer, and the fee affects how many orders a user places, so the fee is a mediator.
 
@@ -55,7 +63,7 @@ In a randomised test, the companion book's [section on what must never be a cova
 
 Start with the rating. The simulator makes the rating a rounded number on a five-point scale. Its average rises with the pass and with the orders placed after week 0. Before running anything, predict: will adding the rating to the seven covariates that [the backdoor section](#the-backdoor-criterion) justifies move the pass coefficient toward the true ATT, away from it, or nowhere? Then run the regression, which shows what a collider does.
 
-Example `collider-bias` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.5:
+Example `collider-bias` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
 
 ```python
 """The planted rating is a collider: the pass and the orders both cause it. Adding it to the adjustment set moves the
@@ -132,7 +140,7 @@ The reason is the two arrows into the rating. Among users with the same rating, 
 
 The fee is the opposite case: the pass causes it, and it causes orders. The pass sets the fee to zero for holders, so if you hold the fee fixed, you are asking what the pass did while the fee stayed where it was, which is a different question from what the pass did through every route.
 
-Example `mediator-bias` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.5:
+Example `mediator-bias` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
 
 ```python
 """The planted fee is a mediator: the pass removes the fee for its holders, and the fee moves the orders. Holding the
@@ -219,11 +227,13 @@ Both variables are descendants of the pass, which is why they stay out of the ad
 
 ## Paths and d-separation {#paths-and-d-separation}
 
-A [path](#confounders-colliders-and-mediators) is **open** when it can carry association from one end to the other, and **blocked** when it cannot. Pearl (2009), in [*Causal inference in statistics: An overview*, *Statistics Surveys* 3: 96–146](https://doi.org/10.1214/09-SS057), gives the rule for blocking. A set of variables blocks a path if it contains a non-collider on the path, or if the path contains a collider that is outside the set and has no descendant in it. Two variables are **d-separated** given a set when the set blocks every path between them.
+An **open path** is a [route along the arrows](#confounders-colliders-and-mediators) of a causal graph, whichever way they point, through which two variables can be statistically related; a **blocked path** carries no such link. To read their relation as the effect of one on the other, every open path that isn't part of that effect has to be blocked.
 
-The rule has two halves, and the collider half is the one the [rating result](#confounders-colliders-and-mediators) showed. A collider closes a path by itself. Conditioning on it, or on one of its descendants, opens the path.
+**Blocking** a path in a causal graph means stopping it from carrying association between its two ends. Adjusting for a variable on the path blocks it, except at a collider, where two arrows meet: there the path is already blocked, and adjusting can open it. Pearl (2009), in [*Causal inference in statistics: An overview*, *Statistics Surveys* 3: 96–146](https://doi.org/10.1214/09-SS057), gives the rule in full. A set of variables blocks a path if it contains a non-collider on the path, or if the path contains a collider that is outside the set and has no descendant in it. The collider half of the rule is the one that the [rating result](#confounders-colliders-and-mediators) showed. It reaches past the collider itself: conditioning on one of the collider's descendants opens the path too.
 
-Example `d-separation-by-hand` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.5:
+**d-separation** is a property of two variables in a causal graph: a given set of other variables blocks every path between them. If the graph is right, the two are then independent once that set is held fixed. Such a pair is called **d-separated** given the set.
+
+Example `d-separation-by-hand` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
 
 ```python
 """Four small graphs, each checked by hand: which pairs are independent given which sets. The point the prose rests on
@@ -299,13 +309,13 @@ Two variables joined by an arrow are never d-separated, whatever the set, becaus
 
 ## The backdoor criterion {#the-backdoor-criterion}
 
-The **backdoor criterion** is a rule for choosing an **adjustment set** from a graph. A set of variables meets the criterion when it [blocks](#paths-and-d-separation) every path from the treatment to the outcome that starts with an arrow into the treatment, and holds no [descendant](#confounders-colliders-and-mediators) of the treatment. [Chapter 1](#the-assumed-graph-and-figure) cited this condition from Pearl's paper, [*Causal diagrams for empirical research*, *Biometrika* 82(4): 669–688](https://doi.org/10.1093/biomet/82.4.669). Pearl (1995) states it as a condition on a directed acyclic graph. The first half requires the set to block the confounding paths. The second half requires it to leave out anything the treatment itself affects. Under both halves, the rating and the fee are out. In any data that the graph describes, a set that meets this criterion makes exchangeability given that set hold.
+The **backdoor criterion** is a test, on a causal graph, for choosing what to control for: the variables must [block](#paths-and-d-separation) every path from the treatment to the outcome that starts with an arrow into the treatment, and include nothing that the treatment affects. If the graph is right, adjusting for them removes the confounding. A set that passes is an **adjustment set**. [Chapter 1](#the-assumed-graph-and-figure) cited this condition from Pearl's paper, [*Causal diagrams for empirical research*, *Biometrika* 82(4): 669–688](https://doi.org/10.1093/biomet/82.4.669). Pearl (1995) states it as a condition on a directed acyclic graph. The first half requires the set to block the confounding paths. The second half requires it to leave out every [descendant](#confounders-colliders-and-mediators) of the treatment. Under both halves, the rating and the fee are out. In any data that the graph describes, a set that meets this criterion makes exchangeability given that set hold.
 
 The pass graph has seven observed variables that point into the pass: city, platform, zone, new, office, log_basket and pre_orders. Each one is also linked to orders by a path that goes around the pass, so each starts an open backdoor path. The one that needs explaining is pre_orders. The logs hold each user's count of orders before week 0, but not the user's underlying order rate. The graph has that rate as a latent node, U_rate, which the logs do not hold, and it moves both the pre-period count and the orders after week 0. So the path from the pass back through pre_orders to U_rate and then to orders is open unless pre_orders is in the set. Putting pre_orders in the set blocks that path, because the pass choice depends on the count itself, not on the rate: in the graph, the path runs pass ← pre_orders ← U_rate → orders, and pre_orders is a non-collider on it. A noisy proxy for a confounder that acts on the treatment directly reduces the bias but does not remove it, and this one works because the choice reads the count. log_basket works the same way. Pre-period orders are not a cause of later orders: in the simulator they cause none of them.
 
 Chapter 1's three covariates, pre_orders, city and platform, leave out four of the seven. Code settles the claim.
 
-Example `adjustment-sets` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `adjustment-sets` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """The example finds the adjustment sets for the pass graph by hand and with DoWhy, and draws the graph with the set
@@ -387,13 +397,13 @@ Figure 2.1 draws the same graph with the seven shaded. The shaded boxes are the 
 
 *Figure 2.1. The pass graph, with the adjustment set shaded and the latent nodes dashed.*
 
-![The pass graph, drawn left to right: six of the seven shaded covariates sit in a column on the left, and pre-period orders sit nearer the pass. Arrows run from them to the pass and on to orders on the right, which has the rating above it and the fee below. The three latent nodes are dashed boxes between the covariates and the outcome.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.5/figures/pass-graph.svg)
+![The pass graph, drawn left to right: six of the seven shaded covariates sit in a column on the left, and pre-period orders sit nearer the pass. Arrows run from them to the pass and on to orders on the right, which has the rating above it and the fee below. The three latent nodes are dashed boxes between the covariates and the outcome.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2027.01.1/figures/pass-graph.svg)
 
 The set is the one that [chapter 3](#the-choice-model-by-hand) fits the choice model on, and chapters 4 and 5 use the same seven. The rough choice of chapter 1 is replaced by this one, and its reasons are the graph's.
 
 ## The front-door criterion {#the-front-door-criterion}
 
-When the confounders can't be measured, but the treatment acts only through a variable that can, the effect can be pieced together in two steps: the treatment's effect on that variable, and that variable's effect on the outcome. Pearl (1995) gives the conditions for this, the **front-door criterion**. The variable must intercept every [directed path](#confounders-colliders-and-mediators) from the treatment to the outcome. No [backdoor path](#the-backdoor-criterion) may run from the treatment to the variable. And the treatment must [block](#paths-and-d-separation) every backdoor path from the variable to the outcome. Under those conditions the effect is identified without measuring the confounders.
+The **front-door criterion** is a set of conditions on a causal graph for estimating an effect whose confounders can't be measured. The treatment must act only through a measured variable that has no hidden confounders of its own, and its effect is then pieced together by way of that variable. That takes two steps: the treatment's effect on the variable, and the variable's effect on the outcome. Pearl (1995) gives the conditions. The variable must intercept every [directed path](#confounders-colliders-and-mediators) from the treatment to the outcome. No [backdoor path](#the-backdoor-criterion) may run from the treatment to the variable. And the treatment must [block](#paths-and-d-separation) every backdoor path from the variable to the outcome. Under those conditions the effect is identified without measuring the confounders.
 
 No example in this chapter uses it, and the reason is in the graph. The fee is the only candidate, since the pass acts on orders through the fee, and the front door fails for three reasons. The simulator draws a direct arrow from the pass to orders that skips the fee, so the fee does not intercept every directed path: the first condition fails. The path pass ← office → fee is open, because office also sets the choice to buy, so the treatment does not block it: the second condition fails. And fee ← office → orders is a backdoor path from the fee to orders that the pass does not block: the third condition fails. The direct arrow is a feature of the simulator, and the app might not have one. Pearl's 2009 overview does not state the front-door criterion, so the sources for it stay with the 1995 paper.
 
@@ -401,7 +411,7 @@ No example in this chapter uses it, and the reason is in the graph. The fee is t
 
 A graph implies independences, and the logs can test some of them. If the pass graph is right, `office` and `zone` should be unrelated, since neither causes the other and every path between them runs through a [collider that is closed](#paths-and-d-separation). The R package dagitty lists the independences that a graph implies, in its [manual](https://cran.r-project.org/web/packages/dagitty/dagitty.pdf). The book's example takes the independences that the corrected graph implies and tests each one.
 
-Example `graph-check` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.5:
+Example `graph-check` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
 
 ```python
 """Each independence a graph implies is tested on the logs, and the verdict uses Holm's step-down rule at 5% within
@@ -498,7 +508,7 @@ The checks reach only the covariates' part of the graph. Every tested independen
 
 ## Why discovery is not here {#why-discovery-is-not-here}
 
-**Causal discovery** learns a graph from data, rather than drawing one from knowledge of the app. The methods for it test independences in the data and search for graphs that fit them. A review of these methods by Glymour, Zhang and Spirtes (2019), in [*Frontiers in Genetics*](https://doi.org/10.3389/fgene.2019.00524), shows that the PC algorithm recovers the right graph in large samples under three conditions: the Causal Markov and faithfulness assumptions, independent and identically distributed samples, and no unmeasured confounders.
+**Causal discovery** is the use of algorithms to infer from data which variables cause which, with the result usually drawn as a graph of arrows between them. It rests on assumptions, often that no common cause is missing from the data, and it can leave some arrows' directions undecided. The alternative is to draw that graph from expert knowledge. This chapter did that, and drew its graph from knowledge of the app. The methods for discovery test independences in the data and search for graphs that fit them. A review of these methods by Glymour, Zhang and Spirtes (2019), in [*Frontiers in Genetics*](https://doi.org/10.3389/fgene.2019.00524), shows that the PC algorithm recovers the right graph in large samples under three conditions: the Causal Markov and faithfulness assumptions, independent and identically distributed samples, and no unmeasured confounders.
 
 The pass graph breaks the third condition on purpose. Two of its latent nodes, the order rate and the basket, are common causes of observed variables; the signup week has one child. Discovery would have to infer those two hidden common causes from the observed variables alone. The faithfulness assumption cannot be checked from the logs either. The review names methods that tolerate latent common causes, such as FCI. The book names them and does not teach them. A graph that discovery returns still needs a person to justify it against what the app does, and this chapter's checks are the book's way of doing that. The graph in this chapter is therefore a stated model that the data can contradict, not a structure the data found.
 

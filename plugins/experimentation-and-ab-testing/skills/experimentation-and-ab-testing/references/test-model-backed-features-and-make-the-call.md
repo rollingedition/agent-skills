@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Test model-backed features, and make the call"
 chapter_id: test-model-backed-features-and-make-the-call
 book: experimentation-and-ab-testing
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: T8EQ-SMVZ
+edition_code: V4T2-Q9YD
 canonical: https://rollingedition.com/experimentation-and-ab-testing/test-model-backed-features-and-make-the-call
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Test model-backed features, and make the call,” chapter 10 of Experimentation and A/B Testing, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/test-model-backed-features-and-make-the-call. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Test model-backed features, and make the call,” chapter 10 of Experimentation and A/B Testing, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/test-model-backed-features-and-make-the-call. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Test model-backed features, and make the call
 
@@ -25,7 +25,7 @@ Here the trigger is a stock-out at any point in the test's 14 days. The simulato
 
 Before you run the example, predict whether the triggered estimate's interval will contain the triggered truth, and what you would conclude if it did not.
 
-Example `triggered-vs-all` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `triggered-vs-all` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """The substitution model read on the users whom a stock-out reaches and on every assigned user, each beside its own truth; the two rescale lines show which dilution holds. The simulator decides the trigger from what each user would do without the model, for users in both arms, so the trigger is fixed before assignment and both arms share it.
@@ -101,11 +101,11 @@ Dilution of an absolute effect on a per-user mean is a rescale: the triggered sh
 
 ## Offline accuracy against online effect {#offline-accuracy-against-online-effect}
 
-The triggered read measured the model's effect on orders, and the team also has a measure from before any user saw it. A model can score better on past cases and still not change what users do, so both results are needed before a decision. Offline evaluation scores a model on logged cases with known answers, held out from its training, with no users involved. Online evaluation runs the model on users, assigned at random, and reads what they do. A live comparison counts as a test only because of that random assignment. The released [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications/s/variants-on-traffic) book puts the point this way: "Random assignment, and an interval read the way the rest of this chapter reads one, are what turn a live comparison into a test."
+The triggered read measured the model's effect on orders, and the team also has a measure from before any user saw it. A model can score better on past cases and still not change what users do, so both results are needed before a decision. Offline evaluation scores a model on logged cases with known answers, held out from its training, with no users involved. Online evaluation measures a model by what real users do when it serves them, such as whether they buy. Comparing two models fairly takes randomisation, usually of users, as in an A/B test. The released [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications/s/variants-on-traffic) book puts the point this way: "Random assignment, and an interval read the way the rest of this chapter reads one, are what turn a live comparison into a test."
 
 This example compares a new model's top-1 ranking with the incumbent's on held-out stock-outs. A stock-out is held out when the model was not trained on it, and each case has a known correct item. It then reads the same online run as [the triggered read](#trigger-on-the-stock-out), so the online numbers are the ones already printed there. Online, the control arm runs without the substitution model, and the treatment arm runs with it, which is what the plan's hypothesis compares. No arm of the online test runs the incumbent. The offline pair is two ranking models, so the two sides measure different things.
 
-Example `offline-vs-online` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `offline-vs-online` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """A new top-1 model is compared offline on held-out logged stock-outs, then online with the same run as
@@ -179,7 +179,7 @@ A test gives one user a change that another user does not get, and the team deci
 
 The first question is consent. Polonioli et al. discuss a 2014 study on a social network's feed and argue that this was "arguably a weak form of consent, as participants did not know that they were in the experiment, were not provided with any way to opt out, and were not informed about its scope or intent, its potential risks, or whether data would be kept confidential."
 
-The second question is harm. The paper's framework has four principles, autonomy, fairness, non-maleficence and beneficence, and two of them bear most on a test: autonomy and non-maleficence. Autonomy means respecting a person's right to make their own choice. Non-maleficence is "Do not harm individuals", and for A/B testing the paper's principle is that the risk of psychological or emotional harm be kept to a minimum. The framework is the authors' proposal, and a team can use it as one set of questions.
+The second question is harm. The paper's framework has four principles, autonomy, fairness, non-maleficence and beneficence, and two of them bear most on a test: autonomy and non-maleficence. Autonomy, in the ethics of experiments on people, is the principle that a person's right to make their own choices should be respected. A test puts it at risk when people don't know that they are in it or can't opt out. Non-maleficence is "Do not harm individuals", and for A/B testing the paper's principle is that the risk of psychological or emotional harm be kept to a minimum. The framework is the authors' proposal, and a team can use it as one set of questions.
 
 The third question is review. Polonioli et al. note that some countries require research institutions to have an institutional review board as a condition of federal funding, and that this does not apply to company-sponsored research. We recommend that a company review its own designs, since no IRB rule reaches them. They list an IRB's goals as upholding respect for persons, beneficence and justice.
 
@@ -197,7 +197,7 @@ Balance is how alike an experiment's groups are on characteristics measured befo
 
 The adjustment is a regression on the four covariates, as [regression adjustment](#regression-adjustment) sets out. The plan fixed these four before the test, and [chapter 6's decisions](#decisions-on-variance-reduction) fix the method, a regression with robust standard errors, so the adjusted primary is the one the rule reads.
 
-Example `readout` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `readout` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """The free-delivery test, read once after day 13: the split check, the primary (adjusted and unadjusted), the three

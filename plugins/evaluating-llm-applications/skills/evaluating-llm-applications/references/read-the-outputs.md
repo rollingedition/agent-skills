@@ -3,13 +3,13 @@ title: "Evaluating LLM Applications"
 chapter: "Read the replies to find what to measure"
 chapter_id: read-the-outputs
 book: evaluating-llm-applications
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: KRXV-BNVE
+edition_code: 0NJG-WC4N
 canonical: https://rollingedition.com/evaluating-llm-applications/read-the-outputs
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Read the replies to find what to measure,” chapter 2 of Evaluating LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/read-the-outputs. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Read the replies to find what to measure,” chapter 2 of Evaluating LLM Applications, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/read-the-outputs. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Read the replies to find what to measure
 
@@ -37,7 +37,7 @@ Reading one item takes three steps. Start with the question and its version, sin
 
 The example that follows is where the chapter starts. It prints every dev item with its reference answer and each variant's reply, grouped by kind and sorted by ID, so the three replies to one question sit on adjacent lines. Read across an item's lines, not down one variant's column. The variants fail in different ways on the same question, and that difference is what to see. Each reply is cut to its first 120 characters, and its line says whether the reply declined and what it cited. A reply that holds the decline phrase inside other text is marked as a phrase, not a decline, so you can see where the parser draws the line.
 
-Example `read-replies-dev` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
+Example `read-replies-dev` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.3:
 
 ```python
 """Prints the dev items, grouped by kind and sorted by ID, with each item's reference answer and the baseline,
@@ -522,7 +522,7 @@ The counts carry the label "coded by the drafting model (one coder; not human la
 
 The tally example turns the notes into counts, and it checks the codes first. Each dev item has exactly one code per variant, no code names a mode the file doesn't define, and the file carries the label. Then it prints one row per mode and one column per variant, and one labelled line for each count, which are the numbers the prose below quotes.
 
-Example `tally-failure-modes` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
+Example `tally-failure-modes` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.3:
 
 ```python
 """Counts the drafting model's failure codes over the dev items, per variant, and prints one table and one labelled line
@@ -640,7 +640,7 @@ The check candidate is that a reply to an item whose reference names a supportin
 
 ## Wrong-version answers {#wrong-version-answers}
 
-A wrong-version answer gives another version's behaviour for the version the question asks about, and it can be fluent and cited while being wrong. In q-0029 the baseline says yes, `sync --apply` creates a missing folder in 1.0, and cites the section on creating folders. The note on the reply says that is the 2.0 behaviour, and that 1.0 has no `--apply` flag at all.
+A wrong-version answer is a reply that describes how a different version of a product behaves, not the version the question is about. It can read well and cite a real source, and still be wrong for the person who asked. In q-0029 the baseline says yes, `sync --apply` creates a missing folder in 1.0, and cites the section on creating folders. The note on the reply says that is the 2.0 behaviour, and that 1.0 has no `--apply` flag at all.
 
 The unfiltered variant does this more often. In q-0021 it says yes to whether `check` gives a nonzero exit status for drift in 1.0, where the baseline and the second-model variant both answer that it does not. The note says the unfiltered reply gave the 2.0 rule for a 1.0 question. Its context holds every version, so the 2.0 rule sits beside the 1.0 one.
 

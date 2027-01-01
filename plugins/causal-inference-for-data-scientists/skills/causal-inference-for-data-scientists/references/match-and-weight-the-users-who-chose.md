@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Match and weight the users who chose"
 chapter_id: match-and-weight-the-users-who-chose
 book: causal-inference-for-data-scientists
-edition: 2026.12.5
-verified: 2026-12-24
-edition_code: FNWE-4NYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: A1BQ-CVHM
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/match-and-weight-the-users-who-chose
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Match and weight the users who chose,” chapter 3 of Causal Inference for Data Scientists, Edition 2026.12.5, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/match-and-weight-the-users-who-chose. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Match and weight the users who chose,” chapter 3 of Causal Inference for Data Scientists, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/match-and-weight-the-users-who-chose. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Match and weight the users who chose
 
@@ -17,7 +17,7 @@ By the end of this chapter you can check whether buyers and other users overlap,
 
 ## The choice model by hand {#the-choice-model-by-hand}
 
-A user's **propensity score** is the probability that the user buys the pass, given the covariates. [Matching](#matching-for-the-att) pairs each buyer with the non-buyer whose score is nearest, and weighting counts each user by a function of the score. So the score comes first, and this section fits it by hand.
+A **propensity score** is the probability that a person gets the treatment, given what's known about them beforehand. Matching or weighting people by it can balance the treated and untreated groups on those known characteristics, though not on anything unmeasured. Here it is the probability that a user buys the pass, given the covariates. [Matching](#matching-for-the-att) pairs each buyer with the non-buyer whose score is nearest, and weighting counts each user by a function of the score. So the score comes first, and this section fits it by hand.
 
 The choice model uses all seven covariates of the adjustment set that [chapter 2](#the-backdoor-criterion) sets out: pre-period orders, log basket, new, office, the two platform indicators, and zone. City is in the set too, but it enters through the zones, since each zone lies in one city and city indicators would be collinear with the zone indicators. [Chapter 1](#one-adjustment-for-history) adjusted for three of them, pre-period orders, city and platform, and left four out. The model holds one indicator for each zone except a reference zone. The zone terms are fixed effects, one coefficient per zone, not a random effect with a fitted variance.
 
@@ -25,7 +25,7 @@ Reading the score as a probability of choice relies on exchangeability given cov
 
 The model is logistic regression, and the example fits it by Newton's method: a few steps of an update that moves the coefficients toward the maximum of the likelihood, stopping when the change is negligible. It converges in 8 steps. The same model fitted by scikit-learn 1.9.1, with `solver="newton-cholesky"` and no penalty, gives the same coefficients. The largest difference between the two sets of coefficients is 0.000, so the score is one thing that two fits agree on, not a property of one library.
 
-Example `propensity-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `propensity-by-hand` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """The choice model fitted by hand, Newton's method in numpy, then by scikit-learn with no penalty. The point the prose
@@ -89,13 +89,13 @@ The score is a probability. A weight built from it needs a calibrated score: amo
 
 ## Overlap and trimming {#overlap-and-trimming}
 
-**Overlap** is the range of scores where buyers and other users both occur. The check takes that range over the scores, because the score summarises the covariates, and it is coarse: a gap inside the range does not show. Positivity, which [chapter 2](#the-assumptions-behind-an-estimate) sets out, is an assumption that this section checks on the scores. The data hold only the choices that were made, so positivity cannot be proved from them.
+**Overlap**, in causal inference, is the presence of both treated and untreated units with the same measured characteristics. Where it's missing there is no one comparable, so an estimate of the effect there has to extrapolate from units that differ. Here it is measured as the range of scores where buyers and other users both occur. The check takes that range over the scores, because the score summarises the covariates, and it is coarse: a gap inside the range does not show. Positivity, which [chapter 2](#the-assumptions-behind-an-estimate) sets out, is an assumption that this section checks on the scores. The data hold only the choices that were made, so positivity cannot be proved from them.
 
 The two groups overlap between 0.008 to 0.880. Outside that range, 27 buyers have a score higher than any non-buyer's, and 68 non-buyers have a score lower than any buyer's. A buyer above the overlap has no comparable non-buyer, and a non-buyer below it has no comparable buyer. Every buyer inside the range has non-buyers with similar scores. The estimates still keep every buyer: the buyers above the overlap are matched to the highest-scoring non-buyer, and so lean on it.
 
 The ATE needs more. It needs a buyer like each user, including the users with low scores, and no buyer is like some of them. The ATT needs a non-buyer like each buyer; the ATE needs a buyer like each user. So the corner of low-score users hurts the ATE and barely touches the ATT. In this simulated world that corner is new users with few orders before week 0. The usual remedy is trimming: drop the users whose scores fall outside a range. [Imbens and Xu (2025)](https://doi.org/10.1257/jep.20251440) describe the rule that Crump, Hotz, Imbens and Mitnik (2009) proposed. It selects the subsample that minimises the variance of the average effect over the users kept, and it trims the users with scores outside 0.1 to 0.9. The chapter uses that rule.
 
-Example `overlap` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `overlap` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Overlap of the propensity scores, the users with no counterpart in the other group, and what trimming to [0.1, 0.9]
@@ -163,17 +163,19 @@ In this world the two untrimmed truths are close: the ATT over the buyers is 0.2
 
 *Figure 3.1. The propensity score for buyers and other users, with the trimming bounds at 0.1 and 0.9.*
 
-![Two overlaid histograms of the propensity score, one for users who bought the pass and one for those who did not, with dashed vertical lines at 0.1 and 0.9 marking the trimming bounds](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.5/figures/overlap-of-scores.svg)
+![Two overlaid histograms of the propensity score, one for users who bought the pass and one for those who did not, with dashed vertical lines at 0.1 and 0.9 marking the trimming bounds](https://rollingedition.ai/books/causal-inference-for-data-scientists/2027.01.1/figures/overlap-of-scores.svg)
 
 Figure 3.1 overlays the two groups' score histograms, buyers in the accent colour and other users in grey. The dashed lines mark the trimming bounds at 0.1 and 0.9, and the users outside them are the ones the trim drops. Almost all of the low-score users are non-buyers: 4,678 non-buyers have a score below 0.1, against 272 buyers. The trim drops 4,678 non-buyers and 279 buyers, so nearly all of the dropped users are non-buyers in the low-score corner.
 
 ## Balance before and after {#balance-before-and-after}
 
-Overlap says whether comparable users exist. Balance says whether, once weighted, the groups are alike on each covariate. Two sets of weights are checked here: the ATT weights make the non-buyers look like the buyers, and the ATE weights make both groups look like all users. [The weights section](#weights-for-the-ate) defines both. The check is the **standardised mean difference**: the weighted difference of the two groups' means, divided by the pooled standard deviation of the covariate without weights. A difference of zero means the groups have the same mean. No threshold is agreed, but a standardised difference below 0.1 has been taken to indicate a negligible difference (Austin 2011, [in the *Multivariate Behavioral Research* paper](https://doi.org/10.1080/00273171.2011.568786), citing Normand et al. 2001). This chapter prints the values and does not judge them against that line.
+Overlap says whether comparable users exist. Balance says whether, once weighted, the groups are alike on each covariate. Two sets of weights are checked here: the ATT weights make the non-buyers look like the buyers, and the ATE weights make both groups look like all users. [The weights section](#weights-for-the-ate) defines both.
+
+The check gives each covariate one number before weighting and one after. The **standardised mean difference** is the gap between two groups' averages on a variable, divided by the variable's standard deviation, pooled over the two groups. Having no units, it can be compared across variables, and it's used to check whether groups are alike. After weighting, the averages are weighted ones, but the standard deviation stays the one without weights, so the values before and after share one scale. A difference of zero means the groups have the same mean. No threshold is agreed, but a standardised difference below 0.1 has been taken to indicate a negligible difference (Austin 2011, [in the *Multivariate Behavioral Research* paper](https://doi.org/10.1080/00273171.2011.568786), citing Normand et al. 2001). This chapter prints the values and does not judge them against that line.
 
 Weighting removes the covariate gaps, but the ATE weights leave the zones less balanced than the ATT weights do. Before weighting, the log basket is furthest from balance, at 0.420. After the ATT weights, the largest difference over the zone indicators is 0.018; after the ATE weights it is 0.069. The ATE weights give large weight to the users with low scores, which the ATT weights give little, so they can leave a zone less balanced.
 
-Example `balance-table` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `balance-table` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Standardised mean differences of the adjustment set before weighting, after the ATT weights and after the ATE weights.
@@ -257,11 +259,11 @@ The example counts the covariates and zone indicators under 0.1 after the ATT we
 
 ## Matching for the ATT {#matching-for-the-att}
 
-Nearest-neighbour matching pairs each buyer with the non-buyer whose score is closest. The ATT is the mean of the buyers' orders minus the mean of their matched non-buyers' orders. Matching can be done with replacement, so a non-buyer can serve more than one buyer, or without it, so each non-buyer is used once. Without replacement, the buyers are matched in the order in which they are listed, and each takes the nearest non-buyer still free. The two give different answers on the same sample, and the example prints both.
+Nearest-neighbour matching is a way to estimate a treatment's effect without an experiment. Each treated person is paired with the most similar untreated one, often by propensity score (the estimated chance of being treated), and their outcomes are compared. Differences between them that weren't measured can still bias the result. Here each buyer is paired with the non-buyer whose score is closest. The estimate of the ATT is the mean of the buyers' orders minus the mean of their matched non-buyers' orders. Matching can be done with replacement, so a non-buyer can serve more than one buyer, or without it, so each non-buyer is used once. Without replacement, the buyers are matched in the order in which they are listed, and each takes the nearest non-buyer still free. The two give different answers on the same sample, and the example prints both.
 
 Before you run it, predict: if each buyer is matched to the nearest non-buyer on the score, will the matched ATT land near the true ATT?
 
-Example `match-for-att` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `match-for-att` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Nearest-neighbour matching on the estimated score, one control per buyer, with and without replacement, for the ATT.
@@ -354,11 +356,11 @@ The weights below answer the same ATT question without matching, and on this sam
 
 ## Weights for the ATE {#weights-for-the-ate}
 
-Inverse probability weighting (IPW) gives each user a weight from the probability of the choice the user made. For the ATE, a buyer gets the weight one over the score, and a non-buyer gets one over one minus the score, so each group stands for the whole population. For the ATT, buyers keep weight one, and non-buyers get the score over one minus the score, so the non-buyers stand for the buyers.
+Inverse probability weighting (IPW) is a way to estimate a treatment's effect without an experiment. Each person is weighted by one over the probability of the treatment they got, given their measured characteristics, so that the treated and untreated groups become comparable on those characteristics. Here the probability comes from the score. For the ATE, a buyer gets the weight one over the score, and a non-buyer gets one over one minus the score, so each group stands for the whole population. For the ATT, buyers keep weight one, and non-buyers get the score over one minus the score, so the non-buyers stand for the buyers.
 
 The code applies one refinement and one rescaling from [Hernán and Robins](https://miguelhernan.org/whatifbook), in their book *Causal Inference: What If*. The refinement is stabilisation, in section 12.3: the numerator of each weight is the overall share of the group, so the weights have mean one and a narrower range. The rescaling is normalisation, the Hájek form: the estimate divides the weighted sum of outcomes by the sum of the weights. Stabilisation changes the weights but not this estimate. The Hájek form divides by each group's weight sum, so a factor that is constant within a group cancels. Stabilisation still matters for an unnormalised estimator, and for reading the size of the weights.
 
-Example `weight-for-ate` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `weight-for-ate` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Inverse probability weights for the ATE, stabilised and normalised, with a bootstrap interval, the largest weights of
@@ -461,7 +463,7 @@ We claim no coverage for the weighting intervals either, and the examples do not
 
 DoWhy 0.14 has its own propensity score matching and propensity score weighting estimators. This check puts the book's score in DoWhy's `propensity_score` column, so DoWhy estimates the same quantities with its own code. It asserts agreement to 1e-9 for the four estimates that the two share.
 
-Example `dowhy-agrees` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `dowhy-agrees` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """DoWhy's propensity-score matching and weighting estimators, fed the book's own scores, beside the book's estimates.
@@ -531,7 +533,7 @@ agreement, matching ATT and weighting ATT and ATE, to 1e-9: yes
 
 The four estimates agree to 1e-9, and the example asserts it.
 
-Two details matter when the estimates are compared. DoWhy's matching also returns an ATE. It matches each buyer to a non-buyer, for the ATT, and each non-buyer to a buyer, for the **ATC**, the average effect on the untreated, who are the non-buyers. It then averages the two, weighted by group size. So its ATE is a nearest-neighbour matching estimate of the ATE. Set beside the ATE truth of 0.237, it gives 0.240. It differs from the book's IPW ATE of 0.260 [0.091, 0.432] because the estimator differs, not because the libraries disagree. The second detail is the target. DoWhy takes the target as the `target_units` argument of `estimate_effect`, not as a key of `method_params`. Given inside `method_params`, the argument is ignored, and matching returns DoWhy's default ATE, which looks like a disagreement with the book and is not one. Check the target before you read a mismatch.
+Two details matter when the estimates are compared. DoWhy's matching also returns an ATE, which it builds from two averages. It matches each buyer to a non-buyer, for the ATT, and each non-buyer to a buyer, for the ATC. The **ATC**, the average treatment effect on the untreated (the controls), is the mean effect that a treatment would have had on the units that didn't get it. It helps answer whether to extend the treatment to them. Here those units are the non-buyers. DoWhy then averages the two, weighted by group size. So its ATE is a nearest-neighbour matching estimate of the ATE. Set beside the ATE truth of 0.237, it gives 0.240. It differs from the book's IPW ATE of 0.260 [0.091, 0.432] because the estimator differs, not because the libraries disagree. The second detail is the target. DoWhy takes the target as the `target_units` argument of `estimate_effect`, not as a key of `method_params`. Given inside `method_params`, the argument is ignored, and matching returns DoWhy's default ATE, which looks like a disagreement with the book and is not one. Check the target before you read a mismatch.
 
 ## Decisions on overlap {#decisions-on-overlap}
 

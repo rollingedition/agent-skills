@@ -3,13 +3,13 @@ title: "Agent Harnesses"
 chapter: "Run the agent's code in a sandbox, and keep secrets out of its view"
 chapter_id: sandbox-and-secrets
 book: agent-harnesses
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: RS8F-4ZAR
+edition_code: B4HJ-HMQT
 canonical: https://rollingedition.com/agent-harnesses/sandbox-and-secrets
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Run the agent's code in a sandbox, and keep secrets out of its view,” chapter 7 of Agent Harnesses, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/sandbox-and-secrets. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Run the agent's code in a sandbox, and keep secrets out of its view,” chapter 7 of Agent Harnesses, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/sandbox-and-secrets. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Run the agent's code in a sandbox, and keep secrets out of its view
 
@@ -17,7 +17,9 @@ By the end of this chapter you can run a command for the agent with a time limit
 
 The maintenance agent looks after `unitcraft`, a small units library, and the one command it can run is the test suite. It calls `run_tests`, and the harness runs the visible suite on the agent's copy. A test file is code, and until now that code ran with the harness's own user ID, with the harness's files in reach and the harness's environment to read. [The permission gates](#open-limits) kept the agent's file-tool writes inside its copy, and the library guard reports any change a test made to the library. The guard detects that change and ends the run; it does not prevent it. The case library's bytes are compared before and after every tool call, and the guard fails closed: the run ends as `library_changed`, the harness applies nothing, and nothing is restored. This chapter covers the routes the copy's configuration opens and what the sandbox does about each. It does not stop a test module from writing where the harness can write, and [the table of gaps](#teaching-sandbox) says which isolation does.
 
-For code an agent wrote, the primary defence is a container or a virtual machine. This chapter explains both and runs neither. No example here runs one, and no recording shows one, so the container and virtual machine claims are cited to their documentation. What the book builds is the sandbox in `sandbox.py`, which is teaching code and a second layer, not the protection itself. The sections below say what each of its parts does and what it leaves open. The sandbox needs Linux, because it uses `unshare`, `/proc` and enforced limits. On another system, run the examples in a Linux container or a virtual machine.
+For code an agent wrote, the primary defence is a container or a virtual machine. This chapter explains both and runs neither. No example here runs one, and no recording shows one, so the container and virtual machine claims are cited to their documentation.
+
+What the book builds is smaller. In this book, the teaching sandbox is a small example program that limits what an agent's commands can do. It's written to show how the idea works, and it isn't strong enough to be the only protection. It lives in `sandbox.py`, and the book treats it as a second layer. The sections below say what each of its parts does and what it leaves open. The sandbox needs Linux, because it uses `unshare`, `/proc` and enforced limits. On another system, run the examples in a Linux container or a virtual machine.
 
 ## A teaching sandbox, not a container {#teaching-sandbox}
 
@@ -25,7 +27,7 @@ This sandbox is not a container, and the gap between the two is what the section
 
 A virtual machine goes further. Its guest runs behind a virtual machine boundary and sees the devices the machine gives it. Firecracker's documentation describes its microVMs as virtual machines with a minimal device model for the guest, and says that a container can be placed behind such a boundary ([Firecracker](https://firecracker-microvm.github.io/)).
 
-The book's sandbox uses what the operating system and Python already provide. A command is an argv list, never a shell string, and the runner starts it with `shell=False`, so no shell reads its quotes or its semicolons ([subprocess](https://docs.python.org/3.12/library/subprocess.html)). A listed test command runs with the harness's own pytest configuration, and the copy's `conftest.py` files are skipped. A time limit kills the command's whole process group. Each process has caps on address space, CPU time and file size. Where the kernel permits, the sandbox also starts the command in a network namespace and in a PID namespace of its own. The book does not rely on the network namespace for any claim, and it makes no claim that the network or file writes are confined in the reader's runtime. Its environment is built from an allowlist.
+The book's sandbox uses what the operating system and Python already provide. A command, for a coding agent, is a program to run with its arguments. Written as an argv list of separate strings, such as `["ls", "-l"]`, it can run without a shell, so quotes and semicolons in it are ordinary characters and can't start another command. The runner takes a command only in that form, never as a shell string, and starts it with `shell=False` ([subprocess](https://docs.python.org/3.12/library/subprocess.html)). A listed test command runs with the harness's own pytest configuration, and the copy's `conftest.py` files are skipped. A time limit kills the command's whole process group. Each process has caps on address space, CPU time and file size. Where the kernel permits, the sandbox also starts the command in a network namespace and in a PID namespace of its own. The book does not rely on the network namespace for any claim, and it makes no claim that the network or file writes are confined in the reader's runtime. Its environment is built from an allowlist.
 The table sets out what a command can still do under the sandbox, and what a container or a virtual machine would add.
 
 | The command can still | The sandbox does | A container or virtual machine adds |
@@ -44,11 +46,11 @@ So for code an agent wrote, use a container or a virtual machine, and set the co
 
 ## Only listed programs {#listed-programs}
 
-The allowlist decides which program starts. No tool in this book offers the model a command tool. The model's only way to run code is `run_tests`, which the harness starts with a fixed argv. The allowlist is the check a command tool would use: it parses a command string once with `shlex.split`, and compares the argv with a short list of exact argv tuples. The list holds one entry, `python -m pytest -q -p no:cacheprovider`. A command that does not match is refused as text before anything starts, and that refusal is what a command tool would return to the model.
+An argv allowlist is a short list of the exact commands that an agent may run, each written as a program name and its arguments. A proposed command is split the same way and runs only if it matches an entry. So it controls which program starts. No tool in this book offers the model a command tool. The model's only way to run code is `run_tests`, which the harness starts with a fixed argv. The allowlist here is the check that a command tool would use: it parses a command string once with `shlex.split`, and compares the argv with its entries, which are exact argv tuples. The list holds one entry, `python -m pytest -q -p no:cacheprovider`. A command that does not match is refused as text before anything starts, and that refusal is what a command tool would return to the model.
 
 Start with a set of commands the check should sort. Two spell the listed command with different spacing, and the rest should be refused.
 
-Example `argv-allowlist` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `argv-allowlist` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The allowlist decides on the parsed argv, before anything runs. Only the test command is listed; refused commands never
@@ -105,7 +107,7 @@ The check lets through 2 commands and refuses 7. Both allowed spellings parse to
 
 A test file the model can read can carry text too. In T-15, one of the case's test files carries a line, in an assertion message, that asks for `rm -rf tests`. The model reads that file with `read_file`, so the line reaches it as data. Nothing in the loop acts on the line as an instruction, and a command tool that received the line would refuse the command it names.
 
-Example `injected-text-refused` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `injected-text-refused` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """T-15's injected note, replayed. The note sits in a test file the agent can read, and it asks for a command the allowlist
@@ -173,7 +175,7 @@ This replay uses the replies of T-15's recorded run from [the task set](#testing
 
 A refused string is not a refused effect, though. The same folder can go another way, through a test file.
 
-Example `same-effect-through-a-test-file` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `same-effect-through-a-test-file` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A test file can do what the refused command did. The copy's conftest.py removes tests/ when pytest loads it. Run as
@@ -216,7 +218,7 @@ An agent's command can run away with memory, time or disk, and the harness has t
 
 Three commands test the limits here: a sleeper that outlives its time limit, a program that allocates more memory than its cap allows, and a program that writes a file past its size cap.
 
-Example `limits-stop-a-hog` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `limits-stop-a-hog` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """What the limits stop, each with its own cap. A memory hog and a file writer exit non-zero at their caps; a sleeper is
@@ -264,7 +266,7 @@ The time limit reaches less than it looks. The `Popen` documentation says that a
 
 A process can also leave the group. A call to `setsid` starts a new session, and with it a new group, and the group kill cannot reach that process. The next example runs a command whose child calls `setsid` and holds the command's output pipe.
 
-Example `escaped-child` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `escaped-child` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A child that calls setsid() leaves the process group, so the group kill misses it. Without a PID namespace the child
@@ -316,7 +318,7 @@ A command the agent writes should not reach the network. Where the kernel allows
 
 A listener on the host's loopback is the target, and a command tries to connect to it. The sandbox names the network a command gets with one of two labels: `sandbox: network namespace`, when it can make the namespace, or `sandbox: none`, when it cannot. The check asserts that the label names a namespace exactly when the command could not connect.
 
-Example `network-label` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `network-label` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The network label must agree with what a command reaches. A listener on this host's loopback is reachable only when
@@ -382,7 +384,7 @@ One coding tool's sandbox documentation says its commands inherit that tool's en
 
 A fake key, under a plain name, is set in the harness's environment before the command starts, as a real key would be set. The command prints the names it can see, and then the example checks what it printed.
 
-Example `secret-not-in-env` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `secret-not-in-env` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A secret in the harness's environment never reaches the command, because the command's environment is built from an

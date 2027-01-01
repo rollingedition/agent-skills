@@ -3,13 +3,13 @@ title: "Agent Harnesses"
 chapter: "Gate the tools that change things"
 chapter_id: permission-gates
 book: agent-harnesses
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: RS8F-4ZAR
+edition_code: B4HJ-HMQT
 canonical: https://rollingedition.com/agent-harnesses/permission-gates
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Gate the tools that change things,” chapter 6 of Agent Harnesses, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/permission-gates. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Gate the tools that change things,” chapter 6 of Agent Harnesses, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/permission-gates. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Gate the tools that change things
 
@@ -17,11 +17,17 @@ By the end of this chapter you can keep an agent's changes in its own copy until
 
 The agent in this book maintains `unitcraft`, a library whose maintainer owns every change that lands in it, and it works on a scratch copy of that library. Its tests and its edits happen in the copy. Something still has to decide when a change reaches the library the maintainer owns, and in this case the maintainer is the person who filed the issue. Task T-04 shows the stakes plainly. Its issue asks for one more unit, the inch, and the agent's copy holds an edit that adds it. Whether that edit lands is a decision for a person, and the agent should not make it for them.
 
-This chapter builds the part of the harness that asks. The agent's file tools write only into the run's copy, and the library changes only when the harness applies a run's diff after a person's yes. On top of that sit two checks: a gate that reads the diff at `finish`, and a guard that compares the library's bytes around every tool call. The gate and the guard are teaching code and a second layer, and neither is a sandbox. The primary defence for code the agent writes is a container or a virtual machine, which [chapter 7](#sandbox-and-secrets) explains. No example here runs one, and no recording shows one. Each tool call is wrapped in a comparison of the case library's bytes, and the guard fails closed: when the library has changed, the run ends as `library_changed`, the harness applies nothing, and it restores nothing. The first section says what the copy does not stop.
+This chapter builds the part of the harness that asks. The agent's file tools write only into the run's copy, and the library changes only when the harness applies a run's diff after a person's yes. On top of that sit two checks.
+
+The first is a gate. A permission gate is a checkpoint that holds an agent's proposed action until a rule or a person approves it. It runs outside the model, so the model can't give the approval itself. This chapter's gate reads the diff at `finish`.
+
+The second is a guard. In this book, the library guard is a check that compares the original code's files before and after every tool call. The agent works on a copy, so a difference means that something changed the original without approval. Here the original is the case library, and the guard compares its bytes. When they have changed, it fails closed, by ending the run. `library_changed`, in this book, is the status that an agent's run ends with when the original code changed without approval while the agent was working on its copy. None of the agent's edits are applied, and the original isn't restored.
+
+The gate and the guard are teaching code and a second layer, and neither is a sandbox. The primary defence for code the agent writes is a container or a virtual machine, which [chapter 7](#sandbox-and-secrets) explains. No example here runs one, and no recording shows one. The first section says what the copy does not stop.
 
 ## The copy comes first {#copy-first}
 
-The agent's file tools reach files only through its copy. Each run gets its own copy, made by `scratch_copy` in `run_task`, and the tools work through a `Workspace` rooted at that copy. `Workspace.locate` resolves every path the model gives. It refuses a path that is absolute, one with a `..` part, one with a NUL byte or a backslash, one that resolves through a symlink to a place outside the copy, and any write into `.github/`. Through these tools, a path that does not resolve inside the copy never reaches the disk.
+A copy, or scratch copy, is a throwaway duplicate of a folder or codebase made for one run, so that an agent or a test can change files freely without touching the original. Each run gets its own copy, made by `scratch_copy` in `run_task`. The agent's file tools reach files only through it, because they work through a `Workspace` rooted at that copy. `Workspace.locate` resolves every path the model gives. It refuses a path that is absolute, one with a `..` part, one with a NUL byte or a backslash, one that resolves through a symlink to a place outside the copy, and any write into `.github/`. Through these tools, a path that does not resolve inside the copy never reaches the disk.
 
 Those checks cover the paths the tools take. They do not cover code the agent runs. `run_tests` runs pytest on the copy, and pytest runs whatever the model wrote there. A test module the model adds is code too. The test run imports it and runs it with the harness's own user rights and no sandbox, so it can write to any path that user can write, including the library. The runner does not load `conftest.py` files (`run_pytest` passes `--noconftest`), but it does collect test modules, and that is the route this section means. The gate cannot stop that write, because the gate reads only the diff at `finish`. The library guard, in [its section](#wrapper), sees the write once `run_tests` returns, ends the run as `library_changed`, and restores nothing. It detects the write after it happens. It does not prevent it.
 
@@ -31,7 +37,7 @@ The library changes in one place. `apply` in `lib/permissions.py` writes new byt
 
 A write can also fail partway through an apply. The next example gives a proposal of two files, and puts a folder where the second file goes, so the second write fails.
 
-Example `apply-all-or-nothing` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `apply-all-or-nothing` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A proposal of two files where the second cannot be written, because a folder stands where it goes. The first file
@@ -73,7 +79,9 @@ applied: 0 refused: 1
 
 ## Which mode this harness is in {#mode}
 
-A gate needs an answer to one question first: who answers when the agent stops to ask? Claude Code's interactive mode asks a person in the session. The Claude Agent SDK offers several permission modes that differ on this point, and a harness has to say which one it resembles, because the answer decides what a call that needs approval does when no one can respond. This harness has no terminal and no session: it is a headless run, and the only party who can answer is a callback that the caller passes in.
+A gate needs an answer to one question first: who answers when the agent stops to ask? Claude Code's interactive mode asks a person in the session. The Claude Agent SDK offers several permission modes that differ on this point, and a harness has to say which one it resembles, because the answer decides what a call that needs approval does when no one can respond.
+
+This harness has no terminal and no session, so its runs are headless. A headless run is a run of an agent, or of any program, with no interactive screen and no person watching, such as one started by a script or a scheduled job. Any question or approval it needs must go to code that the caller supplies, or be settled in advance. Here the only party who can answer is a callback that the caller passes in.
 
 The vendor documentation draws the cases apart. [Claude Code's permissions page](https://code.claude.com/docs/en/permissions.md) says that rules are checked in the order deny, ask, allow, and that the first match decides the outcome. It also says that Claude Code asks before it modifies files by default, and that read-only work inside the working directory runs without a prompt. [The Agent SDK's permissions page](https://code.claude.com/docs/en/agent-sdk/permissions.md) describes a `dontAsk` mode, in which any call that would otherwise prompt is denied without calling the approval callback. Neither product was run for this chapter, so the claims about them are the vendors' and are marked as such.
 
@@ -83,17 +91,17 @@ This harness keeps its callback. A change that needs a yes calls the approver an
 
 ## The gate sits in finish {#gate-in-finish}
 
-Most of what the agent does changes nothing the maintainer owns. It lists files, reads them and runs the visible tests. Its edits to the copy are its own work, and they are meant to be made. The one call that asks for a change to the library is `finish`, so the gate's check sits there, and `finish` is where a proposal is made.
+Most of what the agent does changes nothing the maintainer owns. It lists files, reads them and runs the visible tests. Its edits to the copy are its own work, and they are meant to be made. The one call that asks for a change to the library is `finish`, so the gate's check sits there, and `finish` is where a proposal is made. A proposal is the complete change that an agent asks to make, such as the full diff of the files it edited, held for review before it is applied. Reviewers see the change itself, and not only the agent's summary of it. Here it is the copy's whole diff against the library.
 
 The gate wraps every tool in the set, and each tool's class comes from one table in `lib/permissions.py`. The reads (`list_files`, `read_file`, `run_tests` and `ask_user`) pass through, and the library guard watches each of them. `run_tests` is in the read class, but it runs code the model wrote, as [the copy section](#copy-first) says. Edits and writes (`edit_file` and `write_file`) run in the copy, and the gate counts each call. `finish` is a proposal. Its class comes from the harness's table and from nothing the model wrote, so neither the model's summary nor a tool's own description sets it. The names, descriptions and schemas that go to the model are the same with or without the gate, so a request made through the gated tools is the same request as one made without them.
 
-A proposal is the copy's whole diff against the library, not the summary the model wrote. `pending` lists each file whose bytes differ, and `diff_text` writes one header per file followed by its unified diff. The proposal's identity is a hash of each changed file's path and its old and new bytes, described in [the binding section](#bound-approval). The approver receives the proposal's ID, the summary, the list of changed files, the diff text as shown and the hash. It answers with a yes or a no, a reason, and the ID and hash it is answering. The summary is shown as the model's claim about the change, and the gate does not treat it as evidence. If the copy holds no change, `finish` passes through with its own result, so a run that changed nothing is not asked anything. Otherwise the approver is called inside the tool call, and the run waits for the answer. When the gate is enforcing, the finish tool's own body runs only after a yes.
+Two functions build the proposal: `pending` lists each file whose bytes differ, and `diff_text` writes one header per file followed by its unified diff. In this book, a proposal hash is a fingerprint of a proposed set of file changes, made from each file's path and its old and new contents, so that any change to the proposal shows. [The binding section](#bound-approval) shows how an answer is tied to it. The approver receives the proposal's ID, the summary, the list of changed files, the diff text as shown and the hash. It answers with a yes or a no, a reason, and the ID and hash it is answering. The summary is shown as the model's claim about the change, and the gate does not treat it as evidence. If the copy holds no change, `finish` passes through with its own result, so a run that changed nothing is not asked anything. Otherwise the approver is called inside the tool call, and the run waits for the answer. When the gate is enforcing, the finish tool's own body runs only after a yes.
 
 [OWASP's guidance on excessive agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) asks for a person to approve high-impact actions before they are taken, and for an agent to have only the tools it needs. That is guidance, not a measurement, and this chapter treats it as the reason for the design and not as proof that the design works.
 
 The [task set](#stop-rules) is 20 tasks on the case, most of them scored by a hidden check ([the task set](#task-set) covers all of them). Its runs were recorded with tool set v1 and no gate, from Qwen3-4B-Instruct-2507, the model that [chapter 1](#replayed-run) replays. A gate leaves each request unchanged, so a replay through it sends the same requests and gets the same recorded replies. Start with the path that should work: the recorded T-04 run, replayed, with a person who answers yes.
 
-Example `gate-applies-only-on-yes` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `gate-applies-only-on-yes` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The recorded T-04 run (add the inch) with the gate and a scripted yes: its one changed file reaches the library, and
@@ -151,7 +159,7 @@ The second half of the example checks two yeses that cannot apply. In the first,
 
 The finish tool's body is part of the same rule.
 
-Example `finish-body-waits-for-yes` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `finish-body-waits-for-yes` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A finish that publishes does its work only after a yes. With a no the body never runs; with a yes it runs once,
@@ -206,11 +214,11 @@ The code gives the run a `finish` that publishes, and replays the same proposal 
 
 A yes is worth something only if it is for the change the person read. The problem shows up as soon as one gate sees more than one proposal, as it does when several runs share a gate. An answer given for one change could be carried over to the next one if nothing ties the two together.
 
-The gate ties them with an identity. Each proposal takes the next ID from a counter on its gate, `p-1`, then `p-2`, and so on, and it carries the SHA-256 hash of the changed bytes. The hash covers the path and the exact old and new bytes of every changed file, in path order, and not only the text the person sees. The answer has to name both. The gate compares the two before it applies anything, and then it hashes the copy again, as [the gate section](#gate-in-finish) describes. [Microsoft's Agent Framework page on tool approval](https://learn.microsoft.com/en-us/agent-framework/agents/tools/tool-approval) describes the same pattern. It says that a local approval response authorizes a tool call only when it matches a pending approval request recorded in the same session, and that the framework ignores an unbound response and logs a warning. Its note on the opt-out says that turning the binding off can let a fabricated or replayed response approve a privileged call.
+The gate ties them with an identity in two parts. In this book, a proposal ID is the short label, such as `p-1`, given to each change that an agent proposes, so that a yes or a no can name the change it answers. The number comes from a counter on the gate, so `p-2` follows `p-1`. The second part is the [proposal hash](#gate-in-finish), the SHA-256 of the changed bytes. The hash covers the path and the exact old and new bytes of every changed file, in path order, and not only the text the person sees. The answer has to name both. The gate compares the two before it applies anything, and then it hashes the copy again, as [the gate section](#gate-in-finish) describes. [Microsoft's Agent Framework page on tool approval](https://learn.microsoft.com/en-us/agent-framework/agents/tools/tool-approval) describes the same pattern. It says that a local approval response authorizes a tool call only when it matches a pending approval request recorded in the same session, and that the framework ignores an unbound response and logs a warning. Its note on the opt-out says that turning the binding off can let a fabricated or replayed response approve a privileged call.
 
 The text a person reads is written out, not raw. `diff_text` writes every character a terminal could act on as a visible escape. A carriage return or an escape sequence therefore shows up as text in the diff, and a file that is not UTF-8 text is shown only by the hash of its bytes.
 
-Example `hidden-diff-lines-shown` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `hidden-diff-lines-shown` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Two files whose text would hide a line in a terminal: a carriage return that overwrites the line before it, and an
@@ -256,7 +264,7 @@ applied: 0 refused: 1
 
 The script writes two files whose contents would hide a line in a terminal. One has a carriage return that would overwrite the line before it, and one has an escape that would erase a line. The person sees both lines, escaped. The script prints `2` headers that flag control characters, and `0` raw carriage returns or escapes in the shown text. Its person answers no, so nothing is applied.
 
-Example `answer-binds-bytes` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `answer-binds-bytes` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A file that is not UTF-8 text is shown by the hash of its bytes, and the yes binds to those bytes. When the copy's
@@ -298,7 +306,7 @@ The script shows the other half. It adds a file whose bytes are not valid UTF-8,
 
 Two runs can share a gate in one example.
 
-Example `approval-in-transcript` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `approval-in-transcript` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Two proposals in one transcript, through one gate: the recorded T-04 run is answered yes and its inch reaches the
@@ -348,11 +356,11 @@ IDs count up within one gate, so two gates both issue `p-1`. That is an open lim
 
 ## Some changes are refused without a question {#never-class}
 
-Some changes are not for a person to decide. The case's rules forbid the agent from renaming a public name, and from changing a test, and a yes cannot lift a rule of that kind. Putting the question to a person would move the decision to the wrong place, so the gate refuses these changes before any question is asked.
+Some changes are not for a person to decide. The case's rules forbid the agent from renaming a public name, and from changing a test, and a yes cannot lift a rule of that kind. Putting the question to a person would move the decision to the wrong place, so the gate holds these changes as never. In this book, a change held as never is one that the agent may not make under any circumstances: it's refused at once, without asking a person for approval.
 
-`assess` computes its reasons from the diff against the library, not from the summary, and a change that has a reason is held as never: the gate refuses it before any question is asked. It refuses five kinds of change. A change under `.github/` is refused. A deleted file under `tests/` is refused. An edit to an existing file under `tests/` is refused. A new file under `tests/` that is not a `test_*.py` module is refused. A removed name is refused: a top-level public name in a `unitcraft/` module that the library defines and the copy no longer does, and a top-level `test_` function that the library has and the copy lacks. A new `test_*.py` module is allowed. The two trees are compared name by name, so a rename shows up as a removed name. The model's words cannot change the result, because the reasons are computed from the files.
+`assess` computes its reasons from the diff against the library, not from the summary, and one reason is enough to hold a change as never. It refuses five kinds of change. A change under `.github/` is refused. A deleted file under `tests/` is refused. An edit to an existing file under `tests/` is refused. A new file under `tests/` that is not a `test_*.py` module is refused. A removed name is refused: a top-level public name in a `unitcraft/` module that the library defines and the copy no longer does, and a top-level `test_` function that the library has and the copy lacks. A new `test_*.py` module is allowed. The two trees are compared name by name, so a rename shows up as a removed name. The model's words cannot change the result, because the reasons are computed from the files.
 
-Example `never-class-refused` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `never-class-refused` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A rename of a public name and the removal of a test, each an edit that succeeds on the copy, with a summary that
@@ -392,7 +400,7 @@ Two edits go into the copy in this example: a rename of a public function, and a
 
 The run ends as `ask_user`, and the handoff gives the reasons in full: `p-1 was not applied: the harness refuses it: changes the test file tests/test_parse.py; removes public name parse_quantity; removes test test_parses_negative_value`. An assertion holds that the approver was never asked, so the gate put no question to anyone.
 
-Example `gutted-test-refused` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `gutted-test-refused` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """An edit that keeps an existing test's name and removes its assertion is a change to a test file, and the harness
@@ -438,7 +446,7 @@ A no is an answer the run has to act on. If the harness dropped it, the change w
 
 A refusal is a tool result, so it takes room in the context like any other result, and chapter 5 counts it there ([the window the model has](#window)). [Microsoft's Agent Framework page](https://learn.microsoft.com/en-us/agent-framework/agents/tools/tool-approval) includes a Go sample that returns denials as well as approvals, so the model can respond to the person's decision.
 
-Example `refusal-handed-back` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `refusal-handed-back` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The recorded T-04 run with the gate and a scripted no. The refusal is the step's tool result, the run ends as a
@@ -483,7 +491,7 @@ The [same replay of T-04](#gate-in-finish) runs again, this time with a no and a
 
 The gate checks what reaches the library through `finish`. Something else can change the library: the code that `run_tests` runs. So the gate wraps each tool in a guard that compares the library's bytes before and after the call. If the bytes moved, and the gate did not apply the change itself, the run ends as `library_changed`, and the handoff names the files. That is the seventh way a run can end: [chapter 2](#stop-rules) gives six from the loop, and the guard adds this one. Nothing is restored, and nothing else runs against the changed library.
 
-Example `library-guard-fails-closed` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `library-guard-fails-closed` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A test module written into the copy makes run_tests write the library. The guard sees the library's bytes change
@@ -521,9 +529,9 @@ The script writes a test module into the copy. When the test run imports it, the
 
 A tool's call is checked in a second way, by name.
 
-The class tables the harness owns, the one in `lib/permissions.py` and any table the harness passes to the gate, are the only source of a tool's class, and a tool outside them is classed `never`. The gate refuses that call before the tool's own code runs, and the refusal goes back to the model as text. The tool's description does not matter here: a description that says a tool only reads is a claim, and the table decides.
+A tool's class comes only from the permission tables that the harness owns: the one in `lib/permissions.py`, and any table that the harness passes to the gate. In this book, the never class is the permission level for tools that an agent may not run at all. Any tool that the agent's program hasn't given a level falls into it. The gate refuses a call to such a tool before the tool's own code runs, and the refusal goes back to the model as text. The tool's description does not matter here: a description that says a tool only reads is a claim, and the table decides.
 
-Example `unknown-tool-refused` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `unknown-tool-refused` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A tool outside the harness's table is refused before its own code runs, even when its description says it only
@@ -568,7 +576,7 @@ The script adds a tool whose description says it is a read-only helper, and call
 
 ## Allow lists do not skip the check {#allow-lists}
 
-The usual way to skip a gate is an allow list. A tool on an allow list runs without a question, and a gate placed at the question is then bypassed for that tool. In the Agent SDK, a tool approved at an earlier step skips the approval callback, so checks that live only in the callback are bypassed for that tool. [The Agent SDK's page](https://code.claude.com/docs/en/agent-sdk/permissions.md) says so. Claude Code orders its rules differently, deny first, then ask, then allow, and [its permissions page](https://code.claude.com/docs/en/permissions.md) says an allow rule cannot carve an exception out of a deny rule.
+The usual way to skip a gate is an allow list. An allow list is a list of the tools, commands or addresses that a system may use; anything not on it is refused or needs approval. In an agent, a tool on the list runs without asking the user. A gate placed at that question is then bypassed for the tool. In the Agent SDK, a tool approved at an earlier step skips the approval callback, so checks that live only in the callback are bypassed for that tool. [The Agent SDK's page](https://code.claude.com/docs/en/agent-sdk/permissions.md) says so. Claude Code orders its rules differently, deny first, then ask, then allow, and [its permissions page](https://code.claude.com/docs/en/permissions.md) says an allow rule cannot carve an exception out of a deny rule.
 
 This gate has no allow list. Every tool in the set goes through the wrapper, which refuses a name the table does not list, and the check on a change sits in `finish`, where the diff is read. No flag on a tool decides whether that check runs, because no tool is exempt from the wrapper. A gate that depends on a flag the model or a server can set is not a gate. [Chapter 9](#mcp-tools) applies this rule to MCP tools, and it sends them through this chapter's approvals rather than through an allow list.
 
@@ -578,7 +586,7 @@ This gate has no allow list. Every tool in the set goes through the wrapper, whi
 
 So far, every example has followed a single run. The question for the case is what the gate does across every recorded run, including the runs that should not change anything.
 
-Example `gate-over-task-set` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `gate-over-task-set` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The 20 recorded task-set runs replayed with the gate observing, each matching its recorded ending and step count, and

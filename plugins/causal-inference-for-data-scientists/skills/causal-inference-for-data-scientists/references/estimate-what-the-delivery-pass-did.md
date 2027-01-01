@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Estimate what the delivery pass did"
 chapter_id: estimate-what-the-delivery-pass-did
 book: causal-inference-for-data-scientists
-edition: 2026.12.5
-verified: 2026-12-24
-edition_code: FNWE-4NYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: A1BQ-CVHM
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/estimate-what-the-delivery-pass-did
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Estimate what the delivery pass did,” chapter 1 of Causal Inference for Data Scientists, Edition 2026.12.5, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/estimate-what-the-delivery-pass-did. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Estimate what the delivery pass did,” chapter 1 of Causal Inference for Data Scientists, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/estimate-what-the-delivery-pass-did. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Estimate what the delivery pass did
 
@@ -23,7 +23,7 @@ The logs come from the book's simulator, which was built to behave like the app.
 
 The logs have one row per user. A column `pass` is true for buyers, and the rest of the row holds the user's orders in two windows, the eight weeks before week 0 (weeks -8 to -1) and the eight weeks after it (weeks 0 to 7), along with the covariates the book uses later. Loading them shows who bought the pass and how often each group ordered.
 
-Example `load-the-pass-logs` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `load-the-pass-logs` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """Load the delivery-pass logs and describe who bought the pass. It prints the sizes of the two groups and the orders
@@ -76,11 +76,13 @@ Buyers ordered more in both windows, before the pass existed as well as after. B
 
 To say what the pass did for a buyer, you need what that buyer would have ordered without it, and the logs never show it. Each user has two **potential outcomes**: the orders the user would place with the pass, and the orders that the user would place without it. The companion book's [section on the app and the question](https://rollingedition.com/experimentation-and-ab-testing/s/the-app-and-the-question) defines this for the app's button. Here the definition stands alone: a unit's potential outcomes are the values its outcome would take under each treatment it could receive, and only one of them is ever seen. The framework goes back to Neyman's 1923 essay, in its 1990 translation in *Statistical Science* 5(4) ([the Berkeley copy](https://digitalassets.lib.berkeley.edu/sdtr/ucb/text/235.pdf)), and [Hernán and Robins](https://miguelhernan.org/whatifbook) credit Rubin (1974) with extending it to observational studies.
 
-An **estimand** is the quantity a question is about, named before any data is read. This question is about the people who bought the pass, so the estimand is the **average treatment effect on the treated (ATT)**: the mean, over the buyers, of the difference between each buyer's two potential outcomes. The **average treatment effect (ATE)** is the mean, over every user in the logs, of the difference between each user's two potential outcomes. The two differ when the difference between potential outcomes varies between treated and untreated users. Here the ATE is 0.237 and the ATT is 0.245, close enough that the choice of target barely moves the truth in this world (chapter 3 shows what it changes).
+An **estimand** is the exact quantity that a study sets out to learn, such as a drug's average effect on the people who took it. It's named before any data are read, and it isn't the estimate, which is the number that the data give for it. This question is about the people who bought the pass, so its estimand is an average over them. The **average treatment effect on the treated (ATT)** is the average effect of a treatment on those who received it: their average outcome minus what that average would have been without the treatment. It can differ from the average effect on everyone. Here it is the mean, over the buyers, of the difference between each buyer's two potential outcomes.
+
+The average over everyone has a name of its own. The **average treatment effect (ATE)** is the mean, over everyone in a population, of the difference between the outcome each would have with the treatment and the outcome they would have without it. In this chapter the population is every user in the logs. The two averages differ when the difference between potential outcomes varies between treated and untreated users. Here the ATE is 0.237 and the ATT is 0.245, close enough that the choice of target barely moves the truth in this world (chapter 3 shows what it changes).
 
 The naive estimate is the buyers' orders minus the others', after week 0.
 
-Example `naive-difference` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `naive-difference` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The naive difference: orders per user after week 0 for buyers minus everyone else, with a percentile bootstrap
@@ -129,11 +131,11 @@ The naive difference lands at 2.92 times the true ATT, and its interval does not
 
 ## The gap before the pass {#the-gap-before-the-pass}
 
-A **confounder** is a variable that affects both who gets the treatment and the outcome. Pre-period orders belong in the adjustment for a reason of their own: in the simulator they cause nothing after week 0, but each user's choice to buy reads them, and the same underlying order rate that produced them also drives later orders. The buyers' higher ordering before week 0 is a sign of confounding, because whatever made users buy the pass may also have made them order more. Part of the gap runs the other way, though. A user's own ordering before week 0 moved the choice, since new users who had ordered least almost never bought, so the gap is partly selection on a noisy count, which does not carry into weeks 0 to 7. The gap before week 0 shows confounding and selection on the noisy count together, before the pass could act. The same buyers-minus-others difference, computed on weeks -8 to -1, when the pass had not started, is the pre-period gap.
+A **confounder** is a variable that affects both who gets a treatment and the outcome, such as how ill people were to begin with. Unless the comparison allows for it, its effect gets mixed up with the treatment's. Pre-period orders belong in the adjustment for a reason of their own: in the simulator they cause nothing after week 0, but each user's choice to buy reads them, and the same underlying order rate that produced them also drives later orders. The buyers' higher ordering before week 0 is a sign of confounding, because whatever made users buy the pass may also have made them order more. Part of the gap runs the other way, though. A user's own ordering before week 0 moved the choice, since new users who had ordered least almost never bought, so the gap is partly selection on a noisy count, which does not carry into weeks 0 to 7. The gap before week 0 shows confounding and selection on the noisy count together, before the pass could act. The same buyers-minus-others difference, computed on weeks -8 to -1, when the pass had not started, is the pre-period gap.
 
 The simulator's truth for that window is 0.000, because the pass starts at week 0.
 
-Example `gap-before-the-pass` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `gap-before-the-pass` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The same buyers-minus-others difference, on the eight weeks before week 0, when the pass had not started. Orders
@@ -188,13 +190,13 @@ The pre-period gap is 0.69 [0.55, 0.81], and the [naive difference](#the-naive-d
 
 ## Adjust for history {#one-adjustment-for-history}
 
-A **regression adjustment** is a regression of the outcome on the treatment and on covariates measured before it, so the coefficient on the treatment compares buyers and others as if they shared those covariates, through the fitted line. The companion book uses [regression adjustment](https://rollingedition.com/experimentation-and-ab-testing/s/regression-adjustment) to reduce variance in a randomised test. This book adds that without randomisation the adjustment carries the identification too, not only the precision. It removes the gap only if the covariates are the right ones.
+**Regression adjustment** is a way to estimate a treatment's effect: fit a regression of the outcome on the treatment and on characteristics measured before it. The treatment's coefficient then compares like with like on those characteristics, which can reduce bias in observational data and noise in experiments. Here the characteristics are covariates from the logs, and the coefficient on the pass compares buyers and others as if they shared those covariates, through the fitted line. The companion book uses [regression adjustment](https://rollingedition.com/experimentation-and-ab-testing/s/regression-adjustment) for the second purpose, to reduce variance in a randomised test. This book adds that without randomisation the adjustment carries the identification too, not only the precision. It removes the gap only if the covariates are the right ones.
 
 This chapter adjusts for three covariates: pre-period orders, city and platform. That is the set that the book's proposal named, and it is a rough choice. Zones are not in the adjustment yet, and [chapter 3](#the-choice-model-by-hand) adds them.
 
 Writing the regression out by hand shows where the coefficient comes from: it solves the normal equations and computes HC1 standard errors, which multiply the robust sandwich variance by n/(n-k), a small-sample factor. Then the example checks the result against the fit from statsmodels, and the two must agree to within `1e-8`. Before you run it, predict: will adjusting for history move the naive difference onto the true ATT, short of it or past it?
 
-Example `adjust-for-history` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.5:
+Example `adjust-for-history` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
 
 ```python
 """One regression adjustment: orders after week 0 on the pass, with pre-period orders, city and platform as controls.
@@ -274,7 +276,7 @@ It has four more covariates that move the pass and the orders, which this regres
 
 The pre-period orders coefficient, 0.843, shows why fit is not cause. It predicts orders after week 0 well, yet in the simulator pre-period orders cause nothing after week 0: they stand in for each user's order rate. So a coefficient that explains orders well need not be a cause, as [Machine Learning with Tabular Data](https://rollingedition.com/machine-learning-with-tabular-data/s/explain-what-goes-wrong) puts it for model explanations.
 
-Example `first-causal-readout` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `first-causal-readout` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The first readout: the naive difference and the adjusted pass coefficient, each with its interval, against the true
@@ -355,7 +357,7 @@ Adjustment moves the estimate past the true ATT, because the set leaves out `new
 
 *Figure 1.1. The naive difference, the regression's pass coefficient and the true ATT (simulator), each with a 95% interval.*
 
-![The naive difference sits far above the dashed line of the true ATT; the regression's pass coefficient sits below the line, and neither interval reaches it](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.5/figures/naive-adjusted-true.svg)
+![The naive difference sits far above the dashed line of the true ATT; the regression's pass coefficient sits below the line, and neither interval reaches it](https://rollingedition.ai/books/causal-inference-for-data-scientists/2027.01.1/figures/naive-adjusted-true.svg)
 
 Figure 1.1 draws those three numbers, with the true ATT as a dashed line. What the figure adds is the two intervals on either side of that line: the naive interval lies above it, and the adjusted interval lies below it.
 

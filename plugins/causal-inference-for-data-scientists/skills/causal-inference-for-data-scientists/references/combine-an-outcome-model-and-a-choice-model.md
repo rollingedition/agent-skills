@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Combine an outcome model and a choice model"
 chapter_id: combine-an-outcome-model-and-a-choice-model
 book: causal-inference-for-data-scientists
-edition: 2026.12.5
-verified: 2026-12-24
-edition_code: FNWE-4NYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: A1BQ-CVHM
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/combine-an-outcome-model-and-a-choice-model
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Combine an outcome model and a choice model,” chapter 4 of Causal Inference for Data Scientists, Edition 2026.12.5, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/combine-an-outcome-model-and-a-choice-model. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Combine an outcome model and a choice model,” chapter 4 of Causal Inference for Data Scientists, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/combine-an-outcome-model-and-a-choice-model. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Combine an outcome model and a choice model
 
@@ -17,7 +17,7 @@ By the end of this chapter you can predict each user's orders with and without t
 
 ## g-computation by hand {#g-computation-by-hand}
 
-**g-computation** estimates an effect by predicting each user's outcome under each treatment, then averaging the difference over the users that the estimand is about. Here the outcome model is a regression fitted separately to the buyers and to the other users, so each arm has its own line of orders against the covariates. Every user is then predicted twice: once on the buyers' line, which gives the outcome with the pass, and once on the others' line, which gives the outcome without it. The mean of the difference over the buyers is the ATT. The mean over all users is the ATE.
+**g-computation** is a way to estimate a treatment's average effect while allowing for measured confounders. A model of the outcome, given the treatment and those confounders, predicts each person's outcome with and without the treatment, and the differences are averaged. The average is taken over the people that the question is about. Here the outcome model is a regression fitted separately to the buyers and to the other users, so each arm has its own line of orders against the covariates. Every user is then predicted twice: once on the buyers' line, which gives the outcome with the pass, and once on the others' line, which gives the outcome without it. The mean of the difference over the buyers is the ATT. The mean over all users is the ATE.
 
 This is the regression of [chapter 1](#one-adjustment-for-history) with one change. Chapter 1 fitted one line with a shared slope for the pass, so the pass's effect was the same for every user. Two lines let the pass's effect differ between users, through the covariates. Each line is still straight in the covariates, so the straight-line assumption is loosened, not removed. [Cross-fitting](#why-fitting-and-estimating-on-the-same-users-biases) and [double machine learning](#double-machine-learning) are the sections that let the outcome model bend.
 
@@ -25,7 +25,7 @@ The estimates rest on the assumptions that [chapter 2](#the-assumptions-behind-a
 
 The script fits both lines and prints the two estimates, their bootstrap intervals and the simulator's truths.
 
-Example `g-computation` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `g-computation` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Predict each user's orders with the pass and without it, then average the predicted differences: g-computation.
@@ -97,15 +97,15 @@ The interval is a percentile bootstrap that refits both arm models in each draw.
 
 ## Doubly robust estimation by hand {#doubly-robust-by-hand}
 
-g-computation needs the outcome model to be right. The other route needs the choice model to be right: [chapter 3](#weights-for-the-ate) weighted each user by the inverse of the probability of the arm that the user was in, and inverse probability weighting (IPW) estimates the ATE from those weights alone. A **nuisance model** is a fitted model that an estimate needs but that is not itself the target. The outcome model and the choice model are both nuisance models here. An estimator that uses both can draw on each.
+g-computation needs the outcome model to be right. The other route needs the choice model to be right: [chapter 3](#weights-for-the-ate) weighted each user by the inverse of the probability of the arm that the user was in, and inverse probability weighting (IPW) estimates the ATE from those weights alone. A **nuisance model** is a model that has to be fitted to get an estimate but isn't what the analysis is after, such as a model of who gets a treatment when the question is what the treatment does. The outcome model and the choice model are both nuisance models here. An estimator that uses both can draw on each.
 
-The estimator is **augmented inverse probability weighting**, written AIPW. For one user, take the outcome model's predicted orders with the pass minus its predicted orders without it, then add the user's residual from the outcome model of the user's own arm, divided by the probability of the arm that the user was in, with the sign that matches that arm. The mean over all users estimates the ATE.
+**Augmented inverse probability weighting** (AIPW) is an estimator of a treatment's average effect that combines a model of the outcome with a model of who gets treated. It takes the effect that the outcome model predicts and corrects it with that model's errors, weighted by the inverse of the treatment probabilities, so that one of the two models can be wrong if the other is right. For one user, take the outcome model's predicted orders with the pass minus its predicted orders without it, then add the user's residual from the outcome model of the user's own arm, divided by the probability of the arm that the user was in, with the sign that matches that arm. The mean over all users estimates the ATE.
 
-An estimator that stays consistent when either of its nuisance models is right is a **doubly robust estimator**, provided the identifying assumptions hold and the propensity stays away from 0 and 1 ([positivity](#the-assumptions-behind-an-estimate) and [overlap](#overlap-and-trimming)). [Imbens and Xu (2025)](https://doi.org/10.1257/jep.20251440) state that the AIPW estimator is consistent if either the propensity score model or the outcome model is correctly specified, and that when both are right it reaches the semiparametric efficiency bound, citing Bang and Robins (2005) for that claim. Doubly robust does not mean robust to anything. If both nuisance models are wrong, AIPW is biased like the others.
+The protection that the second model gives has a name. A **doubly robust estimator** combines two models to estimate a treatment's effect: one of the outcome and one of who gets treated. Given the usual causal assumptions, it converges on the right answer as the data grow if either model is correct, so one wrong model isn't fatal. The causal assumptions are the identifying ones, and the propensity must also stay away from 0 and 1 ([positivity](#the-assumptions-behind-an-estimate) and [overlap](#overlap-and-trimming)). [Imbens and Xu (2025)](https://doi.org/10.1257/jep.20251440) state that the AIPW estimator is consistent, the statistical name for converging in this way, if either the propensity score model or the outcome model is correctly specified, and that when both are right it reaches the semiparametric efficiency bound, citing Bang and Robins (2005) for that claim. Doubly robust does not mean robust to anything. If both nuisance models are wrong, AIPW is biased like the others.
 
 The run puts regression, IPW and AIPW on the same data, first with both models including pre-period orders, and then with each model leaving them out in turn. Pre-period orders are the confounder the book has been adjusting for since [chapter 1](#one-adjustment-for-history): they drive both who buys the pass and how many orders a user places. Leaving them out of one model is the planted omission. Neither model is exactly right in this world, since the outcome is a straight line where orders bend multiplicatively, and the choice logit has no term for the corner of new users with the fewest orders. So the run shows AIPW absorbing one planted omission, not the textbook case of one exactly right model.
 
-Example `aipw-one-model-wrong` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `aipw-one-model-wrong` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Regression, IPW and AIPW for the ATE, with the outcome model, then the choice model, leaving out pre-period orders (the
@@ -169,7 +169,7 @@ With the choice model leaving pre-period orders out, the pattern reverses. Regre
 
 *Figure 4.1. Regression, IPW and AIPW for the ATE, one panel leaves pre-period orders out of the outcome model, the other out of the choice model.*
 
-![Two panels, one for each omission. In each, the three estimators are rows, each with a dot at its estimate and a line from the dot to a dashed vertical line at the true effect. With the outcome model leaving pre-period orders out, the regression dot lies far from the line and the IPW and AIPW dots lie near it. With the choice model leaving them out, the IPW dot lies far from the line and the regression and AIPW dots lie near it.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.5/figures/one-model-wrong.svg)
+![Two panels, one for each omission. In each, the three estimators are rows, each with a dot at its estimate and a line from the dot to a dashed vertical line at the true effect. With the outcome model leaving pre-period orders out, the regression dot lies far from the line and the IPW and AIPW dots lie near it. With the choice model leaving them out, the IPW dot lies far from the line and the regression and AIPW dots lie near it.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2027.01.1/figures/one-model-wrong.svg)
 
 Figure 4.1 shows the chapter's one idea. Each single-model estimator misses when its own model leaves out the confounder, and AIPW stays close to the truth when either model does. The protection is an argument about consistency, and the numbers illustrate it without proving it.
 
@@ -177,11 +177,11 @@ Figure 4.1 shows the chapter's one idea. Each single-model estimator misses when
 
 The nuisance models in [doubly robust estimation](#doubly-robust-by-hand) were linear, so the example could fit them on every user and predict for every user. A machine-learning nuisance model is more flexible, and that is where the trouble starts. A model fitted on some users predicts those same users better than it predicts new ones, because its fit includes some of each user's own outcome. The AIPW estimate averages over those predictions, so the in-sample advantage can reach the estimate. An outcome model that fits its own users closely leaves small residuals, so the AIPW correction shrinks toward the plug-in estimate.
 
-**Cross-fitting** removes that advantage. It splits the users into folds, fits the nuisance models on all folds but one, and predicts the fold left out. Each user's prediction then comes from a model that never saw that user's outcome. [Cross-validation](https://rollingedition.com/concepts/model-evaluation/cross-validation) scores a model on held-out data; cross-fitting uses the held-out predictions as the inputs to the estimate. The book's cross-fitting examples share one set of folds, so the chapters that follow compare like with like.
+**Cross-fitting** is a way to keep the overfitting of helper models out of a causal estimate: split the data into folds, fit the models on all folds but one, predict the one left out, and repeat for each fold. Each row's prediction then comes from models that never saw it. Here the rows are users and the helper models are the nuisance models, so no user's prediction draws on that user's own outcome, and the in-sample advantage is gone. [Cross-validation](https://rollingedition.com/concepts/model-evaluation/cross-validation) scores a model on held-out data; cross-fitting uses the held-out predictions as the inputs to the estimate. The book's cross-fitting examples share one set of folds, so the chapters that follow compare like with like.
 
 The cross-fitting comparison fits the outcome models and the choice model twice, with a gradient-boosted tree learner: once on every user, and once cross-fitted. It then compares the two AIPW estimates.
 
-Example `cross-fitting-matters` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `cross-fitting-matters` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """AIPW with machine-learning nuisances, fitted on the same users they score, then cross-fitted. The point the prose
@@ -259,15 +259,17 @@ The learner is `HistGradientBoostingRegressor` and `HistGradientBoostingClassifi
 
 ## Double machine learning {#double-machine-learning}
 
-**Double machine learning** (DML) is cross-fitted estimation built on an **orthogonal score**: a score whose expected value does not move to first order when the nuisance predictions are slightly wrong. A small nuisance error therefore leaves only a product of errors, and the estimate stays close to the truth when both errors are small. DML's interval needs both nuisance models learned well enough that the product of their errors shrinks faster than one over the square root of n, and it needs overlap. [Chernozhukov and colleagues (2018)](https://doi.org/10.1111/ectj.12097) give the method and its theory, and call the cross-fitted combination double or debiased machine learning. This section uses two models from that paper.
+**Double machine learning** (DML) is a method for estimating a treatment's effect when machine-learning models do the adjusting for covariates. The models predict the treatment and the outcome for data they weren't trained on, and both predictions go into the estimate, so that a small error in either does little harm. Two parts make that work. The first is [cross-fitting](#why-fitting-and-estimating-on-the-same-users-biases), which supplies the predictions. The second is the formula that the predictions go into.
 
-The first is the **partially linear model**. The outcome is a linear function of the treatment, with coefficient θ, plus an unknown function g of the covariates. The estimator predicts the outcome and the treatment from the covariates, cross-fitted, subtracts those predictions to get residuals, and regresses the outcome residual on the treatment residual. The coefficient is a weighted average of users' effects. It weights each user's effect by the variance of the pass given the covariates, e(1 − e), where e is the propensity, so users whose chance of buying is near one half count most. It equals the ATE only when effects are constant or do not vary with that variance, so it is not the ATE in general. That is the point [chapter 1](#one-adjustment-for-history) made about the regression's pass coefficient.
+In double machine learning, an **orthogonal score** is an estimating formula built so that small errors in the supporting models, which predict treatment and outcome, barely change the effect estimate. That lets the supporting models be flexible ones without adding much bias. Stated exactly, the score's expected value does not move to first order when the nuisance predictions are slightly wrong. A small nuisance error therefore leaves only a product of errors, and the estimate stays close to the truth when both errors are small. DML's interval needs both nuisance models learned well enough that the product of their errors shrinks faster than one over the square root of n, and it needs overlap. [Chernozhukov and colleagues (2018)](https://doi.org/10.1111/ectj.12097) give the method and its theory, and call the cross-fitted combination double or debiased machine learning. This section uses two models from that paper.
 
-The second is the **interactive model**, which models the outcome separately for each arm, as the [AIPW estimator](#doubly-robust-by-hand) does. Its ATE is the AIPW estimate computed on cross-fitted nuisance predictions. It targets the ATE.
+The first holds the effect fixed. A **partially linear model**, in causal inference, describes an outcome as a constant times the treatment, plus an unknown function of the covariates, often fitted by machine learning, plus noise. It gives everyone the same effect; where effects differ, it estimates a weighted average of them. Here the constant is the coefficient θ, and the unknown function is g. The estimator predicts the outcome and the treatment from the covariates, cross-fitted, subtracts those predictions to get residuals, and regresses the outcome residual on the treatment residual. The coefficient weights each user's effect by the variance of the pass given the covariates, e(1 − e), where e is the propensity, so users whose chance of buying is near one half count most. It equals the ATE only when effects are constant or do not vary with that variance, so it is not the ATE in general. That is the point [chapter 1](#one-adjustment-for-history) made about the regression's pass coefficient.
+
+The second lets the effect vary. An **interactive model**, or interactive regression model, in causal inference, predicts the outcome separately for treated and untreated units, so the treatment's effect can differ from unit to unit. The simpler partially linear model adds the same effect for everyone. The [AIPW estimator](#doubly-robust-by-hand) treats the outcome in the same way, arm by arm, and the interactive estimate is the AIPW estimate computed on cross-fitted nuisance predictions. It targets the ATE.
 
 The hand computation covers both, on [the book's shared folds](#why-fitting-and-estimating-on-the-same-users-biases), with intervals from the per-user scores.
 
-Example `dml-by-hand` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `dml-by-hand` (Python 3.13.16 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Double machine learning by hand: the partially linear coefficient and the interactive ATE, both from one set of
@@ -348,7 +350,7 @@ The interval is a [percentile bootstrap](#intervals-by-bootstrap) that resamples
 
 Two libraries fit the same partially linear model. EconML's `LinearDML` and DoubleML's `DoubleMLPLR` are run on the book's folds and learners, and the example checks that they match each other.
 
-Example `dml-libraries-agree` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `dml-libraries-agree` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · econml 0.17.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """The partially linear estimator from two libraries, on the book's folds and learners: EconML's LinearDML and
@@ -423,7 +425,7 @@ folds and learners: the book's five folds; HistGradientBoosting, random_state fi
 
 The interactive model is run in its own example, with DoubleML's `DoubleMLIRM`.
 
-Example `interactive-ate-from-doubleml` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `interactive-ate-from-doubleml` (Python 3.13.16 · doubleml 0.11.5 · dowhy 0.14 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · statsmodels 0.15.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """DoubleML's interactive estimator, DoubleMLIRM, on the book's folds and learners: the ATE without the partially
@@ -484,15 +486,15 @@ folds and learners: the book's five folds; HistGradientBoosting, random_state fi
 
 Regression, IPW and AIPW are checked against the truth, which only a simulator has. A real analysis has no truth, so this section uses the nearest check that a real analysis can get: a randomised experiment on the same product. The design follows LaLonde (1986), as Dehejia and Wahba (1999) describe it. The discount offer in the app was tested at random. 30,000 test users were offered it, and the rest of the test users were held out. A second group, 60,000 users, never entered the test: they signed up after it began, so they are newer than the test users and are not a random comparison. The observational methods compare the offer's redeemers with those outside users, as a real analysis must. The randomised comparison uses the test users only.
 
-A randomised test gives two clean numbers, and the benchmark is their ratio. The **intention-to-treat effect** (ITT) is the difference in mean outcome between everyone assigned to the offer and everyone not assigned, whether or not they took it up. For the offer, that average runs over all test users, offered and held out, and it is estimated by the mean orders among offered test users minus the mean among held-out ones. **Take-up** is the share of the users offered the treatment who take it.
+A randomised test gives two clean numbers, and the benchmark is their ratio. The **intention-to-treat effect** (ITT) is the average effect of being assigned to a treatment, such as being sent an offer, whether or not people take it up. When some don't, it's usually smaller than the effect on those who do. For the offer, that average runs over all test users, offered and held out, and it is estimated by the mean orders among offered test users minus the mean among held-out ones. **Take-up** is the share of the people offered something, such as a discount or a treatment, who accept it. The lower it is, the more the offer's average effect is diluted by people who didn't accept.
 
-The ITT is diluted by the offered users who did not redeem, so it is not the effect on those who did. Dividing it by take-up gives the effect on the redeemers, the ATT among redeemers, under two assumptions. The first is **one-sided non-compliance**: users not offered the treatment cannot take it, so the only users who can take the treatment are the offered ones. The second is the [exclusion restriction](#compliers-always-takers-and-never-takers), the assumption that the offer acts on orders only through redeeming; [chapter 7](#the-four-assumptions) takes it up. Under both assumptions, and given random assignment and take-up above zero, the ITT divided by take-up estimates the ATT among redeemers. The randomised benchmark is therefore an estimate of that ATT, with its own interval, and so is each observational estimate. This section does not generalise the ratio beyond one-sided non-compliance. [Chapter 7](#wald-and-the-late) does that.
+Here the offered users who did not redeem dilute the ITT, so it is not the effect on those who did. Dividing it by take-up gives the effect on the redeemers, the ATT among redeemers, under two assumptions. The first is about who can be treated. **One-sided non-compliance**, in an experiment, is when people offered a treatment may decline it, but nobody else can get it. Everyone treated is then someone who took up the offer, so the effect on the treated can be estimated if the offer works only through the treatment. Here users who weren't offered the discount can't redeem it. The second is the [exclusion restriction](#compliers-always-takers-and-never-takers), the assumption that the offer acts on orders only through redeeming; [chapter 7](#the-four-assumptions) takes it up. Under both assumptions, and given random assignment and take-up above zero, the ITT divided by take-up estimates the ATT among redeemers. The randomised benchmark is therefore an estimate of that ATT, with its own interval, and so is each observational estimate. This section does not generalise the ratio beyond one-sided non-compliance. [Chapter 7](#wald-and-the-late) does that.
 
 The chapter's observational estimates target the same ATT among redeemers, so the comparison is between estimates of one estimand. The comparison that would be wrong is the whole offer arm against the outside users, which would target that ITT and, against the outside users, would be confounded as well. The simulator's truth for the offer's effect over the offered users is 0.049 orders per user, far smaller than the effect on the redeemers. Because the offer went to a random half of the test, that mean over the offered users is, in expectation, the ITT over all test users.
 
 The output sets each observational estimate beside the benchmark and the true ATT among redeemers.
 
-Example `lalonde-on-the-app` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.5:
+Example `lalonde-on-the-app` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · scikit-learn 1.9.1 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """The observational methods against a randomised benchmark, on the discount offer. The point the prose draws from it: the

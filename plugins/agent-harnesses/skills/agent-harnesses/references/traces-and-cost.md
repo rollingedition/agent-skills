@@ -3,13 +3,13 @@ title: "Agent Harnesses"
 chapter: "Trace each run and count what it cost"
 chapter_id: traces-and-cost
 book: agent-harnesses
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: RS8F-4ZAR
+edition_code: B4HJ-HMQT
 canonical: https://rollingedition.com/agent-harnesses/traces-and-cost
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Trace each run and count what it cost,” chapter 11 of Agent Harnesses, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/traces-and-cost. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Trace each run and count what it cost,” chapter 11 of Agent Harnesses, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/traces-and-cost. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Trace each run and count what it cost
 
@@ -17,15 +17,15 @@ By the end of this chapter, you can make every run write one record per step to 
 
 The maintenance agent makes its runs on `unitcraft` in a scratch copy. A run can end well, badly or not at all, and its [stop reason](#ways-to-end) says only how it ended. Take the [chapter 1](#tools-and-a-loop) run on T-01, one of the tasks in the task set. It reads the right file and runs the tests, then makes a string of malformed calls until it reaches the step cap. The stop reason reads `step_cap`, and that is all the stop reason says. It does not say what the malformed calls had in common, what the harness did with each one, or how many tokens each step used. Those answers sit in the steps, so the harness has to keep the steps.
 
-The record of each step is the trace. [Chapter 10](#testing-the-agent)'s score already reads the stored counts, and a reader who asks why a run stopped needs the steps before the stop. This chapter writes the trace as data, gives its IDs a fixed form, and counts what it holds. Every count in this chapter is read from a recording or printed by a script, and none is taken from a live model, so the counts are stored counts, and the one check that would re-derive them from the model has not been run.
+A trace is the ordered record of everything one run or request did: for an AI agent, each model reply, tool call and tool result. It lets you see afterwards how the answer was reached and where it went wrong. This book's trace holds one record for each step, with what came back cut to one line. [Chapter 10](#testing-the-agent)'s score already reads the stored counts, and a reader who asks why a run stopped needs the steps before the stop. This chapter writes the trace as data, gives its IDs a fixed form, and counts what it holds. Its counts are stored counts. In this book, a stored count is a number, such as tokens used, that is read or computed from the saved record of an earlier model run and not measured again on a live model. That holds for every count in this chapter, and the one check that would re-derive them from the model has not been run.
 
 ## One line per event {#one-line-per-event}
 
-A trace is a file with one JSON object per line. The format has a name, JSON Lines, and a short definition: each line holds one JSON value, the file is UTF-8, and a line feed ends each line. The page recommends a line feed after the last line as well, but does not require one, and it also accepts a carriage return and a line feed. The [JSON Lines format](https://jsonlines.org/) says that a byte order mark must not be included. The harness writes each record with sorted keys, no spaces and ASCII only, so the same record always comes out as the same bytes. That matters for the same reason the printed output matters: a reader can compare two traces line by line.
+This book writes a trace as a file with one JSON object per line. The format has a name, JSON Lines, and a short definition: each line holds one JSON value, the file is UTF-8, and a line feed ends each line. The page recommends a line feed after the last line as well, but does not require one, and it also accepts a carriage return and a line feed. The [JSON Lines format](https://jsonlines.org/) says that a byte order mark must not be included. The harness writes each record with sorted keys, no spaces and ASCII only, so the same record always comes out as the same bytes. That matters for the same reason the printed output matters: a reader can compare two traces line by line.
 
 Replaying the [chapter 1](#tools-and-a-loop) run on T-01 writes its steps in this form. The replay reads the recorded reply for each step, so the trace is the same on every run.
 
-Example `trace-one-run` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `trace-one-run` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The chapter 1 recorded run of T-01 as JSON lines: one record per step, with run-scoped IDs and the recorded token
@@ -110,11 +110,15 @@ The IDs matter for a second reason. Run IDs and call IDs go into the requests th
 
 ## Tokens as counts {#token-counts}
 
-Each record in the [trace](#one-line-per-event) carries two token counts, in the pinned model's tokens as [chapter 1](#what-goes-wrong) defines them. The prompt count is the tokens the model read, and the completion count is the tokens it wrote. The recording takes both counts when it runs. It stores each step's counts with its reply, in `replies.jsonl`, and each task's totals in its manifest. Replay reads the stored counts and never tokenizes again, so a replay cannot produce a count the recording did not write.
+Each record in the [trace](#one-line-per-event) carries two token counts, in the pinned model's own tokens, as [chapter 1](#what-goes-wrong) says. A token is the unit of text a language model reads and writes: a word, part of a word or a punctuation mark, as cut by the model's tokenizer. Model limits and prices are counted in tokens.
+
+The first of the two counts what goes in. The prompt count, also called prompt tokens or input tokens, is how many tokens a language model reads for one request: the instructions, the conversation so far, the tool definitions and any cached part. Some providers [report the cached part separately](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). The second counts what comes out. The completion count, also called completion tokens or output tokens, is how many tokens a language model writes in reply to one request. It is kept apart from the count of the tokens it reads.
+
+The recording takes both counts when it runs. It stores each step's counts with its reply, in `replies.jsonl`, and each task's totals in its manifest. Replay reads the stored counts and never tokenizes again, so a replay cannot produce a count the recording did not write.
 
 Summing the stored step counts per task, and for the set, is the job of the next example. It checks each task's sums against the totals the manifest stores for that task, and it checks the set's prompt sum against the sum of those task totals.
 
-Example `token-counts-from-recording` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `token-counts-from-recording` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """The token counts of the task-set recording, summed per task and for the set, read from the stored counts. Replay
@@ -179,7 +183,7 @@ Every task's sums agree with its manifest, so the set's totals below are the rec
 
 The library's source shows how a count of this kind is produced. llama-cpp-python's source was read at the release that the recordings pin, and it was not run here. Its non-streamed completions report the length of the prompt's token list and of the completion's token list, and their sum as the total ([llama.py at v0.3.36](https://raw.githubusercontent.com/abetlen/llama-cpp-python/v0.3.36/llama_cpp/llama.py)). Its `tokenize` method takes UTF-8 bytes and returns a list of integer token IDs. It adds a beginning-of-sequence token unless it is told not to, so a prompt's count depends on that setting as well as on the model's vocabulary.
 
-Counts from different tokenizers are not comparable. This is a rule of thumb, not a measurement: a token is a unit of one vocabulary, and the same text can split into different numbers of units under another. A reader who compares two counts must first check that the model file and the settings match.
+Counts from different tokenizers are not comparable. This is a rule of thumb, not a measurement: each tokenizer has a vocabulary of its own, and the same text can split into a different number of tokens under another. A reader who compares two counts must first check that the model file and the settings match.
 
 The recording's manifest stores the model file and its SHA-256, but not the settings that shape a prompt's count: the chat template that the library applied, and the beginning-of-sequence setting. The recording used the library's defaults for both, and the book does not yet write them down.
 
@@ -191,7 +195,7 @@ The recording's manifest stores the model file and its SHA-256, but not the sett
 
 Here a parent starts a child on T-04, a task that asks for an inch unit. The child's recorded run ends with a finish that changes files. A scripted person says no to that change, so the gate holds the finish, and the child hands back with a question.
 
-Example `child-trace-under-parent` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `child-trace-under-parent` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A parent starts a child on T-04, whose recorded run ends with a finish that changes files. The gate holds that finish
@@ -275,11 +279,11 @@ This example does not show a child that runs out of budget. [Chapter 8](#subagen
 
 ## Cost as counts, not money {#cost-not-money}
 
-With the stored counts [summed per task](#token-counts), a run's cost is three numbers: its steps, its tool calls and its tokens. This book reports those three and nothing else. A price table goes stale, and a figure in dollars stays wrong after the first price change, so the book does not multiply its counts by a price. A reader who needs dollars can multiply the counts by the price their provider charges today, and the book's numbers stay right when prices change.
+With the stored counts [summed per task](#token-counts), a run's cost can be read off. In this book, the cost of an agent's run is what the run uses up, in three counts: the steps it takes, the tool calls it makes and the tokens it reads and writes. It isn't an amount of money, which would also depend on a provider's prices. This book reports those three counts and nothing else. A price table goes stale, and a figure in dollars stays wrong after the first price change, so the book does not multiply its counts by a price. A reader who needs dollars can multiply the counts by the price their provider charges today, and the book's numbers stay right when prices change.
 
 Grouping the stored counts by how each run ended puts the step-capped runs beside the others, so the cost of each stop reason shows in the same output.
 
-Example `cost-as-counts` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `cost-as-counts` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """The cost of the task-set runs as counts only: steps, tool calls and tokens, summed per way a run ended. The cost is
@@ -341,9 +345,9 @@ Figure 11.1 draws each recorded run as one point, with its steps along the botto
 
 *Figure 11.1. Each run's steps against its prompt tokens, marked by how it ended.*
 
-![The step-capped runs stand in one column at the cap, above every run that ended another way](https://rollingedition.ai/books/agent-harnesses/2027.01.1/figures/tokens-against-steps.svg)
+![The step-capped runs stand in one column at the cap, above every run that ended another way](https://rollingedition.ai/books/agent-harnesses/2027.01.2/figures/tokens-against-steps.svg)
 
-Example `figure-tokens-against-steps` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `figure-tokens-against-steps` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Each recorded run as one point: its steps against its prompt tokens, summed over the run, marked by how it ended.

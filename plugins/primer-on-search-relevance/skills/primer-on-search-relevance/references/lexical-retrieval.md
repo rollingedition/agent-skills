@@ -3,19 +3,19 @@ title: "A Primer on Search Relevance"
 chapter: "Lexical retrieval"
 chapter_id: lexical-retrieval
 book: primer-on-search-relevance
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 91EX-CQ15
+edition_code: 188V-NW49
 canonical: https://rollingedition.com/primer-on-search-relevance/lexical-retrieval
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Lexical retrieval,” chapter 5 of A Primer on Search Relevance, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/primer-on-search-relevance/lexical-retrieval. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Lexical retrieval,” chapter 5 of A Primer on Search Relevance, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/primer-on-search-relevance/lexical-retrieval. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Lexical retrieval
 
 By the end of this chapter you can build lexical search from scratch: turn product text into terms, index the terms, and score products with TF-IDF and BM25, matching the bm25s library score for score. You can also decide which changes to the text processing and to BM25's parameters are worth keeping, by choosing on train queries and checking on test queries.
 
-**Lexical retrieval** finds and ranks products by the words they share with the query. It ranks results when a shopper searches [the store](#store-data)'s furniture and home goods: BM25, through the bm25s library. When a shopper types `7qt slow cooker` or `pool floats`, the results of [chapter 1](#rank-with-bm25)'s BM25 are weak. Its mean [nDCG@10](#score-one-ranking) on the test queries, 0.725, shows that, but not why, because chapter 1 used it as a black box at bm25s's defaults. This chapter opens the box. You rebuild each step by hand on the store's 12,000 products and check it against bm25s, then change one step at a time and measure each change against the store's [judgments](#store-data).
+**Lexical retrieval** is search that finds and ranks documents by the words they share with the query, as BM25 does. It can match an exact name or code, but misses a document that says the same thing in other words. It's what ranks results when a shopper searches [the store](#store-data)'s furniture and home goods: BM25, through the bm25s library. When a shopper types `7qt slow cooker` or `pool floats`, the results of [chapter 1](#rank-with-bm25)'s BM25 are weak. Its mean [nDCG@10](#score-one-ranking) on the test queries, 0.725, shows that, but not why, because chapter 1 used it as a black box at bm25s's defaults. This chapter opens the box. You rebuild each step by hand on the store's 12,000 products and check it against bm25s, then change one step at a time and measure each change against the store's [judgments](#store-data).
 
 Each change is chosen on the 50 [train queries](#store-data) and checked on the 30 test queries. Before reading any test result, the chapter fixes its planned comparisons on the test queries. There are five, each against the same search without the change:
 
@@ -29,11 +29,15 @@ With five planned comparisons, [the book's rule](#when-a-difference-is-establish
 
 ## Split product text into terms {#split-text-into-terms}
 
-Search never compares raw strings. The query and every product's text first go through the same steps. Splitting the text into pieces gives **tokens**. Lowercasing makes `Chair` and `chair` one token. Removing **stop words**, very common words such as `the` and `with`, leaves the **terms** that search compares, and all the terms in the catalog form its **vocabulary**. A product can only match a query on terms they share, so these steps decide what can match at all, before any scoring starts.
+Search never compares raw strings. The query and every product's text first go through the same steps. A **token**, in text search, is one piece of a document or query, usually a word, produced by splitting the text. After further steps, such as removing very common words, the tokens left become the terms that search matches on. Here one of those steps is lowercasing, which makes `Chair` and `chair` one token. Then the stop words are removed. A **stop word** is a word, such as `the` or `with`, so common that it usually says little about what a text covers. Many search systems ignore stop words or give them little weight, because so many documents contain them.
 
-bm25s, which runs the store's BM25, makes three choices here. It lowercases. It keeps every run of two or more word characters, which are letters, digits or underscores, with the regular expression `(?u)\b\w\w+\b`, which its docstring describes as the method of scikit-learn's `CountVectorizer`. And it removes 33 English stop words, among them `no`, `not`, `with` and `for`. It doesn't stem words unless you pass it a stemmer ([bm25s tokenizer](https://raw.githubusercontent.com/xhluca/bm25s/0.3.15/bm25s/tokenization.py), [stop words](https://raw.githubusercontent.com/xhluca/bm25s/0.3.15/bm25s/stopwords.py)). To see the steps one at a time, write them out by hand, check the result against `bm25s.tokenize` on every product, and run the train query `7qt slow cooker` through them:
+What's left are the terms that search compares. A **term** is a unit of text that a search engine stores in its index and matches on, usually a word after steps such as lowercasing and trimming endings. A document can match a query only on the terms they share.
 
-Example `tokenize-product-text` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.2:
+All the terms in the store's catalog form its vocabulary. A **vocabulary**, in search, is the set of distinct terms that appear in a collection of documents. The index has one entry for each of them, so a query word outside the vocabulary matches nothing. These steps settle what can match at all, before any scoring starts.
+
+bm25s, which runs the store's BM25, makes three choices here. It lowercases. It keeps every run of two or more word characters, which are letters, digits or underscores, with the regular expression `(?u)\b\w\w+\b`, which its docstring describes as the method of scikit-learn's `CountVectorizer`. And it removes 33 English stop words, among them `no`, `not`, `with` and `for`. It doesn't stem words unless you pass it a stemmer ([bm25s tokenizer](https://raw.githubusercontent.com/xhluca/bm25s/0.3.18/bm25s/tokenization.py), [stop words](https://raw.githubusercontent.com/xhluca/bm25s/0.3.18/bm25s/stopwords.py)). To see the steps one at a time, write them out by hand, check the result against `bm25s.tokenize` on every product, and run the train query `7qt slow cooker` through them:
+
+Example `tokenize-product-text` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Splits product text into terms by hand, checks the split against bm25s on every product, then shows what the store's sizes and a negation turn into. The prose's point rests on the line that counts products tokenized differently, and on the lines that count products with the term 7qt and products whose text says 7 qt."""
@@ -104,17 +108,21 @@ The number of products that the hand-written tokenizer and bm25s split different
 
 A pattern that keeps single digits and splits numbers from their units, `(?u)\d+|[^\W\d_]+`, changes the terms of 4 train queries and 0 test queries, so the store's judgments can say little about it.
 
-The stop list fails the same way, and bm25s raises no error. Take `rug not wool`, a **probe query**: one written for this chapter to test a behaviour, not one of the store's queries. It becomes `rug wool`, so a wool rug matches both of its terms. The judgments can measure this harm only on queries with a negation, and 0 of the store's queries contain `not` or `no`. Search systems have moved from long stop lists to short ones or none, in part because stop words carry meaning in some queries, and in part because keeping them has become cheap ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/dropping-common-terms-stop-words-1.html)).
+The stop list fails the same way, and bm25s raises no error. A probe query shows it. In this book, a **probe query** is a query written to test one behaviour of a search engine, such as how it handles a misspelling, rather than taken from real users. It shows whether the behaviour works, not how often it matters. Take `rug not wool`, written for this chapter. It becomes `rug wool`, so a wool rug matches both of its terms. The judgments can measure this harm only on queries with a negation, and 0 of the store's queries contain `not` or `no`. Search systems have moved from long stop lists to short ones or none, in part because stop words carry meaning in some queries, and in part because keeping them has become cheap ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/dropping-common-terms-stop-words-1.html)).
 
 **Working rule:** Print the terms that your queries and products become before you tune any scoring, and run both through the same tokenizer. Start from bm25s's defaults, as the store does. When shoppers type sizes, quantities or model numbers, use a token pattern that keeps single digits and splits a number from its unit, such as the one above. When they type negations, turn the stop list off. Each is a change to search, so measure it on the [train queries](#store-data) and check it on test queries before you keep it.
 
 ## Build an inverted index {#build-an-inverted-index}
 
-To score a query made of [those terms](#split-text-into-terms), search needs the products that contain each one. Reading every product's text for every query works for a small sample, but not for a catalog of millions. An **inverted index** turns the texts around: for each term, it keeps the list of products that contain the term, called the term's **postings** ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/a-first-take-at-building-an-inverted-index-1.html)). With each product, the postings store the **term frequency**, the number of times the term occurs in that product's text. The number of products in a term's postings is its **document frequency**: search engines call the items they search documents, and in this book they are products. A query reads only the postings of its own terms.
+To score a query made of [those terms](#split-text-into-terms), search needs the products that contain each one. Reading every product's text for every query works for a small sample, but not for a catalog of millions. An **inverted index** is a data structure for searching text: for each term, it keeps the list of documents that contain it. A search looks up the query's terms and reads their lists, instead of scanning every document. Search engines call the items they search documents, and in this book they are products.
+
+Each of those lists is called the term's postings ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/a-first-take-at-building-an-inverted-index-1.html)). **Postings** are the list of documents that contain a given term, kept in a search index. Each entry often records how many times the term occurs in the document, and where. That count is the term frequency. **Term frequency** (tf) is the number of times a term occurs in one document. Search scoring uses it as a sign that the document is about that term, often with each further occurrence counting for less.
+
+The length of the list is the term's document frequency. **Document frequency** is the number of documents in a collection that contain a given term. Search ranking uses it to give rare terms more weight than common ones, since a rare term says more about what a document covers.
 
 The store's index maps each term to a dictionary of product IDs and term frequencies. It also keeps each product's length in terms, which [BM25](#bm25-from-scratch) needs. Building it takes one pass over every product's text, with the tokenizer from [the previous section](#split-text-into-terms). Then the code looks up the terms of the train query `7qt slow cooker`:
 
-Example `inverted-index-by-hand` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `inverted-index-by-hand` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Builds the store's inverted index by hand from each product's tokenized text, then looks up a train query's terms in it. The prose's point rests on the lines that count products with every query term and with any query term, and on the line for the product code."""
@@ -168,7 +176,9 @@ For `7qt slow cooker`, the postings list 157 products for `slow`, 141 for `cooke
 
 ## Weight terms with TF-IDF {#weight-terms-with-tf-idf}
 
-Not every match is worth the same. Two ideas weight them. A term that occurs often in a product's text is more likely to be what the product is about: that is its term frequency, tf. And a match on a rare term says more than a match on a common one. Karen Spärck Jones proposed weighting terms by how many documents contain them, so that "matches on less frequent, more specific, terms are of greater value than matches on frequent terms" ([Spärck Jones, 1972](https://doi.org/10.1108/eb026526); [free reprint](http://www.staff.city.ac.uk/~sbrp622/idfpapers/ksj_orig.pdf)). That weight became the **inverse document frequency**, IDF: the logarithm of the number of products divided by the term's document frequency, high for a rare term and low for a common one ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/inverse-document-frequency-1.html)). TF-IDF multiplies tf and IDF for each query term and adds them up ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/tf-idf-weighting-1.html)):
+Not every match is worth the same. Two ideas weight them. A term that occurs often in a product's text is more likely to be what the product is about: that is its term frequency, tf. And a match on a rare term says more than a match on a common one. Karen Spärck Jones proposed weighting terms by how many documents contain them, so that "matches on less frequent, more specific, terms are of greater value than matches on frequent terms" ([Spärck Jones, 1972](https://doi.org/10.1108/eb026526); [free reprint](http://www.staff.city.ac.uk/~sbrp622/idfpapers/ksj_orig.pdf)). That weight became inverse document frequency ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/inverse-document-frequency-1.html)). **Inverse document frequency** (IDF) is a weight for a search term: in its basic form, the logarithm of the number of documents divided by the number that contain the term. It's high for rare terms and low for common ones, which say little about relevance.
+
+TF-IDF is a weight for how much a term says about a document: how often the term occurs in it (term frequency), multiplied by a factor that's higher for rarer terms (inverse document frequency). Adding up the weights of a query's terms gives the document's score for that query. As a formula ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/tf-idf-weighting-1.html)):
 
 ```text
 idf(t)       = ln(N / df(t))                        N products, df(t) of them contain t
@@ -177,7 +187,7 @@ tf-idf(q, d) = sum over query terms t of  tf(t, d) × idf(t)
 
 `furniture` is a common term in the store's products. TF-IDF builds on the [inverted index](#build-an-inverted-index). The code shows the IDF of `furniture` and of each term in the train query `laundry basket with wheels`, then TF-IDF's top 3 for that query, with each product's score and term frequencies. Last, it scores all 50 train queries with TF-IDF and with [BM25 as chapter 1 runs it](#rank-with-bm25):
 
-Example `tf-idf-by-hand` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `tf-idf-by-hand` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Computes TF-IDF over the inverted index, shows the IDF of each term of one train query and TF-IDF's top 3 for it, then scores every train query with TF-IDF and with BM25. The prose's point rests on the train nDCG@10 and judged@10 lines, and on the line that counts the queries where BM25 scores higher or lower."""
@@ -257,7 +267,9 @@ Over the train queries, TF-IDF averages an [nDCG@10](#score-one-ranking) of 0.57
 
 ## Rebuild BM25 by hand to match bm25s {#bm25-from-scratch}
 
-BM25 keeps IDF and changes how term frequency counts, in two ways. With **saturation**, each repeat of a term adds less than the one before, and no number of repeats can push the term's contribution past a ceiling ([Robertson and Zaragoza, 2009](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf)). The parameter `k1` sets how quickly a term approaches it. With **length normalization**, a text longer than average, which has more chances to contain any term, gets its term frequencies discounted, and a shorter one gets them raised. The parameter `b` sets how much: "b = 1 will perform full document-length normalisation, while b = 0 will switch normalisation off" (Robertson and Zaragoza). In the form bm25s computes by default ([bm25s scoring](https://raw.githubusercontent.com/xhluca/bm25s/0.3.15/bm25s/scoring.py)):
+BM25 keeps IDF and changes how term frequency counts, in two ways. The first puts a ceiling on repeats. **Saturation**, in keyword search, means that each repeat of a query word in a document adds less to its score than the one before, up to a fixed maximum. It limits how much a document can gain by repeating a word. However often a term repeats, its contribution can't pass that maximum ([Robertson and Zaragoza, 2009](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf)). The parameter `k1` sets how quickly the term approaches it.
+
+The second corrects for length. **Length normalization**, in keyword search, is counting each occurrence of a word for less in a long document than in a short one. Without it, long documents would have an advantage, because they have more chances to contain any word. In BM25, a text longer than average gets its term frequencies discounted, and a shorter one gets them raised. The parameter `b` sets how much: "b = 1 will perform full document-length normalisation, while b = 0 will switch normalisation off" (Robertson and Zaragoza). In the form bm25s computes by default ([bm25s scoring](https://raw.githubusercontent.com/xhluca/bm25s/0.3.18/bm25s/scoring.py)):
 
 ```text
 idf(t)     = ln(1 + (N − df(t) + 0.5) / (df(t) + 0.5))
@@ -265,15 +277,15 @@ bm25(q, d) = sum over query terms t of
              idf(t) × tf(t, d) / (tf(t, d) + k1 × (1 − b + b × length(d) / average length))
 ```
 
-Two details differ between textbooks and libraries. A common variant multiplies the fraction by `k1` + 1, which grows every score by the same factor and so leaves the ranking unchanged (Robertson and Zaragoza, section 3.5.1). And Robertson's original IDF, without the 1 inside the logarithm, is negative for a term in more than half of the documents, so Lucene, an open-source search library, adds the 1 ([Kamphuis et al., 2020](https://cs.uwaterloo.ca/~jimmylin/publications/Kamphuis_etal_ECIR2020_preprint.pdf)). bm25s's default, `method="lucene"`, is Lucene's formula computed with exact document lengths ([bm25s README](https://github.com/xhluca/bm25s/blob/0.3.15/README.md)), where Lucene itself approximates them (Kamphuis et al.). "BM25" names a family of such variants, and a study of eight of them found no significant differences in effectiveness on three newswire collections (Kamphuis et al.).
+Two details differ between textbooks and libraries. A common variant multiplies the fraction by `k1` + 1, which grows every score by the same factor and so leaves the ranking unchanged (Robertson and Zaragoza, section 3.5.1). And Robertson's original IDF, without the 1 inside the logarithm, is negative for a term in more than half of the documents, so Lucene, an open-source search library, adds the 1 ([Kamphuis et al., 2020](https://cs.uwaterloo.ca/~jimmylin/publications/Kamphuis_etal_ECIR2020_preprint.pdf)). bm25s's default, `method="lucene"`, is Lucene's formula computed with exact document lengths ([bm25s README](https://github.com/xhluca/bm25s/blob/0.3.18/README.md)), where Lucene itself approximates them (Kamphuis et al.). "BM25" names a family of such variants, and a study of eight of them found no significant differences in effectiveness on three newswire collections (Kamphuis et al.).
 
 Figure 5.1 draws only the formula's term-frequency fraction, tf divided by tf plus k1 times the length factor, for a product of average length, at three values of k1: 0.5 as a solid ink line, the default 1.5 in the accent, and 2.0 dashed.
 
 *Figure 5.1. BM25's term-frequency weight by occurrences, at three values of k1.*
 
-![Each repeat of a term adds less weight, and a smaller k1 nears the cap sooner.](https://rollingedition.ai/books/primer-on-search-relevance/2027.01.2/figures/bm25-term-saturation.svg)
+![Each repeat of a term adds less weight, and a smaller k1 nears the cap sooner.](https://rollingedition.ai/books/primer-on-search-relevance/2027.01.3/figures/bm25-term-saturation.svg)
 
-Example `figure-bm25-term-saturation` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `figure-bm25-term-saturation` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """Draws BM25's term-frequency part for a product of average length, at k1 0.5, 1.5 and 2.0, for a term that occurs 0 to 10 times. The prose rests on the weights at 10 occurrences and on the value at a million, which show how each line levels off."""
@@ -323,7 +335,7 @@ Each line climbs in shrinking steps toward the same ceiling, 1, and at a million
 
 Write the formula over the store's [inverted index](#build-an-inverted-index) at bm25s's defaults, `k1=1.5` and `b=0.75`, and check it against bm25s 0.3.18: first every product's score for each of the 80 queries, then the two rankings, by their top 100s and by [nDCG@10](#score-one-ranking):
 
-Example `bm25-by-hand` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `bm25-by-hand` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Writes BM25 by hand over the inverted index at bm25s's defaults, and checks every score and every ranking against bm25s. The prose's point rests on the IDF lines for the word your, the largest score difference, the same-top-100 line and the test nDCG@10 lines."""
@@ -406,11 +418,13 @@ The rankings follow from the scores. On the train queries, the mean nDCG@10 is 0
 
 ## Stem terms so word forms match {#stem-word-forms}
 
-A shopper types `pool floats`, and a product says `float` or `floating`. To the tokenizer, those are different terms, so they don't match. **Stemming** cuts common endings off words, so that the forms of a word share one term, its **stem**. Martin Porter designed his suffix-stripping algorithm for retrieval, and in his test it reduced a vocabulary of 10,000 words to 6,370 stems, a cut of about one third ([Porter, 1980](https://tartarus.org/martin/PorterStemmer/def.txt)). His page recommends its successor, the Snowball English or Porter2 stemmer ([Porter](https://tartarus.org/martin/PorterStemmer/)), which stems slightly over 5% of words differently ([Snowball](https://snowballstem.org/algorithms/english/stemmer.html)). Stemming trades precision for recall. It raises recall while harming precision, and it helps some queries a lot while hurting others as much ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/stemming-and-lemmatization-1.html)).
+A shopper types `pool floats`, and a product says `float` or `floating`. To the tokenizer, those are different terms, so they don't match. **Stemming** is cutting common endings off words, so that forms such as `floats` and `floating` become one search term, `float`, and match each other. It can also merge words with different meanings, such as `molding` and `mold`.
 
-A crude stemmer takes a few lines. Write one by hand that cuts `-ing`, `-es`, `-ed` or `-s` when at least three letters remain, and compare it with the Snowball English stemmer from PyStemmer, which bm25s's tokenizer recommends ([bm25s tokenizer](https://raw.githubusercontent.com/xhluca/bm25s/0.3.15/bm25s/tokenization.py)) and the book pins at 3.2.1 ([PyStemmer](https://pypi.org/project/PyStemmer/)). Then count the products whose text contains a word, and those whose text contains its stem:
+The term that the forms share is their stem. A **stem** is the shortened form that search software uses in place of several forms of a word, so that `run`, `runs` and `running` match each other. It needn't be a real word. Martin Porter designed his suffix-stripping algorithm for retrieval, and in his test it reduced a vocabulary of 10,000 words to 6,370 stems, a cut of about one third ([Porter, 1980](https://tartarus.org/martin/PorterStemmer/def.txt)). His page recommends its successor, the Snowball English or Porter2 stemmer ([Porter](https://tartarus.org/martin/PorterStemmer/)), which stems slightly over 5% of words differently ([Snowball](https://snowballstem.org/algorithms/english/stemmer.html)). Stemming trades precision for recall. It raises recall while harming precision, and it helps some queries a lot while hurting others as much ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/stemming-and-lemmatization-1.html)).
 
-Example `stemmer-merges-word-forms` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.2:
+A crude stemmer takes a few lines. Write one by hand that cuts `-ing`, `-es`, `-ed` or `-s` when at least three letters remain, and compare it with the Snowball English stemmer from PyStemmer, which bm25s's tokenizer recommends ([bm25s tokenizer](https://raw.githubusercontent.com/xhluca/bm25s/0.3.18/bm25s/tokenization.py)) and the book pins at 3.2.1 ([PyStemmer](https://pypi.org/project/PyStemmer/)). Then count the products whose text contains a word, and those whose text contains its stem:
+
+Example `stemmer-merges-word-forms` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Compares a hand-written suffix stripper with the Snowball English stemmer on a few words, then counts the products whose text contains each word and its stem. The prose's point rests on the counts for floats and for molding, and on the vocabulary reduction line."""
@@ -484,7 +498,7 @@ The counts show both sides of the trade. `floats` is in 11 products and its stem
 
 To serve stemmed BM25 from bm25s, pass the same stemmer to `bm25s.tokenize` for the products and for every query. Then check that bm25s, given the same stemmer, scores like the hand-built index with stemming, `InvertedIndex(text, stem=True)` from `lib.lexical_by_hand`:
 
-Example `bm25s-with-a-stemmer` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `bm25s-with-a-stemmer` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Builds bm25s with the same stemmer as the hand-built index, then checks every score on every query against it. The prose's point rests on the line that prints the largest score difference from bm25s."""
@@ -530,7 +544,7 @@ largest score difference from bm25s with a stemmer: 2e-06
 
 [Stemming](#stem-word-forms) trades precision for recall, so only the judgments can say whether it pays for the store. The choice to stem comes from the 50 [train queries](#store-data). This is the first of the chapter's [five planned comparisons](#lexical-retrieval), run on the 30 test queries. Next, the [stemmed index](#stem-word-forms) runs against the unstemmed one from [the BM25 section](#bm25-from-scratch):
 
-Example `measure-stemming` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `measure-stemming` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Compares the stemmed index with the unstemmed one on train and test queries, and runs the planned test comparison for stemming. The prose's point rests on the test permutation p and t-test p lines, and on the line that reports the query with the largest gain."""
@@ -604,13 +618,13 @@ One query explains why the two tests split. Query 133, `outdoor light fixtures`,
 
 ## Tune BM25's parameters on train queries {#tune-bm25-parameters}
 
-BM25's two parameters have no single right value, and libraries ship different defaults. bm25s uses `k1=1.5` and `b=0.75` ([bm25s source](https://raw.githubusercontent.com/xhluca/bm25s/0.3.15/bm25s/__init__.py)). [Lucene](#bm25-from-scratch) uses `k1=1.2` and `b=0.75` ([Lucene `BM25Similarity`](https://lucene.apache.org/core/10_3_0/core/org/apache/lucene/search/similarities/BM25Similarity.html)). [Kamphuis et al. (2020)](https://cs.uwaterloo.ca/~jimmylin/publications/Kamphuis_etal_ECIR2020_preprint.pdf) report `k1=0.9` and `b=0.4` as the defaults of Anserini, a research toolkit. [Robertson and Zaragoza (2009)](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf) give a rule of thumb, not a measurement: `b` between 0.5 and 0.8 and `k1` between 1.2 and 2 are reasonably good in many circumstances, but the best values depend on the kind of documents and queries. So you tune them on your own train queries, and check the result on test queries.
+BM25's two parameters have no single right value, and libraries ship different defaults. bm25s uses `k1=1.5` and `b=0.75` ([bm25s source](https://raw.githubusercontent.com/xhluca/bm25s/0.3.18/bm25s/__init__.py)). [Lucene](#bm25-from-scratch) uses `k1=1.2` and `b=0.75` ([Lucene `BM25Similarity`](https://lucene.apache.org/core/10_3_0/core/org/apache/lucene/search/similarities/BM25Similarity.html)). [Kamphuis et al. (2020)](https://cs.uwaterloo.ca/~jimmylin/publications/Kamphuis_etal_ECIR2020_preprint.pdf) report `k1=0.9` and `b=0.4` as the defaults of Anserini, a research toolkit. [Robertson and Zaragoza (2009)](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf) give a rule of thumb, not a measurement: `b` between 0.5 and 0.8 and `k1` between 1.2 and 2 are reasonably good in many circumstances, but the best values depend on the kind of documents and queries. So you tune them on your own train queries, and check the result on test queries.
 
 The [inverted index](#build-an-inverted-index) stores term frequencies and lengths, not scores, so `k1` and `b` can change from one search to the next without rebuilding it. bm25s computes every score when it builds its index ([Lù, 2024](https://arxiv.org/abs/2407.03618)), which makes its searches fast, but each new `k1` or `b` needs a new index. A sweep over the [stemmed index](#stem-word-forms) tries a grid of 25 settings on the 50 [train queries](#store-data) and picks the best. Then it compares the best with the defaults on the 30 test queries: the second [planned comparison](#lexical-retrieval), at the threshold of 0.01.
 
 Before you run it, predict: at the defaults, stemmed BM25 scores 0.774 on the test queries. How much will the best setting on train add?
 
-Example `sweep-k1-and-b` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `sweep-k1-and-b` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Sweeps k1 and b over the stemmed index on train queries, picks the best setting, and checks it against the defaults on test queries. The prose's point rests on the train best and grid-edge lines, and on the test permutation p line."""
@@ -699,11 +713,13 @@ If you predicted a gain of a few hundredths, the train grid makes it unlikely. O
 
 ## Weight the product name above the description {#weight-the-product-name}
 
-A product's text has parts, called **fields**: the store's text fields are name, class, category and description. They aren't equal evidence. A query word in the name says more about what the product is than the same word somewhere in a description. There are two ways to weight fields. The first that comes to mind scores each field with BM25 and adds the scores. [Robertson and Zaragoza (2009, section 3.6)](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf) argue for the opposite order, "first streams, then terms": combine each term's weighted frequencies across the fields first, and then saturate the total evidence for that term. Combining a term's weighted frequencies across fields before saturating the total is BM25F. Their rule implies that adding per-field scores lets a term that matches in two fields escape saturation, because each field saturates on its own. With whole-number weights, simple BM25F gives the same result as plain BM25 on a text in which each field is repeated as many times as its weight (Robertson and Zaragoza, section 3.6.4), so you can try it with any BM25 library.
+A **field** is a named part of a document in a search system, such as its title, description or brand. Keeping fields apart lets a search weigh a match in the title above one in the description. The store's text fields are name, class, category and description. They aren't equal evidence: a query word in the name says more about what the product is than the same word somewhere in a description.
+
+There are two ways to weight fields. The first that comes to mind scores each field with BM25 and adds the scores. [Robertson and Zaragoza (2009, section 3.6)](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf) argue for the opposite order, "first streams, then terms", where the streams are the fields, and that is what BM25F does. BM25F is a version of the BM25 keyword-ranking formula for documents with several fields, such as title and body. It weights and adds a word's counts across the fields first, then limits how much repeating the word can raise the score. That limit is BM25's [saturation](#bm25-from-scratch). Their rule implies that adding per-field scores lets a term that matches in two fields escape saturation, because each field saturates on its own. With whole-number weights, simple BM25F gives the same result as plain BM25 on a text in which each field is repeated as many times as its weight (Robertson and Zaragoza, section 3.6.4), so you can try it with any BM25 library.
 
 The store's search indexes one field, the name, class, category and description joined. The first try is the one that comes to mind: on the 50 [train queries](#store-data) with [stemming](#stem-word-forms), the name and the other three fields are indexed apart, scored apart and added. Indexed apart, each field also gets its own IDF and its own average length, so this changes more than saturation. By Robertson and Zaragoza's argument, we expect it to do worse. On train queries, the result informs a choice and proves nothing:
 
-Example `fields-scored-apart` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `fields-scored-apart` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Scores the name and the other fields as separate BM25 indexes and adds the scores, then compares the result with one field on train queries. The prose's point rests on the two train nDCG@10 lines and the line that counts the queries that get better and worse."""
@@ -747,7 +763,7 @@ Scored apart, the fields give a train [nDCG@10](#score-one-ranking) of 0.686 aga
 
 A second try uses BM25F with whole-number weights: the name counted 1, 2, 3 or 5 times in the indexed text. It picks the weight with the best train score, then compares it with one field on the 30 test queries: the third [planned comparison](#lexical-retrieval).
 
-Example `repeat-the-name-field` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `repeat-the-name-field` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Repeats the product name in the indexed text, once per extra weight, and picks the weight with the best train nDCG@10 for the test comparison. The prose's point rests on the best-weight line and the test permutation p line."""
@@ -812,11 +828,11 @@ Repeating the name shows no established gain on test: the best name weight score
 
 ## Index product attributes as a field {#index-attributes-as-a-field}
 
-Shoppers often add a modifier, a word that narrows what they want: a color, a material, a size. The WANDS judges mark a product partial when it matches the thing asked for but not its [modifiers](#intent-in-product-search). Product names and descriptions don't always state a modifier, but a catalog often keeps facts about a product as structured **attributes**, such as `color: clear` or `material: glass`. The store's products carry a few from WANDS: color, material, style, finish, shape, size, width, height and depth (`examples/data/wands/README.md`). Indexed as one more field, attributes give a modifier something to match. They also add terms to every product that has them, so whether they help is a question for the judgments.
+Shoppers often add a modifier, a word that narrows what they want: a color, a material, a size. The WANDS judges mark a product partial when it matches the thing asked for but not its [modifiers](#intent-in-product-search). Product names and descriptions don't always state a modifier, but a catalog often keeps such facts in structured form, as attributes. An **attribute** is a named fact about a product or other item, such as `color: blue` or `material: glass`, stored apart from its free text. Search can then [filter](#boost-predicted-class), group or rank on it exactly. The store's products carry a few from WANDS: color, material, style, finish, shape, size, width, height and depth (`examples/data/wands/README.md`). Indexed as one more field, attributes give a modifier something to match. They also add terms to every product that has them, so whether they help is a question for the judgments.
 
 In [chapter 1](#rank-with-bm25), BM25's results for `clear shower curtain` couldn't show which curtains were clear. The example adds each product's attributes, names and values, to its indexed text, as a field with weight 1, combined before saturation as [the previous section](#weight-the-product-name) recommends. It counts the exact products for that test query that contain `clear`, with and without attributes. It measures this one candidate, fixed in advance, on the 50 [train queries](#store-data) and checks it on the 30 test queries: the fourth [planned comparison](#lexical-retrieval). Being planned, it goes to test whatever train shows.
 
-Example `add-attributes-field` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `add-attributes-field` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Adds each product's attributes, names and values, to its indexed text as one more field, and checks that single candidate on train and test. The prose's point rests on the two lines that count exact products with clear, and on the test permutation p line."""
@@ -898,11 +914,13 @@ On train, judged@10 goes from 0.950 to 0.948, and nDCG@10 from 0.725 to 0.717. O
 
 ## Match phrases with term positions {#match-phrases-with-positions}
 
-BM25 scores a bag of words: it counts which terms a product contains and how often, never their order. To BM25, `barn door` and `door barn` are the same query. A **phrase** match needs the terms next to each other and in order, and an index of counts can't check that. A **positional index** stores, for each term and product, the positions where the term occurs, so that a phrase becomes a check on positions ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/positional-indexes-1.html)). bm25s precomputes one score for each pair of product and term ([Lù, 2024](https://arxiv.org/abs/2407.03618)). Its index keeps no positions ([bm25s source](https://raw.githubusercontent.com/xhluca/bm25s/0.3.15/bm25s/__init__.py)), so phrases need an index of their own.
+BM25 scores a bag of words: it counts which terms a product contains and how often, never their order. To BM25, `barn door` and `door barn` are the same query. A **phrase** match, in search, is one in which a document contains the query's words next to each other and in the same order. As a phrase, `barn door` matches `sliding barn door` but not `door for a barn`. An index of counts can't check either condition. A positional index can ([Manning et al., 2008](https://nlp.stanford.edu/IR-book/html/htmledition/positional-indexes-1.html)). A **positional index** is a search index that records where in each document a term occurs, not only that it does. It makes phrase searches possible, such as finding `running` directly followed by `shoes`, by comparing positions.
+
+bm25s precomputes one score for each pair of product and term ([Lù, 2024](https://arxiv.org/abs/2407.03618)). Its index keeps no positions ([bm25s source](https://raw.githubusercontent.com/xhluca/bm25s/0.3.18/bm25s/__init__.py)), so phrases need an index of their own.
 
 A positional index over the store's product names comes first, with stemmed terms as in [the stemming section](#stem-word-forms). Positions count terms after stop words are removed, so `door for laundry` holds the adjacent terms `door` and `laundri`: a phrase can match across a removed stop word. Take `barn door`, two words from one of the store's queries: assert that BM25 can't tell its two orders apart, and count the names with both words against those with the phrase:
 
-Example `phrase-positions-by-hand` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `phrase-positions-by-hand` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Builds a positional index over the product names, asserts that BM25 scores both word orders alike, and lists the names that have both words without the phrase. The prose's point rests on the two count lines, names with barn and door and names with the phrase barn door."""
@@ -951,7 +969,7 @@ BM25 gives `barn door` and `door barn` the same scores, as the code asserts. Of 
 
 A bonus is gentler than a filter: a fixed amount added to a product's BM25 score for each pair of adjacent query terms that appears, in order, in its name. The bonus example uses `PositionalIndex` from `lib.lexical_by_hand`, which holds the same positions, and it picks the bonus on the 50 [train queries](#store-data), then checks it on the 30 test queries: the last [planned comparison](#lexical-retrieval).
 
-Example `phrase-bonus-train-and-test` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `phrase-bonus-train-and-test` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Adds a bonus for each adjacent pair of query terms that appears in order in a product's name, picks the bonus on train and checks it on test. The prose's point rests on the test permutation p line and the test nDCG@10 lines."""
@@ -1027,7 +1045,7 @@ The best bonus scores 0.776 against 0.774, with judged@10 of 0.950 and 0.950, an
 
 ## What goes wrong in production {#lexical-retrieval-in-production}
 
-**The index and the queries drift apart.** Every step from [the tokenizer](#split-text-into-terms) to [the stemmer](#stem-word-forms) must run the same way on products and on queries. Stem the queries but not the products, and a query term such as `shelv` finds no postings. Nothing warns you: bm25s leaves out query tokens that aren't in its vocabulary ([bm25s source](https://raw.githubusercontent.com/xhluca/bm25s/0.3.15/bm25s/__init__.py)). Change text processing for both sides in one release, and rebuild the whole index.
+**The index and the queries drift apart.** Every step from [the tokenizer](#split-text-into-terms) to [the stemmer](#stem-word-forms) must run the same way on products and on queries. Stem the queries but not the products, and a query term such as `shelv` finds no postings. Nothing warns you: bm25s leaves out query tokens that aren't in its vocabulary ([bm25s source](https://raw.githubusercontent.com/xhluca/bm25s/0.3.18/bm25s/__init__.py)). Change text processing for both sides in one release, and rebuild the whole index.
 
 **Sizes, units and codes don't survive tokenizing.** `7qt` and `7 qt` never meet, as [the tokenizer section](#split-text-into-terms) shows. Train query 205 ends in a product code, `w003096809`, that appears in no product's text in the sample: its postings hold 0 products, so no lexical scorer can match it. A misspelled term such as the `ligth` in `ligth bulb` can only match products with the same misspelling, and [chapter 8](#correct-spelling-from-catalog) builds a corrector and shows what it still gets wrong.
 

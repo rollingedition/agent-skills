@@ -3,13 +3,13 @@ title: "Evaluating LLM Applications"
 chapter: "Write a rubric a judge can apply"
 chapter_id: a-judge-with-a-rubric
 book: evaluating-llm-applications
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: KRXV-BNVE
+edition_code: 0NJG-WC4N
 canonical: https://rollingedition.com/evaluating-llm-applications/a-judge-with-a-rubric
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Write a rubric a judge can apply,” chapter 5 of Evaluating LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/a-judge-with-a-rubric. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Write a rubric a judge can apply,” chapter 5 of Evaluating LLM Applications, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/a-judge-with-a-rubric. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Write a rubric a judge can apply
 
@@ -35,7 +35,7 @@ Two more rubrics are there to check the judge itself. In this book, the calibrat
 
 The last two are for other judgments. The pairwise rubric chooses the better of two replies. The faithfulness rubric checks whether an answer is supported by the sections it was given. Each rubric is written as text and carries a hash, and the first example prints the name and the hash of all five.
 
-Example `rubric-text` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `rubric-text` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """The five rubrics the book's judges use, each with the sha256 its recording's manifest holds, and how many lines its system
@@ -96,11 +96,11 @@ The template's markers show the judge where the request, the reference and the r
 
 ## Reference-guided or reference-free {#reference-guided}
 
-A reference-guided judge is given a written answer for the question, and it checks the reply against that answer. A reference-free judge is given only the request and the reply, and it decides from what it knows whether the reply is right. A reference is a fixed point. The judge does not need to know sablefile, because the reference says what is correct. The same fixed point is also a limit: the judge can be no more right than the reference, and the rubric has to say how to treat a reply that uses other words, adds detail, or covers only part of the question.
+A judge is either given the right answer or has to do without it. A reference-guided judge is a language model that grades a reply by comparing it with a correct answer written in advance, instead of relying on its own knowledge. A reference is a fixed point. The judge does not need to know sablefile, because the reference says what is correct. The same fixed point is also a limit: the judge can be no more right than the reference, and the rubric has to say how to treat a reply that uses other words, adds detail, or covers only part of the question.
 
 The answer rubric's first rule accepts a reply that states what the reference states. The reply may use other words, and it may add detail that does not contradict the reference. A reply that says something the reference does not support is incorrect. The third rule covers a reference with several readings: the reply must answer every reading, and a partial answer is incorrect. Two further rules carry the case's decline into the judge. If the reference is the word "none", the docs do not answer the question, and the reply is correct only when it is exactly the decline sentence, "The docs don't say." And a reply that gives an answer and also says the decline sentence is incorrect. [Chapter 10](declining-when-the-docs-dont-say) measures the two kinds of error that this rule controls, and the judge applies the same rule to every reply.
 
-The [calibration rubric](#what-a-judge-is-asked) is reference-free, so it has to say what counts as wrong without a reference to compare with. It tells the judge to judge correctness only, and it names what the judge must not grade: length, tone, style and formatting. It also says that a reply which makes no false claim is not incorrect, even if it is incomplete or asks for more information. That sentence is a decision. HelpSteer2 rates several attributes, and correctness is one of them. The rubric names correctness alone, so the question is set in the rubric and not left to the judge. [Chapter 6](calibrate-the-judge) measures how far the judge's narrower answer agrees with the human ratings.
+A reference-free judge is a language model that grades a reply with no correct answer to compare it with, only the request, the reply and its grading instructions. It may have only its own knowledge to go by, so it can pass a mistake that it doesn't recognise. The [calibration rubric](#what-a-judge-is-asked) is reference-free, so it has to say what counts as wrong without a reference to compare with. It tells the judge to judge correctness only, and it names what the judge must not grade: length, tone, style and formatting. It also says that a reply which makes no false claim is not incorrect, even if it is incomplete or asks for more information. That sentence is a decision. HelpSteer2 rates several attributes, and correctness is one of them. The rubric names correctness alone, so the question is set in the rubric and not left to the judge. [Chapter 6](calibrate-the-judge) measures how far the judge's narrower answer agrees with the human ratings.
 
 When the reference is wrong, the judge fails correct replies, and the verdict gives no sign of it. A team reads a rise in fails as a weaker assistant when the fault is in the reference. Read a sample of fails against the reference before the rate is read.
 
@@ -122,7 +122,7 @@ The question this book asks is whether a reply is right, and that question has t
 
 ## One answer or two {#one-answer-or-two}
 
-A pairwise judgment shows the judge two replies to the same request and asks which is better. It suits a team that must choose between two versions when an absolute grade is hard to set. The pairwise rubric gives the judge two letters, A or B, and no tie. Its cost is position. Each reply has a place in the prompt, first or second, and studies of judges report that the order can decide the pick. Those studies measure other judges in their own setups, and this book does not take their rates as its own. [Chapter 7](when-the-judge-stops-being-reliable#position) reviews them and measures the lean on this judge.
+A pairwise judgment is a verdict, by a person or a model, on which of two replies to the same request is better. It suits a choice between two versions when an absolute grade for each is hard to set. The pairwise rubric gives the judge two letters, A or B, and no tie. Its cost is position. Each reply has a place in the prompt, first or second, and studies of judges report that the order can decide the pick. Those studies measure other judges in their own setups, and this book does not take their rates as its own. [Chapter 7](when-the-judge-stops-being-reliable#position) reviews them and measures the lean on this judge.
 
 A pairwise judge has no scale points to define, and it only has to say which of two replies is better, which is exactly what a team choosing between two versions asks. It still has to be checked against human preferences, as [chapter 7](when-the-judge-stops-being-reliable#position) does for its consistent pairs. The cost is paid in position, which is why this section judges every pair twice.
 
@@ -130,7 +130,7 @@ The pairwise example uses human preference pairs from HelpSteer2. Each pair is j
 
 That sorts the pairs into four kinds. A consistent pair is two responses for which a judge picks the same winner whichever one it's shown first. Its verdict can be read as a choice between the responses, not as an effect of their order. An order-changed pair is a pair of answers for which a judge's preference changes when the two are shown in the opposite order. The verdict followed position, not quality, so it says nothing about which answer is better. In the recordings it is a pair where the same letter wins in both orders, which the example's output calls flipped. Tie and unreadable are the two other kinds.
 
-Example `pairwise-both-orders` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `pairwise-both-orders` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """How the pairwise judge's verdict on each HelpSteer2 preference pair depends on which response is shown as A. Each pair is
@@ -203,7 +203,7 @@ An unreadable verdict is a reply from an AI judge that the evaluation code can't
 
 Fixed replies go through the parser, one line of output each, which prints the verdict, or the label `refused` for a reply with no readable verdict.
 
-Example `parse-verdicts` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `parse-verdicts` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """What lib.contract.parse_verdict accepts and refuses: the verdict on a reply's first non-empty line, PASS or FAIL in capitals,

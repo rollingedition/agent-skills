@@ -3,13 +3,13 @@ title: "A Primer on Search Relevance"
 chapter: "Ranking"
 chapter_id: ranking
 book: primer-on-search-relevance
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 91EX-CQ15
+edition_code: 188V-NW49
 canonical: https://rollingedition.com/primer-on-search-relevance/ranking
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Ranking,” chapter 9 of A Primer on Search Relevance, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/primer-on-search-relevance/ranking. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Ranking,” chapter 9 of A Primer on Search Relevance, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/primer-on-search-relevance/ranking. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Ranking
 
@@ -33,9 +33,11 @@ The bar is [the book's rule](#when-a-difference-is-established): 5 planned compa
 
 ## Describe each candidate with features {#ranking-features}
 
-The first of the chapter's [planned comparisons](#ranking) is a learned ranker, which doesn't read text. A learned ranker scores each pair of a query and a product from a list of numbers, its **features**, and learns from judgments how to weigh them. A **query-dependent** feature describes the query and the product together, such as a BM25 score. A **query-independent** feature describes the product alone, such as how many shoppers rated it. Feature sets for web search mix both: LETOR 4.0, a benchmark for [learning to rank](#learn-from-pairs), has 46 features, among them "BM25 of title", "PageRank" and "Number of slash in URL" ([Qin and Liu, 2013](https://arxiv.org/abs/1306.2597)). A ranker scores only **candidates**, the products a cheaper retrieval stage returns, so its features can be expensive.
+The first of the chapter's [planned comparisons](#ranking) is a learned ranker, which doesn't read text. It works from features. A **feature** is an input value a model reads to make a prediction, such as a customer's age, the hour of the day or a product's price. In a table, each feature is usually one column. A learned ranker scores each pair of a query and a product from its features, and learns from judgments how to weigh them.
 
-The candidates for each of the store's queries are the products the cross-encoder's recording scored: the union of BM25's top 100 and [semantic retrieval](#search-by-meaning)'s top 100. `lib.ranking.feature_table` gives each candidate 8 features:
+A ranker's features come in two kinds. A **query-dependent feature**, in a model that ranks search results, is an input computed from the query and a document together, such as how well their words match. A BM25 score is one. A **query-independent feature** is a ranking signal that depends only on the document, not on what was searched for, such as its popularity, age or rating. It can be computed before any query arrives. The number of shoppers who rated a product is one. Feature sets for web search mix both: LETOR 4.0, a benchmark for [learning to rank](#learn-from-pairs), has 46 features, among them "BM25 of title", "PageRank" and "Number of slash in URL" ([Qin and Liu, 2013](https://arxiv.org/abs/1306.2597)).
+
+In a search system, a **candidate** is an item that a fast first stage has retrieved and passed on to be ranked. A slower ranker, usually more accurate, scores only the candidates, not the whole collection. That is why its features can be expensive. The candidates for each of the store's queries are the products the cross-encoder's recording scored: the union of BM25's top 100 and [semantic retrieval](#search-by-meaning)'s top 100. `lib.ranking.feature_table` gives each candidate 8 features:
 
 - `bm25`: the [BM25](#rank-with-bm25) score from `lib.lexical`, the book's unstemmed baseline, and 0 for a product that shares no term with the query
 - `similarity`: the cosine similarity of the query's and the product's embeddings
@@ -45,7 +47,7 @@ The candidates for each of the store's queries are the products the cross-encode
 
 2632 of the catalog's products have no rating, and their three rating features stay missing. The table also holds each candidate's human grade, or a gap when nobody judged it. Build the table for the [train queries](#store-data), look at one query, then compare each feature across the grades:
 
-Example `ranking-features-by-grade` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `ranking-features-by-grade` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Builds the feature table for the train queries, shows one query's candidates, and compares each feature's mean across
@@ -148,7 +150,13 @@ Unjudged candidates average a cross-encoder score of 1.050, and on 4 of 4 featur
 
 ## Learn a ranking from pairs of products {#learn-from-pairs}
 
-**Learning to rank** trains a model on judged queries to order candidates by their [features](#ranking-features). Its methods fall into three families, pointwise, pairwise and listwise ([Liu, 2009](https://doi.org/10.1561/1500000016)). A **pointwise** model predicts each product's grade on its own, as a regression or a classification. A **pairwise** model learns which of two products should rank higher. A **listwise** model learns from a loss on a query's whole ranking. Liu's 2009 comparison on the LETOR benchmark favoured the listwise approach, though tentatively. The obstacle for all three is the metric: nDCG changes only when two products swap places, so ranking metrics "are everywhere either discontinuous or flat, so gradient descent appears to be problematic" ([Burges, 2010](https://www.microsoft.com/en-us/research/publication/from-ranknet-to-lambdarank-to-lambdamart-an-overview/)).
+**Learning to rank** is training a model to order search results, using queries whose results' relevance is known, from people's judgments or from clicks. The model learns to combine signals about a result, such as how well its text matches the query and how popular it is. Here the results are each query's candidates, and the signals are their [features](#ranking-features). The field's methods fall into three families, pointwise, pairwise and listwise ([Liu, 2009](https://doi.org/10.1561/1500000016)).
+
+A **pointwise model** is a ranking model that predicts how relevant each result is on its own, as a number or a class, and then sorts by the prediction. Pairwise and listwise models learn from results compared with each other. With the store's judgments, a pointwise model would predict each product's grade, as a regression or a classification.
+
+A **pairwise model** is a ranking model trained on pairs: given two results for the same query, it learns which should rank higher. It needs only relative judgments, not a relevance score for each result. The store's grades supply the pairs, since an exact product should rank above a partial one.
+
+A **listwise** model is a ranking model trained on whole lists: it learns from how good the full ranking of a query's results is, instead of from one result or one pair of results at a time. Its loss is computed on that whole ranking. Liu's 2009 comparison on the LETOR benchmark favoured the listwise approach, though tentatively. The obstacle for all three is the metric: nDCG changes only when two products swap places, so ranking metrics "are everywhere either discontinuous or flat, so gradient descent appears to be problematic" ([Burges, 2010](https://www.microsoft.com/en-us/research/publication/from-ranknet-to-lambdarank-to-lambdamart-an-overview/)).
 
 RankNet, a pairwise method, works around it with a smooth loss on pairs. For two products where i should rank above j, its gradient is large when the model scores them the wrong way round or nearly level, and small when it already has them well apart. LambdaRank keeps that gradient and multiplies it by how much nDCG would change if the two products swapped places (Burges, 2010, section 4.1). Burges writes the gradient with a minus sign, as the slope of a cost; here a positive λ pushes i up:
 
@@ -159,11 +167,13 @@ RankNet, a pairwise method, works around it with a smooth loss on pairs. For two
 
 A product's total is its λ summed over the pairs where it should rank higher, minus those where it should rank lower. Burges (2010) also reads the λ's as forces, pushing products up and down the list.
 
-**LambdaMART** uses LambdaRank's λ as the gradients for **gradient-boosted trees**, which add small decision trees one at a time, each fitted to the gradients of the loss at the scores the trees before it give: "LambdaMART is the boosted tree version of LambdaRank, which is based on RankNet". An ensemble of LambdaMART rankers won Track 1 of the Learning to Rank Challenge that Yahoo ran in 2010 (Burges, 2010).
+**LambdaMART** is a method for training a model to rank search results. It builds decision trees one after another, each correcting the last, and gives a pair of results more weight the more the ranking measure would change if they swapped places. In Burges's terms, "LambdaMART is the boosted tree version of LambdaRank, which is based on RankNet".
+
+**Gradient-boosted trees** are a model made of many small decision trees, added one at a time, each trained to reduce the error that the trees before it leave. The model's prediction is the sum of what its trees give. Each new tree is fitted to the gradients of the loss at the scores the trees before it give, and LambdaMART uses LambdaRank's λ as those gradients. An ensemble of LambdaMART rankers won Track 1 of the Learning to Rank Challenge that Yahoo ran in 2010 (Burges, 2010).
 
 One train query, `outdoor waterproof chest`, shows the arithmetic. Let semantic similarity be the model's scores so far, compute every pair's λ in its top 10 by hand, check each |ΔnDCG| by swapping the pair and recomputing nDCG with `lib.metrics`, and add up the forces:
 
-Example `lambdas-for-one-query` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `lambdas-for-one-query` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Works out LambdaRank's λ for every pair in one train query's top 10 by hand, and checks each pair's |ΔnDCG| against
@@ -242,7 +252,7 @@ RankNet's factor in λ stays between 0.472 and 0.525, because the similarities l
 
 That example simplifies. It takes the ideal DCG from every judged product, as `lib.metrics` does, and looks at ten products. LightGBM takes the ideal from the query's training rows, and at 4.7.0 two defaults change the λ. `lambdarank_truncation_level` is 30, which limits training to the top 30 results: only pairs with a product in the current top 30 get a λ. `lambdarank_norm` is true, which normalizes the lambdas across queries; set it to false to get the original lambdarank algorithm ([Parameters](https://lightgbm.readthedocs.io/en/v4.7.0/Parameters.html)). Normalizing, as LightGBM's source does it, divides each pair's |ΔnDCG| by the gap between its scores plus 0.01, then rescales each query's λ ([`rank_objective.hpp`](https://github.com/lightgbm-org/LightGBM/blob/v4.7.0/src/objective/rank_objective.hpp)). To check the formula against the library, write it as a custom LightGBM objective, grow five small trees on this query's candidates, and grow them again with LightGBM's lambdarank, with and without those defaults:
 
-Example `lambdas-match-lightgbm` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `lambdas-match-lightgbm` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Writes LambdaRank's gradients by hand as a custom LightGBM objective, then checks them against LightGBM's own lambdarank
@@ -315,13 +325,15 @@ LightGBM trains [LambdaMART](#learn-from-pairs) with `LGBMRanker` and `objective
 - **nDCG is evaluated at positions 1 to 5 by default.** Set `eval_at=[10]` to stop on nDCG@10, and report the final score with `lib.metrics` anyway.
 - **Validation data goes in `eval_X` and `eval_y`.** In 4.7.0, `eval_set` is "Deprecated since version 4.7.0", and `eval_X` and `eval_y` replace it (`LGBMRanker`; [release notes](https://github.com/lightgbm-org/LightGBM/releases/tag/v4.7.0)). The examples pass `eval_X`, `eval_y` and `eval_group`.
 
-**Early stopping** scores held-out train queries after every tree, and keeps the trees up to the best score once 30 more bring no gain. So that training repeats exactly, the examples use one thread, a fixed seed and `deterministic=True`, which "should ensure the stable results when using the same data" (Parameters), with `force_row_wise=True`, which the same entry recommends, to avoid potential instability from numerical issues. `lib.ranking` holds these settings, and its `fit` applies the grouping and early stopping.
+**Early stopping** is a way to limit overfitting in a model trained in rounds: after each round, score it on data kept out of training, stop once the score no longer improves, and keep the model from the best round. Here each round adds a tree, the data kept out is a few train queries, and training stops once 30 more trees bring no gain.
+
+So that training repeats exactly, the examples use one thread, a fixed seed and `deterministic=True`, which "should ensure the stable results when using the same data" (Parameters), with `force_row_wise=True`, which the same entry recommends, to avoid potential instability from numerical issues. `lib.ranking` holds these settings, and its `fit` applies the grouping and early stopping.
 
 Row order matters too. Before the first tree every score is 0, so LightGBM takes the rows' order as the starting ranking for the first λ, and equal scores need a tie-break. The cross-encoder's recording lists each query's [candidates](#ranking-features) best first, which would hand the model the cross-encoder's ranking before it learned anything. So `feature_table` sorts candidates by `product_id`, and `lib.ranking.ranked` breaks ties by `product_id`.
 
-Choose the tree size by **cross-validation** on the train queries: split them into five folds, rank each fold with a model fitted on three others and stopped early on the fifth, and score every query once. Try eight settings, from 3 to 31 leaves at two learning rates, counting unjudged candidates as grade 0 as the metric does:
+Choose the tree size by cross-validation on the train queries. **Cross-validation** is a way to estimate how well a model will do on new data. It splits the data into parts, trains on all but one, scores the part left out, repeats for each part and averages the scores. Here the parts are five folds of queries, and early stopping needs one of them for itself. So rank each fold with a model fitted on three others and stopped early on the fifth, which scores every query once. Try eight settings, from 3 to 31 leaves at two learning rates, counting unjudged candidates as grade 0 as the metric does:
 
-Example `lambdamart-tree-size-on-train` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `lambdamart-tree-size-on-train` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Cross-validates LambdaMART on the train queries over eight tree sizes and learning rates, and names the best. The prose's
@@ -385,7 +397,7 @@ Of 8 settings, the best is 3 leaves, learning rate 0.1, at 0.798; LightGBM's def
 
 One choice depends on the store's judgments. Nobody judged a share of 0.286 of the train candidates. A model can count them as grade 0, or learn from judged candidates only; [unjudged isn't irrelevant](#unjudged-results), but the model will rank them at query time either way. Compare both by cross-validation at the chosen tree size, with a pointwise regression on the grades beside them:
 
-Example `lambdamart-choices-on-train` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `lambdamart-choices-on-train` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Compares three ways of training on the train queries, each by cross-validation: LambdaRank with unjudged candidates as 0,
@@ -452,11 +464,11 @@ Against semantic retrieval's 0.772, the chosen setup differs by 0.026, with a pe
 
 ## Report LambdaMART on the test queries {#lambdamart-on-test-queries}
 
-A model tuned on train queries is reported once on the test queries, by a comparison planned before looking. **Feature importance** shows what a model learned: LightGBM's `"gain"` importance is the "total gains of splits which use the feature" ([`Booster`](https://lightgbm.readthedocs.io/en/v4.7.0/pythonapi/lightgbm.Booster.html)), so a feature with no gain plays no part in the score.
+A model tuned on train queries is reported once on the test queries, by a comparison planned before looking. **Feature importance** is a score for how much a model relied on each input column. In tree models, gain importance adds up how much each split on the column improved the fit. It describes the model, not cause and effect. LightGBM's `"gain"` importance is the "total gains of splits which use the feature" ([`Booster`](https://lightgbm.readthedocs.io/en/v4.7.0/pythonapi/lightgbm.Booster.html)), so a feature with no gain plays no part in the score.
 
 The first [planned comparison](#ranking) uses the setup [chosen on train](#train-lambdamart): [LambdaMART](#learn-from-pairs) on all the [features](#ranking-features), with 3 leaves at a learning rate of 0.1, unjudged candidates as grade 0, and candidates in `product_id` order. It fits on 40 train queries, stops early on 10 others, and ranks each test query's candidates. A gain needs a permutation p-value below 0.01:
 
-Example `lambdamart-on-test` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `lambdamart-on-test` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Fits LambdaMART on the train queries with the chosen setup, reports its early stopping and gain shares, then reports its
@@ -552,7 +564,7 @@ LambdaMART doesn't establish a gain on the test queries: it scores 0.817 nDCG@10
 
 [Chapter 1](#rerank-with-cross-encoder) reranked the hybrid run. Here the cross-encoder reranks the ranker to beat, semantic retrieval's top 20: the same products the [LLM rerankers](#llm-pointwise-reranking) read, so the chapter's three rerankers start from identical lists. The chapter fixed that depth before any test result, and doesn't tune it. Reorder the top 20 by the recorded scores and keep the rest in place. That is the second [planned comparison](#ranking), which needs a p-value below 0.01:
 
-Example `cross-encoder-on-semantic` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `cross-encoder-on-semantic` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Reranks semantic retrieval's top 20 with the recorded cross-encoder scores, and compares the two on the test queries.
@@ -624,11 +636,17 @@ On the train queries, the same rerank scores 0.802 against semantic retrieval's 
 
 ## Score each product with an LLM {#llm-pointwise-reranking}
 
-An LLM can rerank too, in three ways. **Pointwise**, an LLM judges each product alone and returns a label or a score. **Pairwise**, an LLM says which of two products fits the query better. **Listwise**, an LLM orders a whole list in one answer ([Qin et al., 2024](https://arxiv.org/abs/2306.17563)). In one study, on eight datasets from BEIR, a collection of retrieval benchmarks used to test models on data they weren't trained for, pointwise prompts did better with graded answers than with yes or no, because "the lack of intermediate relevance label options may cause the LLM to provide noisy or biased answers" ([Zhuang et al., 2024a](https://arxiv.org/abs/2310.14122)).
+An LLM can rerank too, in three ways. **Pointwise LLM reranking** is reordering search results by asking a language model to judge each one alone against the query and return a label or a score. The calls can run in parallel, but the model never compares two results directly.
+
+The other two ways do compare them. **Pairwise LLM reranking** is a way to order search results by showing them to a language model two at a time, asking which fits the query better, and combining the answers into a ranking. It usually needs many more calls than judging each result once.
+
+**Listwise LLM reranking** is a way to order search results by showing a language model a list of them in one prompt and asking for the whole order at once. It needs few calls, but the answer can change with the order in which the results are shown. Qin et al. compare it with the other two ([Qin et al., 2024](https://arxiv.org/abs/2306.17563)).
+
+This section tries the first. In one study, on eight datasets from BEIR, a collection of retrieval benchmarks used to test models on data they weren't trained for, pointwise prompts did better with graded answers than with yes or no, because "the lack of intermediate relevance label options may cause the LLM to provide noisy or biased answers" ([Zhuang et al., 2024a](https://arxiv.org/abs/2310.14122)).
 
 The store's LLM, the open model named in [the chapter's opening](#ranking), saw the query and one product at a time: name, class, category, description and attributes ([what the LLM saw](#what-the-llm-saw)). The prompt asks for a label, `exact`, `partial` or `irrelevant`, and "a score from 0 to 100 for how well it matches". Reorder [semantic retrieval](#search-by-meaning)'s top 20 by that score; when two products tie, they keep semantic retrieval's order, a rule fixed with the recording. That reorder is the third [planned comparison](#ranking), held to a p-value below 0.01:
 
-Example `llm-pointwise-rerank` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `llm-pointwise-rerank` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Reads the pointwise LLM's answers for the test queries, one call per product, and reranks semantic retrieval's top 20 by
@@ -726,11 +744,13 @@ The LLM's order puts more unjudged products into the top 10s: 5 places instead o
 
 ## Order the 20 products with one LLM prompt {#llm-listwise-reranking}
 
-The third way, a [listwise](#llm-pointwise-reranking) prompt, numbers the candidates and asks the LLM to return the numbers in order of relevance. RankGPT introduced this as permutation generation ([Sun et al., 2023](https://arxiv.org/abs/2304.09542)). A prompt can hold only so many products, so a long list is reranked in a **sliding window**: RankGPT reranks BM25's top 100 with "a window size of 20 and step size of 10", from the bottom of the list up (sections 3.2 and 6.1). The answer has to be a valid ordering, and that can fail: with moderate LLMs of 2023, such as the 20-billion-parameter Flan-UL2, listwise prompts nearly always fail, through missing, repeated or refused rankings ([Qin et al., 2024](https://arxiv.org/abs/2306.17563)).
+The third way, a [listwise](#llm-pointwise-reranking) prompt, numbers the candidates and asks the LLM to return the numbers in order of relevance. RankGPT introduced this as permutation generation ([Sun et al., 2023](https://arxiv.org/abs/2304.09542)). A prompt can hold only so many products. A **sliding window**, in reranking with a language model, is a way to sort a list too long for one prompt. The model orders one part of the list at a time, moving up from the bottom in overlapping steps, so good results rise. RankGPT reranks BM25's top 100 this way, with "a window size of 20 and step size of 10" (sections 3.2 and 6.1).
+
+The answer has to be a valid ordering, and that can fail: with moderate LLMs of 2023, such as the 20-billion-parameter Flan-UL2, listwise prompts nearly always fail, through missing, repeated or refused rankings ([Qin et al., 2024](https://arxiv.org/abs/2306.17563)).
 
 The store's [LLM](#ranking) saw 20 products per prompt, one window. The prompt shows each product as a short line: name, class, attributes and the first 160 characters of the description. Its last instruction reads: "Order all 20 products from the best match for the query to the worst. Return the product numbers, each exactly once, in JSON." The JSON schema requires exactly 20 numbers, but not 20 different ones, so the recording repairs any answer with a repeated or missing number and flags it. Reorder [semantic retrieval](#search-by-meaning)'s top 20 by the answer the LLM gave when shown them in semantic order. That rerank is the fourth [planned comparison](#ranking), held to a p-value below 0.01:
 
-Example `llm-listwise-rerank` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `llm-listwise-rerank` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Reads the listwise LLM's answers for the test queries, in both orders, and reranks semantic retrieval's top 20 by the
@@ -801,11 +821,11 @@ The listwise rerank's gain isn't established: it scores 0.819 against 0.830, at 
 
 ## Reverse the input to measure positional bias {#llm-position-bias}
 
-A [listwise answer](#llm-listwise-reranking) can suffer from **positional bias**: an LLM's tendency to let a product's place in the prompt affect its rank, not the click [position bias](#clicks-are-not-judgments) of shoppers. "Large language models (LLMs) exhibit positional bias in how they use context, which especially complicates listwise ranking" ([Tang et al., 2024](https://arxiv.org/abs/2310.07712)). On TREC DL19, the 2019 queries of TREC's Deep Learning track, a passage-ranking benchmark, gpt-3.5-turbo reranked BM25's top 100 to an nDCG@10 of 65.80 when shown BM25's order, 32.77 when shown it reversed and 25.17 when shown a random order ([Sun et al., 2023, Table 5](https://arxiv.org/abs/2304.09542)). The direct check is to show the same products in two orders and compare the answers. [**Kendall's tau**](#system-order-human-versus-llm) measures how alike two orderings are, from 1 for the same order to −1 for the reverse, by counting the pairs they put the same way round ([chapter 4](#system-order-human-versus-llm)).
+**Positional bias**, in a language model, is its tendency to let an item's place in the prompt, such as first or last, affect how it ranks or judges that item. Showing the same items in another order and comparing the answers reveals it. It isn't the click [position bias](#clicks-are-not-judgments) of shoppers, and a [listwise answer](#llm-listwise-reranking) can suffer from it. "Large language models (LLMs) exhibit positional bias in how they use context, which especially complicates listwise ranking" ([Tang et al., 2024](https://arxiv.org/abs/2310.07712)). On TREC DL19, the 2019 queries of TREC's Deep Learning track, a passage-ranking benchmark, gpt-3.5-turbo reranked BM25's top 100 to an nDCG@10 of 65.80 when shown BM25's order, 32.77 when shown it reversed and 25.17 when shown a random order ([Sun et al., 2023, Table 5](https://arxiv.org/abs/2304.09542)). So we show the LLM the same products in two orders and compare its answers. [**Kendall's tau**](#system-order-human-versus-llm) measures how alike two orderings are, from 1 for the same order to −1 for the reverse, by counting the pairs they put the same way round ([chapter 4](#system-order-human-versus-llm)).
 
 The recording sent each test query's listwise prompt to the [same LLM](#ranking) twice. The first prompt showed [semantic retrieval](#search-by-meaning)'s top 20 in semantic order, as the [listwise rerank](#llm-listwise-reranking) used; the second showed them reversed. Out of the 30 test queries, how often will the LLM put the same product first both times? Write your number down.
 
-Example `listwise-position-bias` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `listwise-position-bias` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Shows the listwise LLM the same test products in two orders, and measures how far its answers agree and how far each
@@ -884,11 +904,13 @@ Three remedies exist. Pairwise ranking prompting asks the LLM about each pair tw
 
 ## Set the rerank depth from a budget {#rerank-depth-from-budget}
 
-A search pipeline runs in stages, each slower and given fewer candidates than the last, and every reranker in this chapter adds one. Multi-stage rankers offer "the ability to trade off quality against latency by controlling the admission of candidates into each pipeline stage" ([Nogueira et al., 2019](https://arxiv.org/abs/1910.14424)). So the **rerank depth**, how many products the reranker reads per query, is a budget decision. Timings vary with hardware and running-time choices ([Peng et al., 2025](https://arxiv.org/abs/2507.06223)), so this section counts what drives them instead: model calls and the text they read, per query, multiplied by the model's size. The store's cross-encoder has 149M parameters ([model card](https://huggingface.co/Alibaba-NLP/gte-reranker-modernbert-base)), and its LLM about 12 billion ([model card](https://ai.google.dev/gemma/docs/core/model_card_4)), some 80 times as many.
+A search pipeline runs in stages, each slower and given fewer candidates than the last, and every reranker in this chapter adds one. Multi-stage rankers offer "the ability to trade off quality against latency by controlling the admission of candidates into each pipeline stage" ([Nogueira et al., 2019](https://arxiv.org/abs/1910.14424)). The **rerank depth** is how many of the first search results a reranker, a slower model that is usually more accurate, reorders for each query. A greater depth can rescue good results from further down, but it adds time and cost. So the depth is a budget decision.
+
+Timings vary with hardware and running-time choices ([Peng et al., 2025](https://arxiv.org/abs/2507.06223)), so this section counts what drives them instead: model calls and the text they read, per query, multiplied by the model's size. The store's cross-encoder has 149M parameters ([model card](https://huggingface.co/Alibaba-NLP/gte-reranker-modernbert-base)), and its LLM about 12 billion ([model card](https://ai.google.dev/gemma/docs/core/model_card_4)), some 80 times as many.
 
 At depth 20, count each reranker's model calls and the characters it reads per test query, from the products' text and the recorded prompts, plus the calls two designs the store didn't record would need:
 
-Example `reranker-prompt-sizes` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `reranker-prompt-sizes` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Counts the characters each reranker reads per test query at depth 20, from the products' text and the recorded prompts,
@@ -952,7 +974,7 @@ Pointwise repeats the instructions and shows each product in full, so it reads t
 
 For the cross-encoder, cost grows in step with depth, so the question is where quality stops growing. Sweep the depth on the train queries:
 
-Example `rerank-depth-on-train` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `rerank-depth-on-train` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Reranks semantic retrieval's top 5 to 75 with the recorded cross-encoder scores, on the train queries, and prints nDCG@10
@@ -1009,11 +1031,15 @@ On test, [the depth-20 rerank](#rerank-semantic-with-cross-encoder) didn't estab
 
 ## Distill the cross-encoder into a small ranker {#distill-the-cross-encoder}
 
-A reranker too slow for [the budget](#rerank-depth-from-budget) can teach a fast one. **Distillation** trains a small model, the **student**, to imitate a large model, the **teacher**. Hinton et al. describe it as distilling an ensemble's knowledge into a single model ([Hinton et al., 2015](https://arxiv.org/abs/1503.02531)). In ranking, the teacher's scores become the student's labels. When the two models' scores differ in size, as scores from different architectures often do, the student can learn the margin between two products' scores instead, with a loss called Margin-MSE ([Hofstätter et al., 2020](https://arxiv.org/abs/2010.02666)). Distillation also runs from LLMs down. RankGPT reports a distilled 440M model outperforming a 3B supervised model on the BEIR benchmark ([Sun et al., 2023](https://arxiv.org/abs/2304.09542); [BEIR](#llm-pointwise-reranking)). In one product-search study of queries with superlatives, lightweight models took over an LLM's interpretations, where reranking with the LLM directly has a prohibitive latency ([Zhu et al., 2025](https://arxiv.org/abs/2511.13994)). The teacher needs no human labels and labels every candidate.
+A reranker too slow for [the budget](#rerank-depth-from-budget) can teach a fast one. **Distillation** is a way of training a small model, the student, on the outputs of a larger one, the teacher. The small model learns to answer much as the large one does, and costs less to run. Hinton et al. describe it as distilling an ensemble's knowledge into a single model ([Hinton et al., 2015](https://arxiv.org/abs/1503.02531)).
 
-The teacher is the cross-encoder. The student is a LightGBM regression on the 7 [features](#ranking-features) that need no model call beyond the one retrieval already makes: everything but `cross_encoder`. Its label is the teacher's raw score, which a tree regression can match on the teacher's own scale. It ranks the same [candidates](#ranking-features), in `product_id` order, with trees the size [chosen for LambdaMART](#train-lambdamart). First, compare the student with a LambdaMART model trained on human grades with the same features, by cross-validation on the train queries:
+A **teacher**, in distillation, is a large model whose outputs a smaller one, the student, is trained to imitate. It can label data that no person has judged. In ranking, its scores become the student's labels, and it can score every candidate. When the two models' scores differ in size, as scores from different architectures often do, the student can learn the margin between two products' scores instead, with a loss called Margin-MSE ([Hofstätter et al., 2020](https://arxiv.org/abs/2010.02666)).
 
-Example `distillation-on-train` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+A **student** is a small model trained, by distillation, to imitate the outputs of a larger one, the teacher. The aim is a model that keeps much of the teacher's quality on a task but is cheaper and faster to run. The teacher can be an LLM. RankGPT reports a distilled 440M model outperforming a 3B supervised model on the BEIR benchmark ([Sun et al., 2023](https://arxiv.org/abs/2304.09542); [BEIR](#llm-pointwise-reranking)). In one product-search study of queries with superlatives, lightweight models took over an LLM's interpretations, where reranking with the LLM directly has a prohibitive latency ([Zhu et al., 2025](https://arxiv.org/abs/2511.13994)).
+
+At the store, the teacher is the cross-encoder. The student is a LightGBM regression on the 7 [features](#ranking-features) that need no model call beyond the one retrieval already makes: everything but `cross_encoder`. Its label is the teacher's raw score, which a tree regression can match on the teacher's own scale. It ranks the same [candidates](#ranking-features), in `product_id` order, with trees the size [chosen for LambdaMART](#train-lambdamart). First, compare the student with a LambdaMART model trained on human grades with the same features, by cross-validation on the train queries:
+
+Example `distillation-on-train` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Trains a student LightGBM regression on the cross-encoder's scores, and a LambdaMART model on human grades with the same
@@ -1065,7 +1091,7 @@ The model trained on human grades scores 0.747, below semantic retrieval's 0.772
 
 Then fit the student on the train queries, with early stopping on the same held-out train queries as [LambdaMART](#lambdamart-on-test-queries), and run the last [planned comparison](#ranking), at the same threshold of 0.01:
 
-Example `distilled-ranker-on-test` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `distilled-ranker-on-test` (Python 3.12.15 · bm25s 0.3.18 · lightgbm 4.7.0 · numpy 2.6.0 · pandas 3.1.2 · pystemmer 3.2.1 · scikit-learn 1.10.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Fits a student LightGBM regression on the teacher's scores for the train queries, then reports its gain shares, how

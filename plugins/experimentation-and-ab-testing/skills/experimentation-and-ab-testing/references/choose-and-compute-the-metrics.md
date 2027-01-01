@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Choose and compute the metrics"
 chapter_id: choose-and-compute-the-metrics
 book: experimentation-and-ab-testing
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: T8EQ-SMVZ
+edition_code: V4T2-Q9YD
 canonical: https://rollingedition.com/experimentation-and-ab-testing/choose-and-compute-the-metrics
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Choose and compute the metrics,” chapter 5 of Experimentation and A/B Testing, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/choose-and-compute-the-metrics. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Choose and compute the metrics,” chapter 5 of Experimentation and A/B Testing, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/choose-and-compute-the-metrics. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Choose and compute the metrics
 
@@ -21,7 +21,7 @@ The chapter follows the order in which a team meets the problem. It fixes which 
 
 ## Name one primary metric before the test {#one-primary-metric-decided-first}
 
-A metric is a number that a test computes for each arm, from a definition written down before the test. A test needs one metric that the decision rests on, and it needs the metrics that could stop a launch. [Chapter 1](#what-the-first-readout-shows) gave the two roles: the primary metric is the one that the decision rests on, and a guardrail metric is one that must not get worse by more than its margin.
+A metric, in an experiment, is a number computed in the same way for every group, such as orders per user, so that the groups can be compared on it. Its definition is written down before the test, so that the results can't shape what is measured. A test needs one metric that the decision rests on, and it needs the metrics that could stop a launch. [Chapter 1](#what-the-first-readout-shows) gave the two roles: the primary metric is the one that the decision rests on, and a guardrail metric is one that must not get worse by more than its margin.
 
 The free-delivery plan names orders per user as its primary metric, and three guardrails. These are the lines of the plan that set the metrics, with its comments left out:
 
@@ -36,7 +36,7 @@ cancellation_rate = 0.005
 revenue_cents_per_user_relative = -0.02
 ```
 
-A margin is how far a guardrail may move the wrong way before the team treats the change as harm. The plan sets each margin before any data arrive: delivery time may rise by one minute per order, the cancellation rate by 0.005 of placed orders, and revenue per user may fall by 2% of its control mean. The other metrics are read and reported, and the decision rule never reads them. They can explain a result, such as a rise in orders that came with fewer sessions, but they cannot ship or stop a test.
+A margin, in an experiment, is the largest worsening that a team will accept in a metric it watches for harm, such as page load time. It's set before the data arrive, so that the result can't influence it. The plan gives each guardrail one: delivery time may rise by one minute per order, the cancellation rate by 0.005 of placed orders, and revenue per user may fall by 2% of its control mean. The other metrics are read and reported, and the decision rule never reads them. They can explain a result, such as a rise in orders that came with fewer sessions, but they cannot ship or stop a test.
 
 The margins matter because they are the part of a plan that a team is tempted to set after the readout. A margin chosen once the numbers are in is a choice made after seeing a result, and the readout has to say so.
 
@@ -56,7 +56,7 @@ A percentile, such as the median or the 99th percentile, is a fourth kind. It is
 
 The reorder button's test, over its 14 test days, is the first place to see the three kinds in one run.
 
-Example `reorder-button-metrics` (Python 3.13.16 · numpy 2.6.0 · pytest 9.2.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `reorder-button-metrics` (Python 3.13.16 · numpy 2.6.0 · pytest 9.2.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """The three kinds of metric on chapter 1's reorder-button test, per arm over its 14 test days, and their difference.
@@ -149,7 +149,7 @@ Var(R) ≈ var(e) / (n × mean(d)²), with e_i = c_i - R × d_i
 
 Basket cents per order on the free-delivery test is the ratio to compute.
 
-Example `delta-method` (Python 3.13.16 · numpy 2.6.0 · pytest 9.2.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `delta-method` (Python 3.13.16 · numpy 2.6.0 · pytest 9.2.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Ratio metrics on free-delivery-threshold: the delta-method interval, checked against a percentile bootstrap.
@@ -253,9 +253,9 @@ Chapter 3 settled the unit that is randomised, which for the reorder button and 
 
 Two sessions of one user are not independent draws of that user's behaviour, because the user's habits and spending appear in both. A test that counts each session as a separate observation has more observations than it has independent users. Its intervals are then too narrow, and it flags differences that are not there more often than its level promises.
 
-An A/A split gives both arms no change, so every difference that it finds is chance, and the number of times it flags one shows how often the test makes a false win. A run of A/A splits makes that count directly. Guess first how many of every 1,000 A/A splits a per-session analysis will call a win, when a 5% test should call about 50.
+An A/A test is an experiment in which both groups get the same version, so any difference it finds comes from chance or from a fault in the setup. Repeated, it shows how often the setup reports a winner when there is none. Here the fault to look for is an analysis in the wrong unit, and a run of A/A splits counts the false wins that it causes. Guess first how many of every 1,000 A/A splits a per-session analysis will call a win, when a 5% test should call about 50.
 
-Example `wrong-unit-aa` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.2:
+Example `wrong-unit-aa` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.3:
 
 ```python
 """A/A splits randomised by user, analysed per user and per session: the false wins at 5% for each analysis unit.
@@ -346,7 +346,7 @@ The threshold is set from history, before the test. Here it is the 99th percenti
 
 The cap is set for the free-delivery test and applied to its test days.
 
-Example `capping` (Python 3.13.16 · numpy 2.6.0 · pytest 9.2.0 · scipy 1.18.1), passing in Edition 2027.01.2:
+Example `capping` (Python 3.13.16 · numpy 2.6.0 · pytest 9.2.0 · scipy 1.18.1), passing in Edition 2027.01.3:
 
 ```python
 """Capping the basket cents of free-delivery-threshold's test days, with the cap set from the 28 days before the test.
@@ -443,7 +443,7 @@ A metric's definition should live in one place, and every analysis should read i
 
 A second implementation is a useful check on the first. The tea-tasting package, at version 2.0.0, has a ratio metric of its own, `RatioOfMeans`, and it can be run on the same data as the delta method.
 
-Example `ratio-of-means-check` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
+Example `ratio-of-means-check` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · tea-tasting 2.0.0), passing in Edition 2027.01.3:
 
 ```python
 """tea-tasting's RatioOfMeans interval for orders per session on free-delivery-threshold, beside the delta-method one.

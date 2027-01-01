@@ -3,13 +3,13 @@ title: "Causal Inference for Data Scientists"
 chapter: "Compare before and after against zones that waited"
 chapter_id: compare-before-and-after-against-zones-that-waited
 book: causal-inference-for-data-scientists
-edition: 2026.12.5
-verified: 2026-12-24
-edition_code: FNWE-4NYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: A1BQ-CVHM
 canonical: https://rollingedition.com/causal-inference-for-data-scientists/compare-before-and-after-against-zones-that-waited
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Compare before and after against zones that waited,” chapter 8 of Causal Inference for Data Scientists, Edition 2026.12.5, examples passed Dec 24, 2026. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/compare-before-and-after-against-zones-that-waited. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Compare before and after against zones that waited,” chapter 8 of Causal Inference for Data Scientists, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/causal-inference-for-data-scientists/compare-before-and-after-against-zones-that-waited. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Compare before and after against zones that waited
 
@@ -19,7 +19,7 @@ By the end of this chapter you can estimate what the first wave of dark stores d
 
 The comparison has two groups and two periods. The treated group is the twelve zones of wave 1, which got a dark store in week 52. The comparison group is the twelve never-treated zones, which never get a store in the data. The periods are the weeks before the opening, weeks 40 to 51, and the weeks after it, weeks 52 to 59. The window ends in week 59, the week before wave 2 opens, and the comparison group holds no wave-2 zone. [Chapter 4](#hold-the-methods-to-a-randomised-benchmark) checked its methods against a randomised benchmark; this chapter has none, because the company chose the first wave.
 
-This two-group, two-period comparison, the **2 by 2**, is a **difference in differences (DiD)**: the change in the treated zones' orders, less the change in the comparison zones' orders. Each change is taken over the same two periods, so anything that moves all zones alike in those weeks cancels out. The formula takes the four cell means as its inputs:
+**Difference in differences (DiD)** is a way to estimate an effect without a randomised test: take the change over time in the treated group and subtract the change in an untreated group. It assumes that both would have changed alike without the treatment. This two-group, two-period form of it is the **2 by 2**: the change in the treated zones' orders, less the change in the comparison zones' orders. Each change is taken over the same two periods, so anything that moves all zones alike in those weeks cancels out. The formula takes the four cell means as its inputs:
 
 ```text
 DiD = (treated after - treated before) - (control after - control before)
@@ -27,11 +27,17 @@ DiD = (treated after - treated before) - (control after - control before)
 
 The estimand is the **average treatment effect on the treated (ATT)**, from [chapter 1](#the-naive-difference). Here it is the mean, over wave-1 zone-weeks in weeks 52 to 59, of the orders that the zones placed less the orders they would have placed without the store.
 
-The DiD's expected value equals that ATT if two things hold. Without the store, the treated zones' orders would have moved by the same amount as the comparison zones' orders (**parallel trends**). And no zone's orders moved before its store opened (**no anticipation**). It is the DiD's expected value that equals the ATT, not any one estimate. Nothing in the logs can check parallel trends, because the treated zones' orders in weeks 52 to 59 without a store are never recorded. The other assumptions from [chapter 2](#the-assumptions-behind-an-estimate), one version of the store and no spillover between zones, are the ones the simulator builds in as well. For the clean rollout it builds in all of them, so parallel trends and no anticipation hold by construction. This is the chapter's one caveat about the simulator. The one place it breaks parallel trends on purpose is the [chosen first wave](#the-chosen-first-wave).
+The DiD's expected value equals that ATT if two things hold. It is the expected value that does, not any one estimate.
+
+**Parallel trends** is the assumption that, without the treatment, the treated and comparison groups' outcomes would have changed by the same amount on average. Difference in differences relies on it to read the extra change as the effect. Here it says that, without the store, the treated zones' orders would have moved by the same amount as the comparison zones' orders. Nothing in the logs can check it, because the treated zones' orders in weeks 52 to 59 without a store are never recorded.
+
+**No anticipation** is the assumption, in before-and-after comparisons, that a treatment changes nothing before it starts. If people react early, for example to an announcement, the earlier period is no longer a clean baseline. Here it says that no store moved its zone's orders before it opened.
+
+The other assumptions from [chapter 2](#the-assumptions-behind-an-estimate), one version of the store and no spillover between zones, are the ones the simulator builds in as well. For the clean rollout it builds in all of them, so parallel trends and no anticipation hold by construction. This is the chapter's one caveat about the simulator. The one place it breaks parallel trends on purpose is the [chosen first wave](#the-chosen-first-wave).
 
 The formula takes four cell means, which the example prints: each group's average orders in each period. What matters is the two changes. The treated zones' orders rose by 159.2 orders per zone-week from weeks 40 to 51 to weeks 52 to 59, and the comparison zones' rose by 6.8. Each group holds the twelve zones that the design sets out, and the printed counts confirm them.
 
-Example `two-by-two` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `two-by-two` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The 2 by 2 DiD for the first wave of dark stores: its zones before and after against the never-treated zones, over
@@ -106,7 +112,13 @@ A pre-period check can still be useful. The guide notes that a difference in tre
 
 ## The event study {#the-event-study}
 
-An **event study** repeats the [2 by 2](#two-groups-and-two-periods) for each week relative to the opening, against the same comparison zones. Event time counts weeks from the opening: event time 0 is week 52, the first week with a store. The **leads** are the event times before the opening. Each lead is a **pre-trend**: how far the treated zones' orders moved from week 43 to that week, less how far the comparison zones' orders moved. The **lags** are event time 0 and the event times after it. Each lag is the store's effect in that week, measured against week 43.
+An **event study**, in causal inference, estimates the gap between treated and untreated units separately for each period before and after a treatment starts, measured from one baseline period. Gaps near zero before the start support the comparison without proving it, and the gaps after it trace the effect over time. Here it repeats the [2 by 2](#two-groups-and-two-periods) for each week relative to the opening, against the same comparison zones. Event time counts weeks from the opening: event time 0 is week 52, the first week with a store.
+
+**Leads**, in an event study, are the periods before a treatment starts, each with its own estimate of how the gap between the treated and comparison groups differs from a baseline period. Those estimates should be near zero; if they aren't, the groups may already have been moving apart before the treatment. Here the leads are the event times before the opening, and each one estimates a pre-trend.
+
+A **pre-trend** is a difference in how the treated and comparison groups were already changing before the treatment began. Finding one casts doubt on a difference-in-differences estimate, which assumes the two would have moved together without the treatment. For a lead here, that difference is how far the treated zones' orders moved from week 43 to that week, less how far the comparison zones' orders moved.
+
+In an event study, **lags** are the periods from the moment a treatment starts onward, each with its own estimated effect. They show how the effect grows or fades, while the leads, the periods before, check for earlier differences. Here they are event time 0 and the event times after it, and each one estimates the store's effect in that week, measured against week 43.
 
 ```text
 orders[i,t] = zone[i] + week[t] + sum over k other than -9 of beta[k] * (wave1[i] * [week t is event time k]) + error[i,t]
@@ -118,7 +130,7 @@ Week 43 is the baseline. The usual choice is the week before the opening, event 
 
 This script runs the event study for wave 1 over weeks 43 to 59, with each estimate's interval from zone-clustered standard errors, [explained below](#standard-errors-by-zone). The sample is 43 to 59; week 43 omitted (event time -9), which gives eight leads, the baseline and eight lags. Each line prints the estimate beside the simulator's true effect in the same week.
 
-Example `event-study` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `event-study` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The event study for the first wave of dark stores, against the never-treated zones over weeks 43 to 59, with week 43
@@ -232,7 +244,7 @@ No lead's interval excludes zero, and the joint test does not reject. The count 
 
 *Figure 8.1. Wave 1's event study, with the true effect, by weeks since opening.*
 
-![Points with vertical intervals by weeks since opening: eight leads sit below zero, each interval spanning it, before the opening, and the lags after it sit mostly below a dashed line of the true effect that climbs week by week. A hollow point at zero marks the week-43 baseline.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2026.12.5/figures/event-study-with-truth.svg)
+![Points with vertical intervals by weeks since opening: eight leads sit below zero, each interval spanning it, before the opening, and the lags after it sit mostly below a dashed line of the true effect that climbs week by week. A hollow point at zero marks the week-43 baseline.](https://rollingedition.ai/books/causal-inference-for-data-scientists/2027.01.1/figures/event-study-with-truth.svg)
 
 Look at Figure 8.1 from left to right. The points left of the vertical line are the leads, and they sit below zero, each interval spanning it. The hollow point at zero is the week-43 baseline, which is not estimated. The points to the right are the lags, and the dashed line of the true effect climbs through them as the simulator's effect rises. Most lag estimates sit below that dashed line.
 
@@ -248,7 +260,7 @@ The company chose the first wave, and the choice can break the design. Suppose t
 
 Before you run it: will the 2 by 2 on the chosen wave land above the truth, below it, or on it, and will the leads show anything?
 
-Example `chosen-wave-leads` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2026.12.5:
+Example `chosen-wave-leads` (Python 3.13.16 · numpy 2.5.5 · scipy 1.18.1), passing in Edition 2027.01.1:
 
 ```python
 """The 2 by 2 and the event study when the first wave is chosen on its realised orders. Wave 1 is the twelve zones whose
@@ -371,9 +383,9 @@ A way to keep the design rather than drop it comes from [Rambachan and Roth](htt
 
 ## Standard errors by zone {#standard-errors-by-zone}
 
-How wide the 2 by 2's interval is depends on which orders count as independent evidence. Three versions are printed. The **cluster-robust standard error** treats each zone as one unit of noise, because the store is assigned to whole zones. HC1, the robust standard error for a regression, treats each zone-week as independent. The regression in the script runs on 480 zone-weeks, and it recovers the [2 by 2](#two-groups-and-two-periods) estimate. The example also runs a zone bootstrap, the [bootstrap from chapter 3](#intervals-by-bootstrap) with zones in place of users, which resamples zones within each arm, with 500 resamples. Its method line states that the regression with zone and week fixed effects gives the 2 by 2, and that the statsmodels and pyfixest regressions agree on it.
+How wide the 2 by 2's interval is depends on which orders count as independent evidence. Three versions are printed. A **cluster-robust standard error** is a standard error that allows for observations in the same group, such as customers in one city, moving together. An ordinary one treats every row as independent, so it's usually too small when whole groups are treated. Here the group is the zone: each zone counts as one unit of noise, because the store is assigned to whole zones. HC1, the robust standard error for a regression, treats each zone-week as independent. The regression in the script runs on 480 zone-weeks, and it recovers the [2 by 2](#two-groups-and-two-periods) estimate. The example also runs a zone bootstrap, the [bootstrap from chapter 3](#intervals-by-bootstrap) with zones in place of users, which resamples zones within each arm, with 500 resamples. Its method line states that the regression with zone and week fixed effects gives the 2 by 2, and that the statsmodels and pyfixest regressions agree on it.
 
-Example `cluster-by-zone` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · pyfixest 0.70.1 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2026.12.5:
+Example `cluster-by-zone` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · pyfixest 0.70.1 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
 
 ```python
 """The 2 by 2 for the first wave of dark stores, with three standard errors: HC1 treating zone-weeks as independent,

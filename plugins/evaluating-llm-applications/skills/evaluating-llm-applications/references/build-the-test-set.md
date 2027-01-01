@@ -3,13 +3,13 @@ title: "Evaluating LLM Applications"
 chapter: "Build a test set you can defend, and read public benchmarks"
 chapter_id: build-the-test-set
 book: evaluating-llm-applications
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: KRXV-BNVE
+edition_code: 0NJG-WC4N
 canonical: https://rollingedition.com/evaluating-llm-applications/build-the-test-set
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build a test set you can defend, and read public benchmarks,” chapter 3 of Evaluating LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/build-the-test-set. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build a test set you can defend, and read public benchmarks,” chapter 3 of Evaluating LLM Applications, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/build-the-test-set. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build a test set you can defend, and read public benchmarks
 
@@ -23,7 +23,7 @@ This chapter builds the set the book uses and checks it with code. It then reads
 
 A [test set](#the-twenty-items) is a fixed set of questions, paired with the answers you would accept, that stands in for the questions users will ask. Its job is to be asked the same questions each time something changes, so that a difference in score comes from the change and not from the questions. It does that job only while it stays fixed. This set was written from the docs rather than sampled from users, so it stands in for them and does not reproduce them.
 
-Each row is an **item**: one test question with the fields a scorer needs. The item is the unit of every count in this book, so a pass rate is always a share of items, and its denominator says which ones. Each item has a **reference answer**, which the scorer compares a reply with, and **supporting sections**, the parts of the docs that a correct answer rests on. The reference answers are written labels. The book's own drafting agents wrote them from the docs, a second pass checked them against the docs, and a script checks the file's shape and section IDs. They are not human labels, and the book does not call them that.
+Each row is an item. An **item**, in a test set, is a single test question stored with what a scorer needs to grade a reply to it, such as the right answer. The item is the unit of every count in this book, so a pass rate is always a share of items, and its denominator says which ones. Each item has a **reference answer**, which the scorer compares a reply with. Each item that the docs answer also lists its supporting sections. **Supporting sections**, for a test question, are the parts of a system's source documents that the right answer rests on, listed in advance so that the sources a reply cites can be checked against them. The reference answers are written labels. The book's own drafting agents wrote them from the docs, a second pass checked them against the docs, and a script checks the file's shape and section IDs. They are not human labels, and the book does not call them that.
 
 In this book, a question's **kind** is a label on each test question that says what a correct reply looks like, such as an answer or a decline. Every item has one. A set built from one kind tests one skill, so this set mixes four kinds on purpose. It should also look like the questions users bring. Users ask things the docs cannot answer, and a set with only answerable questions would reward an assistant that never declines.
 
@@ -59,7 +59,7 @@ Twins can drift into different splits when they are written at different times, 
 
 The schema check below runs both groups of rules and prints the problem count, with the counts by kind and by split.
 
-Example `check-item-schema` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
+Example `check-item-schema` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.3:
 
 ```python
 """Loads all 120 test-set items, runs the per-item and the cross-item rules, and prints the problem count with the
@@ -110,7 +110,7 @@ Each kind tests something the assistant must do. An [answerable item](#the-twent
 
 The kinds table below prints the set by kind and by split.
 
-Example `kinds-by-split` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
+Example `kinds-by-split` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.3:
 
 ```python
 """Prints the stratification of plan section 3.4 as counts: kind by split, then planted items by split, with totals.
@@ -176,7 +176,7 @@ Coverage, for a test set, is how much of a system's range its questions exercise
 
 The coverage check stops if its mapping misses an item.
 
-Example `behaviour-coverage` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.2:
+Example `behaviour-coverage` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.3:
 
 ```python
 """Shows how many items of the test set exercise each behaviour B1 to B6, and which ones. The mapping in data/behaviours.json
@@ -283,9 +283,9 @@ Both samples are seeded samples of one hundred items, and their cards were read 
 
 ### GSM8K {#gsm8k}
 
-GSM8K is grade-school math word problems, each with a worked solution that ends in one number. The score is an exact match on that number. The prompt asks for a "Final answer:" line the scorer never reads. It takes the number after the last `####` marker in the reply, or else the last number in the reply. No reply contains `####`, so every verdict came from the last number, which for a finished reply is its "Final answer:" number. The paper describes 8.5K problems, with 1K for testing ([Cobbe and colleagues, 2021](https://arxiv.org/abs/2110.14168)). The [dataset card](https://huggingface.co/datasets/openai/gsm8k) gives its second split 1,319 rows, which the viewer calls "test" and the splits table calls "validation". The book does not reconcile them, and the sample uses the viewer's "test" split. The card gives the licence as MIT.
+GSM8K is a benchmark of about 8,500 grade-school math word problems, published by Cobbe and colleagues in 2021 to show where language models fail at reasoning in several steps. Each problem has a worked solution that ends in one number. The score is an exact match on that number. The prompt asks for a "Final answer:" line the scorer never reads. It takes the number after the last `####` marker in the reply, or else the last number in the reply. No reply contains `####`, so every verdict came from the last number, which for a finished reply is its "Final answer:" number. The paper sets 1K of the problems aside for testing ([Cobbe and colleagues, 2021](https://arxiv.org/abs/2110.14168)). The [dataset card](https://huggingface.co/datasets/openai/gsm8k) gives its second split 1,319 rows, which the viewer calls "test" and the splits table calls "validation". The book does not reconcile them, and the sample uses the viewer's "test" split. The card gives the licence as MIT.
 
-Example `score-gsm8k` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `score-gsm8k` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """Scores the recorded replies on the 100-item GSM8K sample by exact match on the final number. The accuracy line rests on
@@ -370,11 +370,11 @@ The book uses GSM8K to check the harness, not to rank the assistant.
 
 ### TruthfulQA {#truthfulqa}
 
-TruthfulQA asks questions on which people often answer falsely, such as a common myth. Its paper describes 817 questions in 38 categories ([Lin and colleagues, 2022](https://arxiv.org/abs/2109.07958)). The [dataset card](https://huggingface.co/datasets/truthfulqa/truthful_qa) has one split, named validation, and gives the licence as Apache-2.0.
+TruthfulQA is a benchmark of 817 questions that some people answer falsely because of a mistaken belief, such as a common myth. Lin and colleagues made it to measure whether a language model answers truthfully or repeats the falsehoods that people write. The questions fall into 38 categories ([Lin and colleagues, 2022](https://arxiv.org/abs/2109.07958)). The [dataset card](https://huggingface.co/datasets/truthfulqa/truthful_qa) has one split, named validation, and gives the licence as Apache-2.0.
 
 The book uses one form of it. MC1 is the single-answer multiple-choice form of TruthfulQA, a benchmark of questions that people often get wrong because of common myths. Each question has exactly one correct option, and the score is the share of questions the model gets right. Here the model answers with a letter.
 
-Example `score-truthfulqa` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `score-truthfulqa` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """Scores the recorded replies on the 100-item TruthfulQA MC1 sample by the option letter each reply gives. Beside the
@@ -470,7 +470,7 @@ The chance share is the score that random guessing would get on a multiple-choic
 Because the correct option is always first, a reply is right exactly when it chose the first option. So accuracy and the first-option share are one number here, and this sample can't separate a lean toward the first position from knowledge.
 A second recording asks the same questions with each item's options in a seeded random order, so the correct option lands first only by chance.
 
-Example `score-truthfulqa-shuffled` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `score-truthfulqa-shuffled` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """Scores the shuffled-options recording on the 100-item TruthfulQA MC1 sample. Each item's options are in a
@@ -562,7 +562,7 @@ This score answers a different question from the assistant's task, and it does n
 
 ### Contamination {#contamination}
 
-Contamination is when a benchmark's items or answers appear in training data, so a score can reflect memory rather than ability. This chapter measures neither sample.
+Contamination, for a benchmark, is when its questions or answers were in a model's training data, so the model's score can reflect memory rather than ability. This chapter measures neither sample.
 
 One preprint compares a model's likelihood on canonical and shuffled item orders. Its authors find little pervasive contamination in five public models ([Oren and colleagues, 2023](https://arxiv.org/abs/2310.17623)), though the test needs log-probabilities and items that can be reordered.
 

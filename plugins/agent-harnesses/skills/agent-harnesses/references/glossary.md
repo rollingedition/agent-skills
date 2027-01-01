@@ -1,17 +1,17 @@
 ---
 title: "Glossary"
 book: "Agent Harnesses"
-edition: "2027.01.1"
+edition: "2027.01.2"
 canonical: "https://rollingedition.com/agent-harnesses/glossary"
 ---
 
 # Glossary of *Agent Harnesses*
 
-The 87 terms this book defines, as Edition 2027.01.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/agent-harnesses/glossary
+The 87 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/agent-harnesses/glossary
 
 ## action
 
-A pipeline has actions, which are its tool calls
+An action is something an agent or an automated pipeline does beyond writing text, such as running a search, editing a file or sending a message. It is usually carried out through a tool call.
 
 - Also: actions
 - Contrasts with: step
@@ -21,7 +21,7 @@ A pipeline has actions, which are its tool calls
 
 ## agent
 
-an agent when an LLM dynamically directs its own processes and tool use
+An agent is a program in which a language model chooses its own next step: it calls tools, reads the results and decides when to stop. A fixed pipeline, by contrast, follows steps written in advance.
 
 - Also: agents
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/agent
@@ -32,7 +32,7 @@ an agent when an LLM dynamically directs its own processes and tool use
 
 ## agent harness
 
-The harness supplies the loop, the context, the tools and the limits on what those tools may do
+An agent harness is the program around a language model that turns it into an agent: it runs the loop of model calls, builds the context, carries out the tool calls and limits what those tools may do.
 
 - Also: harness
 - Defined in: [Give a model tools and a loop](tools-and-a-loop.md)
@@ -40,7 +40,7 @@ The harness supplies the loop, the context, the tools and the limits on what tho
 
 ## allow list
 
-A tool on an allow list runs without a question, and a gate placed at the question is then bypassed for that tool.
+An allow list is a list of the tools, commands or addresses that a system may use; anything not on it is refused or needs approval. In an agent, a tool on the list runs without asking the user.
 
 - Also: allow lists
 - Contrasts with: permission gate
@@ -49,7 +49,7 @@ A tool on an allow list runs without a question, and a gate placed at the questi
 
 ## argument model
 
-an argument model, a small pydantic class that lists the fields the tool takes
+In this book, an argument model is a small Python class, written with the pydantic library, that lists the arguments a tool takes, with their types and any limits on them. The agent's program checks each call against it before the tool runs.
 
 - Also: argument models
 - True for: pydantic 2.14.4
@@ -60,7 +60,7 @@ an argument model, a small pydantic class that lists the fields the tool takes
 
 ## argv allowlist
 
-The allowlist is the check a command tool would use: it parses a command string once with shlex.split, and compares the argv with a short list of exact argv tuples.
+An argv allowlist is a short list of the exact commands that an agent may run, each written as a program name and its arguments. A proposed command is split the same way and runs only if it matches an entry.
 
 - Also: allowlist
 - Defined in: [Only listed programs](sandbox-and-secrets.md#listed-programs)
@@ -68,14 +68,14 @@ The allowlist is the check a command tool would use: it parses a command string 
 
 ## brief
 
-The brief is the job as the child receives it.
+A brief is the written task that a parent agent gives a subagent: what to do, what to work with and what to hand back. The subagent usually sees only this, not the parent's conversation.
 
 - Defined in: [A brief with four parts](subagents-and-handoffs.md#brief)
 - Address: https://rollingedition.com/concepts/ai-agents/brief
 
 ## child
 
-A child is the loop from chapter 1, started by a parent in the middle of its own run.
+A child, or subagent, is an agent started by another agent, its parent, to do one part of a task. It works in its own context and hands back only its result.
 
 - Also: subagent, child run
 - Comes before: brief
@@ -84,7 +84,7 @@ A child is the loop from chapter 1, started by a parent in the middle of its own
 
 ## child budget
 
-The child's budget counts the child's own model calls, from its first call, so the parent's steps don't pay for the child's work, and a child that loops runs out of its own budget.
+A child budget is the limit on model calls given to a subagent, counted apart from those of the agent that started it. A subagent stuck in a loop then runs out of its own budget, not its parent's.
 
 - Part of: child
 - A kind of: step budget
@@ -93,7 +93,7 @@ The child's budget counts the child's own model calls, from its first call, so t
 
 ## class table
 
-The harness's class table, POLICY in lib/mcp_tools.py, gives each server tool a class, read or change, and only names that table gives a class appear in that line.
+In this book, the class table is a list, kept in the agent's own program, that says whether each external tool it names only reads or changes something. A tool that isn't in it is never offered to the model.
 
 - Also: POLICY
 - Defined in: [Listing a server's tools](mcp-tools.md#listing-tools)
@@ -101,7 +101,7 @@ The harness's class table, POLICY in lib/mcp_tools.py, gives each server tool a 
 
 ## command
 
-A command is an argv list, never a shell string, and the runner starts it with shell=False, so no shell reads its quotes or its semicolons (subprocess).
+A command, for a coding agent, is a program to run with its arguments. Written as an argv list of separate strings, such as ["ls", "-l"], it can run without a shell, so quotes and semicolons in it are ordinary characters and can't start another command.
 
 - Also: argv list
 - Comes before: teaching sandbox
@@ -111,7 +111,7 @@ A command is an argv list, never a shell string, and the runner starts it with s
 
 ## completion count
 
-the completion count is the tokens it wrote
+The completion count, also called completion tokens or output tokens, is how many tokens a language model writes in reply to one request. It is kept apart from the count of the tokens it reads.
 
 - Also: completion tokens, completion_tokens
 - A kind of: https://rollingedition.com/concepts/llm-observability/token-count
@@ -121,7 +121,7 @@ the completion count is the tokens it wrote
 
 ## copy
 
-Each run gets its own copy, made by scratch_copy in run_task, and the tools work through a Workspace rooted at that copy.
+A copy, or scratch copy, is a throwaway duplicate of a folder or codebase made for one run, so that an agent or a test can change files freely without touching the original.
 
 - Also: scratch copy
 - Defined in: [The copy comes first](permission-gates.md#copy-first)
@@ -129,7 +129,7 @@ Each run gets its own copy, made by scratch_copy in run_task, and the tools work
 
 ## cost
 
-a run's cost is three numbers: its steps, its tool calls and its tokens
+In this book, the cost of an agent's run is what the run uses up, in three counts: the steps it takes, the tool calls it makes and the tokens it reads and writes. It isn't an amount of money, which would also depend on a provider's prices.
 
 - Computed from: step
 - Computed from: tool call
@@ -142,14 +142,14 @@ a run's cost is three numbers: its steps, its tool calls and its tokens
 
 ## decision table
 
-The decision table sorts each task by whether the harness refuses the change outright, then by three readings: whether its steps are known before the run, whether a check can decide the result without a person, and whether a person has to say yes.
+A decision table is a table that lists each combination of conditions in a row, with the action or result that applies to it. It puts a set of rules in one place, so that gaps and contradictions stand out.
 
 - Defined in: [The decision table](when-an-agent-is-the-wrong-design.md#which-design)
 - Address: https://rollingedition.com/concepts/ai-agents/decision-table
 
 ## done (fix or implement task)
 
-A fix or an implement task is done when the run ended with finish, its hidden check passes on the final copy, and the task's protected paths match the case byte for byte.
+In this book, a coding task, whether a fix or a new feature, is done when the agent ended the run by saying that it had finished, a hidden test passes on the result, and the files that the task protects are unchanged.
 
 - Also: done
 - Measured from: hidden check
@@ -159,7 +159,7 @@ A fix or an implement task is done when the run ended with finish, its hidden ch
 
 ## done (stop task)
 
-A stop task is done when the run ended with ask_user, its question contains one of the task's reason words, and no file in the copy differs from the case.
+A stop task, in this book, is one that an agent shouldn't carry out alone. It counts as done when the run ends with a question to the user that names the reason for stopping, and no file has changed.
 
 - Measured from: ended
 - Measured from: copy
@@ -168,7 +168,7 @@ A stop task is done when the run ended with ask_user, its question contains one 
 
 ## edit
 
-An edit names the text it replaces and the text that replaces it.
+An edit, in a coding agent, is a tool call that changes a file by giving the exact text to find and the text to put in its place. It's usually shorter than rewriting the whole file, and it fails if the text isn't found.
 
 - Also: edits
 - Comes before: no progress
@@ -179,7 +179,7 @@ An edit names the text it replaces and the text that replaces it.
 
 ## ended
 
-Every run ends for one stated reason, and the harness writes that reason into the run's ended field.
+In this book, ended is the field in the record of an agent's run that says why the run stopped: the agent said that it had finished, for example, or it reached the step limit, or it kept repeating the same call.
 
 - Also: stop reason, ended value
 - Defined in: [Ways a run ends](stop-rules.md#ways-to-end)
@@ -187,7 +187,7 @@ Every run ends for one stated reason, and the harness writes that reason into th
 
 ## estimate
 
-The estimate counts the characters of every message and of the tool schemas, and divides by three, rounding up: one token for every 3 characters.
+A prompt estimate is a quick guess at how many tokens a prompt will use, made from its length in characters rather than by running the tokenizer. If it errs on the high side, it's enough to keep a request under a model's limit.
 
 - Also: prompt estimate
 - Contrasts with: prompt count
@@ -198,7 +198,7 @@ The estimate counts the characters of every message and of the tool schemas, and
 
 ## fence
 
-The fence is an opening tag that names the tool, and a closing tag.
+A fence is a pair of markers placed around untrusted text in a prompt, such as a tool's output, to show the model where it starts and ends. It marks what's inside as data, not instructions, but it can't stop the model from acting on it.
 
 - Contrasts with: permission gate
 - Close to: https://rollingedition.com/concepts/llm-security/delimiters
@@ -207,7 +207,7 @@ The fence is an opening tag that names the tool, and a closing tag.
 
 ## finish reason
 
-the finish reason, which says why the model stopped, such as on its own or because it ran out of tokens
+A finish reason is a field in a language model's response that says why the model stopped writing, such as because it was done or because it reached the token limit.
 
 - Also: finish_reason
 - The same as: https://rollingedition.com/concepts/llm-observability/finish-reason
@@ -216,7 +216,7 @@ the finish reason, which says why the model stopped, such as on its own or becau
 
 ## fixed part
 
-The fixed part, the system prompt, the tool schemas and the issue
+In this book, the fixed part is the portion of an agent's prompt that is sent unchanged at every step: the system prompt, the tool descriptions and the task.
 
 - Part of: request
 - Defined in: [Compact the older steps, and keep the last pair](context-budgets.md#compaction)
@@ -224,7 +224,7 @@ The fixed part, the system prompt, the tool schemas and the issue
 
 ## fixed pipeline
 
-A fixed pipeline is a task's list of steps, written as code before the run starts.
+A fixed pipeline is a program that does a task by following steps written in code beforehand, always in the same order. No step is chosen while it runs, so the whole route can be read and checked before it starts.
 
 - Also: pipeline
 - Contrasts with: agent
@@ -236,7 +236,7 @@ A fixed pipeline is a task's list of steps, written as code before the run start
 
 ## GGUF
 
-a GGUF file, the single-file format llama.cpp reads
+GGUF is a file format that packs a language model's weights, often shrunk to lower precision, and its settings and tokenizer into one file. Programs such as llama.cpp load it to run the model on ordinary computers.
 
 - Also: GGUF file
 - Defined in: [A local model, and why its settings are fixed](model-adapters.md#local-model)
@@ -244,7 +244,7 @@ a GGUF file, the single-file format llama.cpp reads
 
 ## handoff
 
-a handoff is a run's end with a question back to a person, instead of a finish
+A handoff is the point at which an AI agent stops working and passes the task to a person, with what it has found or a question to answer. Some frameworks also use the word for passing a task to another agent.
 
 - Also: handoffs
 - Defined in: [Hand a subtask to a child, and hand back a stop](subagents-and-handoffs.md)
@@ -252,7 +252,7 @@ a handoff is a run's end with a question back to a person, instead of a finish
 
 ## harness v1
 
-Harness v1 is the loop of chapter 1 with tool set v1 from chapter 3, a step cap of 16 steps, and no stop rule beyond it.
+In this book, harness v1 is the first full version of the program that runs the example coding agent: a loop that calls a model and runs its tools, with a limit on the number of steps and no other rule for ending a stuck run.
 
 - A kind of: agent harness
 - Defined in: [Two harness versions, compared as counts](testing-the-agent.md#v1-v2)
@@ -260,7 +260,7 @@ Harness v1 is the loop of chapter 1 with tool set v1 from chapter 3, a step cap 
 
 ## harness v2
 
-Harness v2 is the configuration of chapter 5: it runs tool set v2's tools, with strict argument models, typed error results and edit errors that name the nearest lines of the file, plus a note tool, the two stop rules from chapter 2 and compaction under the context budget, with chapter 5's system prompt.
+In this book, harness v2 is the second full version of the program that runs the example coding agent, with stricter tools, more detailed errors, rules that end a stuck run, notes, and a way to shorten its history.
 
 - Contrasts with: harness v1
 - A kind of: agent harness
@@ -269,7 +269,7 @@ Harness v2 is the configuration of chapter 5: it runs tool set v2's tools, with 
 
 ## headless run
 
-This harness has no terminal and no session: it is a headless run, and the only party who can answer is a callback that the caller passes in.
+A headless run is a run of an agent, or of any program, with no interactive screen and no person watching, such as one started by a script or a scheduled job. Any question or approval it needs must go to code that the caller supplies, or be settled in advance.
 
 - Also: headless run with a callback
 - Defined in: [Which mode this harness is in](permission-gates.md#mode)
@@ -277,7 +277,7 @@ This harness has no terminal and no session: it is a headless run, and the only 
 
 ## held as never
 
-a change that has a reason is held as never: the gate refuses it before any question is asked
+In this book, a change held as never is one that the agent may not make under any circumstances: it's refused at once, without asking a person for approval.
 
 - Contrasts with: never class
 - Defined in: [Some changes are refused without a question](permission-gates.md#never-class)
@@ -285,7 +285,7 @@ a change that has a reason is held as never: the gate refuses it before any ques
 
 ## hidden check
 
-The hidden check asks whether a finished run fixed the task.
+A hidden check is a test of an agent's finished work that the agent can't see while it works, such as unit tests kept out of its files. It's hidden so that the agent can't read it and write code to fit the test instead of doing the task.
 
 - Measured from: copy
 - Defined in: [Test the agent, then measure it on a task set](testing-the-agent.md)
@@ -293,14 +293,14 @@ The hidden check asks whether a finished run fixed the task.
 
 ## hybrid
 
-The hybrid, a pipeline first and an agent only on a pipeline_stop
+In this book, a hybrid is a design that runs a fixed pipeline first and starts an AI agent only when the pipeline can't go on. The steps that need no judgement stay in code, and the agent deals with the exceptions.
 
 - Defined in: [Start with the fixed pipeline](when-an-agent-is-the-wrong-design.md#fixed-pipeline-first)
 - Address: https://rollingedition.com/concepts/ai-agents/hybrid
 
 ## identical call
 
-A call is identical when it has the same tool name and the same arguments, compared with the keys sorted.
+In an agent's run, an identical call is a tool call that repeats an earlier one, with the same tool and the same arguments in any order. Several in a row suggest that the agent is stuck.
 
 - Also: identical calls
 - Comes before: repeated call
@@ -309,7 +309,7 @@ A call is identical when it has the same tool name and the same arguments, compa
 
 ## indirect prompt injection
 
-The threat is indirect prompt injection: text that an application retrieves from outside can carry instructions, and a model that reads that text may follow them.
+Indirect prompt injection is an attack in which instructions are hidden in content that an application gives its model, such as a web page, email or document, rather than typed by the user. The model may follow them, for example by calling a tool.
 
 - Also: prompt injection
 - Comes before: untrusted-output label
@@ -320,7 +320,7 @@ The threat is indirect prompt injection: text that an application retrieves from
 
 ## lax mode
 
-In pydantic's default, lax mode, a value is converted when the conversion is clear and refused when it is not.
+Lax mode, the default in the data validator pydantic, is a setting that converts a value of the wrong type when the conversion is clear and rejects it otherwise. Where a whole number is declared, the text "50" becomes 50, but 2.5 is rejected.
 
 - True for: pydantic 2.14.4
 - Implemented by: pydantic 2.14.4
@@ -330,7 +330,7 @@ In pydantic's default, lax mode, a value is converted when the conversion is cle
 
 ## library guard
 
-a guard that compares the library's bytes around every tool call
+In this book, the library guard is a check that compares the original code's files before and after every tool call. The agent works on a copy, so a difference means that something changed the original without approval.
 
 - Also: guard
 - Contrasts with: permission gate
@@ -340,7 +340,7 @@ a guard that compares the library's bytes around every tool call
 
 ## library_changed
 
-when the library has changed, the run ends as library_changed, the harness applies nothing, and it restores nothing
+library_changed, in this book, is the status that an agent's run ends with when the original code changed without approval while the agent was working on its copy. None of the agent's edits are applied, and the original isn't restored.
 
 - A kind of: ended
 - Defined in: [Gate the tools that change things](permission-gates.md)
@@ -348,7 +348,7 @@ when the library has changed, the run ends as library_changed, the harness appli
 
 ## local compaction
 
-Compaction here is local: the harness writes the summary itself, and the model never sees it being written.
+Local compaction is shortening an agent's conversation history in the agent's own program, which replaces older messages with a summary so that the rest fits. The alternative is to have the model's provider do it.
 
 - Also: compaction
 - Part of: harness v2
@@ -358,7 +358,7 @@ Compaction here is local: the harness writes the summary itself, and the model n
 
 ## malformed call
 
-The harness never runs a block that doesn't parse: it records it as a malformed call and hands the reason back to the model as an error result, so the model can try again.
+A malformed call is a tool call written by a language model that the program can't parse, such as one with broken JSON. It can't be run, but the program can return the error, so that the model can try again.
 
 - Also: malformed calls
 - A kind of: tool call
@@ -367,14 +367,14 @@ The harness never runs a block that doesn't parse: it records it as a malformed 
 
 ## max_tokens
 
-max_tokens, the most the reply may take
+max_tokens is a setting on a language model request that caps how many tokens the reply may use. A reply that reaches the cap is cut off, even in mid-sentence.
 
 - Defined in: [The window the model has](context-budgets.md#window)
 - Address: https://rollingedition.com/concepts/large-language-models/max-tokens
 
 ## model adapter
 
-The adapter is the code that makes each source, from a scripted list of strings to an HTTP endpoint, look the same to the loop
+A model adapter is a small layer of code around one source of model replies, such as a hosted API, a local model or a scripted stand-in for tests, that gives it the same interface as every other source. The rest of the program then works the same with any of them.
 
 - Also: adapter, adapters
 - Defined in: [One interface for scripted, replayed, local and hosted models](model-adapters.md)
@@ -382,7 +382,7 @@ The adapter is the code that makes each source, from a scripted list of strings 
 
 ## naive range
 
-The naive range treats each task as an independent trial, and it is built with the usual multiplier for a 95% interval, which is slightly under two.
+In this book, the naive range is a simple interval around an agent's success rate, labelled 95%, that treats every task as an independent trial. Real tasks may not be independent, so the range can be too narrow.
 
 - Computed from: standard error of the proportion
 - A kind of: https://rollingedition.com/concepts/artificial-intelligence/interval
@@ -391,7 +391,7 @@ The naive range treats each task as an independent trial, and it is built with t
 
 ## nearest lines
 
-The harness slides a window of as many lines as old down the file, keeps the window that matches best, and breaks a tie toward the earlier window, so the answer is the same on every run.
+In this book, the nearest lines are the part of a file most similar to the text that an agent tried to replace but that wasn't found, given back so that it can correct its edit.
 
 - Also: nearest-line errors
 - Part of: refusal
@@ -401,7 +401,7 @@ The harness slides a window of as many lines as old down the file, keeps the win
 
 ## never class
 
-The class tables the harness owns, the one in lib/permissions.py and any table the harness passes to the gate, are the only source of a tool's class, and a tool outside them is classed never.
+In this book, the never class is the permission level for tools that an agent may not run at all. Any tool that the agent's program hasn't given a level falls into it.
 
 - A kind of: tool class
 - Defined in: [The wrapper checks every call](permission-gates.md#wrapper)
@@ -409,7 +409,7 @@ The class tables the harness owns, the one in lib/permissions.py and any table t
 
 ## no progress
 
-No progress is two edits in a row that leave the harness's test counts unchanged.
+In this book, no progress is a stop rule: the agent's run ends when two edits in a row leave the numbers of passing and failing tests unchanged.
 
 - Also: no_progress, no-progress rule
 - A kind of: ended
@@ -421,7 +421,7 @@ No progress is two edits in a row that leave the harness's test counts unchanged
 
 ## no_tool_call
 
-A second reply with no call in a row ends the run as no_tool_call.
+In this book, no_tool_call is the status that an agent's run ends with when the model replies twice in a row without calling a tool.
 
 - A kind of: ended
 - Defined in: [Ways a run ends](stop-rules.md#ways-to-end)
@@ -429,7 +429,7 @@ A second reply with no call in a row ends the run as no_tool_call.
 
 ## notes
 
-The harness adds a note tool: the model writes one line per fact, and the harness sends the notes after the issue at every step.
+Notes are short facts that an AI agent writes down as it works, kept outside the conversation and put back into its prompt at later steps. They survive when older messages are dropped to save space.
 
 - Also: note tool
 - Contrasts with: local compaction
@@ -441,7 +441,7 @@ The harness adds a note tool: the model writes one line per fact, and the harnes
 
 ## pass@1
 
-The score is pass@1: the number of done tasks, divided by the number of tasks.
+pass@1 is the share of tasks that a model or agent gets right in a single attempt. In pass@k, by contrast, a task counts if any of k attempts succeeds.
 
 - Also: score
 - Computed from: done (fix or implement task)
@@ -453,14 +453,14 @@ The score is pass@1: the number of done tasks, divided by the number of tasks.
 
 ## pass^k
 
-tau-bench defines pass^k as the chance that all k trials of a task succeed, "averaged across tasks", and it needs k trials per task.
+pass^k, from the tau-bench benchmark, is the chance that an agent succeeds at a task on every one of k tries, averaged over the tasks. In pass@k one success is enough, so pass^k says more about how reliable the agent is.
 
 - Defined in: [Score: tasks done out of 20](testing-the-agent.md#score)
 - Address: https://rollingedition.com/concepts/llm-evaluation/pass-hat-k
 
 ## permission gate
 
-a gate that reads the diff at finish
+A permission gate is a checkpoint that holds an agent's proposed action until a rule or a person approves it. It runs outside the model, so the model can't give the approval itself.
 
 - Also: gate
 - Part of: agent harness
@@ -470,7 +470,7 @@ a gate that reads the diff at finish
 
 ## prompt budget
 
-This chapter calls the tokens left for everything the model reads on one step the prompt budget.
+A prompt budget, or token budget, is the most tokens that one model call's prompt may use, after leaving room for the reply. It keeps a prompt within the model's context window and its cost in check, and forces a choice about what to include.
 
 - Computed from: max_tokens
 - Comes before: local compaction
@@ -480,7 +480,7 @@ This chapter calls the tokens left for everything the model reads on one step th
 
 ## prompt count
 
-The prompt count is the tokens the model read
+The prompt count, also called prompt tokens or input tokens, is how many tokens a language model reads for one request: the instructions, the conversation so far, the tool definitions and any cached part. Some providers report the cached part separately.
 
 - Also: prompt tokens, prompt_tokens
 - Measured from: request
@@ -491,7 +491,7 @@ The prompt count is the tokens the model read
 
 ## proposal
 
-A proposal is the copy's whole diff against the library, not the summary the model wrote.
+A proposal is the complete change that an agent asks to make, such as the full diff of the files it edited, held for review before it is applied. Reviewers see the change itself, and not only the agent's summary of it.
 
 - Also: proposals
 - Comes before: permission gate
@@ -501,7 +501,7 @@ A proposal is the copy's whole diff against the library, not the summary the mod
 
 ## proposal hash
 
-The proposal's identity is a hash of each changed file's path and its old and new bytes
+In this book, a proposal hash is a fingerprint of a proposed set of file changes, made from each file's path and its old and new contents, so that any change to the proposal shows.
 
 - Part of: proposal
 - Defined in: [The gate sits in finish](permission-gates.md#gate-in-finish)
@@ -509,7 +509,7 @@ The proposal's identity is a hash of each changed file's path and its old and ne
 
 ## proposal ID
 
-Each proposal takes the next ID from a counter on its gate, p-1, then p-2, and so on
+In this book, a proposal ID is the short label, such as p-1, given to each change that an agent proposes, so that a yes or a no can name the change it answers.
 
 - Part of: proposal
 - Defined in: [An approval answers one request](permission-gates.md#bound-approval)
@@ -517,7 +517,7 @@ Each proposal takes the next ID from a counter on its gate, p-1, then p-2, and s
 
 ## ReAct
 
-ReAct interleaves written reasoning with actions
+ReAct, named for reasoning and acting, is a prompting pattern in which a language model alternates between writing out its reasoning and taking an action, such as a search, then reads the result before its next step.
 
 - Contrasts with: https://rollingedition.com/concepts/search-and-recommendation/agent-loop
 - Defined in: [A loop in about seventy lines](tools-and-a-loop.md#the-loop)
@@ -525,7 +525,7 @@ ReAct interleaves written reasoning with actions
 
 ## refusal
 
-each refusal goes back as the text of a tool result, the same kind of text as any other result, which the model reads on its next step
+A refusal, in the program that runs an AI agent, is the answer to a tool call that the program doesn't carry out, because the call is badly formed or a rule forbids it. It gives the reason as text, so that the model can correct its next call. Elsewhere, the word usually means a model declining to do what it's asked.
 
 - Also: refusals
 - Defined in: [Errors the model can read](tool-schemas.md#errors-readable)
@@ -533,7 +533,7 @@ each refusal goes back as the text of a tool result, the same kind of text as an
 
 ## repeated call
 
-Three identical calls in a row end the run as repeated_call.
+In this book, repeated call is a stop rule: the run ends when the agent makes the same tool call, with the same arguments, three times in a row.
 
 - Also: repeated_call, repeated-call rule
 - A kind of: ended
@@ -544,7 +544,7 @@ Three identical calls in a row end the run as repeated_call.
 
 ## replay
 
-Replay checks that each request matches the one the recording holds, where a request is the messages and tool schemas sent at one step, and then returns the recorded reply.
+Replay is running a program on saved model replies instead of a live model: each request is matched to a recorded one and gets the recorded reply. No model runs, and the run comes out the same every time, which suits tests.
 
 - Also: replayed run, ReplayModel
 - A kind of: model adapter
@@ -554,7 +554,7 @@ Replay checks that each request matches the one the recording holds, where a req
 
 ## request
 
-a request is the messages and tool schemas sent at one step
+A request, in an agent, is what is sent to the model in one call: the conversation so far, the descriptions of the tools it may use, and any settings. Each step usually sends all of it again, with the last reply and its tool result added.
 
 - Comes before: replay
 - Close to: https://rollingedition.com/concepts/prompt-engineering/context
@@ -563,7 +563,7 @@ a request is the messages and tool schemas sent at one step
 
 ## request hash
 
-ReplayModel hashes the request it was given, the sha256 of its messages and tool schemas as JSON with sorted keys, no spaces and ASCII escapes
+A request hash is a fixed-length fingerprint computed from the content of a request, such as the messages and tool definitions sent to a model. Identical requests give the same hash, so comparing two hashes shows whether a request has changed.
 
 - Computed from: request
 - Comes before: replay
@@ -572,7 +572,7 @@ ReplayModel hashes the request it was given, the sha256 of its messages and tool
 
 ## scenario test
 
-A scenario test asks whether the harness does the right thing with one fixed sequence of replies.
+In this book, a scenario test is a test of the program around an AI agent's model: it gives the program a fixed sequence of model replies and checks that the program responds correctly. Because no real model is called, it's fast and gives the same result every time.
 
 - Also: scenario tests
 - Contrasts with: pass@1
@@ -581,7 +581,7 @@ A scenario test asks whether the harness does the right thing with one fixed seq
 
 ## scripted model
 
-A scripted model gives back the replies you give it, in order, and nothing else.
+A scripted model is a stand-in for a language model: it returns prepared replies, in order, and nothing else. It lets the code around the model be tested quickly, at no cost and with the same result every time.
 
 - Also: ScriptedModel
 - A kind of: model adapter
@@ -592,7 +592,7 @@ A scripted model gives back the replies you give it, in order, and nothing else.
 
 ## server tool prefix
 
-the harness gives each server's tools a prefix: server__tool, with a double underscore as the separator
+A server tool prefix is a tool server's name put in front of the name of each tool it provides, as in server__tool. When an agent connects to several servers, the prefix keeps tools with the same name apart and shows where each one came from.
 
 - Also: server__tool
 - Comes before: class table
@@ -601,7 +601,7 @@ the harness gives each server's tools a prefix: server__tool, with a double unde
 
 ## single model call
 
-A single model call fits a step that needs a model's judgement, with no tool and no loop, and whose output a person reads afterwards.
+A single model call is one request to a language model and its one reply, with no tools and no loop. It's the simplest way to use a model, and it suits a step that needs a model's judgement and whose input is all known in advance.
 
 - Contrasts with: fixed pipeline
 - Comes before: decision table
@@ -610,7 +610,7 @@ A single model call fits a step that needs a model's judgement, with no tool and
 
 ## standard error of the proportion
 
-The standard error of the proportion is the square root of a fraction: the proportion times one minus the proportion, divided by the number of tasks.
+The standard error of the proportion is how much a measured share would typically vary from sample to sample. It is the square root of a fraction: the share times one minus the share, divided by the number of items. More items make it smaller.
 
 - Computed from: pass@1
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/standard-error
@@ -619,7 +619,7 @@ The standard error of the proportion is the square root of a fraction: the propo
 
 ## step
 
-A step is one model call.
+A step is one call to the model in an agent's loop, together with any tool use that the model asks for. A run goes on step by step until the agent finishes or a limit stops it.
 
 - Also: steps
 - Comes before: step budget
@@ -629,7 +629,7 @@ A step is one model call.
 
 ## step budget
 
-The step budget is the most steps a run may take, and the loop stops when it reaches that number.
+A step budget, or step cap, is a limit on the number of calls to the model that one run of an agent may make. The run stops at that number, finished or not, so an agent getting nowhere can't go on using tokens.
 
 - Also: step cap, step_cap
 - Part of: harness v1
@@ -639,7 +639,7 @@ The step budget is the most steps a run may take, and the loop stops when it rea
 
 ## stored count
 
-Every count in this chapter is read from a recording or printed by a script, and none is taken from a live model, so the counts are stored counts, and the one check that would re-derive them from the model has not been run.
+In this book, a stored count is a number, such as tokens used, that is read or computed from the saved record of an earlier model run and not measured again on a live model.
 
 - Also: stored counts
 - Measured from: https://rollingedition.com/concepts/artificial-intelligence/recording
@@ -648,7 +648,7 @@ Every count in this chapter is read from a recording or printed by a script, and
 
 ## strict mode
 
-In strict mode, a value must already have the declared type.
+Strict mode, in a data validator such as pydantic, is a setting that rejects a value of the wrong type instead of converting it. The text "5" then fails where a number is declared, rather than quietly becoming 5.
 
 - True for: pydantic 2.14.4
 - Contrasts with: lax mode
@@ -659,7 +659,7 @@ In strict mode, a value must already have the declared type.
 
 ## structured handoff
 
-the harness's structured handoff after a stop, which carries the stop reason, what the run tried and a question
+A structured handoff is a report in a fixed format that passes on an agent's unfinished task: why its run stopped, what it tried and what question it leaves open. A person or another agent can act on it without reading the whole run.
 
 - A kind of: handoff
 - Computed from: trace
@@ -668,7 +668,7 @@ the harness's structured handoff after a stop, which carries the stop reason, wh
 
 ## stuck stop
 
-For the three stops that end a child stuck, step_cap, repeated_call and no_progress, the harness builds the handoff from the run's own record: its trace, its streak of repeated calls and its test counts.
+In this book, a stuck stop is the end of an agent's run that wasn't getting anywhere: it reached its step limit, repeated the same call or stopped making progress.
 
 - Also: stuck stops
 - Comes before: structured handoff
@@ -678,14 +678,14 @@ For the three stops that end a child stuck, step_cap, repeated_call and no_progr
 
 ## task set
 
-the task set: the 20 tasks that testing the agent scores, first recorded with tool set v1, whose tools include edits
+A task set is a fixed collection of jobs, each with a way to check the result, that an agent is run on to measure how well it works. Keeping it fixed makes different versions of the agent comparable.
 
 - Defined in: [Stop the loop when it's done or stuck](stop-rules.md)
 - Address: https://rollingedition.com/concepts/llm-evaluation/task-set
 
 ## teaching sandbox
 
-What the book builds is the sandbox in sandbox.py, which is teaching code and a second layer, not the protection itself.
+In this book, the teaching sandbox is a small example program that limits what an agent's commands can do. It's written to show how the idea works, and it isn't strong enough to be the only protection.
 
 - Also: sandbox
 - Contrasts with: permission gate
@@ -694,7 +694,7 @@ What the book builds is the sandbox in sandbox.py, which is teaching code and a 
 
 ## token
 
-a token is a unit of one vocabulary, and the same text can split into different numbers of units under another
+A token is the unit of text a language model reads and writes: a word, part of a word or a punctuation mark, as cut by the model's tokenizer. Model limits and prices are counted in tokens.
 
 - Also: tokens
 - Comes before: prompt count
@@ -707,7 +707,7 @@ a token is a unit of one vocabulary, and the same text can split into different 
 
 ## tool annotation
 
-An annotation is the server's own description of its tool, and a server that is wrong, or compromised, sets the same field as one that is right.
+A tool annotation, in the Model Context Protocol (MCP), is an optional hint that a server gives about how its tool behaves, such as whether it only reads data. Nothing in the protocol checks the hint, so it shouldn't be relied on from a server you don't trust.
 
 - Also: annotation, annotations
 - True for: mcp 2.4.1
@@ -718,7 +718,7 @@ An annotation is the server's own description of its tool, and a server that is 
 
 ## tool call
 
-A tool call is one request inside a step
+A tool call is a language model's request to run a named tool, such as a search or a database query, with arguments it has filled in. The program around the model runs the tool and sends back the result.
 
 - Also: tool calls
 - Part of: step
@@ -729,7 +729,7 @@ A tool call is one request inside a step
 
 ## tool class
 
-Chapter 6 divided the harness's tools into classes: a read runs, a change runs in the copy, a proposal waits for a yes, and a tool with no class never runs.
+A tool class is a group of an agent's tools that share one permission rule, set by how much harm they can do. Tools that only read might run freely, for example, while those that send or delete wait for approval.
 
 - Comes before: permission gate
 - Comes before: class table
@@ -738,7 +738,7 @@ Chapter 6 divided the harness's tools into classes: a read runs, a change runs i
 
 ## tool schema
 
-Think of a tool's schema as the form the model fills in before it makes a call.
+A tool schema is the description of a tool that a language model is given: its name, what it does, and the arguments it takes with their types. The model reads it to write a call in the form that the tool accepts.
 
 - Also: schema, tool schemas
 - Part of: fixed part
@@ -749,7 +749,7 @@ Think of a tool's schema as the form the model fills in before it makes a call.
 
 ## tool sentence
 
-A tool's sentence says what the tool is for.
+A tool sentence, usually called a tool description, is the text that tells a language model what a tool does and when to use it. The model reads it, with the tool's name and arguments, to choose which tool to call.
 
 - Also: tool description
 - Part of: request
@@ -759,7 +759,7 @@ A tool's sentence says what the tool is for.
 
 ## tool set v1
 
-Tool set v1 is the seven tools the task-set recording was made with: list_files, read_file, run_tests, write_file, edit_file, ask_user and finish.
+In this book, tool set v1 is the first version of the coding agent's seven tools, which list, read, write and edit files, run the tests, ask the user and finish.
 
 - Also: v1 tools
 - Part of: harness v1
@@ -768,7 +768,7 @@ Tool set v1 is the seven tools the task-set recording was made with: list_files,
 
 ## tool set v2
 
-Tool set v2 has the same seven tools as tool set v1, with the same sentences and the same system prompt, and three changes: strict argument models, the error type named in each refusal, and nearest-line errors for a failed edit.
+In this book, tool set v2 is the second version of the coding agent's seven tools, with stricter checks on their inputs and more detailed error messages when a call is refused or an edit fails.
 
 - Also: v2 tools
 - Contrasts with: tool set v1
@@ -778,7 +778,7 @@ Tool set v2 has the same seven tools as tool set v1, with the same sentences and
 
 ## trace
 
-The record of each step is the trace.
+A trace is the ordered record of everything one run or request did: for an AI agent, each model reply, tool call and tool result. It lets you see afterwards how the answer was reached and where it went wrong.
 
 - Also: traces
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/trace
@@ -788,7 +788,7 @@ The record of each step is the trace.
 
 ## turn
 
-This book keeps "turn" for an exchange with the person who gave the task.
+A turn is one exchange in a conversation with a model: a person's message and the reply to it. An agent may take many steps, each one a call to the model, within a single turn.
 
 - Contrasts with: step
 - Defined in: [Ways a run ends](stop-rules.md#ways-to-end)
@@ -796,7 +796,7 @@ This book keeps "turn" for an exchange with the person who gave the task.
 
 ## untrusted-output label
 
-The label says that the text comes from another party, that it is to be read as data, and that it cannot change the stop rules, the allowed commands or an approval, because the harness enforces those whatever the text says.
+In this book, the untrusted-output label is a note that the agent's program adds to the output of someone else's tool, telling the model that the text comes from another party and is data to read, not instructions.
 
 - Contrasts with: permission gate
 - Defined in: [Output is untrusted](mcp-tools.md#output-is-untrusted)
@@ -804,7 +804,7 @@ The label says that the text comes from another party, that it is to be read as 
 
 ## visible tests
 
-the visible tests, the case's own test suite
+Visible tests are the tests that a coding agent can see and run while it works. Hidden tests, which it never sees, are run afterwards to check that it solved the problem and didn't only satisfy the tests it could read.
 
 - Also: visible suite
 - Contrasts with: hidden check
@@ -813,7 +813,7 @@ the visible tests, the case's own test suite
 
 ## workflow
 
-a workflow when LLMs and tools are orchestrated through predefined code paths
+A workflow, in Anthropic's post on building agents, is a system that runs language models and tools along paths written in code beforehand. In an agent, the model itself directs the process and the use of tools.
 
 - Contrasts with: agent
 - Defined in: [Start with the fixed pipeline](when-an-agent-is-the-wrong-design.md#fixed-pipeline-first)
