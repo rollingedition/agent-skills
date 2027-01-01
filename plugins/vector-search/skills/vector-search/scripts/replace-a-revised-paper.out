@@ -1,0 +1,13 @@
+revised_paper: 2609.22228 [cs] Assessing Adversarial Robustness of Latent Reasoning Models
+built_slots: 20,000
+built_papers: 20,000
+built_old_vector_saved: yes
+removed_slots: 20,000
+removed_papers: 19,999
+removed_old_vector_saved: yes
+replaced_slots: 20,000
+replaced_papers: 20,000
+replaced_old_vector_saved: no
+new_vector_first: yes
+times_returned: 1
+added_twice: refused

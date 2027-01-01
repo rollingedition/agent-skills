@@ -1,0 +1,6 @@
+full_bytes_per_vector: 1536
+bytes_per_vector: 384
+codes_identical_percent: 100
+recall_titles: 0.988
+titles_found: 1,997
+recall_abstracts: 0.986

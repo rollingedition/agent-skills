@@ -1,0 +1,13 @@
+width_1_papers_opened: 2
+width_1_in_true_ten: no
+papers_opened: 21
+distances_taken: 197
+never_scored: 4,803
+true_ten_found: 9
+step 1: row 0, score 2573988
+step 2: row 1380, score 2838747
+step 3: row 1794, score 2721524
+step 4: row 574, score 2933757
+step 5: row 3979, score 3197875
+missed_true_rank: 7
+missed_paper: 2609.01561 [math]

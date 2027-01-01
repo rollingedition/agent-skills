@@ -1,0 +1,9 @@
+graph_efSearch_64_recall_titles: 0.964
+graph_efSearch_64_work_titles: 978
+clusters_nprobe_24_recall_titles: 0.966
+clusters_nprobe_24_work_titles: 8,164
+work_ratio_titles: 8.3
+opening_list_rank: 79
+opening_comparisons_by_clusters: 27,029
+opening_paper: 2609.08639 [quant-ph] Causal-Class Hierarchies in Coherence-Constrained Channel Transformation
+figure: figures/recall-against-work-on-titles.svg

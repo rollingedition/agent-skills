@@ -1,0 +1,32 @@
+opening_title: 2609.22228 [cs] Assessing Adversarial Robustness of Latent Reasoning Models
+opening_missed: 2610.06666 [cs] What Matters for Latent Reasoning with Flow Matching
+opening_missed_rank: 12
+queries: 2000
+econ_papers: 709
+econ_left_of_ten: 0.06
+econ_share_with_none: 97.0%
+econ_share_with_none_of_100: 90.3%
+econ_share_under_ten_of_100: 98.8%
+econ_share_with_none_of_1000: 64.6%
+econ_share_under_ten_of_1000: 92.5%
+one_day_papers: 1,774
+one_day_left_of_ten: 0.18
+one_day_share_with_none: 83.8%
+one_day_share_with_none_of_100: 18.2%
+one_day_share_under_ten_of_100: 100.0%
+one_day_share_with_none_of_1000: 0.0%
+one_day_share_under_ten_of_1000: 2.4%
+one_week_papers: 10,050
+one_week_left_of_ten: 1.06
+one_week_share_with_none: 32.8%
+one_week_share_with_none_of_100: 0.0%
+one_week_share_under_ten_of_100: 40.0%
+one_week_share_with_none_of_1000: 0.0%
+one_week_share_under_ten_of_1000: 0.0%
+cc_by_papers: 42,058
+cc_by_left_of_ten: 4.29
+cc_by_share_with_none: 1.1%
+cc_by_share_with_none_of_100: 0.0%
+cc_by_share_under_ten_of_100: 0.0%
+cc_by_share_with_none_of_1000: 0.0%
+cc_by_share_under_ten_of_1000: 0.0%

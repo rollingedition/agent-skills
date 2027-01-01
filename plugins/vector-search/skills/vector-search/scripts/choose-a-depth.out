@@ -1,0 +1,9 @@
+tuning_abstracts_depth_10: 0.608
+tuning_abstracts_depth_20: 0.805
+tuning_abstracts_depth_50: 0.948
+tuning_abstracts_depth_100: 0.985
+tuning_abstracts_depth_200: 0.997
+chosen_depth: 100
+judged_recall_abstracts: 0.985
+judged_recall_titles: 0.976
+judged_titles_found: 999

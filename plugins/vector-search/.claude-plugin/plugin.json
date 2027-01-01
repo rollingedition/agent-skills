@@ -1,0 +1,23 @@
+{
+  "name": "vector-search",
+  "displayName": "Vector Search",
+  "version": "2027.01.1",
+  "description": "How to measure what a vector index misses, choose one and change it safely: recall against exact search, clusters, graphs, filtered search, scalar, product and one-bit codes, updates and deletes, and PostgreSQL, on a paper finder's arXiv papers.",
+  "author": {
+    "name": "Rolling Edition",
+    "url": "https://rollingedition.com/"
+  },
+  "homepage": "https://rollingedition.com/vector-search",
+  "repository": "https://github.com/rollingedition/agent-skills",
+  "license": "CC-BY-NC-4.0 AND MIT",
+  "keywords": [
+    "vector-databases",
+    "semantic-search",
+    "search-evaluation"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://rollingedition.com/assistants#agent-skills",
+  "supportUrl": "https://rollingedition.com/assistants#trouble",
+  "privacyPolicyUrl": "https://rollingedition.com/policies/privacy#mcp",
+  "termsOfServiceUrl": "https://rollingedition.com/policies/terms"
+}

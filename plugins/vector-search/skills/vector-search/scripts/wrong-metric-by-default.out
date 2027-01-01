@@ -1,0 +1,9 @@
+shortest_vector_length: 1,999
+longest_vector_length: 2,001
+recall_titles: 0.993
+queries_that_differ_titles: 134
+top_paper_differs_titles: 0
+titles_found_l2: 1,997
+recall_abstracts: 0.993
+queries_that_differ_abstracts: 144
+top_paper_differs_abstracts: 17

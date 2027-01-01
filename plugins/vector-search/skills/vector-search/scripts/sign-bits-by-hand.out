@@ -1,0 +1,5 @@
+code_bytes: 48
+nearest_paper_bits_differing: 49
+same_distances_as_faiss_binary_index: yes
+recall_alone_titles: 0.406
+recall_depth_100_titles: 0.800

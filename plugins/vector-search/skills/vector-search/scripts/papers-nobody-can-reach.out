@@ -1,0 +1,9 @@
+no_way_in: 19
+no_way_in_missed_efSearch_16: 19
+no_way_in_missed_efSearch_64: 19
+no_way_in_missed_efSearch_256: 19
+example_no_way_in: 2610.20058 [math] Primes between 8th powers?
+sample_missed_efSearch_16: 31
+sample_missed_efSearch_64: 12
+sample_missed_efSearch_256: 7
+sample_missed_efSearch_256_no_way_in: 4

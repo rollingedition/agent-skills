@@ -1,0 +1,15 @@
+papers_25000_depth_100_tuning_recall_abstracts: 0.945
+papers_25000_depth_200_tuning_recall_abstracts: 0.986
+papers_25000_depth_at_target: 150
+papers_25000_at_target_tuning_recall_abstracts: 0.974
+papers_25000_at_target_judging_recall_abstracts: 0.968
+papers_50000_depth_100_tuning_recall_abstracts: 0.924
+papers_50000_depth_200_tuning_recall_abstracts: 0.972
+papers_50000_depth_at_target: 200
+papers_50000_at_target_tuning_recall_abstracts: 0.972
+papers_50000_at_target_judging_recall_abstracts: 0.967
+papers_100000_depth_100_tuning_recall_abstracts: 0.888
+papers_100000_depth_200_tuning_recall_abstracts: 0.954
+papers_100000_depth_at_target: 300
+papers_100000_at_target_tuning_recall_abstracts: 0.976
+papers_100000_at_target_judging_recall_abstracts: 0.973

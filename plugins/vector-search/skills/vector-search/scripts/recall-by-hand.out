@@ -1,0 +1,17 @@
+ 1  truth 2609.01662 3681013    graph 2611.12295 3352908 *
+ 2  truth 2611.12295 3352908 *  graph 2610.30671 3341066 *
+ 3  truth 2610.30671 3341066 *  graph 2610.07117 3329051 *
+ 4  truth 2610.07117 3329051 *  graph 2610.15666 3328212 *
+ 5  truth 2610.15666 3328212 *  graph 2611.13732 3304434 *
+ 6  truth 2609.35476 3324387    graph 2610.42021 3299275 *
+ 7  truth 2611.06653 3320394    graph 2610.16895 3297498
+ 8  truth 2609.34782 3307737    graph 2611.04522 3297250
+ 9  truth 2611.13732 3304434 *  graph 2611.17549 3295510
+10  truth 2610.42021 3299275 *  graph 2609.34384 3294651
+first_title_true_ten_returned: 6
+recall_titles: 0.917
+queries_below_nine_in_ten_titles: 374
+own_paper_found_but_below_nine_in_ten: 268
+queries_with_none_titles: 8
+first_title_with_none: AGI Maze Prediction Datasets: A Compact Benchmark for Learning World Dynamics with Transformers
+graph_first_for_it: Temporal Graph Learning of Wearable Actigraphy and Sleep Traces for Modelling Adolescent Crystallized Intelligence

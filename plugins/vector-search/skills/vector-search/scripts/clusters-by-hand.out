@@ -1,0 +1,22 @@
+moved_round_02: 41,842
+moved_round_03: 18,368
+moved_round_04: 11,353
+moved_round_05: 7,968
+moved_round_06: 6,230
+moved_round_07: 4,904
+moved_round_08: 4,085
+moved_round_09: 3,492
+moved_round_10: 3,076
+moved_round_11: 2,773
+moved_round_12: 2,430
+moved_round_13: 2,213
+moved_round_14: 1,979
+moved_round_15: 1,751
+moved_in_last_round: 1,464
+list_smallest: 68
+list_median: 308
+list_largest: 699
+lists_mostly_one_field: 280
+lists_nine_tenths_one_field: 142
+list_most_mixed_fields: math 83, cond-mat 78, nlin 73 of 308
+list_largest_fields: cs 692, q-fin 3, econ 2 of 699

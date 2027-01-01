@@ -140,6 +140,13 @@
       "homepage": "https://rollingedition.com/upgrading-python-dependencies"
     },
     {
+      "name": "vector-search",
+      "source": "./plugins/vector-search",
+      "description": "How to measure what a vector index misses, choose one and change it safely: recall against exact search, clusters, graphs, filtered search, scalar, product and one-bit codes, updates and deletes, and PostgreSQL, on a paper finder's arXiv papers.",
+      "category": "learning",
+      "homepage": "https://rollingedition.com/vector-search"
+    },
+    {
       "name": "rolling-edition",
       "source": "./library",
       "category": "learning",

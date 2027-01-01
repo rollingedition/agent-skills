@@ -1,0 +1,6 @@
+rows_asked_for_per_query: 20
+bytes_asked_for_per_query: 30,720
+page_bytes: 4096
+file_has_no_header: yes
+pages_touched_per_vector_average: 1.250
+same_top_ten_as_memory: yes

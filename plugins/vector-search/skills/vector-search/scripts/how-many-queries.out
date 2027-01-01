@@ -1,0 +1,9 @@
+recall_50_queries: 0.912
+interval_50_queries: 0.860 to 0.956
+width_50_queries: 0.096
+recall_200_queries: 0.927
+interval_200_queries: 0.907 to 0.947
+width_200_queries: 0.040
+recall_2000_queries: 0.917
+interval_2000_queries: 0.910 to 0.924
+width_2000_queries: 0.013

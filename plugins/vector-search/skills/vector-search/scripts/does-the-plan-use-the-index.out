@@ -1,0 +1,15 @@
+nearest_ten_plan: Limit, Index Scan
+no_limit_plan: Sort, Seq Scan
+tie_break_plan: Limit, Sort, Seq Scan
+stable_plan: Sort, Subquery Scan, Limit, Index Scan
+math_plan: Limit, Index Scan, Filter
+econ_plan: Limit, Sort, Bitmap Heap Scan, Bitmap Index Scan
+nearest_ten_walks_of_50: 50
+tie_break_walks_of_50: 0
+stable_walks_of_50: 50
+math_rows_guessed_before_analyze: 150
+math_rows_estimated_after_analyze: 6654
+math_papers: 6,654
+econ_papers: 214
+math_cost_of_sorting_over_walking: 11
+figure: figures/two-plans.svg

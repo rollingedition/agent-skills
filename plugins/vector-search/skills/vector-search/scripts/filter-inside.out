@@ -1,0 +1,32 @@
+queries: 2000
+graph_work_unfiltered: 978
+graph_512_work: 4,674
+clusters_work_titles: 5,598
+graph_econ_recall_titles: 0.101
+graph_econ_short: 1,814
+graph_econ_full_with_a_miss: 160 of 186
+graph_econ_recall_short_lists_scanned: 0.966
+graph_512_econ_recall_titles: 0.297
+clusters_econ_recall_titles: 0.251
+clusters_econ_short: 1,316
+graph_one_day_recall_titles: 0.552
+graph_one_day_short: 191
+graph_one_day_full_with_a_miss: 1,785 of 1,809
+graph_one_day_recall_short_lists_scanned: 0.610
+graph_512_one_day_recall_titles: 0.950
+clusters_one_day_recall_titles: 0.817
+clusters_one_day_short: 0
+graph_one_week_recall_titles: 0.852
+graph_one_week_short: 0
+graph_one_week_full_with_a_miss: 1,371 of 2,000
+graph_one_week_recall_short_lists_scanned: 0.852
+graph_512_one_week_recall_titles: 0.992
+clusters_one_week_recall_titles: 0.900
+clusters_one_week_short: 0
+graph_cc_by_recall_titles: 0.941
+graph_cc_by_short: 0
+graph_cc_by_full_with_a_miss: 688 of 2,000
+graph_cc_by_recall_short_lists_scanned: 0.941
+graph_512_cc_by_recall_titles: 0.996
+clusters_cc_by_recall_titles: 0.932
+clusters_cc_by_short: 0

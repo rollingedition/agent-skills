@@ -1,0 +1,12 @@
+question: What methods can detect fraud in financial transactions?
+1 2611.02312 [cs] Improving Financial Cybersecurity Through Fraud Transaction Detection with Deep Learning 0.79
+2 2609.18228 [cs] Anomaly Detection in General Ledger Data: Results from a Hybrid Approach 0.79
+3 2610.39556 [cs] Explainable and Adaptive Machine Learning for Fraud Risk Detection in Bangladesh's Digital Banking Ecosystem 0.77
+4 2609.07100 [cs] Temporal Heterogeneous Graph Transformer for Credit Card Fraud Detection 0.76
+5 2610.27107 [cs] RGH-GNN : Risk-Gated Heterogeneous Graph Neural Network for Financial Fraud Detection 0.75
+6 2610.17523 [cs] Enhanced Detective: A Dual-Stage Proactive Defense Against Internal Poisoning Attacks in Financial Fraud Detection Using Federated Learning 0.75
+7 2609.37155 [cs] Explainable and Trustworthy AI for Anti-Money Laundering: A Graph-based Hybrid Framework for Real-World Financial Crime Detection 0.75
+8 2609.14234 [cs] Graph-Transformer Fraud Detection with Self-Supervised Pretraining and Conformal Risk Control 0.75
+9 2611.06035 [cs] TRACK: Multiple Instance Learning for Anti-Money Laundering in Transaction Networks 0.75
+10 2609.18748 [cs] TeleAntiFraud 2.0: A Refreshable, Profile-Grounded, and Audio-Based Benchmark for Telecom Fraud Detection 0.75
+live_vs_shipped_max_difference: 1

@@ -1,0 +1,5 @@
+scale_and_own_product_correlation: -0.980
+recall_first_correction_titles: 0.433
+recall_both_titles: 0.609
+recall_faiss_query_whole_titles: 0.609
+recall_faiss_query_cut_to_one_bit_titles: 0.417

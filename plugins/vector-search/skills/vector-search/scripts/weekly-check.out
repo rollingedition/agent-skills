@@ -1,0 +1,10 @@
+recall_at_32: 0.981
+recall_at_16: 0.944
+places_lost_on_an_average_day: 9.3
+places_lost_on_eight_days_in_ten: 4 to 15
+places_lost_in_an_average_week: 65
+places_lost_that_ring_in_a_week: 135
+ordinary_days_below_the_record: 44%
+ordinary_days_past_the_limit: 1.6%
+ordinary_weeks_past_the_limit_of_20000: 0
+worse_weeks_past_the_limit: 99.9%

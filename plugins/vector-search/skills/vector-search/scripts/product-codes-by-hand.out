@@ -1,0 +1,4 @@
+codebook_bytes: 393,216
+code_bytes: 48
+queries_of_100_with_same_ten_as_faiss: 100
+recall_titles: 0.477

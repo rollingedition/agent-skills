@@ -1,0 +1,7 @@
+queries_with_tie_in_top_eleven: 3
+titles_found_exact: 1997
+faiss_flat_same_order: 1997
+faiss_flat_same_set: 1999
+set_differs_numpy_row: 50004
+set_differs_faiss_row: 79433
+set_differs_tied_score: 3219119

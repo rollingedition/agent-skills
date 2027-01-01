@@ -1,0 +1,52 @@
+math_papers: 20,757
+math_questions: 203 inside, 797 outside
+math_random_recall: 0.915
+math_by_size_choice: width 64
+math_by_size_recall_inside: 0.929
+math_by_size_recall_outside: 0.344
+math_by_size_interval_outside: 0.322 to 0.367
+math_by_size_work: 974
+math_by_kind_choice: width 2048
+math_by_kind_recall_inside: 1.000
+math_by_kind_recall_outside: 0.906
+math_by_kind_interval_outside: 0.893 to 0.918
+math_by_kind_work: 12,441
+cs_papers: 46,011
+cs_questions: 455 inside, 545 outside
+cs_random_recall: 0.948
+cs_by_size_choice: width 64
+cs_by_size_recall_inside: 0.960
+cs_by_size_recall_outside: 0.530
+cs_by_size_interval_outside: 0.499 to 0.559
+cs_by_size_work: 974
+cs_by_kind_choice: width 1024
+cs_by_kind_recall_inside: 0.997
+cs_by_kind_recall_outside: 0.910
+cs_by_kind_interval_outside: 0.896 to 0.924
+cs_by_kind_work: 7,672
+quant_ph_papers: 4,246
+quant_ph_questions: 48 inside, 952 outside
+quant_ph_random_recall: 0.947
+quant_ph_by_size_choice: width 256
+quant_ph_by_size_recall_inside: 0.983
+quant_ph_by_size_recall_outside: 0.347
+quant_ph_by_size_interval_outside: 0.327 to 0.368
+quant_ph_by_size_work: 2,772
+quant_ph_by_kind_choice: scan
+quant_ph_by_kind_recall_inside: 1.000
+quant_ph_by_kind_recall_outside: 1.000
+quant_ph_by_kind_interval_outside: 1.000 to 1.000
+quant_ph_by_kind_work: 4,246
+one_week_papers: 10,050
+one_week_questions: 113 inside, 887 outside
+one_week_random_recall: 0.935
+one_week_by_size_choice: width 128
+one_week_by_size_recall_inside: 0.942
+one_week_by_size_recall_outside: 0.933
+one_week_by_size_interval_outside: 0.926 to 0.940
+one_week_by_size_work: 1,639
+one_week_by_kind_choice: width 128
+one_week_by_kind_recall_inside: 0.942
+one_week_by_kind_recall_outside: 0.933
+one_week_by_kind_interval_outside: 0.926 to 0.940
+one_week_by_kind_work: 1,639

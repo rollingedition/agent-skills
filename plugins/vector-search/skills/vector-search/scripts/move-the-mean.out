@@ -1,0 +1,13 @@
+papers_in_largest_field: 46011
+distance_between_means: 364
+bits_that_would_change_percent: 8.5
+same_fingerprint: no
+own_mean_recall_alone_titles: 0.603
+own_mean_recall_rescored_100_titles: 0.974
+own_mean_rescored_100_titles_found: 1,997
+only_mean_replaced_recall_alone_titles: 0.519
+only_mean_replaced_recall_rescored_100_titles: 0.918
+only_mean_replaced_rescored_100_titles_found: 1,996
+mean_and_codes_replaced_recall_alone_titles: 0.594
+mean_and_codes_replaced_recall_rescored_100_titles: 0.968
+mean_and_codes_replaced_rescored_100_titles_found: 1,996

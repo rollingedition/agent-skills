@@ -1,0 +1,20 @@
+inside_titles: 43
+outside_titles: 157
+inside_math_in_nearest_40: 30.9
+outside_math_in_nearest_40: 1.6
+outside_titles_with_none_in_40: 110
+off_inside: at least 0.85
+off_outside: below 0.2
+off_short_lists: some
+strict_inside: at least 0.9
+strict_outside: at least 0.8
+strict_short_lists: none
+relaxed_inside: at least 0.9
+relaxed_outside: at least 0.9
+relaxed_short_lists: none
+partial_inside: at least 0.9
+partial_outside: at least 0.9
+partial_short_lists: none
+partial_wider_inside: at least 0.98
+partial_wider_outside: at least 0.98
+partial_wider_short_lists: none

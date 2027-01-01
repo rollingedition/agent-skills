@@ -1,0 +1,8 @@
+recall_titles: 0.917
+titles_found_titles: 1882
+queries_below_nine_in_ten_titles: 374
+queries_with_none_titles: 8
+recall_abstracts: 0.946
+queries_below_nine_in_ten_abstracts: 250
+queries_with_none_abstracts: 2
+figure: figures/titles-against-abstracts.svg

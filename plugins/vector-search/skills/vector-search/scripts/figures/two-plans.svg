@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="460.8pt" height="187.2pt" viewBox="0 0 460.8 187.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 187.2 
+L 460.8 187.2 
+L 460.8 0 
+L 0 0 
+L 0 187.2 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 12.09623 173.327789 
+L 93.960144 173.327789 
+Q 103.056134 173.327789 103.056134 171.515794 
+L 103.056134 142.52387 
+Q 103.056134 140.711875 93.960144 140.711875 
+L 12.09623 140.711875 
+Q 3.00024 140.711875 3.00024 142.52387 
+L 3.00024 171.515794 
+Q 3.00024 173.327789 12.09623 173.327789 
+L 12.09623 173.327789 
+z
+" clip-path="url(#p260ad31e92)" style="fill: none; stroke: #9a4a06; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 125.79611 173.327789 
+L 207.660024 173.327789 
+Q 216.756014 173.327789 216.756014 171.515794 
+L 216.756014 142.52387 
+Q 216.756014 140.711875 207.660024 140.711875 
+L 125.79611 140.711875 
+Q 116.70012 140.711875 116.70012 142.52387 
+L 116.70012 171.515794 
+Q 116.70012 173.327789 125.79611 173.327789 
+L 125.79611 173.327789 
+z
+" clip-path="url(#p260ad31e92)" style="fill: none; stroke: #61574a; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 239.49599 173.327789 
+L 321.359904 173.327789 
+Q 330.455894 173.327789 330.455894 171.515794 
+L 330.455894 142.52387 
+Q 330.455894 140.711875 321.359904 140.711875 
+L 239.49599 140.711875 
+Q 230.4 140.711875 230.4 142.52387 
+L 230.4 171.515794 
+Q 230.4 173.327789 239.49599 173.327789 
+L 239.49599 173.327789 
+z
+" clip-path="url(#p260ad31e92)" style="fill: none; stroke: #61574a; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 353.19587 173.327789 
+L 435.059784 173.327789 
+Q 444.155774 173.327789 444.155774 171.515794 
+L 444.155774 142.52387 
+Q 444.155774 140.711875 435.059784 140.711875 
+L 353.19587 140.711875 
+Q 344.09988 140.711875 344.09988 142.52387 
+L 344.09988 171.515794 
+Q 344.09988 173.327789 353.19587 173.327789 
+L 353.19587 173.327789 
+z
+" clip-path="url(#p260ad31e92)" style="fill: none; stroke: #61574a; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 12.09623 82.728029 
+L 93.960144 82.728029 
+Q 103.056134 82.728029 103.056134 80.916034 
+L 103.056134 51.92411 
+Q 103.056134 50.112115 93.960144 50.112115 
+L 12.09623 50.112115 
+Q 3.00024 50.112115 3.00024 51.92411 
+L 3.00024 80.916034 
+Q 3.00024 82.728029 12.09623 82.728029 
+L 12.09623 82.728029 
+z
+" clip-path="url(#p260ad31e92)" style="fill: none; stroke: #9a4a06; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 125.79611 82.728029 
+L 207.660024 82.728029 
+Q 216.756014 82.728029 216.756014 80.916034 
+L 216.756014 51.92411 
+Q 216.756014 50.112115 207.660024 50.112115 
+L 125.79611 50.112115 
+Q 116.70012 50.112115 116.70012 51.92411 
+L 116.70012 80.916034 
+Q 116.70012 82.728029 125.79611 82.728029 
+L 125.79611 82.728029 
+z
+" clip-path="url(#p260ad31e92)" style="fill: none; stroke: #61574a; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #61574a" x="3.00024" y="127.43756" transform="rotate(-0 3.00024 127.43756)">economics, 214 papers</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1b1712" x="53.028187" y="159.617879" transform="rotate(-0 53.028187 159.617879)">Limit</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1b1712" x="166.728067" y="159.617488" transform="rotate(-0 166.728067 159.617488)">Sort</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 109.607202 157.019832 
+Q 109.878097 157.019832 109.030958 157.019832 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+    <path d="M 105.030958 155.019832 
+L 109.030958 157.019832 
+L 105.030958 159.019832 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1b1712" x="280.427947" y="159.617879" transform="rotate(-0 280.427947 159.617879)">Bitmap Heap Scan</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 223.307082 157.019832 
+Q 223.577977 157.019832 222.730838 157.019832 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+    <path d="M 218.730838 155.019832 
+L 222.730838 157.019832 
+L 218.730838 159.019832 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1b1712" x="394.127827" y="159.617879" transform="rotate(-0 394.127827 159.617879)">Bitmap Index Scan</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 337.006962 157.019832 
+Q 337.277857 157.019832 336.430718 157.019832 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+    <path d="M 332.430718 155.019832 
+L 336.430718 157.019832 
+L 332.430718 159.019832 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #61574a" x="3.00024" y="36.8378" transform="rotate(-0 3.00024 36.8378)">nearest ten, all papers</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1b1712" x="53.028187" y="69.018119" transform="rotate(-0 53.028187 69.018119)">Limit</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1b1712" x="166.728067" y="69.018119" transform="rotate(-0 166.728067 69.018119)">Index Scan</text>
+   </g>
+   <g id="patch_11">
+    <path d="M 109.607202 66.420072 
+Q 109.878097 66.420072 109.030958 66.420072 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+    <path d="M 105.030958 64.420072 
+L 109.030958 66.420072 
+L 105.030958 68.420072 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p260ad31e92">
+   <rect x="3.00024" y="3.00024" width="454.79952" height="181.19952"/>
+  </clipPath>
+ </defs>
+</svg>

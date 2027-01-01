@@ -1,0 +1,16 @@
+product_48_bytes: 48
+product_48_recall_alone_titles: 0.477
+product_48_recall_rescored_100_titles: 0.901
+product_64_bytes: 64
+product_64_recall_alone_titles: 0.563
+product_64_recall_rescored_100_titles: 0.961
+rabitq_1bit_bytes: 56
+rabitq_1bit_recall_alone_titles: 0.603
+rabitq_1bit_recall_rescored_100_titles: 0.974
+rabitq_2bit_bytes: 116
+rabitq_2bit_recall_alone_titles: 0.786
+rabitq_2bit_recall_rescored_100_titles: 1.000
+rabitq_4bit_bytes: 212
+rabitq_4bit_recall_alone_titles: 0.928
+rabitq_4bit_recall_rescored_100_titles: 1.000
+figure: figures/recall-against-bytes.svg

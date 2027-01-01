@@ -19,6 +19,7 @@
     "./plugins/securing-llm-applications-and-agents/skills",
     "./plugins/small-open-models/skills",
     "./plugins/time-series-forecasting/skills",
-    "./plugins/upgrading-python-dependencies/skills"
+    "./plugins/upgrading-python-dependencies/skills",
+    "./plugins/vector-search/skills"
   ]
 }

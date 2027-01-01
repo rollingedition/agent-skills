@@ -1,0 +1,9 @@
+[
+  {"id": "q1", "text": "How do prediction markets set prices for uncertain events?"},
+  {"id": "q2", "text": "How can a neural network learn from only a few labelled examples?"},
+  {"id": "q4", "text": "How do quantum computers correct errors in their calculations?"},
+  {"id": "q5", "text": "What methods can detect fraud in financial transactions?"},
+  {"id": "q6", "text": "How does gravitational lensing reveal the presence of dark matter?"},
+  {"id": "q7", "text": "How do vaccination rates change the spread of an epidemic?"},
+  {"id": "q8", "text": "How do large language models decide which words to generate next?"}
+]

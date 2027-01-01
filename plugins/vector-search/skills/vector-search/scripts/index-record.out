@@ -1,0 +1,10 @@
+papers: 100,000
+embedding_model: BAAI/bge-small-en-v1.5 at revision 5c38ec7
+libraries: faiss 1.16.1, numpy 2.5.5
+design: one-byte codes, 20 candidates rescored
+index_digest: 97c5652e0e
+recall_titles: 1.000
+titles_found_of_1000: 999
+recall_abstracts: 1.000
+recall_math_filter: inside 1.000, outside 1.000
+weekly_limit: a fall of 0.02 in recall, over a week of 50 live searches a day

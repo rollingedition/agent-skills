@@ -1,0 +1,8 @@
+l2_first_paper_agrees: 100
+l2_tens_that_differ: 6
+l2_most_papers_swapped: 1
+l2_tens_same_as_numpy: 100
+cosine_first_paper_agrees: 100
+cosine_tens_that_differ: 6
+cosine_most_papers_swapped: 1
+cosine_tens_same_as_numpy: 100

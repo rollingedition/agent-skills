@@ -1,0 +1,4 @@
+three_times_the_papers_recall_alone_titles: 0.559
+three_times_the_papers_recall_rescored_100_titles: 0.961
+learned_rotation_recall_alone_titles: 0.669
+learned_rotation_recall_rescored_100_titles: 0.992
