@@ -1,0 +1,15 @@
+called with today's K, 29 November: 104
+called with the K in force, 29 November: 102
+called only with today's K: T203 and T232
+called on both, due earlier with the K in force: 4
+called on both, due later with the K in force: 1
+T232, day it reaches 175 gallons, today's K: 2026-11-23
+T232, gallons on that day, today's K: 176.1
+T232, gallons by the night, today's K: 195.6
+T232, gallons by the night, K in force: 171.7
+T203, day it reaches 175 gallons, today's K: 2026-11-19
+T203, gallons on that day, today's K: 176.9
+T203, gallons by the night, today's K: 186.4
+T203, gallons by the night, K in force: 159.3
+T203, last day with degree days: 2026-11-22
+figure: figures/burn-by-k-in-force.svg

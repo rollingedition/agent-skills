@@ -1,0 +1,23 @@
+
+====================== Test Failures =======================
+Test failed (48 failed row(s)): hdd_null_iff_value_missing
+accepted_values_readings_element__TMAX__TMIN: pass
+not_null_readings_day: pass
+not_null_readings_station: pass
+not_null_refill_list_tank_id: pass
+not_null_station_days_day: pass
+not_null_station_days_station: pass
+station_day_key_is_unique: pass
+unique_refill_list_tank_id: pass
+tests that ran: 8
+station-days given 0 with a value missing: 48
+of those, no reading there: 22
+of those, a reading set aside for its quality flag: 26
+tank-days without a reading on this build: 2,060
+tanks called on this build: 104
+first of them: USC00276550 on 2026-10-02
+first of them, high in degrees F: 66.9
+first of them, low: missing
+first of them, hdd65: 0.0
+greatest(0, NULL) in DuckDB: 0
+hdd_null_iff_value_missing: fail

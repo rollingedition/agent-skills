@@ -1,0 +1,5 @@
+no transaction, error at row 60: ConversionException
+no transaction, rows of the file left in the table: 59
+transaction, error at row 60: ConversionException
+transaction, rows of the file left in the table: 0
+good file, rows loaded: 164

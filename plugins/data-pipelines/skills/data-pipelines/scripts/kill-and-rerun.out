@@ -1,0 +1,12 @@
+digest of the table from the good build: e786535ab3
+trial  1: running when killed: yes; old table whole: yes; rerun ok: yes; rerun digest equal: yes
+trial  2: running when killed: yes; old table whole: yes; rerun ok: yes; rerun digest equal: yes
+trial  3: running when killed: yes; old table whole: yes; rerun ok: yes; rerun digest equal: yes
+trial  4: running when killed: yes; old table whole: yes; rerun ok: yes; rerun digest equal: yes
+trial  5: running when killed: yes; old table whole: yes; rerun ok: yes; rerun digest equal: yes
+trial  6: running when killed: yes; old table whole: yes; rerun ok: yes; rerun digest equal: yes
+trial  7: running when killed: yes; old table whole: yes; rerun ok: yes; rerun digest equal: yes
+trial  8: running when killed: yes; old table whole: yes; rerun ok: yes; rerun digest equal: yes
+trial  9: running when killed: yes; old table whole: yes; rerun ok: yes; rerun digest equal: yes
+trial 10: running when killed: yes; old table whole: yes; rerun ok: yes; rerun digest equal: yes
+trials with the rerun's digest equal to the good build's: 10 of 10

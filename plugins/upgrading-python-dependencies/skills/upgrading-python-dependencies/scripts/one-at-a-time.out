@@ -1,0 +1,19 @@
+changed lines, holidays 0.111 alone: 1
+  Bazaar 2, before: Bazaar     2027-03-23 10:00 Asia/Kolkata     utc 2027-03-23 04:30  +442079460456 moved
+  Bazaar 2, after:  Bazaar     2027-03-22 10:00 Asia/Kolkata     utc 2027-03-22 04:30  +442079460456
+changed lines, phonenumbers 9.0.46 alone: 2
+  Marktplatz 1, before: Marktplatz 2027-01-11 09:00 Europe/Berlin    utc 2027-01-11 08:00  INVALID(49 030 23125 512)
+  Marktplatz 1, after:  Marktplatz 2027-01-11 09:00 Europe/Berlin    utc 2027-01-11 08:00  +493023125512
+  Marktplatz 2, before: Marktplatz 2027-02-22 09:00 Europe/Berlin    utc 2027-02-22 08:00  INVALID(49 030 23125 512)
+  Marktplatz 2, after:  Marktplatz 2027-02-22 09:00 Europe/Berlin    utc 2027-02-22 08:00  +493023125512
+changed lines, sqlglot 30.36.0 alone: 1
+  report, before: SELECT site, DATE_TRUNC('QUARTER', CAST(visit_day AS DATE)) AS quarter, COUNT_BIG(*) AS visits FROM visits GROUP BY site, DATE_TRUNC('QUARTER', CAST(visit_day AS DATE))
+  report, after:  SELECT site, DATETRUNC(QUARTER, CAST(visit_day AS DATE)) AS quarter, COUNT_BIG(*) AS visits FROM visits GROUP BY site, DATETRUNC(QUARTER, CAST(visit_day AS DATE))
+changed lines, cachetools 8.0.0 alone: 0
+changed lines, python-dateutil 4.0.0 alone, with holidays at 0.111: 1
+  Hafen 2, before: Hafen      2027-03-28 02:30 Europe/Berlin    utc 2027-03-28 00:30  +493023125417
+  Hafen 2, after:  Hafen      2027-03-28 02:30 Europe/Berlin    utc 2027-03-28 01:30  +493023125417
+changed lines, tzdata 2026.6 added alone, with holidays at 0.111: 0
+changed lines, old pins against new pins: 5
+of those, reproduced by exactly one move: 5
+figure: figures/changed-lines-by-package.svg

@@ -1,0 +1,5 @@
+typed visit: 20270315121500
+exit code, old pins: 0
+planned visit, old pins: Wharf      2027-03-15 21:50 Europe/London    utc 2027-03-15 21:50  +442079460123
+exit code, new pins: 1
+error, new pins: ValueError: Expected 2 digits, got '0'

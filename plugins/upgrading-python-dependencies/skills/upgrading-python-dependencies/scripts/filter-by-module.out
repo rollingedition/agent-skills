@@ -1,0 +1,6 @@
+exit code, no filter: 0
+exit code, call in conftest.py: 0
+exit code, setting in pyproject.toml: 2
+exit code, flag on the command line: 2
+exit code, repaired helper with the setting, cachetools 7.3.3: 0
+exit code, repaired helper with the setting, cachetools 8.0.0: 0

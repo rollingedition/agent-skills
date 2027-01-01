@@ -1,0 +1,10 @@
+called on the list built for 27 November: 85 of 237
+build for 29 November succeeded: no
+station_days: error
+readings is up to date: yes
+refill_list still equals the one from 27 November: yes
+skipped by the failed build: gallons_within_holding, hdd_null_iff_value_missing, not_null_refill_list_tank_id, not_null_station_days_day, not_null_station_days_station, refill_list, station_day_key_is_unique, unique_refill_list_tank_id
+retry succeeded: yes
+retry ran: gallons_within_holding, hdd_null_iff_value_missing, not_null_refill_list_tank_id, not_null_station_days_day, not_null_station_days_station, refill_list, station_day_key_is_unique, station_days, unique_refill_list_tank_id
+called on the list after retry: 102 of 237
+refill_list equal to a clean build's: yes

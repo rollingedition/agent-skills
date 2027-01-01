@@ -1,0 +1,9 @@
+files waiting if nothing were loaded: 58
+tick 15 December requests: 2026-12-14
+its run: failed
+its partition: loaded
+mornings in December that skip: 16, 17, 18, 19
+reason on 16 December: every change file that ended before 2026-12-16 is loaded; the newest ends 2026-12-14
+tick 20 December requests: 2026-12-19
+newest file in the list after the failure: 2026-12-13
+newest file in the list after the dbt assets ran alone: 2026-12-14

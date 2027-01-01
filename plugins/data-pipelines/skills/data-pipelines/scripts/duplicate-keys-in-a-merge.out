@@ -1,0 +1,11 @@
+keys with two or more change rows: 6,136
+rows in readings: 22,281
+keys in readings: 21,537
+keys with two or more rows: 405
+keys with one row, and the wrong one: more than 100
+new key, two rows in the batch, merge: 2
+new key, two rows in the batch, delete+insert: 2
+one row in the table, two in the batch, merge: 1
+one row in the table, two in the batch, delete+insert: 2
+two rows in the table, one in the batch, merge: 2
+two rows in the table, one in the batch, delete+insert: 1

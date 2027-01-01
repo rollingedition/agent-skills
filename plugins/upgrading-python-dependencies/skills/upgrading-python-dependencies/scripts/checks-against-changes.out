@@ -1,0 +1,54 @@
+cells in the grid: 20
+held: 5
+let through: 3
+caught: 4
+missed: 4
+not run: 4
+release before, cachetools 7.3.3 to 8.0.0: 7.3.3
+release after, cachetools 7.3.3 to 8.0.0: 8.0.0
+range of the major-release rule, cachetools 7.3.3 to 8.0.0: >=7.3.3,<8
+range of the patch-merge rule, cachetools 7.3.3 to 8.0.0: ~=7.3.3
+interface diff, changes in the pair, cachetools 7.3.3 to 8.0.0: 8
+interface diff, changes naming a call the case makes, cachetools 7.3.3 to 8.0.0: 0
+planner on the old pins, warnings as errors, cachetools 7.3.3 to 8.0.0: passed
+helper on the old pins, warnings as errors, cachetools 7.3.3 to 8.0.0: DeprecationWarning: @cachetools.cached(cache=None) is deprecated
+changed lines in the plan, cachetools 7.3.3 to 8.0.0: 0
+release before, holidays 0.109 to 0.111: 0.109
+release after, holidays 0.109 to 0.111: 0.111
+range of the major-release rule, holidays 0.109 to 0.111: >=0.109,<1
+range of the patch-merge rule, holidays 0.109 to 0.111: ~=0.109.0
+interface diff, changes in the pair, holidays 0.109 to 0.111: 893
+interface diff, changes naming a call the case makes, holidays 0.109 to 0.111: 0
+planner on the old pins, warnings as errors, holidays 0.109 to 0.111: passed
+helper on the old pins, warnings as errors, holidays 0.109 to 0.111: DeprecationWarning: @cachetools.cached(cache=None) is deprecated
+changed lines in the plan, holidays 0.109 to 0.111: 1
+release before, DuckDB 1.5.2 to 2.0.0: 1.5.2
+release after, DuckDB 1.5.2 to 2.0.0: 2.0.0
+range of the major-release rule, DuckDB 1.5.2 to 2.0.0: >=1.5.2,<2
+range of the patch-merge rule, DuckDB 1.5.2 to 2.0.0: ~=1.5.2
+shapes that differ in DuckDB's recorded MERGE, DuckDB 1.5.2 to 2.0.0: 1
+release before, DuckDB 2.0.0 to 2.0.1: 2.0.0
+release after, DuckDB 2.0.0 to 2.0.1: 2.0.1
+range of the major-release rule, DuckDB 2.0.0 to 2.0.1: >=2.0.0,<3
+range of the patch-merge rule, DuckDB 2.0.0 to 2.0.1: ~=2.0.0
+shapes that differ in DuckDB's recorded MERGE, DuckDB 2.0.0 to 2.0.1: 1
+major-release rule, cachetools 7.3.3 to 8.0.0: held
+major-release rule, holidays 0.109 to 0.111: let through
+major-release rule, DuckDB 1.5.2 to 2.0.0: held
+major-release rule, DuckDB 2.0.0 to 2.0.1: let through
+patch-merge rule, cachetools 7.3.3 to 8.0.0: held
+patch-merge rule, holidays 0.109 to 0.111: held
+patch-merge rule, DuckDB 1.5.2 to 2.0.0: held
+patch-merge rule, DuckDB 2.0.0 to 2.0.1: let through
+interface diff, cachetools 7.3.3 to 8.0.0: missed
+interface diff, holidays 0.109 to 0.111: missed
+interface diff, DuckDB 1.5.2 to 2.0.0: not run
+interface diff, DuckDB 2.0.0 to 2.0.1: not run
+warnings as errors, cachetools 7.3.3 to 8.0.0: caught
+warnings as errors, holidays 0.109 to 0.111: missed
+warnings as errors, DuckDB 1.5.2 to 2.0.0: not run
+warnings as errors, DuckDB 2.0.0 to 2.0.1: not run
+output check, cachetools 7.3.3 to 8.0.0: missed
+output check, holidays 0.109 to 0.111: caught
+output check, DuckDB 1.5.2 to 2.0.0: caught
+output check, DuckDB 2.0.0 to 2.0.1: caught

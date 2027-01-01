@@ -1,0 +1,11 @@
+the old pins: utc 2027-03-28 00:30, contact INVALID(49 030 23125 512)
+holidays 0.111 alone: utc 2027-03-28 00:30, contact INVALID(49 030 23125 512)
+phonenumbers 9.0.46 alone: utc 2027-03-28 00:30, contact +493023125512
+python-dateutil 4.0.0 alone, with holidays at 0.111: utc 2027-03-28 01:30, contact INVALID(49 030 23125 512)
+both together, with holidays at 0.111: utc 2027-03-28 01:30, contact +493023125512
+the new pins: utc 2027-03-28 01:30, contact +493023125512
+changed by holidays 0.111 alone: time no, contact no
+changed by phonenumbers 9.0.46 alone: time no, contact yes
+changed by python-dateutil 4.0.0 alone, with holidays at 0.111: time yes, contact no
+changed by both together, with holidays at 0.111: time yes, contact yes
+changed by the new pins: time yes, contact yes

@@ -1,0 +1,13 @@
+holidays 0.110 with python-dateutil 4.0.0: changes Hafen 2
+holidays 0.111: changes Bazaar 2
+first release that changes Bazaar 2: 0.111
+python-dateutil 3.0.0 with holidays 0.111: changes Hafen 2
+python-dateutil 4.0.0 with holidays 0.111: changes Hafen 2
+first release that changes Hafen 2: 3.0.0
+phonenumbers 9.0.46: changes Marktplatz 1, Marktplatz 2
+first release that changes Marktplatz 1: 9.0.46
+phonenumbers 9.0.46: changes Marktplatz 1, Marktplatz 2
+first release that changes Marktplatz 2: 9.0.46
+sqlglot 30.32.0: changes report
+sqlglot 30.36.0: changes report
+first release that changes report: 30.32.0

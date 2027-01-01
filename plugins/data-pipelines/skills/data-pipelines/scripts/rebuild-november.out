@@ -1,0 +1,13 @@
+November readings changed by five degrees: 60
+missing, before the rebuild: 0
+extra, before the rebuild: 2
+different, before the rebuild: 60
+missing, after the rebuild: 0
+extra, after the rebuild: 0
+different, after the rebuild: 0
+November readings from change rows, after the rebuild: 6,862
+November readings from NOAA's full file, after the rebuild: 0
+digest, readings, clean, damaged, rebuilt: b816e13519 3e5f72925e b816e13519
+digest, station_days, clean, damaged, rebuilt: 00b2c5865a 00b2c5865a 00b2c5865a
+digest, refill_list, clean, damaged, rebuilt: cfc9407002 cfc9407002 cfc9407002
+outside November, unchanged throughout: yes

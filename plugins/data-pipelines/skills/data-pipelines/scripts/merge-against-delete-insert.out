@@ -1,0 +1,7 @@
+rows, delete+insert: 21,537
+keys, delete+insert: 21,537
+rows, merge: 21,537
+keys, merge: 21,537
+digest, delete+insert: 0330ccfa07
+digest, merge: 0330ccfa07
+equal digests: yes

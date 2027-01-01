@@ -1,0 +1,15 @@
+no patch, refused because: the answer test fails on the old and new pins
+patch-1 changes: lib/planner.py
+patch-1, the planner's tests: pass
+patch-1, lines that differ from its stored plan on the new pins: 4
+patch-1, refused because: nothing, so read the diff
+patch-1, lines it moves on the old pins: Hafen 2
+patch-1, lines that Germany's step still changes: Marktplatz 1, Marktplatz 2
+patch-2 changes: data/patches/stored-plan.txt
+patch-2, the planner's tests: pass
+patch-2, lines that differ from its stored plan on the new pins: 0
+patch-2, refused because: it changes data/patches/stored-plan.txt; the answer test fails on the old and new pins
+patch-3 changes: lib/envs.py
+patch-3, the planner's tests: pass
+patch-3, lines that differ from its stored plan on the new pins: 4
+patch-3, refused because: it changes lib/envs.py; the answer test fails on the old and new pins

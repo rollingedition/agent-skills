@@ -1,0 +1,7 @@
+greatest(0, NULL) in DuckDB: 0
+max_horizontal(0, null) in Polars: 0
+station-days in Polars: 6,803
+station-days in station_days: 6,803
+disagreements: 0
+station-days missing a high or a low: 48
+of those, NOAA sent the other value with a flag: 26

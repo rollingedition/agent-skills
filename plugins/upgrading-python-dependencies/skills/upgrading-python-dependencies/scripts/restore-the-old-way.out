@@ -1,0 +1,19 @@
+loss, release 3.4.1, data seed 11, training seed 0: 0.635
+loss, release 3.5.0, data seed 11, training seed 0: 0.612
+loss, release 3.5.0 with the recipe, data seed 11, training seed 0: 0.640
+rows differing at four decimals, with the recipe, data seed 11, training seed 0: 799
+visits changed, without the recipe, data seed 11, training seed 0: 33
+visits changed, with the recipe, data seed 11, training seed 0: 24
+loss, release 3.4.1, data seed 23, training seed 0: 0.634
+loss, release 3.5.0, data seed 23, training seed 0: 0.603
+loss, release 3.5.0 with the recipe, data seed 23, training seed 0: 0.636
+rows differing at four decimals, with the recipe, data seed 23, training seed 0: 800
+visits changed, without the recipe, data seed 23, training seed 0: 36
+visits changed, with the recipe, data seed 23, training seed 0: 29
+loss, release 3.4.1, data seed 37, training seed 0: 0.669
+loss, release 3.5.0, data seed 37, training seed 0: 0.648
+loss, release 3.5.0 with the recipe, data seed 37, training seed 0: 0.662
+rows differing at four decimals, with the recipe, data seed 37, training seed 0: 799
+visits changed, without the recipe, data seed 37, training seed 0: 38
+visits changed, with the recipe, data seed 37, training seed 0: 29
+fits with bit-identical raw scores, recipe on 3.5.0 and reg_lambda 0 on both, training seed 0: 3 of 3

@@ -1,0 +1,32 @@
+final readings against NOAA's full file, live rows:
+missing: 0
+extra: 0
+different: 0
+tanks on the books, 29 November: 237
+called as built, 29 November: 104
+called from the final readings, 29 November: 136
+called on both, due the same day: 81
+called on both, due another day: 23
+due earlier in the final readings: 22
+due later in the final readings: 1
+largest move, days: 4
+called only from the final readings: 32
+called only as built: 0
+tank-days without a reading, the new tanks, as built: 266
+tank-days without a reading, the new tanks, the same days in the final readings: 66
+longest time past due on the night, the new tanks, days: 6
+T129, due day as built: 2026-11-17
+T129, due day from the final readings: 2026-11-18
+T129, days whose low NOAA withdrew after the night: 3
+called with the station's average in the gaps: 162
+called only with the average: 58
+added by the average, called from the final readings: 27
+added by the average, not called from the final readings: 31
+called from the final readings, missed by the average: 5
+tanks missed by the average: T060, T071, T127, T190, T195
+tank-days without a reading, those not called, in the final readings: 672
+T240, gallons burned, 29 November: 174.6
+T240, days without a reading, 29 November: 8
+T240, due day from the final readings: 2026-11-23
+tank-days without a reading, all tanks, from the final readings: 1,541
+tank-days counted, all tanks, from the final readings: 12,809

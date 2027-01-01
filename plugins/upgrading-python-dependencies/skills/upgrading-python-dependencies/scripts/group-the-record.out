@@ -1,0 +1,12 @@
+updates in the record: 466
+book-days with an update: 311
+book-days with more than one update: 103
+largest group, in updates: 6
+most packages moved in one book-day: 11
+pull requests the rule would have saved: 155
+development builds merged: 18
+packages with a development build: 1
+days with a development build merged: 12
+open pin moves, a lower bound: 167
+packages with an open pin move, a lower bound: 83
+open updates, a lower bound: 20

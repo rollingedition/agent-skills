@@ -1,0 +1,20 @@
+the list, packages read: 2
+the list, rows: 0
+the list, distinct advisories: 0
+the list, exit code: 0
+the list with an invented package, packages read: 3
+the list with an invented package, rows: 0
+the list with an invented package, distinct advisories: 0
+the list with an invented package, exit code: 0
+the environment, packages read: 3
+the environment, rows: 4
+the environment, distinct advisories: 2
+the environment, exit code: 1
+a folder that doesn't exist, packages read: 0
+a folder that doesn't exist, rows: 0
+a folder that doesn't exist, distinct advisories: 0
+a folder that doesn't exist, exit code: 0
+cutoff: 2026-01-01
+records published before the cutoff: 4
+uv audit, records before the cutoff, advisories: 2
+uv audit, all records, advisories: 4

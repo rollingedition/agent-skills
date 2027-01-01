@@ -1,0 +1,11 @@
+update rows: 4,789
+updates after an insert: 4,755
+after an insert, value changed: 109
+after an insert, only a flag changed: 4,646
+flag-only updates, source flag changed: 4,641
+flag-only updates, quality flag changed: 8
+quality flag cleared, flag-only updates: 4
+quality flag set, flag-only updates: 4
+value changes, quality flag set: 15
+updates after another update: 34
+after another update, value changed: 34

@@ -1,0 +1,14 @@
+holidays pin, Nov 20 compile: 0.109
+python-dateutil pin, Nov 20 compile: 2.9.0.post0
+six pin, Nov 20 compile: 1.17.0
+tzdata pin, Nov 20 compile: none
+holidays pin, Dec 31 without --upgrade: 0.109
+python-dateutil pin, Dec 31 without --upgrade: 2.9.0.post0
+six pin, Dec 31 without --upgrade: 1.17.0
+tzdata pin, Dec 31 without --upgrade: none
+holidays pin, Dec 31 with --upgrade: 0.111
+python-dateutil pin, Dec 31 with --upgrade: 4.0.0
+six pin, Dec 31 with --upgrade: none
+tzdata pin, Dec 31 with --upgrade: 2026.6
+holidays pin, Dec 31 into a new file: 0.111
+Dec 31 without --upgrade equals the Nov 20 pins: yes

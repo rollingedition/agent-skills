@@ -1,0 +1,10 @@
+old pins, first run, snapshots failed: 1
+old pins, --snapshot-update, snapshots generated: 1
+old pins, next run, snapshots passed: 1
+new pins, snapshots failed: 1
+new pins, stored lines in the default diff: 3
+new pins, stored lines in the diff with -vv: 5
+left out of the default diff: Bazaar     2027-03-23 10:00 Asia/Kolkata     utc 2027-03-23 04:30  +442079460456 moved
+left out of the default diff: SELECT site, DATE_TRUNC('QUARTER', CAST(visit_day AS DATE)) AS quarter, COUNT_BIG(*) AS visits FROM visits GROUP BY site, DATE_TRUNC('QUARTER', CAST(visit_day AS DATE))
+new pins, --snapshot-update, snapshots updated: 1
+new pins, next run, snapshots passed: 1

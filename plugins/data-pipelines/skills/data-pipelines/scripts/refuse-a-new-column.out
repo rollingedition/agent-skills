@@ -1,0 +1,9 @@
+evolve, rows: 395
+evolve, unit column in the table: yes
+evolve, package left pending: no
+freeze, stopped with PipelineStepFailed at step normalize
+freeze, rows: 164
+freeze, unit column in the table: no
+freeze, package left pending: yes
+freeze, then accepted, rows: 395
+freeze, then accepted, unit column in the table: yes

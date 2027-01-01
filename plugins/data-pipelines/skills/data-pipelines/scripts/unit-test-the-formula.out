@@ -1,0 +1,13 @@
+
+====================== Test Failures =======================
+Test failed: hdd_is_null_when_a_value_is_missing
++---------+------------+---------------+--------------+-------------+
+| station | day        | high_tenths_c | low_tenths_c | hdd65       |
++---------+------------+---------------+--------------+-------------+
+| S1      | 2026-10-05 | 150           | NULL         | NULL -> 0.0 |
++---------+------------+---------------+--------------+-------------+
+1 row(s) differ.
+hdd_from_both_values, chapter 3 formula: pass
+hdd_from_both_values, chapter 4 formula: pass
+hdd_is_null_when_a_value_is_missing, chapter 3 formula: error
+hdd_is_null_when_a_value_is_missing, chapter 4 formula: pass

@@ -1,0 +1,8 @@
+file: superghcnd_diff_20261002_to_20261003.csv
+insert rows: 164
+update rows: 0
+delete rows: 0
+first three lines:
+kind,id,date,element,value,mflag,qflag,sflag,obs_time
+insert,USC00170409,20261001,TMAX,178,,,H,0700
+insert,USC00170409,20261001,TMIN,139,,,H,0700

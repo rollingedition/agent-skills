@@ -1,0 +1,12 @@
+readings first sent: 21,537
+median days late: 3
+90th percentile, days late: 7
+readings more than 7 days late: 1,961
+share more than 7 days late: 9.1%
+share more than 7 days late, readings to 30 November: 12.0%
+readings 30 or more days late: 483
+readings 16 to 29 days late: 44
+latest reading, days late: 65
+most common lateness, days: 2
+readings at the most common lateness: 6,132
+figure: figures/lateness-of-first-readings.svg

@@ -1,0 +1,6 @@
+holidays pin: 0.109
+python-dateutil pin: 2.9.0.post0
+six pin: 1.17.0
+lock sha256 of the first lock, 16 hex: f9240c2bbc51d02b
+lock sha256 of the second lock, 16 hex: f9240c2bbc51d02b
+identical: yes

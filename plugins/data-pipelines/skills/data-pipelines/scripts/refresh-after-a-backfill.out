@@ -1,0 +1,8 @@
+readings after the backfill: 46,559
+readings after a full refresh without the range: 21,537
+station-days after it: 10,740
+batches the record still lists: 3
+batches a retry runs: 0
+range taken from the record: 2026-07-01 to 2026-09-30
+readings after a full refresh with the range: 46,559
+equal to the backfilled tables: yes

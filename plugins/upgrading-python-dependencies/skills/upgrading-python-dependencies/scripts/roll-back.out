@@ -1,0 +1,7 @@
+changed lines after the switch: 3
+changed lines after the rollback: 0
+calls made from the switched plan: 14
+calls to a contact that the restored plan marks INVALID: 2
+visits whose line the restored plan contradicts: Hafen 2, Marktplatz 1, Marktplatz 2
+calls that the restored plan would make again: 12
+changed lines on the old pins if the company's dates went too: 0

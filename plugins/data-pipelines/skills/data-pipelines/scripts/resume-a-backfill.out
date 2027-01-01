@@ -1,0 +1,12 @@
+batches in the backfill: 14
+days in the last batch: 1
+
+====================== Test Failures =======================
+Test failed (1 failed row(s)): no_reading_above_60_degrees
+the run stopped at a failed batch: yes
+batches finished when the run stopped: 5
+days in the finished batches: 35
+days of July to September in the readings: 42
+figure: figures/batches-of-the-backfill.svg
+batches run on the retry: 9
+equal to one run over the 92 days: yes

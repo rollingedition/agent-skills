@@ -1,0 +1,7 @@
+nodes: 8
+arrows: 5
+readings reads: stg_reading_changes
+refill_list reads: raw.dealer_tanks, station_days
+station_days reads: readings
+stg_reading_changes reads: raw.reading_changes
+figure: figures/dependency-graph.svg

@@ -1,0 +1,13 @@
+change rows dated before 1 October, in the book's copy: 0
+station-days before the backfill: 10,740
+station-days after the backfill: 23,268
+station-days added: 12,528
+readings from NOAA's full file: 25,022
+digest, readings, October to December, before and after: b816e13519 b816e13519
+digest, station_days, October to December, before and after: 00b2c5865a 00b2c5865a
+digest, refill_list, before and after: cfc9407002 cfc9407002
+stations with a high and a low on all 92 days: 91
+of those, complete in October and November too: 46
+station with a complete summer and no complete day since: USC00272174
+stations without a complete summer: 53
+of the others, complete in October and November: 14

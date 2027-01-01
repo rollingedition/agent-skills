@@ -1,0 +1,17 @@
+deleted readings, built on 14 December: 91
+keys in the new file or the superseded one: 1,522
+keys in the superseded file only: 2
+superseded files, ending: 2026-12-14
+deleted readings, built on 19 December: 95
+USC00435982, 2026-12-12, TMAX: NOAA's delete row in the file ending 19 December
+USC00435982, 2026-12-12, TMIN: NOAA's delete row in the file ending 19 December
+USC00435982, 2026-12-13, TMAX: held only by the superseded file
+USC00435982, 2026-12-13, TMIN: held only by the superseded file
+withdrawn by NOAA's delete rows: 2
+held only by the superseded file: 2
+readings in the table, 30 December: 21,537
+deleted, left out of the comparison: 108
+live readings: 21,429
+missing: 0
+extra: 0
+different: 0

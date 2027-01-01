@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="460.8pt" height="187.2pt" viewBox="0 0 460.8 187.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 187.2 
+L 460.8 187.2 
+L 460.8 0 
+L 0 0 
+L 0 187.2 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="text_1">
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #61574a" x="56.506066" y="15.664927" transform="rotate(-0 56.506066 15.664927)">source tables</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #61574a" x="270.529369" y="15.664927" transform="rotate(-0 270.529369 15.664927)">models</text>
+   </g>
+   <g id="text_3">
+    <g id="patch_2">
+     <path d="M 248.932494 51.767191 
+L 292.126244 51.767191 
+Q 295.626244 51.767191 295.626244 48.267191 
+L 295.626244 38.266409 
+Q 295.626244 34.766409 292.126244 34.766409 
+L 248.932494 34.766409 
+Q 245.432494 34.766409 245.432494 38.266409 
+L 245.432494 48.267191 
+Q 245.432494 51.767191 248.932494 51.767191 
+L 248.932494 51.767191 
+z
+" style="fill: none; stroke: #1b1712; stroke-width: 0.9; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1b1712" x="270.529369" y="45.864847" transform="rotate(-0 270.529369 45.864847)">readings</text>
+   </g>
+   <g id="text_4">
+    <g id="patch_3">
+     <path d="M 406.432815 51.767191 
+L 448.01719 51.767191 
+Q 451.51719 51.767191 451.51719 48.267191 
+L 451.51719 38.266409 
+Q 451.51719 34.766409 448.01719 34.766409 
+L 406.432815 34.766409 
+Q 402.932815 34.766409 402.932815 38.266409 
+L 402.932815 48.267191 
+Q 402.932815 51.767191 406.432815 51.767191 
+L 406.432815 51.767191 
+z
+" style="fill: none; stroke: #9a4a06; stroke-width: 0.9; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #9a4a06" x="427.225002" y="45.864847" transform="rotate(-0 427.225002 45.864847)">refill_list</text>
+   </g>
+   <g id="text_5">
+    <g id="patch_4">
+     <path d="M 317.368592 51.767191 
+L 380.38578 51.767191 
+Q 383.88578 51.767191 383.88578 48.267191 
+L 383.88578 38.266409 
+Q 383.88578 34.766409 380.38578 34.766409 
+L 317.368592 34.766409 
+Q 313.868592 34.766409 313.868592 38.266409 
+L 313.868592 48.267191 
+Q 313.868592 51.767191 317.368592 51.767191 
+L 317.368592 51.767191 
+z
+" style="fill: none; stroke: #1b1712; stroke-width: 0.9; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1b1712" x="348.877186" y="45.864847" transform="rotate(-0 348.877186 45.864847)">station_days</text>
+   </g>
+   <g id="text_6">
+    <g id="patch_5">
+     <path d="M 126.067596 51.767191 
+L 231.542596 51.767191 
+Q 235.042596 51.767191 235.042596 48.267191 
+L 235.042596 38.266409 
+Q 235.042596 34.766409 231.542596 34.766409 
+L 126.067596 34.766409 
+Q 122.567596 34.766409 122.567596 38.266409 
+L 122.567596 48.267191 
+Q 122.567596 51.767191 126.067596 51.767191 
+L 126.067596 51.767191 
+z
+" style="fill: none; stroke: #1b1712; stroke-width: 0.9; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1b1712" x="178.805096" y="45.864847" transform="rotate(-0 178.805096 45.864847)">stg_reading_changes</text>
+   </g>
+   <g id="text_7">
+    <g id="patch_6">
+     <path d="M 14.138097 92.033751 
+L 98.874035 92.033751 
+Q 102.374035 92.033751 102.374035 88.533751 
+L 102.374035 78.532969 
+Q 102.374035 75.032969 98.874035 75.032969 
+L 14.138097 75.032969 
+Q 10.638097 75.032969 10.638097 78.532969 
+L 10.638097 88.533751 
+Q 10.638097 92.033751 14.138097 92.033751 
+L 14.138097 92.033751 
+z
+" style="fill: none; stroke: #61574a; stroke-width: 0.9; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #61574a" x="56.506066" y="86.131407" transform="rotate(-0 56.506066 86.131407)">raw.dealer_tanks</text>
+   </g>
+   <g id="text_8">
+    <g id="patch_7">
+     <path d="M 28.345128 132.300311 
+L 84.667003 132.300311 
+Q 88.167003 132.300311 88.167003 128.800311 
+L 88.167003 118.799529 
+Q 88.167003 115.299529 84.667003 115.299529 
+L 28.345128 115.299529 
+Q 24.845128 115.299529 24.845128 118.799529 
+L 24.845128 128.800311 
+Q 24.845128 132.300311 28.345128 132.300311 
+L 28.345128 132.300311 
+z
+" style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #61574a; stroke-width: 0.9; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #61574a" x="56.506066" y="126.397967" transform="rotate(-0 56.506066 126.397967)">raw.full_file</text>
+   </g>
+   <g id="text_9">
+    <g id="patch_8">
+     <path d="M 11.086535 172.566871 
+L 101.925597 172.566871 
+Q 105.425597 172.566871 105.425597 169.066871 
+L 105.425597 159.066089 
+Q 105.425597 155.566089 101.925597 155.566089 
+L 11.086535 155.566089 
+Q 7.586535 155.566089 7.586535 159.066089 
+L 7.586535 169.066871 
+Q 7.586535 172.566871 11.086535 172.566871 
+L 11.086535 172.566871 
+z
+" style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #61574a; stroke-width: 0.9; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #61574a" x="56.506066" y="166.664527" transform="rotate(-0 56.506066 166.664527)">raw.load_manifest</text>
+   </g>
+   <g id="text_10">
+    <g id="patch_9">
+     <path d="M 3.668566 51.767191 
+L 109.343566 51.767191 
+Q 112.843566 51.767191 112.843566 48.267191 
+L 112.843566 38.266409 
+Q 112.843566 34.766409 109.343566 34.766409 
+L 3.668566 34.766409 
+Q 0.168566 34.766409 0.168566 38.266409 
+L 0.168566 48.267191 
+Q 0.168566 51.767191 3.668566 51.767191 
+L 3.668566 51.767191 
+z
+" style="fill: none; stroke: #61574a; stroke-width: 0.9; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 10px; font-family: 'IBM Plex Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #61574a" x="56.506066" y="45.864847" transform="rotate(-0 56.506066 45.864847)">raw.reading_changes</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 236.488096 43.2668 
+Q 240.235519 43.2668 242.864907 43.2668 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+    <path d="M 238.864907 41.2668 
+L 242.864907 43.2668 
+L 238.864907 45.2668 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 385.332456 43.2668 
+Q 393.408063 43.2668 400.365635 43.2668 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+    <path d="M 396.365635 41.2668 
+L 400.365635 43.2668 
+L 396.365635 45.2668 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 103.825505 83.53336 
+L 422.225002 83.53336 
+Q 427.225002 83.53336 427.225002 78.53336 
+L 427.225002 54.334004 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+    <path d="M 425.225002 58.334004 
+L 427.225002 54.334004 
+L 429.225002 58.334004 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 297.082779 43.2668 
+Q 304.750735 43.2668 311.300658 43.2668 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+    <path d="M 307.300658 41.2668 
+L 311.300658 43.2668 
+L 307.300658 45.2668 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 114.296555 43.2668 
+Q 117.708627 43.2668 120.002664 43.2668 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+    <path d="M 116.002664 41.2668 
+L 120.002664 43.2668 
+L 116.002664 45.2668 
+" style="fill: none; stroke: #61574a; stroke-linecap: round"/>
+   </g>
+  </g>
+ </g>
+</svg>

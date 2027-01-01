@@ -1,0 +1,11 @@
+2026-10-03 run: succeeded
+2026-10-03 tries: 3
+2026-10-03 rows as each try began: 0, 0, 0
+2026-10-03 rows at the end: 164
+2026-10-04 run: failed
+2026-10-04 tries: 3
+2026-10-04 rows as each try began: 0, 0, 0
+2026-10-04 rows at the end: 0
+2026-10-04 error: Conversion Error: Could not convert string 'warm' to INT32
+next tick requests 2026-10-04: yes
+next tick requests 2026-10-03: no

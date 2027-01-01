@@ -1,0 +1,8 @@
+cells in the grid: 9
+allowed cells: 5
+holidays 0.109, python-dateutil releases allowed: 1
+holidays 0.110, python-dateutil releases allowed: 1
+holidays 0.111, python-dateutil releases allowed: 3
+step-by-step path, cells it stops on: 3
+one-command path, cells it stops on: 2
+figure: figures/allowed-steps-grid.svg

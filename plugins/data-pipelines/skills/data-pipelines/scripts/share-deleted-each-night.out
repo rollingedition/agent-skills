@@ -1,0 +1,17 @@
+nights with a file in the season: 65
+nights stopped at 3%: 3
+nights stopped at 5%: 2
+nights stopped at 10%: 0
+share removed on 23 October: 4.7%
+readings removed on 23 October: 212
+back in the file after 23 October: 206
+share removed on 27 October: 5.9%
+readings removed on 27 October: 333
+back in the file after 27 October: 333
+share removed on 29 October: 6.3%
+readings removed on 29 October: 374
+back in the file after 29 October: 370
+share removed on 5 December: 2.4%
+readings removed on 5 December: 370
+back in the file after 5 December: 0
+figure: figures/share-deleted-by-night.svg

@@ -1,0 +1,13 @@
+step: python-dateutil 4.0.0: kept
+step: python-dateutil 4.0.0 is rejected: holidays 0.109 requires python-dateutil<3,>=2.9.0.post0
+step: python-dateutil 4.0.0: taken back, the search below it found no fit
+step: python-dateutil 3.0.0: kept
+step: python-dateutil 3.0.0 is rejected: holidays 0.109 requires python-dateutil<3,>=2.9.0.post0
+step: python-dateutil 3.0.0: taken back, the search below it found no fit
+step: python-dateutil 2.9.0.post0: kept
+step: holidays 0.109: kept
+step: six 1.17.0: kept
+releases rejected before the fit: 2
+holidays pin: 0.109
+python-dateutil pin: 2.9.0.post0
+six pin: 1.17.0

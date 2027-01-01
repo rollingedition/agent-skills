@@ -42,6 +42,13 @@
       "homepage": "https://rollingedition.com/data-governance-as-code"
     },
     {
+      "name": "data-pipelines",
+      "source": "./plugins/data-pipelines",
+      "description": "How to build a nightly data pipeline whose tables stay right when a run repeats, fails or gets its data late: loads that can repeat, tested dbt models, incremental builds, history, backfills, scheduling and safe changes, with DuckDB and Dagster on NOAA's daily weather files.",
+      "category": "learning",
+      "homepage": "https://rollingedition.com/data-pipelines"
+    },
+    {
       "name": "document-parsing-and-extraction",
       "source": "./plugins/document-parsing-and-extraction",
       "description": "How to turn PDFs, scans and receipt photos into fields you can check and pages you can retrieve: field-level scoring, schema-constrained output, text layers, OCR, layout and small vision-language models, checks against the page, routing by document, and page-image retrieval, on a nonprofit's receipts and invoices, and on public reports and decks.",
@@ -124,6 +131,13 @@
       "description": "How to forecast demand a day ahead and check that the forecast holds up: baselines, backtests that never see the future, statistical models, one LightGBM model for all clients, totals that add up, and calibrated prediction intervals, on hourly electricity demand from thirty clients.",
       "category": "learning",
       "homepage": "https://rollingedition.com/time-series-forecasting"
+    },
+    {
+      "name": "upgrading-python-dependencies",
+      "source": "./plugins/upgrading-python-dependencies",
+      "description": "Teaches how to upgrade Python dependencies on a written rule: pins and locks, tracing each changed output to its package, snapshot tests, model changes, security updates, staged rollout and checking a coding agent's patch, on one small visit planner.",
+      "category": "learning",
+      "homepage": "https://rollingedition.com/upgrading-python-dependencies"
     },
     {
       "name": "rolling-edition",

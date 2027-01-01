@@ -1,0 +1,10 @@
+tanks on the books: 237
+tanks with a station-day, inner join: 235
+tanks on the list, left join: 237
+on the books but not in the inner join: T065, T066
+T065, days counted: 60
+T065, days without a reading: 60
+T065, gallons burned: 0.0
+T240, days counted: 60
+T240, days without a reading: 8
+T240, gallons burned: 174.6

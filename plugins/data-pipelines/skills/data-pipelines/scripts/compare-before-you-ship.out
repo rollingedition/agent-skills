@@ -1,0 +1,25 @@
+station-days that gain degree days: 34
+of those, with a flagged reading: 34
+station-days changed in any other way: 0
+station-days in one build only: 0
+tanks on the shipped list: 239
+tanks on one list only: 0
+tanks with any figure changed: 6
+tanks whose due day moves: 5
+T031, due day: from 2026-11-29 to 2026-11-28
+T031, station-days gained at its station in the season: 2
+T144, due day: from 2026-12-09 to 2026-12-07
+T144, station-days gained at its station in the season: 1
+T211, due day: from 2026-11-16 to 2026-10-31
+T211, station-days gained at its station in the season: 20
+T216, due day: from none to 2026-12-23
+T216, station-days gained at its station in the season: 4
+T217, due day: from 2026-12-19 to 2026-12-07
+T217, station-days gained at its station in the season: 4
+T216, gallons burned, shipped: 173.4
+T216, gallons burned, edited: 178.6
+tanks called, shipped: 190
+tanks called, edited: 191
+tanks called, fresh database, no edit: 188
+snapshot versions, shipped: 258
+snapshot versions, fresh database: 242

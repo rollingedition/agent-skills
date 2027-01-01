@@ -1,0 +1,13 @@
+Bazaar's second visit, new pins, no company dates: 2027-03-22
+changed lines, new pins, no company dates: 5
+Bazaar's second visit, new pins, Mar 22 added: 2027-03-24
+changed lines, new pins, Mar 22 added: 5
+Bazaar's second visit, new pins, the company's dates: 2027-03-23
+changed lines, new pins, the company's dates: 4
+Bazaar's second visit, old pins, the company's dates: 2027-03-23
+changed lines, old pins, the company's dates: 0
+snapshot test on holidays 0.111, without the file: failed
+snapshot test on holidays 0.111, with the file: passed
+days of 2027 on which the releases disagree, without the file: 4
+those days: 2027-03-22, 2027-03-23, 2027-04-18, 2027-04-19
+days of 2027 on which the releases disagree, with the file: 0

@@ -1,0 +1,16 @@
+data tests that passed: 10
+unit tests that passed: 2
+held file, change rows: 4,394
+followed reading: USC00170409 2026-11-26 TMAX
+value in its only change row: 44
+readings in the shortcut table: 20,723
+readings in one build: 21,537
+shortcut, missing: 814
+shortcut, extra: 0
+shortcut, different: 24
+tanks due later than in one build: 80
+most days later: 12
+rows returned by a test against the change rows: 838
+touched keys, missing: 0
+touched keys, extra: 0
+touched keys, different: 0

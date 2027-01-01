@@ -1,0 +1,8 @@
+pip lock, Nov 20 pins: holidays 0.109, python-dateutil 2.9.0.post0, six 1.17.0
+pip install --dry-run, Nov 20 pins: holidays 0.109, python-dateutil 2.9.0.post0, six 1.17.0
+uv pip compile --upgrade, Nov 20 pins: holidays 0.109, python-dateutil 2.9.0.post0, six 1.17.0
+pip lock, Dec 31 pins: holidays 0.111, python-dateutil 4.0.0, tzdata 2026.6
+pip install --dry-run, Dec 31 pins: holidays 0.111, python-dateutil 4.0.0, tzdata 2026.6
+uv pip compile --upgrade, Dec 31 pins: holidays 0.111, python-dateutil 4.0.0, tzdata 2026.6
+tools that agree at each cutoff: 3
+pins that differ between the two days: 4

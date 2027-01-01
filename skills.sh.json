@@ -6,6 +6,7 @@
     "./plugins/causal-inference-for-data-scientists/skills",
     "./plugins/context-engineering/skills",
     "./plugins/data-governance-as-code/skills",
+    "./plugins/data-pipelines/skills",
     "./plugins/document-parsing-and-extraction/skills",
     "./plugins/evaluating-llm-applications/skills",
     "./plugins/experimentation-and-ab-testing/skills",
@@ -17,6 +18,7 @@
     "./plugins/primer-on-search-relevance/skills",
     "./plugins/securing-llm-applications-and-agents/skills",
     "./plugins/small-open-models/skills",
-    "./plugins/time-series-forecasting/skills"
+    "./plugins/time-series-forecasting/skills",
+    "./plugins/upgrading-python-dependencies/skills"
   ]
 }

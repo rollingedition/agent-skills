@@ -1,0 +1,9 @@
+append, run 1, insert rows in raw.reading_changes: 14,943
+append, run 1, all rows in raw.reading_changes: 19,915
+append, run 2, insert rows in raw.reading_changes: 29,886
+append, run 2, all rows in raw.reading_changes: 39,830
+replace, run 1, insert rows in raw.reading_changes: 14,943
+replace, run 1, all rows in raw.reading_changes: 19,915
+replace, run 2, insert rows in raw.reading_changes: 14,943
+replace, run 2, all rows in raw.reading_changes: 19,915
+replace, second run equals the first: yes

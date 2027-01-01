@@ -1,0 +1,11 @@
+readings in the table: 21,537
+soft-deleted, left out: 106
+live readings: 21,431
+readings in NOAA's full file, 1 October to 30 December: 21,429
+missing: 0
+extra: 2
+different: 0
+table holds USC00435982, 2026-12-13, TMAX, not in the file; change rows:
+  file ending 2026-12-14: insert, value 83
+table holds USC00435982, 2026-12-13, TMIN, not in the file; change rows:
+  file ending 2026-12-14: insert, value -33

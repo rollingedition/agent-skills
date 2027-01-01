@@ -1,0 +1,14 @@
+files in the season: 65
+distinct end dates: 65
+first pass, files loaded: 65
+first pass, files skipped: 0
+first pass, rows in raw.reading_changes: 30,198
+second pass, files loaded: 0
+second pass, files skipped: 65
+second pass, rows in raw.reading_changes: 30,198
+third pass, files loaded: 1
+third pass, files skipped: 64
+third pass, rows in raw.reading_changes: 30,198
+third pass, changed file: superghcnd_diff_20261002_to_20261003.csv
+changed file, rows in the manifest: 164
+changed file, sha256 starts with: 4ed06a2a97

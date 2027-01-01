@@ -1,0 +1,21 @@
+updates with changed files: 15
+updates by cause, library: 12
+updates by cause, version line only: 2
+updates by cause, ours: 1
+releases with a library cause that changed an example: 12
+releases with an unclear cause: 10
+library: business-intelligence-with-agents pull request 44: duckdb 2.0.1, sqlglot 30.36.0
+library: business-intelligence-with-agents pull request 54: sqlglot 30.40.0
+library: data-governance-as-code pull request 111: phonenumbers 9.0.46
+library: data-governance-as-code pull request 4: cryptography 50.0.2 (unclear), presidio-analyzer 2.2.365, presidio-anonymizer 2.2.365 (unclear)
+library: data-governance-as-code pull request 95: duckdb 2.0.1
+library: document-parsing-and-extraction pull request 10: rapidocr 3.10.1
+library: language-models-from-the-ground-up pull request 57: tokenizers 1.0.0
+library: machine-learning-with-tabular-data pull request 11: xgboost-cpu 3.5.0
+library: model-context-protocol-in-practice pull request 74: mcp 2.4.1, mcp-types 2.4.1 (unclear)
+library: observability-for-llm-applications pull request 41: tokenizers 1.0.0
+library: observability-for-llm-applications pull request 64: mcp 2.4.1, mcp-types 2.4.1 (unclear), opentelemetry-api 1.46.2 (unclear), opentelemetry-exporter-http-transport 0.67b2 (unclear), opentelemetry-exporter-otlp-common 0.67b2 (unclear), opentelemetry-exporter-otlp-proto-common 1.46.2 (unclear), opentelemetry-exporter-otlp-proto-http 1.46.2 (unclear), opentelemetry-instrumentation 0.67b2 (unclear), opentelemetry-proto 1.46.2 (unclear), opentelemetry-sdk 1.46.2, opentelemetry-semantic-conventions 0.67b2
+library: open-table-formats pull request 30: deltalake 1.7.0, duckdb 2.0.1
+version line only: observability-for-llm-applications pull request 14: openinference-semantic-conventions 0.1.47
+version line only: observability-for-llm-applications pull request 23: openinference-semantic-conventions 0.1.48
+ours: observability-for-llm-applications pull request 34: openai 3.66.0

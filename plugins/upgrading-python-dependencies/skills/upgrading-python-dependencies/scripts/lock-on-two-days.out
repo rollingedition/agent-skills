@@ -1,0 +1,11 @@
+pins in the Nov 20 lock: 3
+pins in the Dec 31 lock: 3
+holidays, Nov 20 pin: 0.109
+holidays, Dec 31 pin: 0.111
+python-dateutil, Nov 20 pin: 2.9.0.post0
+python-dateutil, Dec 31 pin: 4.0.0
+six, Nov 20 pin: 1.17.0
+six, Dec 31 pin: none
+tzdata, Nov 20 pin: none
+tzdata, Dec 31 pin: 2026.6
+pins that differ: 4

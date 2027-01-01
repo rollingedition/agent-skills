@@ -1,0 +1,8 @@
+package files in both releases that differ: 46
+package files in one release only: 2
+file swapped: phonenumbers/data/region_DE.py
+changed lines, 9.0.46 as released: 2
+changed lines, 9.0.46 with the 9.0.45 file restored: 0
+changed lines, 9.0.45 with the 9.0.46 file put in: 2
+4903023125512 fits Germany's general pattern, 9.0.45: yes
+4903023125512 fits Germany's general pattern, 9.0.46: no

@@ -1,0 +1,5 @@
+reported as removed: 887
+still there when 0.111 runs: 883
+gone when 0.111 runs: 4
+breakages, as released: 893
+breakages, with the imports in plain view: 10

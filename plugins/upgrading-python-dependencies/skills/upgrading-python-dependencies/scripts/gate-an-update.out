@@ -1,0 +1,41 @@
+cachetools 7.3.3 to 8.0.0, verdict: merge
+cachetools 7.3.3 to 8.0.0, reason: the tests pass and nothing changed
+cachetools 7.3.3 to 8.0.0, changed lines: 0
+cachetools 7.3.3 to 8.0.0, helper before its repair, verdict: hold
+cachetools 7.3.3 to 8.0.0, helper before its repair, reason: a test fails: test_helper.py
+cachetools 7.3.3 to 8.0.0, helper before its repair, changed lines: 0
+holidays 0.109 to 0.111, no company dates, verdict: look
+holidays 0.109 to 0.111, no company dates, reason: a traced change waits for a person's answer
+holidays 0.109 to 0.111, no company dates, changed lines: 1
+holidays 0.109 to 0.111, with the company's dates, verdict: merge
+holidays 0.109 to 0.111, with the company's dates, reason: the tests pass and nothing changed
+holidays 0.109 to 0.111, with the company's dates, changed lines: 0
+python-dateutil 4.0.0, after holidays 0.111, verdict: look
+python-dateutil 4.0.0, after holidays 0.111, reason: a traced change waits for a person's answer
+python-dateutil 4.0.0, after holidays 0.111, changed lines: 1
+phonenumbers 9.0.45 to 9.0.46, verdict: look
+phonenumbers 9.0.45 to 9.0.46, reason: a traced change waits for a person's answer
+phonenumbers 9.0.45 to 9.0.46, changed lines: 2
+sqlglot 30.31.0 to 30.36.0, verdict: look
+sqlglot 30.31.0 to 30.36.0, reason: a traced change waits for a person's answer
+sqlglot 30.31.0 to 30.36.0, changed lines: 1
+cachetools and holidays together, verdict: merge
+cachetools and holidays together, reason: the tests pass and nothing changed
+cachetools and holidays together, changed lines: 0
+XGBoost 3.4.1 to 3.5.0, verdict: look
+XGBoost 3.4.1 to 3.5.0, reason: a traced change waits for a person's answer
+XGBoost 3.4.1 to 3.5.0, changed lines: 0
+python-dateutil 4.0.0, asked alone, verdict: hold
+python-dateutil 4.0.0, asked alone, reason: nothing moved
+python-dateutil 4.0.0, asked alone, changed lines: 0
+idna 3.3 to 3.15, verdict: hold
+idna 3.3 to 3.15, reason: no page to compare
+idna 3.3 to 3.15, changed lines: 0
+pygments 2.7.4 to 2.20.0, verdict: hold
+pygments 2.7.4 to 2.20.0, reason: no page to compare
+pygments 2.7.4 to 2.20.0, changed lines: 0
+XGBoost, visits changed on the list: 33
+XGBoost, visits changed by the training seed alone, fewest: 27
+XGBoost, visits changed by the training seed alone, most: 36
+idna 3.3, advisory records: 4
+pygments 2.7.4, advisory records: 4

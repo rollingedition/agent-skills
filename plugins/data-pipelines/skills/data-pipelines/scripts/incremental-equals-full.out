@@ -1,0 +1,14 @@
+nightly builds: 16
+change rows in the season: 30,198
+readings rows: 21,537
+station_days rows: 10,741
+refill_list rows: 239
+keys in the files new to each night, summed: 28,213
+keys in all the files up to each night, summed: 187,881
+digest, readings, nightly builds: 0330ccfa07
+digest, readings, one build: 0330ccfa07
+digest, station_days, nightly builds: 8dd61cda59
+digest, station_days, one build: 8dd61cda59
+digest, refill_list, nightly builds: 99b34b2d49
+digest, refill_list, one build: 99b34b2d49
+equal digests, all three tables: yes

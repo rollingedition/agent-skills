@@ -1,0 +1,51 @@
+A count is griffe's breakages: one for each change it reports, its kind printed under the pair. A public
+object removed, a base class removed, a public object pointing at another kind, or a parameter removed,
+moved, made required or given another default. Added objects are not counted; a count is not a number of calls.
+dateutil 2.9.0.post0 to 3.0.0: 4 breakages
+  dateutil 2.9.0.post0 to 3.0.0, Parameter was removed: 1
+  dateutil 2.9.0.post0 to 3.0.0, Public object was removed: 3
+  dateutil 2.9.0.post0 to 3.0.0, first: dateutil.relativedelta.relativedelta.__ne__: Public object was removed
+  dateutil 2.9.0.post0 to 3.0.0, changed lines in the plan: not run (no environment for this move alone)
+dateutil 2.9.0.post0 to 4.0.0: 23 breakages
+  dateutil 2.9.0.post0 to 4.0.0, Base class was removed: 6
+  dateutil 2.9.0.post0 to 4.0.0, Parameter was removed: 1
+  dateutil 2.9.0.post0 to 4.0.0, Public object points to a different kind of object: 3
+  dateutil 2.9.0.post0 to 4.0.0, Public object was removed: 13
+  dateutil 2.9.0.post0 to 4.0.0, first: dateutil.parser._parser.parser: Base class was removed
+  dateutil 2.9.0.post0 to 4.0.0, changed lines in the plan: not run (no environment for this move alone)
+dateutil 3.0.0 to 4.0.0: 21 breakages
+  dateutil 3.0.0 to 4.0.0, Base class was removed: 6
+  dateutil 3.0.0 to 4.0.0, Public object points to a different kind of object: 4
+  dateutil 3.0.0 to 4.0.0, Public object was removed: 11
+  dateutil 3.0.0 to 4.0.0, first: dateutil.parser._parser.parser: Base class was removed
+  dateutil 3.0.0 to 4.0.0, changed lines in the plan: not run (no environment for this move alone)
+holidays 0.109 to 0.111: 893 breakages
+  holidays 0.109 to 0.111, Base class was removed: 6
+  holidays 0.109 to 0.111, Public object was removed: 887
+  holidays 0.109 to 0.111, first: holidays.ABW: Public object was removed
+  holidays 0.109 to 0.111, changed lines in the plan, of 15: 1
+phonenumbers 9.0.45 to 9.0.46: 2 breakages
+  phonenumbers 9.0.45 to 9.0.46, Public object was removed: 2
+  phonenumbers 9.0.45 to 9.0.46, first: phonenumbers.geodata.data27: Public object was removed
+  phonenumbers 9.0.45 to 9.0.46, changed lines in the plan, of 15: 2
+sqlglot 30.31.0 to 30.36.0: 8 breakages
+  sqlglot 30.31.0 to 30.36.0, Parameter was added as required: 2
+  sqlglot 30.31.0 to 30.36.0, Parameter was removed: 4
+  sqlglot 30.31.0 to 30.36.0, Public object was removed: 2
+  sqlglot 30.31.0 to 30.36.0, first: sqlglot.optimizer.optimize_joins.JOIN_ATTRS: Public object was removed
+  sqlglot 30.31.0 to 30.36.0, changed lines in the plan, of 15: 1
+cachetools 7.3.3 to 8.0.0: 8 breakages
+  cachetools 7.3.3 to 8.0.0, Public object was removed: 8
+  cachetools 7.3.3 to 8.0.0, first: cachetools.Cache.__copy__: Public object was removed
+  cachetools 7.3.3 to 8.0.0, changed lines in the plan, of 15: 0
+xgboost-cpu 3.4.1 to 3.5.0: 34 breakages
+  xgboost-cpu 3.4.1 to 3.5.0, Base class was removed: 3
+  xgboost-cpu 3.4.1 to 3.5.0, Parameter default was changed: 1
+  xgboost-cpu 3.4.1 to 3.5.0, Parameter is now required: 2
+  xgboost-cpu 3.4.1 to 3.5.0, Parameter was added as required: 5
+  xgboost-cpu 3.4.1 to 3.5.0, Parameter was removed: 11
+  xgboost-cpu 3.4.1 to 3.5.0, Positional parameter was moved: 1
+  xgboost-cpu 3.4.1 to 3.5.0, Public object was removed: 11
+  xgboost-cpu 3.4.1 to 3.5.0, first: xgboost.compat.SKLEARN_INSTALLED: Public object was removed
+  xgboost-cpu 3.4.1 to 3.5.0, changed lines in the plan: not run (no environment for this move alone)
+figure: figures/griffe-count-against-changed-lines.svg

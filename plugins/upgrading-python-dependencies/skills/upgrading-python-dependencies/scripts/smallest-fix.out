@@ -1,0 +1,9 @@
+idna, final releases in the table: 44
+idna, smallest fix above 3.3: 3.15
+idna, CVE-2024-3651, last release covered: 3.6
+idna, CVE-2026-45409, last release covered: 3.14
+pygments, final releases in the table: 68
+pygments, smallest fix above 2.7.4: 2.20.0
+pygments, CVE-2022-40896, last release covered: 2.15.0
+pygments, CVE-2026-4539, last release covered: 2.19.2
+figure: figures/smallest-fix-by-advisory.svg

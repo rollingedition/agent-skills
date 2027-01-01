@@ -1,0 +1,249 @@
+alembic==1.20.1
+    # via dagster
+annotated-doc==0.0.7
+    # via typer
+annotated-types==0.9.0
+    # via pydantic
+antlr4-python3-runtime==4.13.2
+    # via dagster
+certifi==2026.11.20
+    # via requests
+charset-normalizer==3.5.3
+    # via requests
+click==8.5.1
+    # via
+    #   dagster
+    #   dlt
+coloredlogs==14.0
+    # via dagster
+contourpy==1.4.0
+    # via matplotlib
+croniter==8.0.1
+    # via dlt
+cycler==0.12.1
+    # via matplotlib
+dagster==1.13.35
+    # via
+    #   -r req-in.txt
+    #   dagster-dbt
+dagster-dbt==0.29.35
+    # via -r req-in.txt
+dagster-pipes==1.13.35
+    # via dagster
+dagster-shared==1.13.35
+    # via dagster
+dbt-oss==2.0.15
+    # via -r req-in.txt
+dlt==1.34.0
+    # via -r req-in.txt
+docstring-parser==0.18.0
+    # via dagster
+duckdb==2.0.1
+    # via -r req-in.txt
+filelock==4.7.0
+    # via dagster
+fonttools==4.69.1
+    # via matplotlib
+fsspec==2026.9.0
+    # via
+    #   dlt
+    #   universal-pathlib
+gitdb==4.0.12
+    # via gitpython
+gitpython==3.2.1
+    # via dlt
+giturlparse==0.17.0
+    # via dlt
+grpcio==1.86.1
+    # via
+    #   dagster
+    #   grpcio-health-checking
+grpcio-health-checking==1.86.1
+    # via dagster
+humanfriendly==10.1
+    # via coloredlogs
+humanize==4.17.0
+    # via dlt
+idna==3.22
+    # via requests
+iniconfig==2.3.1
+    # via pytest
+jinja2==3.1.6
+    # via
+    #   dagster
+    #   dagster-dbt
+jsonpath-ng==1.18.0
+    # via dlt
+kiwisolver==1.5.1
+    # via matplotlib
+mako==1.4.3
+    # via alembic
+markdown-it-py==4.4.0
+    # via
+    #   dlt
+    #   rich
+markupsafe==3.0.4
+    # via
+    #   jinja2
+    #   mako
+mashumaro==3.23
+    # via dbt-oss
+matplotlib==3.11.2
+    # via -r req-in.txt
+mdurl==0.1.2
+    # via markdown-it-py
+meteorjson==3.13.0
+    # via dlt
+msgpack==1.2.4
+    # via mashumaro
+networkx==3.7
+    # via dagster-dbt
+numpy==2.6.0
+    # via
+    #   -r req-in.txt
+    #   contourpy
+    #   matplotlib
+packaging==26.4
+    # via
+    #   dagster-dbt
+    #   dagster-shared
+    #   dlt
+    #   matplotlib
+    #   pytest
+    #   requirements-parser
+pathlib-abc==0.5.2
+    # via universal-pathlib
+pathvalidate==3.3.1
+    # via dlt
+pendulum==3.3.0
+    # via dlt
+pillow==13.0.0
+    # via matplotlib
+platformdirs==4.16.0
+    # via dagster-shared
+pluggy==1.7.0
+    # via
+    #   dlt
+    #   pytest
+polars==2.2.0
+    # via -r req-in.txt
+polars-runtime-32==2.2.0
+    # via polars
+protobuf==7.37.1
+    # via
+    #   dagster
+    #   grpcio-health-checking
+pyarrow==27.0.0
+    # via -r req-in.txt
+pydantic==2.14.4
+    # via
+    #   dagster-dbt
+    #   dagster-shared
+    #   typer
+pydantic-core==2.50.5
+    # via pydantic
+pygments==2.21.1
+    # via
+    #   pytest
+    #   rich
+pyparsing==3.3.4
+    # via matplotlib
+pytest==9.2.0
+    # via -r req-in.txt
+python-dateutil==4.0.0
+    # via
+    #   croniter
+    #   dagster-dbt
+    #   matplotlib
+    #   pendulum
+python-dotenv==1.2.5
+    # via dagster
+pytz==2026.6
+    # via
+    #   dagster
+    #   dlt
+pyyaml==6.0.5
+    # via
+    #   dagster-shared
+    #   dlt
+requests==2.34.2
+    # via
+    #   dagster
+    #   dagster-dbt
+    #   dlt
+requirements-parser==0.13.1
+    # via dlt
+rich==15.0.0
+    # via
+    #   dagster
+    #   dagster-dbt
+    #   rich-argparse
+    #   typer
+rich-argparse==1.8.0
+    # via dlt
+semver==3.2.2
+    # via dlt
+setuptools==84.2.1
+    # via dlt
+shellingham==1.5.4
+    # via typer
+simplejson==4.3.0
+    # via dlt
+six==1.17.0
+    # via dagster
+smmap==5.0.3
+    # via gitdb
+sqlalchemy==2.1.10
+    # via
+    #   alembic
+    #   dagster
+sqlglot==30.41.0
+    # via
+    #   dagster-dbt
+    #   dlt
+    #   sqlglotc
+sqlglotc==30.41.0
+    # via sqlglot
+structlog==26.1.0
+    # via dagster
+tabulate==0.10.0
+    # via dagster
+tenacity==9.2.1
+    # via dlt
+tomli==2.5.0
+    # via dagster
+tomlkit==0.15.3
+    # via
+    #   dagster-shared
+    #   dlt
+toposort==1.10
+    # via dagster
+tqdm==4.70.2
+    # via dagster
+typer==0.35.0
+    # via dagster-dbt
+typing-extensions==4.16.0
+    # via
+    #   alembic
+    #   dagster-shared
+    #   dlt
+    #   grpcio
+    #   mashumaro
+    #   pydantic
+    #   pydantic-core
+    #   sqlalchemy
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via pydantic
+tzdata==2026.6
+    # via
+    #   dagster
+    #   dlt
+    #   pendulum
+    #   python-dateutil
+universal-pathlib==0.3.11
+    # via dagster
+urllib3==2.8.1
+    # via requests
+watchdog==6.0.0
+    # via dagster

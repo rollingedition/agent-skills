@@ -1,0 +1,9 @@
+uv version: 0.14.0
+uv audit (experimental), exit code: 1
+uv audit, advisories: 4
+uv audit, packages with one: 2
+pip-audit version: 2.10.1
+pip-audit, exit code: 1
+pip-audit, rows: 8
+pip-audit, packages with a row: 2
+pip-audit, distinct advisory ids in its rows: 4

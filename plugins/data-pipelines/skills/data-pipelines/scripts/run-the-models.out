@@ -1,0 +1,11 @@
+model.data_pipelines.readings: success
+model.data_pipelines.refill_list: success
+model.data_pipelines.station_days: success
+model.data_pipelines.stg_reading_changes: success
+readings rows: 13,784
+readings deleted: 200
+station_days rows: 6,803
+refill_list rows: 237
+called, this list: 104
+called by the rough list only: 39
+called by this list only: 0

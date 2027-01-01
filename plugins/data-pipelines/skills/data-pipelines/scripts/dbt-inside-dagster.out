@@ -1,0 +1,9 @@
+models: 4
+snapshots: 1
+data tests: 10
+unit tests: 2
+dbt assets: 5
+asset checks: 10
+assets made by one run: 6
+first asset made: change_file
+checks passed: 10

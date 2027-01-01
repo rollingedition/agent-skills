@@ -1,0 +1,14 @@
+idna 3.3, records matched: 4
+idna 3.3, advisories behind them (CVE ids): 2
+idna 3.3, GHSA-65pc-fj4g-8rjx fixed in: 3.15
+idna 3.3, GHSA-jjg7-2v4v-x38h fixed in: 3.7
+idna 3.3, PYSEC-2024-60 fixed in: 3.7
+idna 3.3, PYSEC-2026-215 fixed in: 3.15
+pygments 2.7.4, records matched: 4
+pygments 2.7.4, advisories behind them (CVE ids): 2
+pygments 2.7.4, GHSA-5239-wwwm-4pmq fixed in: 2.20.0
+pygments 2.7.4, GHSA-mrwq-x4v8-fh7p fixed in: 2.15.0
+pygments 2.7.4, PYSEC-2023-117 fixed in: 2.15.1
+pygments 2.7.4, PYSEC-2026-2987 fixed in: 2.20.0
+CVE-2022-40896, GHSA record fixed in: 2.15.0
+CVE-2022-40896, PYSEC record fixed in: 2.15.1

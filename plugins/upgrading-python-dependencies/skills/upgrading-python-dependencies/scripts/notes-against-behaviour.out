@@ -1,0 +1,9 @@
+duckdb 1.5.2 version: 1.5.2
+duckdb 1.5.2, one target row matched twice: returned 3
+duckdb 1.5.2, no target row matched twice: returned 2
+duckdb 2.0.0 version: 2.0.0
+duckdb 2.0.0, one target row matched twice: error Invalid Input Error
+duckdb 2.0.0, no target row matched twice: returned 2
+duckdb 2.0.1 version: 2.0.1
+duckdb 2.0.1, one target row matched twice: returned 3
+duckdb 2.0.1, no target row matched twice: returned 2

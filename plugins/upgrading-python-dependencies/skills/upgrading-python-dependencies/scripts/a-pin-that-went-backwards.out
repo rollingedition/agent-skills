@@ -1,0 +1,10 @@
+old pins, holidays: 0.109
+no floor, exit code: 0
+no floor, holidays: 0.86
+no floor, python-dateutil: 4.0.0
+no floor, uv's line for holidays: Updated holidays v0.109 -> v0.86
+with the floor, exit code: 1
+with the floor, holidays: 0.109
+with the floor, python-dateutil: 2.9.0.post0
+holidays 0.86, uploaded: 2025-12-01
+with the floor, uv's rule for holidays: python-dateutil<3

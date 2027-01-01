@@ -1,0 +1,13 @@
+xgboost version, environment for 3.4.1: 3.4.1
+xgboost version, environment for 3.5.0: 3.5.0
+loss, release 3.4.1, data seed 11, training seed 0: 0.635
+loss, release 3.5.0, data seed 11, training seed 0: 0.612
+rows in the test set, data seed 11: 800
+rows differing at four decimals, data seed 11, training seed 0: 800
+visits changed, data seed 11, training seed 0: 33
+visits with a different decision, data seed 11, training seed 0: 66
+best old rank among the changed visits, data seed 11, training seed 0: 1
+changed visits from old ranks 1 to 50, data seed 11, training seed 0: 10
+changed visits from old ranks 91 to 100, data seed 11, training seed 0: 7
+gap at rank 100, release 3.4.1, data seed 11, training seed 0: 0.0021
+gap at rank 100, release 3.5.0, data seed 11, training seed 0: 0.0005

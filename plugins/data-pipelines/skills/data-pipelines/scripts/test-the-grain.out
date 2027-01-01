@@ -1,0 +1,13 @@
+
+====================== Test Failures =======================
+Test failed (135 failed row(s)): station_day_key_is_unique
+planted join, station-days rows: 6,938
+planted join, distinct station and day: 6,803
+planted join, station-days on 1 October: 270
+planted join, keys that appear more than once: 135
+planted join, test status: fail
+chapter 4 model, station-days rows: 6,803
+chapter 4 model, distinct station and day: 6,803
+chapter 4 model, station-days on 1 October: 135
+chapter 4 model, keys that appear more than once: 0
+chapter 4 model, test status: pass

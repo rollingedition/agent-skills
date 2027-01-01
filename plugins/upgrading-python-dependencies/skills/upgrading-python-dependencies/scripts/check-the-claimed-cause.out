@@ -1,0 +1,15 @@
+Hafen, tzdata, moved alone it gives the new line: no
+Hafen, tzdata, put back alone it gives the old line: not run
+Hafen, tzdata: not a cause
+Hafen, python-dateutil, moved alone it gives the new line: yes
+Hafen, python-dateutil, put back alone it gives the old line: yes
+Hafen, python-dateutil: the whole cause
+Marktplatz, phonenumbers, moved alone it gives the new line: yes
+Marktplatz, phonenumbers, put back alone it gives the old line: yes
+Marktplatz, phonenumbers: the whole cause
+two causes, python-dateutil, moved alone it gives the new line: no
+two causes, python-dateutil, put back alone it gives the old line: no
+two causes, python-dateutil: part of the cause
+two causes, phonenumbers, moved alone it gives the new line: no
+two causes, phonenumbers, put back alone it gives the old line: no
+two causes, phonenumbers: part of the cause

@@ -1,0 +1,5 @@
+old pins that require python-dateutil, by hand: 1
+by hand, holidays 0.109 requires python-dateutil: python-dateutil<3,>=2.9.0.post0
+uv tree, python-dateutil pinned at: 2.9.0.post0
+uv tree, packages that require python-dateutil: 1
+uv tree, requirer: holidays v0.109

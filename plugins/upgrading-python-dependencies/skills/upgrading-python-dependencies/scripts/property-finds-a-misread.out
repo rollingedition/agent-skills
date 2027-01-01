@@ -1,0 +1,18 @@
+minutes in the day: 1440
+old pins, fourteen digits, read as typed: 1
+old pins, fourteen digits, misread: 290
+old pins, fourteen digits, rejected: 1149
+old pins, usual form, read as typed: 1440
+old pins, Hypothesis on fourteen digits: rule fails
+old pins, Hypothesis on the usual form: rule holds
+new pins, fourteen digits, read as typed: 0
+new pins, fourteen digits, misread: 0
+new pins, fourteen digits, rejected: 1440
+new pins, usual form, read as typed: 1440
+new pins, Hypothesis on fourteen digits: rule holds
+new pins, Hypothesis on the usual form: rule holds
+first misread, old pins: 20270315000100
+first misread read as, old pins: 2027-03-15 00:10:00
+smallest misread found by Hypothesis, old pins: 20270315000100
+smallest misread found by Hypothesis, new pins: none
+figure: figures/misread-minutes-by-release.svg

@@ -1,0 +1,11 @@
+loaded again, and already in applied_files: 2026-11-14
+raised reading, value in the edited file: 161
+next build, raised reading: 111
+next build, rows for the dropped reading: 1
+next build, readings unlike their change rows: 2
+file marked as not built, raised reading: 161
+file marked as not built, rows for the dropped reading: 1
+file marked as not built, readings unlike their change rows: 1
+full refresh, raised reading: 161
+full refresh, rows for the dropped reading: 0
+full refresh, readings unlike their change rows: 0

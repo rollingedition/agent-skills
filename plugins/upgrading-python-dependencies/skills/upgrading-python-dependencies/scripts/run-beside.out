@@ -1,0 +1,9 @@
+compact row, old pins, lines: 16
+compact row, old pins, time of the visit: 21:50
+compact row, rollout pins: stopped, no plan, ValueError: Expected 2 digits, got '0'
+retyped row, old pins, lines: 16
+retyped row, old pins, time of the visit: 12:15
+retyped row, rollout pins, lines: 16
+retyped row, rollout pins, time of the visit: 12:15
+retyped row, changed lines: 3
+retyped row, lines that changed: Hafen 2, Marktplatz 1, Marktplatz 2

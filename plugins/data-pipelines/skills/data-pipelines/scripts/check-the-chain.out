@@ -1,0 +1,13 @@
+files spanning more than one day: 12
+breaks in the chain: 0
+overlap: files ending 2026-12-14 and 2026-12-19
+days with no file: 25
+empty files: 2
+empty files, by end date: 2026-10-02, 2026-10-07
+days no file touches, season: 0
+break, lost file ending 2026-11-25: 2026-11-17 to 2026-11-25
+days no file touches, without the file ending 2026-11-25: 7
+break, lost file ending 2026-11-11: 2026-11-10 to 2026-11-11
+days no file touches, without the file ending 2026-11-11: 0
+files whose loss leaves a break: 62
+files whose loss leaves none, by end date: 2026-10-02, 2026-12-14, 2026-12-30

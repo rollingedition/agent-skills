@@ -1,0 +1,13 @@
+max_cat_to_onehot in the saved settings, release 3.4.1: 4
+max_cat_to_onehot in the saved settings, release 3.5.0: 4294967295
+fits with bit-identical raw scores, data seed 11, training seeds 0 to 9: 10 of 10
+rows differing at four decimals, data seed 11, training seeds 0 to 9: 0
+fits with the top 100 unchanged, data seed 11, training seeds 0 to 9: 10 of 10
+fits with bit-identical raw scores, data seed 23, training seeds 0 to 9: 10 of 10
+rows differing at four decimals, data seed 23, training seeds 0 to 9: 0
+fits with the top 100 unchanged, data seed 23, training seeds 0 to 9: 10 of 10
+fits with bit-identical raw scores, data seed 37, training seeds 0 to 9: 10 of 10
+rows differing at four decimals, data seed 37, training seeds 0 to 9: 0
+fits with the top 100 unchanged, data seed 37, training seeds 0 to 9: 10 of 10
+fits compared, all data seeds and training seeds: 30
+control, 3.4.1 with no forcing, rows differing at four decimals, data seed 11, training seed 0: 800

@@ -1,0 +1,8 @@
+partitions: 65
+days with no file: 25
+loaded before the fills: 63
+missing before the fills: 2026-10-12, 2026-11-29
+night that both fills built for: 2026-12-30
+loaded after the fills: 65
+missing after the fills: 0
+tables equal to one build without Dagster: readings, station_days, refill_list

@@ -1,0 +1,12 @@
+change rows in file ending 2026-10-03: 164
+after file ending 2026-10-03, rows in table: 164
+change rows in file ending 2026-10-04: 241
+after file ending 2026-10-04, rows in table: 395
+change rows in file ending 2026-10-05: 213
+after file ending 2026-10-05, rows in table: 608
+rerun of file ending 2026-10-03, rows in table: 608
+rerun, readings put back to an older value: 10
+one of them: USC00173295 TMAX on 20261001
+its value before the rerun, tenths of a degree: 233
+its value after the rerun, tenths of a degree: 161
+after loading the later files again, same contents as before the rerun: yes

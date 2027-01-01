@@ -1,0 +1,13 @@
+change files: 65
+files that arrive after one that ends later: 60
+builds, one after every fifth file: 13
+readings in the shuffled table: 21,537
+digest, shuffled arrival: 0330ccfa07
+digest, one build: 0330ccfa07
+equal digests: yes
+built for the file's own night, missing: 0
+built for the file's own night, extra: 0
+built for the file's own night, different: 31
+then for the newest night, missing: 0
+then for the newest night, extra: 0
+then for the newest night, different: 0

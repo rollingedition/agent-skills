@@ -1,0 +1,20 @@
+days with no file, 2 October to 30 December: 25
+longest run without a file: 7 days, 18 November to 24 November
+mornings with a warning, limit 2 days: 13
+  20 Nov, 21 Nov, 22 Nov, 23 Nov, 24 Nov, 25 Nov, 17 Dec, 18 Dec, 19 Dec, 24 Dec, 25 Dec, 26 Dec, 27 Dec
+first warning of the longest run, limit 2 days: 20 November
+mornings with a warning, limit 3 days: 10
+  21 Nov, 22 Nov, 23 Nov, 24 Nov, 25 Nov, 18 Dec, 19 Dec, 25 Dec, 26 Dec, 27 Dec
+first warning of the longest run, limit 3 days: 21 November
+mornings with a warning, limit 7 days: 1
+  25 Nov
+first warning of the longest run, limit 7 days: 25 November
+tanks called on the list of 17 November: 36
+tanks called on the list of 25 November: 71
+newest day with a reading on 17 November: 14 November
+new calls on 25 November: 35
+new calls due in the silence: 8
+new calls due before it: 27
+earliest due day among the new calls: 14 November
+T005, gallons burned on the list of 17 November: 168.1
+T005, due day on the list of 25 November: 15 November

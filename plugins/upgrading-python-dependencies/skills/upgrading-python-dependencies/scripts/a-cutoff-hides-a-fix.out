@@ -1,0 +1,20 @@
+first lock, exit code: 0
+first lock, idna in the lock: 3.13
+ask for a newer idna, exit code: 0
+ask for a newer idna, idna in the lock: 3.13
+ask for 3.15 by number, exit code: 1
+ask for 3.15 by number, idna in the lock: 3.13
+exempt on the command line, exit code: 0
+exempt on the command line, idna in the lock: 3.15
+the next plain uv lock, exit code: 0
+the next plain uv lock, idna in the lock: 3.13
+exemption in pyproject.toml, exit code: 0
+exemption in pyproject.toml, idna in the lock: 3.15
+a plain uv lock after that, exit code: 0
+a plain uv lock after that, idna in the lock: 3.15
+exemption deleted too early, exit code: 1
+exemption deleted too early, idna in the lock: 3.15
+cutoff moved on, exemption left in, exit code: 0
+cutoff moved on, exemption left in, idna in the lock: 3.15
+cutoff moved on, exemption deleted, exit code: 0
+cutoff moved on, exemption deleted, idna in the lock: 3.22

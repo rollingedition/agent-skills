@@ -1,0 +1,6 @@
+digits changed: 1
+exit code, hashes as shipped: 0
+exit code, one digit changed: 1
+hash mismatch lines, one digit changed: 1
+error, one digit changed: cause: Hash mismatch for `holidays==0.109`
+installed, one digit changed: no

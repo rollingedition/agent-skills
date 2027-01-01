@@ -1,0 +1,19 @@
+the next time that exists: 03:00
+the visit moved forward by the skipped hour: 03:30
+changed-lines.txt: 16 lines
+company_days.csv: 5 lines
+new-plan.txt: 15 lines
+pins.txt: 8 lines
+planner.py: 125 lines
+sites.csv: 7 lines
+stored-plan.txt: 15 lines
+task.txt: 5 lines
+test_missing_hour.py: 19 lines
+tests.txt: 4 lines
+files in the pack: 10
+kilobytes in the pack: 12
+test_planner.py on the old pins: passes
+test_planner.py on the new pins: passes
+test_missing_hour.py on the old pins: fails
+test_missing_hour.py on the new pins: fails
+causes: python-dateutil, phonenumbers, phonenumbers, sqlglot

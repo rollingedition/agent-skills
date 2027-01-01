@@ -1,0 +1,13 @@
+live readings in the table: 46,451
+readings in NOAA's full file: 46,451
+last day in NOAA's full file: 2026-12-29
+2026-07: live 8,352, from NOAA's full file 8,352, from change rows 0, missing 0, extra 0, different 0
+2026-08: live 8,525, from NOAA's full file 8,525, from change rows 0, missing 0, extra 0, different 0
+2026-09: live 8,145, from NOAA's full file 8,145, from change rows 0, missing 0, extra 0, different 0
+2026-10: live 8,122, from NOAA's full file 0, from change rows 8,122, missing 0, extra 0, different 0
+2026-11: live 6,862, from NOAA's full file 0, from change rows 6,862, missing 0, extra 0, different 0
+2026-12: live 6,445, from NOAA's full file 0, from change rows 6,445, missing 0, extra 0, different 0
+readings from change rows, October to December: 21,429
+readings from NOAA's full file, October to December: 0
+the erased reading's rows after a plain night: 0
+the erased reading's rows after a backfill of its day: 1

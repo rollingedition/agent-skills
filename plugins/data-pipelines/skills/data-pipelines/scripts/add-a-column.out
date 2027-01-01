@@ -1,0 +1,5 @@
+readings: 21,537
+rows left empty by the incremental build: 21,310
+rows filled by the incremental build: 227
+rows left empty by a full refresh: 0
+different dates after a full refresh: 63

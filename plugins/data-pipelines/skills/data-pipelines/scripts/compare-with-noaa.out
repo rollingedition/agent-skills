@@ -1,0 +1,16 @@
+full-file readings the rough load lacks at that value: 1,131
+  with no insert row: 1,014
+  with an insert row, all with another value: 117
+  with another value, NOAA's value already loaded as an update: 69
+  with another value, NOAA's value sent only after the night: 48
+  with no insert row, and with a change row of any kind: 0
+readings with two or more insert rows: 853
+  of them, with a delete between the first and last insert: 853
+tanks called by the rough list: 143
+tanks called from NOAA's full file: 136
+called by both: 115
+called by the rough list only: 28
+called from NOAA's full file only: 21
+called by one list only: 49
+  of the rough list only, still called when each reading counts once: 0
+  of NOAA's only, called once the unsent readings are added: 21

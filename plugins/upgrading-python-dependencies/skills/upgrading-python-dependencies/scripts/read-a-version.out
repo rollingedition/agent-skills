@@ -1,0 +1,13 @@
+cachetools 7.3.3 to 8.0.0: major
+holidays 0.109 to 0.111: minor
+phonenumbers 9.0.45 to 9.0.46: patch
+python-dateutil 2.9.0.post0 to 4.0.0: major
+sqlglot 30.31.0 to 30.36.0: minor
+as text, in order: 9.10.0 < 9.9.0
+as versions, in order: 9.9.0 < 9.10.0
+constructed, in order: 2.9.0.dev1 < 2.9.0rc1 < 2.9.0 < 2.9.0.post0 < 2.9.0.post1
+~=9.0.45 and 9.0.46: allowed
+~=9.0.45 and 9.1.0: not allowed
+~=2.9 and 2.10: allowed
+~=2.9 and 3.0.0: not allowed
+==9.0.45 and 9.0.46: not allowed

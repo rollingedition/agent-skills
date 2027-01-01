@@ -1,0 +1,3 @@
+installed from the Nov 20 lock: holidays 0.109, python-dateutil 2.9.0.post0, six 1.17.0
+installed after a later cutoff and uv lock: holidays 0.109, python-dateutil 2.9.0.post0, six 1.17.0
+installed after uv lock --upgrade: holidays 0.111, python-dateutil 4.0.0, tzdata 2026.6

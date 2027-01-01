@@ -1,0 +1,14 @@
+public names, cachetools 7.3.3: 58
+public names, cachetools 8.0.0: 51
+removed: 8
+   cachetools.Cache.__copy__
+   cachetools.FIFOCache.__copy__
+   cachetools.LFUCache.__copy__
+   cachetools.LFUCache.__setstate__
+   cachetools.LRUCache.__copy__
+   cachetools.RRCache.__copy__
+   cachetools.TLRUCache.__copy__
+   cachetools.TTLCache.__copy__
+added: 1
+   cachetools.CacheInfo
+changed parameters: 0

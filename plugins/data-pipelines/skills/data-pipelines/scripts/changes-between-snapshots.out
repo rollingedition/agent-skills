@@ -1,0 +1,11 @@
+T076, K-factor on 1 October, in the dealer's log: 6.5
+T076, log entry 1, 2026-11-20, K-factor: 45.0
+T076, log entry 2, 2026-11-20, K-factor: 7.0
+snapshot, T076, first version K-factor: 6.5
+snapshot, T076, first version valid to: 2026-11-20
+snapshot, T076, second version K-factor: 7.0
+versions held, before the table was dropped: 256
+first versions that start after the fill day, before: 0
+versions held, after the table was dropped and built again: 240
+first versions that start after the fill day, after: 16
+called, 29 November, after the table was dropped and built again: 97

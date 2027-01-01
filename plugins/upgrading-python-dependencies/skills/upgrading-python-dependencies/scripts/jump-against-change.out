@@ -1,0 +1,24 @@
+patch releases: 152
+patch changed an example: 6
+patch share: 3.9%
+patch interval low: 1.8%
+patch interval high: 8.3%
+minor releases: 142
+minor changed an example: 5
+minor share: 3.5%
+minor interval low: 1.5%
+minor interval high: 8.0%
+major releases: 17
+major changed an example: 1
+major share: 5.9%
+major interval low: 1.0%
+major interval high: 27.0%
+other releases: 23
+other changed an example: 0
+other share: 0.0%
+other interval low: 0.0%
+other interval high: 14.3%
+all releases: 334
+all changed an example: 12
+patch releases that changed an example on a patch jump: 4
+figure: figures/share-by-jump.svg

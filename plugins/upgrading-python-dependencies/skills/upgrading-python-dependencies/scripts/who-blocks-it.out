@@ -1,0 +1,2 @@
+exit code with holidays held at 0.109 and python-dateutil 4.0.0 asked for: 1
+uv's rule for holidays 0.109: python-dateutil>=2.9.0.post0,<3

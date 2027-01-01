@@ -1,0 +1,7 @@
+lines in the stored plan: 15
+changed lines, new pins against the stored plan: 5
+changed line 2, new pins: Hafen      2027-03-28 02:30 Europe/Berlin    utc 2027-03-28 01:30  +493023125417
+changed line 3, new pins: Marktplatz 2027-01-11 09:00 Europe/Berlin    utc 2027-01-11 08:00  +493023125512
+changed line 4, new pins: Marktplatz 2027-02-22 09:00 Europe/Berlin    utc 2027-02-22 08:00  +493023125512
+changed line 10, new pins: Bazaar     2027-03-22 10:00 Asia/Kolkata     utc 2027-03-22 04:30  +442079460456
+changed line 15, new pins: SELECT site, DATETRUNC(QUARTER, CAST(visit_day AS DATE)) AS quarter, COUNT_BIG(*) AS visits FROM visits GROUP BY site, DATETRUNC(QUARTER, CAST(visit_day AS DATE))

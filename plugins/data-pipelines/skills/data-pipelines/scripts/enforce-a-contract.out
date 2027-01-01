@@ -1,0 +1,12 @@
+
+====================== Test Failures =======================
+Test failed (48 failed row(s)): hdd_null_iff_value_missing
+text for a number, station_days: error
+text for a number, mismatch: | high_f | text | float8 | data type mismatch |
+text for a number, refill_list: skipped
+severity error, the test: fail
+severity error, refill_list: skipped
+severity error, wrong rows left in station_days: 48
+severity warn, the test: warn
+severity warn, refill_list: success
+severity warn, wrong rows left in station_days: 48

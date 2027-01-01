@@ -1,0 +1,7 @@
+exit code of uv lock --upgrade-package python-dateutil: 0
+lines that report a moved pin: 0
+newest python-dateutil, from uv tree --outdated: 4.0.0
+holidays, before: 0.109
+holidays, after: 0.109
+python-dateutil, before: 2.9.0.post0
+python-dateutil, after: 2.9.0.post0

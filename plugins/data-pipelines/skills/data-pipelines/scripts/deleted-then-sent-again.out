@@ -1,0 +1,13 @@
+delete rows: 1,809
+readings withdrawn at least once: 1,356
+sent again by the next row: 1,703
+sent again with the value it had: 1,663
+not sent again: 106
+median days out before it came back: 1
+readings whose last row is a delete: 106
+reading USC00170409 on 19 November, TMAX, rows in load order:
+  file ending 2026-11-25: insert, value 156
+  file ending 2026-11-27: delete, value 156
+  file ending 2026-11-29: insert, value 156
+  file ending 2026-12-05: delete, value 156
+  file ending 2026-12-11: insert, value 156

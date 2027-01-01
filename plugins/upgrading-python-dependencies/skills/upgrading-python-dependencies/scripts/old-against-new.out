@@ -1,0 +1,9 @@
+minutes in the day: 1440
+isoparse, disagreements on the day's minutes: 291
+of those, misread by the old pins: 290
+of those, read as typed by the old pins: 1
+left to read: 20270315000000, old pins 2027-03-15 00:00:00, new pins rejected
+midnights of 2027, read as typed by the old pins: 365
+generated strings: 5000
+isoparse, disagreements on the generated strings: 991
+parse, disagreements on the generated strings: 0

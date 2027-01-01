@@ -1,0 +1,10 @@
+run 1, models built: 3
+run 1, insert rows in raw.reading_changes: 14,943
+run 1, tanks called: 143 of 235
+run 1, T179 station-day rows: 401
+run 1, T179 gallons burned: 733.9
+run 2, models built: 3
+run 2, insert rows in raw.reading_changes: 29,886
+run 2, tanks called: 234 of 235
+run 2, T179 station-day rows: 1,604
+run 2, T179 gallons burned: 2,935.6

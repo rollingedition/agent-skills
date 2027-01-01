@@ -1,0 +1,10 @@
+nothing broken: merge, the tests pass and nothing changed
+a line with two causes: hold, no traced cause: Hafen 2
+a visit added: hold, no traced cause: Hafen 3
+the planner stops: hold, no plan: the planner stopped with ValueError: Expected 2 digits, got '0'
+no advisory answer: hold, no OSV answer for idna 3.7
+last week's advisory answer: hold, the OSV answer for cachetools 8.0.0 is from 2026-12-31
+a release a day old: hold, a release is younger than 3 days
+no test ran: hold, no test ran
+updates broken: 7
+broken updates that merge: 0

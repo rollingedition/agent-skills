@@ -1,0 +1,21 @@
+visits changed between its two averaged lists, release 3.4.1, data seed 11: 14
+visits changed between its two averaged lists, release 3.5.0, data seed 11: 10
+visits changed between releases, averaged lists, data seed 11, training seeds 0 to 9: 14
+overruns on the averaged list, release 3.4.1, data seed 11, training seeds 0 to 9: 63
+overruns on the averaged list, release 3.4.1, data seed 11, training seeds 10 to 19: 63
+overruns on the averaged list, release 3.5.0, data seed 11, training seeds 0 to 9: 63
+overruns on the averaged list, release 3.5.0, data seed 11, training seeds 10 to 19: 60
+visits changed between its two averaged lists, release 3.4.1, data seed 23: 9
+visits changed between its two averaged lists, release 3.5.0, data seed 23: 15
+visits changed between releases, averaged lists, data seed 23, training seeds 0 to 9: 19
+overruns on the averaged list, release 3.4.1, data seed 23, training seeds 0 to 9: 60
+overruns on the averaged list, release 3.4.1, data seed 23, training seeds 10 to 19: 62
+overruns on the averaged list, release 3.5.0, data seed 23, training seeds 0 to 9: 65
+overruns on the averaged list, release 3.5.0, data seed 23, training seeds 10 to 19: 63
+visits changed between its two averaged lists, release 3.4.1, data seed 37: 15
+visits changed between its two averaged lists, release 3.5.0, data seed 37: 11
+visits changed between releases, averaged lists, data seed 37, training seeds 0 to 9: 23
+overruns on the averaged list, release 3.4.1, data seed 37, training seeds 0 to 9: 69
+overruns on the averaged list, release 3.4.1, data seed 37, training seeds 10 to 19: 73
+overruns on the averaged list, release 3.5.0, data seed 37, training seeds 0 to 9: 79
+overruns on the averaged list, release 3.5.0, data seed 37, training seeds 10 to 19: 76

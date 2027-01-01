@@ -1,0 +1,25 @@
+visits changed from seed 0's list, release 3.4.1, data seed 11, training seeds 1 to 9: range 27 to 36, mean 30.9
+visits on all ten lists, release 3.4.1, data seed 11: 27
+visits on at least one of the ten lists, release 3.4.1, data seed 11: 203
+visits changed from seed 0's list, release 3.5.0, data seed 11, training seeds 1 to 9: range 25 to 36, mean 32.8
+visits on all ten lists, release 3.5.0, data seed 11: 29
+visits on at least one of the ten lists, release 3.5.0, data seed 11: 213
+visits changed between releases, data seed 11, training seed 0: 33
+visits changed between releases, data seed 11, training seeds 0 to 9: range 28 to 36, mean 32.2
+visits changed from seed 0's list, release 3.4.1, data seed 23, training seeds 1 to 9: range 31 to 39, mean 35.6
+visits on all ten lists, release 3.4.1, data seed 23: 24
+visits on at least one of the ten lists, release 3.4.1, data seed 23: 230
+visits changed from seed 0's list, release 3.5.0, data seed 23, training seeds 1 to 9: range 31 to 42, mean 35.9
+visits on all ten lists, release 3.5.0, data seed 23: 28
+visits on at least one of the ten lists, release 3.5.0, data seed 23: 227
+visits changed between releases, data seed 23, training seed 0: 36
+visits changed between releases, data seed 23, training seeds 0 to 9: range 34 to 43, mean 37.5
+visits changed from seed 0's list, release 3.4.1, data seed 37, training seeds 1 to 9: range 31 to 37, mean 33.9
+visits on all ten lists, release 3.4.1, data seed 37: 22
+visits on at least one of the ten lists, release 3.4.1, data seed 37: 211
+visits changed from seed 0's list, release 3.5.0, data seed 37, training seeds 1 to 9: range 29 to 41, mean 35.0
+visits on all ten lists, release 3.5.0, data seed 37: 22
+visits on at least one of the ten lists, release 3.5.0, data seed 37: 211
+visits changed between releases, data seed 37, training seed 0: 38
+visits changed between releases, data seed 37, training seeds 0 to 9: range 27 to 46, mean 37.2
+figure: figures/seed-noise.svg

@@ -1,0 +1,17 @@
+lines in the plan, old pins: 15
+visits in the plan, old pins: 14
+Hafen      2027-01-03 02:30 Europe/Berlin    utc 2027-01-03 01:30  +493023125417
+Hafen      2027-03-28 02:30 Europe/Berlin    utc 2027-03-28 00:30  +493023125417
+Marktplatz 2027-01-11 09:00 Europe/Berlin    utc 2027-01-11 08:00  INVALID(49 030 23125 512)
+Marktplatz 2027-02-22 09:00 Europe/Berlin    utc 2027-02-22 08:00  INVALID(49 030 23125 512)
+Wharf      2027-01-05 08:30 Europe/London    utc 2027-01-05 08:30  +442079460123
+Wharf      2027-02-02 08:30 Europe/London    utc 2027-02-02 08:30  +442079460123
+Wharf      2027-03-02 08:30 Europe/London    utc 2027-03-02 08:30  +442079460123
+Wharf      2027-03-30 08:30 Europe/London    utc 2027-03-30 07:30  +442079460123
+Bazaar     2027-01-04 10:00 Asia/Kolkata     utc 2027-01-04 04:30  +442079460456
+Bazaar     2027-03-23 10:00 Asia/Kolkata     utc 2027-03-23 04:30  +442079460456 moved
+Lockhart   2027-01-06 13:00 America/New_York utc 2027-01-06 18:00  +12125550123
+Lockhart   2027-02-17 13:00 America/New_York utc 2027-02-17 18:00  +12125550123
+Lockhart   2027-03-31 13:00 America/New_York utc 2027-03-31 17:00  +12125550123
+Quay       2027-02-01 07:00 Europe/London    utc 2027-02-01 07:00  +442079460789
+SELECT site, DATE_TRUNC('QUARTER', CAST(visit_day AS DATE)) AS quarter, COUNT_BIG(*) AS visits FROM visits GROUP BY site, DATE_TRUNC('QUARTER', CAST(visit_day AS DATE))

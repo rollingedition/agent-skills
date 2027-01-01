@@ -1,0 +1,16 @@
+exit code, cachetools 7.3.3, as a script, default: 0
+heard, cachetools 7.3.3, as a script, default: DeprecationWarning: @cachetools.cached(cache=None) is deprecated
+exit code, cachetools 7.3.3, as a script, warnings as errors: 1
+heard, cachetools 7.3.3, as a script, warnings as errors: DeprecationWarning: @cachetools.cached(cache=None) is deprecated
+exit code, cachetools 7.3.3, imported by another module, default: 0
+heard, cachetools 7.3.3, imported by another module, default: nothing printed
+exit code, cachetools 7.3.3, imported by another module, warnings as errors: 1
+heard, cachetools 7.3.3, imported by another module, warnings as errors: DeprecationWarning: @cachetools.cached(cache=None) is deprecated
+exit code, cachetools 8.0.0, as a script, default: 1
+heard, cachetools 8.0.0, as a script, default: TypeError: cache must not be None
+exit code, cachetools 8.0.0, as a script, warnings as errors: 1
+heard, cachetools 8.0.0, as a script, warnings as errors: TypeError: cache must not be None
+exit code, cachetools 8.0.0, imported by another module, default: 1
+heard, cachetools 8.0.0, imported by another module, default: TypeError: cache must not be None
+exit code, cachetools 8.0.0, imported by another module, warnings as errors: 1
+heard, cachetools 8.0.0, imported by another module, warnings as errors: TypeError: cache must not be None

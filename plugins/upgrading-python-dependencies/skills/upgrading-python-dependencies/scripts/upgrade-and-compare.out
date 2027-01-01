@@ -1,0 +1,18 @@
+exit code, old pins: 0
+exit code, new pins: 0
+error output lines, old pins: 0
+error output lines, new pins: 0
+lines, old pins: 15
+lines, new pins: 15
+changed lines: 5
+lines that match: 10
+line 2, old pins: Hafen      2027-03-28 02:30 Europe/Berlin    utc 2027-03-28 00:30  +493023125417
+line 2, new pins: Hafen      2027-03-28 02:30 Europe/Berlin    utc 2027-03-28 01:30  +493023125417
+line 3, old pins: Marktplatz 2027-01-11 09:00 Europe/Berlin    utc 2027-01-11 08:00  INVALID(49 030 23125 512)
+line 3, new pins: Marktplatz 2027-01-11 09:00 Europe/Berlin    utc 2027-01-11 08:00  +493023125512
+line 4, old pins: Marktplatz 2027-02-22 09:00 Europe/Berlin    utc 2027-02-22 08:00  INVALID(49 030 23125 512)
+line 4, new pins: Marktplatz 2027-02-22 09:00 Europe/Berlin    utc 2027-02-22 08:00  +493023125512
+line 10, old pins: Bazaar     2027-03-23 10:00 Asia/Kolkata     utc 2027-03-23 04:30  +442079460456 moved
+line 10, new pins: Bazaar     2027-03-22 10:00 Asia/Kolkata     utc 2027-03-22 04:30  +442079460456
+line 15, old pins: SELECT site, DATE_TRUNC('QUARTER', CAST(visit_day AS DATE)) AS quarter, COUNT_BIG(*) AS visits FROM visits GROUP BY site, DATE_TRUNC('QUARTER', CAST(visit_day AS DATE))
+line 15, new pins: SELECT site, DATETRUNC(QUARTER, CAST(visit_day AS DATE)) AS quarter, COUNT_BIG(*) AS visits FROM visits GROUP BY site, DATETRUNC(QUARTER, CAST(visit_day AS DATE))

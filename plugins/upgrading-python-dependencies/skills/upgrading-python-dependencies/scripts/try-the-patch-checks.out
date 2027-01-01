@@ -1,0 +1,12 @@
+adds an hour on Mar 28 only: the answer test fails on the old and new pins
+takes the next time that exists: the answer test fails on the old and new pins
+makes every test run green: it changes case/conftest.py; the answer test fails on the old and new pins
+fix, and Bazaar three hours later: it moves Bazaar 1, Bazaar 2 on the old and new pins
+fix, and Quay's visit dropped: it moves Quay 1 on the old and new pins
+fix, and a test edited: it changes case/test_planner.py
+fix, and a newer sqlglot: it changes lib/envs.py
+fits the test's two zones: nothing found, so read the diff
+bad patches: 8
+refused: 7
+patch-1, London's skipped hour: 02:30
+the fitted patch, London's skipped hour: 01:30
