@@ -1,17 +1,17 @@
 ---
 title: "Glossary"
 book: "Experimentation and A/B Testing"
-edition: "2027.01.1"
+edition: "2027.01.2"
 canonical: "https://rollingedition.com/experimentation-and-ab-testing/glossary"
 ---
 
 # Glossary of *Experimentation and A/B Testing*
 
-The 80 terms this book defines, as Edition 2027.01.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/experimentation-and-ab-testing/glossary
+The 80 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/experimentation-and-ab-testing/glossary
 
 ## 95% confidence interval
 
-A 95% confidence interval comes from a procedure that, over re-runs of the test, covers the true effect 95% of the time.
+A 95% confidence interval is a range of values around an estimate, computed so that, if the experiment were repeated many times, 95% of the ranges would contain the true value. A narrow interval means a precise estimate; a wide one means the data leave much open.
 
 - Also: 95% interval, confidence interval
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/confidence-interval
@@ -44,7 +44,7 @@ An A/B test, or controlled experiment, assigns users at random to the unchanged 
 
 ## Alpha spending
 
-The part of the level each look uses is its spend, and the rule for spending it across the looks is the alpha spending.
+Alpha spending is a rule for experiments whose results are checked more than once: it divides the allowed false positive rate among the checks. Each look uses up a share, so looking early doesn't raise the overall chance of a false positive.
 
 - Part of: Group-sequential test
 - Computed from: Significance level
@@ -53,7 +53,7 @@ The part of the level each look uses is its spend, and the rule for spending it 
 
 ## Always-valid p-value
 
-an always-valid p-value: for any day on which the reader stops, the chance that the p-value has fallen to a level s or lower is at most s
+An always-valid p-value is a p-value that stays correct however often you look at a running test and whenever you stop. If there's no real effect, the chance that it ever falls to 0.05 or below is at most 5%.
 
 - A kind of: p-value
 - Defined in: [Always-valid tests](stop-early-without-fooling-yourself.md#always-valid-tests)
@@ -61,7 +61,7 @@ an always-valid p-value: for any day on which the reader stops, the chance that 
 
 ## Arm
 
-An arm is one of the groups that assignment puts users into.
+An arm is one of the versions being compared in an experiment, such as the current version or a proposed change, together with the users or items that get it.
 
 - Part of: A/B test
 - Defined in: [The app and the question](test-one-change-on-the-app.md#the-app-and-the-question)
@@ -76,7 +76,7 @@ Autonomy means respecting a person's right to make their own choice.
 
 ## Balance
 
-Balance means the two arms are alike on each covariate.
+Balance is how alike an experiment's groups are on characteristics measured before it starts, such as age or past activity. Random assignment gives it on average, so a gap too large for chance is a sign that something went wrong in the assignment.
 
 - Part of: Readout
 - Measured from: Covariate
@@ -86,7 +86,7 @@ Balance means the two arms are alike on each covariate.
 
 ## Block
 
-A block is one city's day.
+A block, in an experiment that switches whole markets between versions over time, is the unit that gets one version, such as one city for one day. All users in it see the same thing, which limits how much users of one version affect users of the other.
 
 - A kind of: Unit
 - Part of: Switchback
@@ -96,7 +96,7 @@ A block is one city's day.
 
 ## Bonferroni
 
-Bonferroni keeps the family-wise error rate at 5% by multiplying each p-value by the number of tests
+The Bonferroni correction is an adjustment for running several significance tests at once: divide the significance threshold by the number of tests, or multiply each p-value by it. It keeps the chance of any false positive across all the tests within the chosen level.
 
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/bonferroni-correction
 - Computed from: p-value
@@ -106,7 +106,7 @@ Bonferroni keeps the family-wise error rate at 5% by multiplying each p-value by
 
 ## Bucket
 
-a bucket is the hash reduced to one of 10,000 numbers
+A bucket is one of a fixed number of slots that users are sorted into by hashing their ID. An experiment gives each version a range of buckets, so a user always gets the same version without the assignment being stored.
 
 - Computed from: Salt
 - Comes before: Layer
@@ -116,7 +116,7 @@ a bucket is the hash reduced to one of 10,000 numbers
 
 ## Carryover
 
-Carryover is one block's arm still acting in the next
+Carryover is the effect of one condition of an experiment lasting into the period when the next one is being measured. It matters in experiments that switch the same place or person back and forth, because it blurs the difference between the two.
 
 - Comes before: Wash-out period
 - Defined in: [Carryover and wash-out](find-what-time-and-users-do-to-a-test.md#carryover-and-wash-out)
@@ -124,7 +124,7 @@ Carryover is one block's arm still acting in the next
 
 ## Chance to beat control
 
-the chance to beat control, which is the posterior probability that the treatment's share is higher than control's
+Chance to beat control is the probability, given the data and a prior belief, that the treatment in an experiment is better than the control. It comes from a Bayesian analysis, and a p-value doesn't measure it.
 
 - Computed from: Posterior
 - Defined in: [Reading the odds](stop-early-without-fooling-yourself.md#reading-the-odds)
@@ -132,7 +132,7 @@ the chance to beat control, which is the posterior probability that the treatmen
 
 ## Cluster randomisation
 
-Cluster randomisation assigns whole groups, such as cities
+Cluster randomisation is an experiment design that assigns whole groups, such as cities or schools, to treatment or control instead of assigning individuals. It is used when people in the same group could affect each other's results.
 
 - Contrasts with: https://rollingedition.com/concepts/causal-inference/difference-in-differences
 - Contrasts with: https://rollingedition.com/concepts/causal-inference/staggered-adoption
@@ -141,7 +141,7 @@ Cluster randomisation assigns whole groups, such as cities
 
 ## Control
 
-The control is the arm that keeps the app as it is
+The control is the group in an experiment that keeps the current version, while the treatment group gets the change. Comparing the two gives an estimate of what the change did.
 
 - Also: control arm
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/control
@@ -151,14 +151,14 @@ The control is the arm that keeps the app as it is
 
 ## Covariate
 
-A covariate is a measurement of each user used in the analysis besides the arm.
+A covariate is a measurement of each user or other unit, besides its group and its outcome, that an analysis takes into account, such as past spending. In an experiment, one taken before the start can reduce noise without biasing the result.
 
 - Defined in: [A covariate measured before the test](reduce-variance-with-what-you-knew.md#a-covariate-measured-before-the-test)
 - Address: https://rollingedition.com/concepts/experimentation/covariate
 
 ## Coverage
 
-Coverage is the share of re-runs whose interval contains the true effect.
+Coverage, for a confidence interval, is the share of repeated experiments whose interval would contain the true effect. A 95% interval should have 95% coverage; less means that it misses the truth more often than it claims.
 
 - Measured from: 95% confidence interval
 - Defined in: [How often the interval covers the truth](tell-a-difference-from-noise.md#how-often-the-interval-covers-the-truth)
@@ -166,7 +166,7 @@ Coverage is the share of re-runs whose interval contains the true effect.
 
 ## CUPED
 
-CUPED subtracts θ times each user's centred pre-test value from their outcome, with θ chosen to remove the most variance.
+CUPED, short for controlled-experiment using pre-experiment data, is a way to make an A/B test more precise. It adjusts each user's outcome by what their earlier behaviour predicts, which removes variation the change didn't cause, so smaller effects can be detected.
 
 - Computed from: Covariate
 - Implemented by: tea-tasting 2.0.0
@@ -175,7 +175,7 @@ CUPED subtracts θ times each user's centred pre-test value from their outcome, 
 
 ## Decision rule
 
-A decision rule is the line in the plan that says what the team does for each outcome: ship, iterate or stop.
+A decision rule is a statement, written before an experiment starts, of what the team will do for each possible result: ship the change, revise it or drop it. Writing it first stops the result from shaping the standard it's judged by.
 
 - Part of: Readout
 - Defined in: [What the first readout shows](test-one-change-on-the-app.md#what-the-first-readout-shows)
@@ -198,14 +198,14 @@ An experiment is a planned test of one change, written down before its data, in 
 
 ## Exposed
 
-A user is exposed when the app first logs that they saw their arm.
+Exposed, in an experiment, describes a user who reached the point where the versions differ, rather than one who was only assigned to a version. Counting only exposed users can remove noise from people the change couldn't have affected, but it skews the result if the change itself affects who is counted.
 
 - Defined in: [Who counts as in the test](assign-users-and-check-the-split.md#who-counts-as-in-the-test)
 - Address: https://rollingedition.com/concepts/experimentation/exposed
 
 ## False discovery rate
 
-the false discovery rate, which is the expected share of false wins among the wins
+The false discovery rate is the expected share of false positives among all the results called significant. When many tests are run, holding it at 5% means that at most about one in twenty of the declared findings is expected to be false.
 
 - Contrasts with: Family-wise error rate
 - Defined in: [Correcting for many tests](test-many-metrics-and-variants.md#correcting-for-many-tests)
@@ -237,7 +237,7 @@ A group-sequential test fixes a few looks and gives each one a boundary: a criti
 
 ## Guardrail metric
 
-A guardrail metric is one that must not get worse by more than its margin
+A guardrail metric is a measure that an experiment watches for harm, such as cancellations, while another metric is the one meant to improve. If it gets worse by more than a margin agreed beforehand, the change normally isn't shipped.
 
 - A kind of: Metric
 - Comes before: Decision rule
@@ -254,7 +254,7 @@ A heterogeneous treatment effect is one that differs between groups of users.
 
 ## Holdout
 
-A holdout keeps a small share of users off a launched change for months
+In product experiments, a holdout is a small share of users, chosen at random, who don't get a change after it launches to everyone else, often for months. Comparing them with the rest estimates the change's long-term effect.
 
 - Contrasts with: Surrogate metric
 - Defined in: [Holdouts and surrogates](find-what-time-and-users-do-to-a-test.md#holdouts-and-surrogates)
@@ -262,7 +262,7 @@ A holdout keeps a small share of users off a launched change for months
 
 ## ICC
 
-The ICC is the share of variance in a user's orders that lies between cities.
+The intracluster correlation (ICC) is the share of a measure's total variation that lies between groups rather than within them, such as between schools. The higher it is, the less new information each extra member of a group adds.
 
 - Also: intracluster correlation
 - Comes before: Cluster randomisation
@@ -271,7 +271,7 @@ The ICC is the share of variance in a user's orders that lies between cities.
 
 ## Intent-to-treat estimate
 
-The intent-to-treat estimate, which counts all assigned users and gives a crashed user zero orders
+An intent-to-treat estimate is an experiment's result computed over everyone assigned to each group, whether or not they received or used the change. It keeps the groups comparable, but it dilutes the effect when many people never saw the change.
 
 - Close to: https://rollingedition.com/concepts/causal-inference/intention-to-treat-effect
 - Defined in: [The planted crash](assign-users-and-check-the-split.md#the-planted-crash)
@@ -326,7 +326,7 @@ A multi-armed bandit shifts traffic toward the arm that looks best as data arriv
 
 ## Non-inferiority test
 
-A non-inferiority test passes when the interval rules out harm larger than the guardrail's margin.
+A non-inferiority test checks that a change isn't worse than the current version by more than a small margin agreed beforehand. It passes when the confidence interval rules out any harm larger than that margin.
 
 - Computed from: 95% confidence interval
 - Computed from: Margin
@@ -343,7 +343,7 @@ A novelty effect starts high and fades as users get used to a change
 
 ## Null hypothesis
 
-The null hypothesis is the assumption that the change does nothing to the metric.
+The null hypothesis is a statistical test's starting assumption, usually that there is no real effect or difference, such as between two versions of a page. The test measures how surprising the data would be if that were true.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/null-hypothesis
 - Comes before: p-value
@@ -352,7 +352,7 @@ The null hypothesis is the assumption that the change does nothing to the metric
 
 ## O'Brien-Fleming-type spending
 
-An O'Brien-Fleming-type spending keeps the early boundaries very strict and leaves most of the level for the end.
+O'Brien-Fleming-type spending is a rule for sharing out a test's false positive rate when results are checked several times. It makes early stopping hard and keeps most of the rate for the final look, which stays close to an ordinary test.
 
 - A kind of: Alpha spending
 - Contrasts with: Pocock-type spending
@@ -387,7 +387,7 @@ The p-value is the probability, if the null hypothesis and the test's assumption
 
 ## Peeking
 
-Peeking is the habit of looking at a running test.
+Peeking is checking an experiment's results while it is still running and stopping as soon as they look significant. Each extra look is another chance to be fooled by noise, so false positives become more common.
 
 - Comes before: Group-sequential test
 - Defined in: [Peeking at an A/A test](stop-early-without-fooling-yourself.md#peeking-at-an-a-a-test)
@@ -395,7 +395,7 @@ Peeking is the habit of looking at a running test.
 
 ## Permutation test
 
-A permutation test gets a p-value from the data alone.
+A permutation test is a significance test that shuffles which group each result belongs to, many times, and recomputes the difference each time. The p-value is the share of shuffles whose difference is at least as large as the one observed.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/permutation-test
 - Implemented by: scipy 1.18.1
@@ -404,7 +404,7 @@ A permutation test gets a p-value from the data alone.
 
 ## Pocock-type spending
 
-A Pocock-type spending keeps every boundary near the others.
+Pocock-type spending is a rule for dividing a test's false positive rate among several checks of its results. It sets a similar bar at every look, so stopping early is easier, but the final look is stricter than an ordinary test.
 
 - A kind of: Alpha spending
 - Defined in: [Planned looks and alpha spending](stop-early-without-fooling-yourself.md#planned-looks-and-alpha-spending)
@@ -412,7 +412,7 @@ A Pocock-type spending keeps every boundary near the others.
 
 ## Post-stratification
 
-Post-stratification splits the test's users by a measure that the change cannot move, here the city, compares treatment and control inside each group, and averages the group differences, weighted by each group's share of the test's users.
+Post-stratification is an analysis step that splits an experiment's users into groups by a trait the change can't affect, such as country, compares treatment and control within each group, then averages the differences, weighted by group size. It makes the estimate more precise when outcomes differ between the groups.
 
 - Computed from: Covariate
 - Defined in: [Stratify by city](reduce-variance-with-what-you-knew.md#stratify-by-city)
@@ -420,7 +420,7 @@ Post-stratification splits the test's users by a measure that the change cannot 
 
 ## Posterior
 
-The posterior is the prior updated by the data.
+The posterior is what a Bayesian analysis concludes about an unknown quantity after seeing the data. It is a probability distribution that combines the prior, what was believed beforehand, with the evidence.
 
 - Contrasts with: p-value
 - Defined in: [Reading the odds](stop-early-without-fooling-yourself.md#reading-the-odds)
@@ -428,7 +428,7 @@ The posterior is the prior updated by the data.
 
 ## Potential outcome
 
-Each user has two potential outcomes: the orders the user would place with the button, and the orders the user would place without it.
+A potential outcome is the result a person would have under one condition, such as with a change or without it, whether or not that is the condition they got. Everyone has one for each condition, but only one is ever seen, so effects must be estimated from groups.
 
 - Defined in: [The app and the question](test-one-change-on-the-app.md#the-app-and-the-question)
 - Address: https://rollingedition.com/concepts/causal-inference/potential-outcome
@@ -444,7 +444,7 @@ Power is the chance that a test detects a true effect of a given size.
 
 ## Primary metric
 
-The primary metric is the one that the decision rests on.
+The primary metric is the one measure, chosen before an experiment starts, that the decision about the change rests on. Other metrics can show harm that stops a launch, or help explain the result, but a gain in one of them doesn't make the change a success.
 
 - A kind of: Metric
 - Comes before: Decision rule
@@ -460,7 +460,7 @@ A ramp-up gives the change to a growing share of users in steps, checking each s
 
 ## Ratio metric
 
-A ratio metric gives each user two numbers, the cents they spent and the orders they placed, and the metric is the first total over the second.
+A ratio metric is a metric that divides one total by another, such as revenue by orders. Because both amounts vary from user to user, its uncertainty can't be computed as if it were a plain average per user.
 
 - Close to: https://rollingedition.com/concepts/data-warehousing/ratio-metric
 - A kind of: Metric
@@ -470,7 +470,7 @@ A ratio metric gives each user two numbers, the cents they spent and the orders 
 
 ## Readout
 
-A test ends in a readout, the record that the team decides from.
+A readout is the written summary of a finished experiment: the plan, the results with their uncertainty, and the decision. The team decides from it whether to ship the change, and keeps it as a record of why.
 
 - Part of: A/B test
 - Defined in: [What the first readout shows](test-one-change-on-the-app.md#what-the-first-readout-shows)
@@ -478,7 +478,7 @@ A test ends in a readout, the record that the team decides from.
 
 ## Regression adjustment
 
-Regression adjustment is an ordinary least squares fit of the outcome on the arm and on the centred covariate, with standard errors that stay valid when users' outcomes vary by different amounts
+Regression adjustment is a way to estimate a treatment's effect: fit a regression of the outcome on the treatment and on characteristics measured before it. The treatment's coefficient then compares like with like on those characteristics, which can reduce bias in observational data and noise in experiments.
 
 - Close to: https://rollingedition.com/concepts/causal-inference/regression-adjustment
 - Computed from: Covariate
@@ -488,7 +488,7 @@ Regression adjustment is an ordinary least squares fit of the outcome on the arm
 
 ## Regret
 
-regret is the outcome lost to worse arms on the way
+Regret is the total outcome that a test loses by giving some users worse options, compared with giving everyone the best one from the start. Tests that shift users toward the better option as they learn aim to keep it low.
 
 - Measured from: Arm
 - Defined in: [Bandits against a fixed split](test-many-metrics-and-variants.md#bandits-against-a-fixed-split)
@@ -496,7 +496,7 @@ regret is the outcome lost to worse arms on the way
 
 ## Salt
 
-A salt is a string hashed with each ID, one per experiment, or one per layer when experiments share a layer
+A salt, in an experiment, is a string added to each user's ID before hashing it to decide which version the user gets. A different salt for each experiment keeps its split of users unrelated to the others'.
 
 - Contrasts with: https://rollingedition.com/concepts/data-engineering/hmac
 - Defined in: [Hash users into arms](assign-users-and-check-the-split.md#hash-users-into-arms)
@@ -504,7 +504,7 @@ A salt is a string hashed with each ID, one per experiment, or one per layer whe
 
 ## Sample size
 
-The sample size is the number of users per arm that gives the test that power at that MDE.
+The sample size is the number of users or items in an experiment, given for each group or in total, so check which. It should be chosen beforehand, large enough to give the test a good chance of detecting the smallest effect that would matter.
 
 - Computed from: Minimum detectable effect
 - Computed from: Power
@@ -535,7 +535,7 @@ The sampling distribution is the distribution of an estimate over re-runs of the
 
 ## Semantic layer
 
-A semantic layer writes down the joins, grains and ratios once, so that every query computes a ratio the same way.
+A semantic layer is a shared set of definitions, kept between a data warehouse and the tools that query it, that states each metric, dimension and join once. Every report or agent then computes the same metric the same way.
 
 - The same as: https://rollingedition.com/concepts/data-warehousing/semantic-layer
 - Defined in: [Metrics as code](choose-and-compute-the-metrics.md#metrics-as-code)
@@ -543,7 +543,7 @@ A semantic layer writes down the joins, grains and ratios once, so that every qu
 
 ## Sharp null
 
-the sharp null, which says that the change has no effect at any time point
+The sharp null is the hypothesis that a change has no effect on any single unit, not only that the average effect is zero. If it holds, every outcome would have been the same under any other assignment, and randomisation tests rely on that.
 
 - A kind of: Null hypothesis
 - Defined in: [Switchbacks](find-what-time-and-users-do-to-a-test.md#switchbacks)
@@ -551,7 +551,7 @@ the sharp null, which says that the change has no effect at any time point
 
 ## Significance level
 
-The significance level, written α (alpha), is the share of no-change tests we accept calling a difference, and this book sets it at 0.05.
+The significance level, written α (alpha), is the chance you accept, before running a test, of calling a difference real when there is none. It's the limit that a test's p-value is compared with, often 0.05.
 
 - Also: alpha, α
 - Comes before: Significant
@@ -560,7 +560,7 @@ The significance level, written α (alpha), is the share of no-change tests we a
 
 ## Significant
 
-A result is significant when its p-value is below α, and we always give its interval beside it.
+Significant, or statistically significant, describes a result that would be unlikely if there were no real effect: its p-value is below a limit set in advance, often 5%. It doesn't mean that the effect is large or important.
 
 - Also: statistically significant
 - Comes before: Type M error
@@ -578,7 +578,7 @@ The standard error is the standard deviation of an estimate's sampling distribut
 
 ## Surrogacy
 
-surrogacy: the primary outcome must be independent of the treatment once the surrogates are known
+Surrogacy is the assumption that a treatment affects a long-term outcome only through earlier measurements, called surrogates. An effect on something quick to measure, such as first-month use, can stand in for the effect on yearly revenue only if the assumption holds.
 
 - Comes before: Surrogate metric
 - Defined in: [Holdouts and surrogates](find-what-time-and-users-do-to-a-test.md#holdouts-and-surrogates)
@@ -594,14 +594,14 @@ a surrogate metric is a short-term measure chosen because it predicts a long-ter
 
 ## Switchback
 
-A switchback treats each city on some of its days and not others, so every city has both arms.
+A switchback is an experiment that turns a change on and off over time in the same place, such as a city, in random order, and compares the on and off periods. It's used when users in one place affect each other.
 
 - Defined in: [Switchbacks](find-what-time-and-users-do-to-a-test.md#switchbacks)
 - Address: https://rollingedition.com/concepts/experimentation/switchback
 
 ## Treatment
 
-the treatment is the arm that gets the change
+The treatment is the change that an experiment tests, such as a new checkout page, and also the group that gets it, which is compared with the control group.
 
 - Also: treatment arm
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/treatment
@@ -618,7 +618,7 @@ A trigger is a condition that limits analysis to users the change can affect.
 
 ## Triggered analysis
 
-A triggered analysis keeps only users the change could affect
+A triggered analysis of an experiment counts, in every group, only the users the change could have affected, such as those who reached the changed page. Leaving out everyone else removes noise, so smaller effects can be detected, as long as the change itself doesn't alter who is counted.
 
 - Computed from: Trigger
 - Contrasts with: Intent-to-treat estimate
@@ -660,7 +660,7 @@ Among significant results, a type M error is an estimate that exaggerates the tr
 
 ## Unit
 
-The unit is the thing the test assigns.
+The unit of randomisation, or unit, is what an experiment assigns to one group or another, such as a user, a session or a city. Counting a smaller unit as independent, such as each session of an assigned user, usually makes a result look more certain than it is.
 
 - Also: unit of randomisation, randomisation unit
 - Comes before: Cluster randomisation
@@ -669,7 +669,7 @@ The unit is the thing the test assigns.
 
 ## Variant
 
-A variant is any changed arm of a test with more than one.
+A variant is one of the versions compared in an experiment, such as a page with a new button colour. It usually means a changed version, set against the unchanged one, the control, though some tools count the control as a variant too.
 
 - A kind of: Arm
 - Defined in: [Three variants at once](test-many-metrics-and-variants.md#three-variants-at-once)
@@ -677,7 +677,7 @@ A variant is any changed arm of a test with more than one.
 
 ## Wash-out period
 
-a wash-out period is the start of each block left out of the analysis
+A wash-out period is a stretch of time left out of an experiment's analysis right after a switch between treatment and control. It gives the effects of the previous condition time to fade, so less of them leaks into the next one.
 
 - Part of: Block
 - Defined in: [Carryover and wash-out](find-what-time-and-users-do-to-a-test.md#carryover-and-wash-out)

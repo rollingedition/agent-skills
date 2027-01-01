@@ -3,13 +3,13 @@ title: "Language Models from the Ground Up"
 chapter: "Counting further back"
 chapter_id: counting-further-back
 book: language-models-from-the-ground-up
-edition: 2027.01.1
-verified: 2026-12-27
-edition_code: PKP0-JMCV
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 2DC7-1M05
 canonical: https://rollingedition.com/language-models-from-the-ground-up/counting-further-back
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Counting further back,” chapter 3 of Language Models from the Ground Up, Edition 2027.01.1, examples passed Dec 27, 2026. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/counting-further-back. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Counting further back,” chapter 3 of Language Models from the Ground Up, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/counting-further-back. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Counting further back
 
@@ -25,7 +25,7 @@ An **n-gram model** predicts each token from the n − 1 tokens before it: a [bi
 
 Scored on the names they were counted from, with no smoothing, the orders show what a model does with text it has already memorized:
 
-Example `ngram-memorizes` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `ngram-memorizes` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Counts the n-grams of orders 1 to 5 in the training names, and scores each order on those same names with no smoothing.
@@ -76,7 +76,7 @@ Memorizing the training names says nothing about new ones. A model can only use 
 
 Settle on a number first: for 4-grams, what share of the validation names' 4-grams never occur in the training names? The share for every order from 1 to 5 follows:
 
-Example `unseen-ngrams` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `unseen-ngrams` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Counts, for each order from 1 to 5, the share of the validation names' n-grams that never occur in the training names.
@@ -116,7 +116,7 @@ The two examples together are the core problem of counting. Longer contexts pred
 
 ## Mix short and long contexts {#mix-short-and-long-contexts}
 
-The obvious fix for unseen long contexts is to fall back on shorter ones. **Interpolation** falls back smoothly: the probability of a token is a weighted mix of what the counts of each order say (here trigram, bigram and unigram), so a long context the model has seen contributes its sharp prediction, and the shorter ones fill in what it hasn't. With weights λ₃, λ₂ and λ₁ that sum to one:
+The obvious fix for unseen long contexts is to fall back on shorter ones. **Interpolation**, in an n-gram language model, is a weighted mix of the probabilities given by longer and shorter word sequences. When a long sequence is rare or unseen, the shorter ones still give the next word a usable probability. Here the mix has three orders, trigram, bigram and unigram: a long context the model has seen contributes its sharp prediction, and the shorter ones fill in what it hasn't. With weights λ₃, λ₂ and λ₁ that sum to one:
 
 P(token | a b) = λ₃ · P₃(token | a b) + λ₂ · P₂(token | b) + λ₁ · P₁(token)
 
@@ -124,7 +124,7 @@ where each P is a maximum-likelihood estimate from counts, as in [chapter 1's pr
 
 Hand-set weights make the idea plain. Take an interpolated trigram with 0.6, 0.3 and 0.09 for the three orders, and the last 0.01 spread evenly over every token, so no token gets probability zero. When a context was never seen, its weight passes to the orders below, so the probabilities still sum to one:
 
-Example `interpolate-orders` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `interpolate-orders` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Builds an interpolated trigram model by hand, with fixed weights, and an add-one bigram model on the same tokens.
@@ -202,11 +202,11 @@ It has two weaknesses. The weights are fixed, and these were picked by hand, not
 
 ## Count the contexts a token follows {#count-contexts-a-token-follows}
 
-When a model backs off to a shorter context, it's asking a specific question: how likely is this token to show up in a context we haven't seen? Raw frequency answers a different one. A token can be very common and still occur only after one or two particular tokens, and such a token is a poor guess for a new context. The better measure is a token's **continuation count**, the number of different tokens it follows: a token that has followed many different tokens is likely to follow a new one too.
+When a model backs off to a shorter context, it's asking a specific question: how likely is this token to show up in a context we haven't seen? Raw frequency answers a different one. A token can be very common and still occur only after one or two particular tokens, and such a token is a poor guess for a new context. A **continuation count** is the number of different tokens that a given token follows in the training text. A language model built on counts can use it to judge how likely the token is to turn up in a new context. It's the better measure here, because a token that has followed many different tokens is likely to follow a new one too.
 
 Among the 300 most frequent tokens in the training names, these three come after the fewest different tokens for how often they occur, set beside two ordinary product words:
 
-Example `continuation-counts` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `continuation-counts` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Counts, for each token in the training names, how often it occurs and how many different tokens come right before it.
@@ -248,7 +248,9 @@ This is the insight behind Kneser-Ney smoothing ([Kneser and Ney, 1995](https://
 
 ## Smooth with Kneser-Ney {#smooth-with-kneser-ney}
 
-Kneser-Ney smoothing combines discounting, [interpolation of orders](#mix-short-and-long-contexts) and [continuation counts](#count-contexts-a-token-follows). At each order, Kneser-Ney subtracts a fixed **discount** d from every count it has seen, and gives the probability it took to the next order down, so a context seen often keeps nearly all its own prediction, and a context seen rarely leans on the shorter context, with the discount it frees going to tokens that turn up in many contexts.
+Kneser-Ney smoothing is a way for an n-gram language model to give sensible probabilities to word sequences it has rarely or never seen. It moves some probability from seen sequences to others, favouring words that appear in many different contexts. It combines [interpolation of orders](#mix-short-and-long-contexts) and [continuation counts](#count-contexts-a-token-follows) with one new idea, discounting.
+
+A **discount**, in a language model built from word counts, is a small fixed amount subtracted from the count of every word sequence seen in training. The probability it frees is shared among all the words that could come next, so sequences never seen get some of it. At each order, Kneser-Ney subtracts a discount d from every count and gives the probability it took to the next order down. A context seen often keeps nearly all its own prediction, and a context seen rarely leans on the shorter context, with the discount it frees going to tokens that turn up in many contexts.
 
 The same formula applies at every order. Below the highest, the counts are continuation counts, except for n-grams that start a text, which keep their raw counts, as the KenLM toolkit does. For a context h and a token w, with c(h w) the count of the pair, c(h) the count of the context, and N(h) the number of different tokens seen after h:
 
@@ -258,7 +260,7 @@ The book's shared module `lib.ngrams` implements interpolated Kneser-Ney as Chen
 
 Before trusting the module, work out one probability by hand: `stool` after a name that starts `patio bar`, order by order. Set it beside the module's answer, and beside the module's probabilities after this context, summed over every token:
 
-Example `kneser-ney-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `kneser-ney-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Works out the probability of stool after a name that starts patio bar, order by order, with the chapter's formula.
@@ -308,7 +310,7 @@ Worked by hand, the formula gives 0.8621 for `stool`, the same as the module's 0
 
 Kneser-Ney models of every order from 1 to 5, scored on the validation names, show whether longer contexts now pay off:
 
-Example `kneser-ney-by-order` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `kneser-ney-by-order` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Builds Kneser-Ney models of orders 1 to 5 on the training names, scores each on the validation names, and estimates a
@@ -348,13 +350,15 @@ Kneser-Ney beats the hand-weighted interpolated trigram from the [interpolation 
 
 Longer contexts now help on new text, instead of only on the text the model counted, up to a point: validation perplexity falls from 46.9 for the bigram to 23.1 for the 4-gram, then rises to 23.5 for the 5-gram. The step from trigram to 4-gram is small, and the 5-gram is worse, because by then most contexts are unseen and the extra order adds noise. The discount, too, can be estimated from the counts: Chen and Goodman give D = n₁ / (n₁ + 2 n₂), where n₁ and n₂ are the numbers of n-grams seen once and twice, and on the store's 4-grams it's 0.82, close to the default.
 
+The discount doesn't have to be a single number either. Modified Kneser-Ney is a version of Kneser-Ney smoothing for n-gram language models. It takes different discounts off word sequences seen once, twice, and three or more times, where the original takes one discount off them all.
+
 Figure 3.1 scores one Kneser-Ney model per order on both sets of names. On the names it was counted from, the model keeps improving as the order grows, from 4.7 at the 4-gram to 3.8 at the 5-gram, while on the validation names it stops improving. The gap between the two scores is what the figure measures, and it widens with the order: from 18.4 at the 4-gram to 19.7 at the 5-gram.
 
 *Figure 3.1. Perplexity of one Kneser-Ney model per order, orders 1 to 5, on the training names and on the validation names; log scale.*
 
-![One Kneser-Ney model's training perplexity keeps falling with order, while its validation perplexity bottoms out at the 4-gram, so the gap widens](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.1/figures/perplexity-by-order.svg)
+![One Kneser-Ney model's training perplexity keeps falling with order, while its validation perplexity bottoms out at the 4-gram, so the gap widens](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/perplexity-by-order.svg)
 
-Example `figure-perplexity-by-order` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `figure-perplexity-by-order` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Builds one Kneser-Ney model per order from 1 to 5, scores each on the training names and on the validation names, and
@@ -442,7 +446,7 @@ A longer context should fix the search box's worst suggestion from [chapter 1](#
 
 Do the suggestions change from `bar` to `patio bar` to `outdoor bar`? Take the 4-gram model's three likeliest next tokens after each. Each prefix is treated as the start of a name, as a shopper's typing is, and each suggestion shows its token without the end-of-word marker:
 
-Example `ngram-autocomplete` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `ngram-autocomplete` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Asks the 4-gram model for its three likeliest next tokens after bar, patio bar and outdoor bar, each typed as the start

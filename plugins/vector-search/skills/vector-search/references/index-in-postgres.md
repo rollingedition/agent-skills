@@ -3,13 +3,13 @@ title: "Vector Search"
 chapter: "Put the index in PostgreSQL"
 chapter_id: index-in-postgres
 book: vector-search
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: BVYM-T5AD
+edition_code: CDGV-F60S
 canonical: https://rollingedition.com/vector-search/index-in-postgres
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Put the index in PostgreSQL,” chapter 9 of Vector Search, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/index-in-postgres. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Put the index in PostgreSQL,” chapter 9 of Vector Search, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/index-in-postgres. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Put the index in PostgreSQL
 
@@ -27,7 +27,7 @@ Every recall here is for title queries. The chapter loads only the first 30,000 
 
 Every recall in this book needs a [true ten](#ground-truth) to be measured against. With the papers in a database, the natural place to compute it is a query, and the query looks simple: sort by score, break ties by row, keep ten.
 
-pgvector writes the score as `<#>`, which is the inner product with its sign changed. PostgreSQL's indexes can return rows only from the lowest value up, and the changed sign puts the highest score first ([pgvector's README](https://github.com/pgvector/pgvector/blob/v0.8.5/README.md)). The query is then this, with the numbers of the vector left out:
+pgvector writes the score as `<#>`, which is the inner product with its sign changed. PostgreSQL's indexes can return rows only from the lowest value up, and the changed sign puts the highest score first ([pgvector's README](https://github.com/pgvector/pgvector/blob/v0.8.7/README.md)). The query is then this, with the numbers of the vector left out:
 
 ```sql
 SELECT row_id FROM papers
@@ -37,9 +37,9 @@ LIMIT 10;
 
 Whether that is exact depends on what PostgreSQL does with an index on the vectors. Take three papers. Row 4 scores 9, and rows 9 and 12 both score 7. The true order is 4, 9, 12. The index returns papers by score alone, and an approximate index can miss one: say it returns 4 and 12, and never reaches 9. Sorting by row afterwards can't help. A sort puts in order what it was given, and row 9 was never given to it.
 
-PostgreSQL 16 never gets into that position. It uses an index for sorting only if the index supplies the whole order, and a vector index holds no order for `row_id`. The tie-break rules the index out, so the query reads every paper. PostgreSQL 17 [dropped that condition](https://github.com/postgres/postgres/blob/REL_17_0/src/backend/optimizer/path/indxpath.c#L922-L934). It can take the order by score from the index, and then sort only the papers that tie. The example runs 18.4, which keeps the change. There the plan for this query is Limit, Incremental Sort, Index Scan: the index is walked, and only the ties are sorted.
+PostgreSQL 16 never gets into that position. It uses an index for sorting only if the index supplies the whole order, and a vector index holds no order for `row_id`. The tie-break rules the index out, so the query reads every paper. PostgreSQL 17 [dropped that condition](https://github.com/postgres/postgres/blob/REL_17_0/src/backend/optimizer/path/indxpath.c#L922-L934). It can take the order by score from the index, and then sort only the papers that tie. The example runs 18.6, which keeps the change. There the plan for this query is Limit, Incremental Sort, Index Scan: the index is walked, and only the ties are sorted.
 
-Example `exact-in-sql` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `exact-in-sql` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """One query with a tie-break, on two versions of PostgreSQL. Each server holds the same 30,000 papers and an HNSW index on
@@ -93,19 +93,19 @@ Output:
 
 ```text
 title_queries: 100
-postgresql_16: 16.14
-pgvector_16: 0.8.5
+postgresql_16: 16.15
+pgvector_16: 0.8.7
 plan_on_16: Limit, Sort, Seq Scan
 wrong_lists_on_16: 0
 wrong_lists_scans_off_on_16: 0
-postgresql_18: 18.4
-pgvector_18: 0.8.5
+postgresql_18: 18.6
+pgvector_18: 0.8.7
 plan_on_18: Limit, Incremental Sort, Index Scan
 wrong_lists_on_18: more than 5
 wrong_lists_scans_off_on_18: 0
 ```
 
-An upgrade therefore turns this query from exact to approximate, with no change to its text. On PostgreSQL 16.14 it gave the true ten for all 100 titles. On 18.4, over the same papers and with the same pgvector, more than 5 of the lists were wrong. Had this been your ground truth, every recall measured since the upgrade would be a comparison of one approximate search with another.
+An upgrade therefore turns this query from exact to approximate, with no change to its text. On PostgreSQL 16.15 it gave the true ten for all 100 titles. On 18.6, over the same papers and with the same pgvector, more than 5 of the lists were wrong. Had this been your ground truth, every recall measured since the upgrade would be a comparison of one approximate search with another.
 
 The repair is to say what you mean. Turn index scans off, for this one transaction:
 
@@ -130,7 +130,7 @@ A **query plan** is the list of steps that a database follows to run a query, su
 
 Five papers show how. To find the nearest two, one plan walks the vector index and stops when it has two. Another reads all five, sorts them and keeps two. The walk can miss a paper, and the sort can't. PostgreSQL's planner compares the two by [an estimate of how long each will take](https://www.postgresql.org/docs/16/sql-explain.html), and runs the cheaper. Recall has no place in the estimate.
 
-Example `does-the-plan-use-the-index` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `does-the-plan-use-the-index` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """The plan that PostgreSQL 16 picks for six queries over the same 30,000 papers, which have an HNSW index on their vectors and
@@ -202,7 +202,7 @@ math_cost_of_sorting_over_walking: 11
 figure: figures/two-plans.svg
 ```
 
-Here are the plans for six queries on PostgreSQL 16.14. `Index Scan` walks the vector index. `Seq Scan` reads the whole table. The two `Bitmap` steps look up the matching rows in an ordinary index and fetch them, and `Filter` marks a step that drops the rows failing a condition.
+Here are the plans for six queries on PostgreSQL 16.15. `Index Scan` walks the vector index. `Seq Scan` reads the whole table. The two `Bitmap` steps look up the matching rows in an ordinary index and fetch them, and `Filter` marks a step that drops the rows failing a condition.
 
 | Query | Plan, from the top down | Answer |
 | --- | --- | --- |
@@ -231,7 +231,7 @@ The last two rows show what an estimate without recall leads to. Figure 9.1 draw
 
 *Figure 9.1. The plans for the nearest ten over all papers and for the economics filter, as node names.*
 
-![Two plan trees: the nearest ten over all papers walks the vector index in one Index Scan, and economics reads the field's index and then sorts the papers that match](https://rollingedition.ai/books/vector-search/2027.01.1/figures/two-plans.svg)
+![Two plan trees: the nearest ten over all papers walks the vector index in one Index Scan, and economics reads the field's index and then sorts the papers that match](https://rollingedition.ai/books/vector-search/2027.01.2/figures/two-plans.svg)
 
 Economics has only 214 papers here. Reading and sorting them is cheap, so the planner does that, and the answer is exact. [Chapter 5's rule](#a-routing-rule) also scans a filter this small, but only after recall has been measured both ways. The planner gets there by cost alone, and for math the same arithmetic goes the other way. Sorting 6,654 papers is estimated at about 11 times the cost of walking the index, so math gets the walk. The next section shows what that saving loses.
 
@@ -245,9 +245,9 @@ A robotics researcher wants the mathematics behind a method. They type a title f
 
 The index hands over 40 papers by default, the search width that pgvector calls `hnsw.ef_search`. Math is about a fifth of the papers, so if the filter had nothing to do with the question, the 40 would hold nearly a page of math papers. But it has everything to do with it. For a title from math, 30.9 of the true 40 nearest papers are in math on average. For a title from outside, 1.6 are. For 110 of the 157 outside titles there are none, and a search that stops at 40 has nothing to put on the page.
 
-An **iterative scan** is a way to search a vector index that goes back for more candidates when a filter or deleted rows leave too few results. It stops when it has enough, or at a limit on the rows visited or memory used. pgvector has two kinds, and leaves both off by default in 0.8.5.
+An **iterative scan** is a way to search a vector index that goes back for more candidates when a filter or deleted rows leave too few results. It stops when it has enough, or at a limit on the rows visited or memory used. pgvector has two kinds, and leaves both off by default in 0.8.7.
 
-The kinds differ in what they do with a paper that turns up late. Suppose that the page needs two math papers. The first batch from the index has one, with a score of 7. The scan goes back, and the next batch has one that scores 8, which the walk had not reached before. `strict_order` promises papers from nearest to farthest. It has already returned the 7, so it [drops the 8](https://github.com/pgvector/pgvector/blob/v0.8.5/src/hnswscan.c#L313-L319) and looks further. `relaxed_order` returns 7 and then 8: the right papers in the wrong order. The [outer sort](#read-the-plan) puts that right, and neither paper is lost:
+The kinds differ in what they do with a paper that turns up late. Suppose that the page needs two math papers. The first batch from the index has one, with a score of 7. The scan goes back, and the next batch has one that scores 8, which the walk had not reached before. `strict_order` promises papers from nearest to farthest. It has already returned the 7, so it [drops the 8](https://github.com/pgvector/pgvector/blob/v0.8.7/src/hnswscan.c#L318-L324) and looks further. `relaxed_order` returns 7 and then 8: the right papers in the wrong order. The [outer sort](#read-the-plan) puts that right, and neither paper is lost:
 
 ```sql
 BEGIN;
@@ -263,7 +263,7 @@ COMMIT;
 
 The mode is a setting of the session, not part of the query. `SET LOCAL` matters for that reason: with a plain `SET` on a pooled connection, one reader's mode would carry over to the next reader's search.
 
-Example `filtered-in-sql` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `filtered-in-sql` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """The nearest ten papers in math, asked five ways of the same 30,000 papers. First, how many of a title's true 40 nearest
@@ -357,7 +357,7 @@ USING hnsw (emb vector_ip_ops)
 WHERE ("group" = 'math');
 ```
 
-The walk now stays among math papers, whoever is asking. With no iterative scan and a width of 100, titles from outside reach the same high bar as titles from math. The cost is one more index to build and store for each value, so it suits a filter with few values, such as the field. For a filter with many, pgvector's README suggests [partitioning the table](https://github.com/pgvector/pgvector/blob/v0.8.5/README.md#filtering). There is also a trap in how the query is sent. PostgreSQL matches a partial index [when it plans the query](https://www.postgresql.org/docs/16/indexes-partial.html), so a prepared statement that is planned with a parameter in place of `'math'` can't use it. Write the value into the query, from a list in your own code, and check the plan.
+The walk now stays among math papers, whoever is asking. With no iterative scan and a width of 100, titles from outside reach the same high bar as titles from math. The cost is one more index to build and store for each value, so it suits a filter with few values, such as the field. For a filter with many, pgvector's README suggests [partitioning the table](https://github.com/pgvector/pgvector/blob/v0.8.7/README.md#filtering). There is also a trap in how the query is sent. PostgreSQL matches a partial index [when it plans the query](https://www.postgresql.org/docs/16/indexes-partial.html), so a prepared statement that is planned with a parameter in place of `'math'` can't use it. Write the value into the query, from a list in your own code, and check the plan.
 
 **Working rule:** For a filter that few papers pass, add the filter to the [exact query](#exact-first), which loses nothing. For the rest, start with relaxed order and the outer sort, and measure titles from inside and outside the filter apart. If the outside ones miss your bar, give that value a partial index, and widen `hnsw.ef_search` until both kinds reach it.
 
@@ -382,7 +382,7 @@ The `DELETE` settles what readers see. It doesn't settle what the index holds. T
 
 What the dead entries do is take up places. An index hands over four papers for a page that needs three. Two of the four are deleted, so PostgreSQL drops them, and the page has two papers left. No filter is involved. The papers that would have filled the page were fifth and sixth, and nobody asked for them. With 40 places and ten needed, that takes at least 31 dead entries near one question. Scattered withdrawals never do it. A cleared-out subject can.
 
-Example `delete-and-vacuum` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `delete-and-vacuum` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pg8000 1.31.8 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Two sets of papers leave the table. First the withdrawn ones, recorded and deleted in one statement. Then the 35 papers
@@ -453,11 +453,11 @@ short_after_vacuum: 0
 
 To see it happen, the example deletes the 35 papers nearest to each of 60 titles, 1,993 in all, and searches for those titles again. This is the worst case on purpose, with every deletion where a question will land. Lists came back short for more than 45 of 60 titles, though the table still held 27,975 papers. After a VACUUM, lists came back short for 0 titles.
 
-VACUUM takes the dead entries out of the graph and [repairs the links of their neighbours](https://github.com/pgvector/pgvector/blob/v0.8.5/src/hnswvacuum.c). Relaxed order, which goes back for more, left 0 lists short before the VACUUM, at the cost of a longer walk whenever a search has to go back.
+VACUUM takes the dead entries out of the graph and [repairs the links of their neighbours](https://github.com/pgvector/pgvector/blob/v0.8.7/src/hnswvacuum.c). Relaxed order, which goes back for more, left 0 lists short before the VACUUM, at the cost of a longer walk whenever a search has to go back.
 
 Don't assume that VACUUM has done this for you. PostgreSQL's autovacuum starts on a table when its dead rows pass [50 plus 20 per cent of the table](https://www.postgresql.org/docs/16/routine-vacuuming.html#AUTOVACUUM) by default, which is 6,050 of these 30,000 rows. The second delete removed 1,993 papers, a third of that, and those deletions are what shortened the lists. And even a VACUUM that runs may leave the indexes alone: [when very few rows are dead](https://www.postgresql.org/docs/16/sql-vacuum.html), it skips them. After the 32 withdrawals, it did.
 
-So lower the threshold for a table that has a vector index, for example with `ALTER TABLE papers SET (autovacuum_vacuum_scale_factor = 0.02)`, and run VACUUM yourself after any large delete. Use relaxed order as the default for unfiltered searches too if deletions are frequent. For a large graph, pgvector's README advises [`REINDEX INDEX CONCURRENTLY` first](https://github.com/pgvector/pgvector/blob/v0.8.5/README.md#vacuuming), because the VACUUM is slow without it. No example runs the `ALTER` or the `REINDEX`; both are as those documents describe them.
+So lower the threshold for a table that has a vector index, for example with `ALTER TABLE papers SET (autovacuum_vacuum_scale_factor = 0.02)`, and run VACUUM yourself after any large delete. Use relaxed order as the default for unfiltered searches too if deletions are frequent. For a large graph, pgvector's README advises [`REINDEX INDEX CONCURRENTLY` first](https://github.com/pgvector/pgvector/blob/v0.8.7/README.md#vacuuming), because the VACUUM is slow without it. No example runs the `ALTER` or the `REINDEX`; both are as those documents describe them.
 
 ## Check a file that has no dot product {#one-file-search-too}
 
@@ -465,7 +465,7 @@ A single file might suit a research group that has 30,000 papers and nobody to r
 
 The two can disagree only where papers differ in length, since cosine divides a score by the paper's length and L2 charges for it. The collection's vectors are almost equally long, so expect close calls to swap and nothing else.
 
-Example `one-file-search` (Python 3.13.16 · numpy 2.5.5 · pg8000 1.31.8 · pyarrow 27.0.0 · sqlite-vec 0.1.9), passing in Edition 2027.01.1:
+Example `one-file-search` (Python 3.13.16 · numpy 2.6.0 · pg8000 1.31.8 · pyarrow 27.0.0 · sqlite-vec 0.1.9), passing in Edition 2027.01.2:
 
 ```python
 """One file: a vec0 table, made by the sqlite-vec extension for SQLite, answers the nearest ten for the same 30,000 papers. It
@@ -545,7 +545,7 @@ The first paper agreed with the truth for 100 of 100 titles, under L2 and cosine
 
 One store ends the disagreement that this chapter opened on. What can still change without anyone touching your code is the way a query runs, so most of these records are about that.
 
-1. **Versions, and what an upgrade changes.** Record both, here PostgreSQL 16.14 and pgvector 0.8.5. The next major version, pgvector 1.0.0, turns iterative scans on for HNSW, in [strict order](https://github.com/pgvector/pgvector/blob/v1.0.0/src/hnsw.c#L107-L109), which no example here ran. By its source, a filtered query that never set a mode would move from the first row of [the filter table](#filters-come-back-short) to something like the strict row: its pages fill, and each search does more work. It doesn't get relaxed order unless you set it. Queries that keep only papers within some distance can slow down, and the [upgrade notes](https://github.com/pgvector/pgvector/blob/v1.0.0/README.md#10) show how to rewrite them. Run `SHOW hnsw.iterative_scan` before and after, and set the mode in each transaction, so that no default applies.
+1. **Versions, and what an upgrade changes.** Record both, here PostgreSQL 16.15 and pgvector 0.8.7. The next major version, pgvector 1.0.0, turns iterative scans on for HNSW, in [strict order](https://github.com/pgvector/pgvector/blob/v1.0.0/src/hnsw.c#L107-L109), which no example here ran. By its source, a filtered query that never set a mode would move from the first row of [the filter table](#filters-come-back-short) to something like the strict row: its pages fill, and each search does more work. It doesn't get relaxed order unless you set it. Queries that keep only papers within some distance can slow down, and the [upgrade notes](https://github.com/pgvector/pgvector/blob/v1.0.0/README.md#10) show how to rewrite them. Run `SHOW hnsw.iterative_scan` before and after, and set the mode in each transaction, so that no default applies.
 
 2. **The other index has a default too.** Before 1.0.0, pgvector's IVFFlat, the [inverted file](#inverted-file) of chapter 3, opened one list for each query unless told otherwise. From 1.0.0 it opens [the square root of the number of lists](https://github.com/pgvector/pgvector/blob/v1.0.0/CHANGELOG.md). Set `ivfflat.probes` yourself, and record it.
 
@@ -555,7 +555,7 @@ One store ends the disagreement that this chapter opened on. What can still chan
 
 5. **Dead rows and short lists.** Read `n_dead_tup` and `last_autovacuum` for the table in `pg_stat_user_tables`, and count the unfiltered searches that return fewer than ten papers. When that count rises above zero, run VACUUM.
 
-6. **The memory that each build had.** An HNSW build slows down sharply once its graph no longer fits in `maintenance_work_mem`, and pgvector [prints a notice](https://github.com/pgvector/pgvector/blob/v0.8.5/README.md#index-build-time) with the number of rows at which that happened. The builds here had 1 GB. Record the number of papers and the setting, and raise it when the notice appears.
+6. **The memory that each build had.** An HNSW build slows down sharply once its graph no longer fits in `maintenance_work_mem`, and pgvector [prints a notice](https://github.com/pgvector/pgvector/blob/v0.8.7/README.md#index-build-time) with the number of rows at which that happened. The builds here had 1 GB. Record the number of papers and the setting, and raise it when the notice appears.
 
 What this chapter decided:
 

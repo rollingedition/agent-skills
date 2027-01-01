@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Test many metrics and variants at once"
 chapter_id: test-many-metrics-and-variants
 book: experimentation-and-ab-testing
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: 8VAB-HTE5
+edition_code: T8EQ-SMVZ
 canonical: https://rollingedition.com/experimentation-and-ab-testing/test-many-metrics-and-variants
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Test many metrics and variants at once,” chapter 8 of Experimentation and A/B Testing, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/test-many-metrics-and-variants. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Test many metrics and variants at once,” chapter 8 of Experimentation and A/B Testing, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/test-many-metrics-and-variants. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Test many metrics and variants at once
 
@@ -23,7 +23,7 @@ Guess before you run the example. Suppose a test reads twenty metrics and only t
 
 The test here is `twenty-metric-readout`, a planned test of 40,000 users over 14 days. Two of its metrics have planted effects: notifications opened per user, and favourites added per user. The other eighteen are null, which means the simulator gives them no effect. The family, the set of comparisons that one decision reports, is all twenty. The family-wise error rate is the chance of at least one false win among the tests read. For eighteen independent null tests at 5% each it is one minus 0.95 to the power eighteen, 60.3%, which is far above 5%. The metrics in this test are not independent, since they share users and activity, so the example measures what happens to this run's metrics rather than applying that formula.
 
-Example `twenty-metrics` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `twenty-metrics` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Twenty metrics read on one simulated test, uncorrected and corrected, over 500 resampled tests of that one run.
@@ -108,11 +108,15 @@ These shares describe this run's users and this run's metrics, drawn from one si
 
 ## Correcting for many tests {#correcting-for-many-tests}
 
-Three corrections are common, and each answers a different question. Bonferroni keeps the family-wise error rate at 5% by multiplying each p-value by the number of tests, so a metric passes only when its p-value is under 0.05 divided by twenty. Holm also controls the family-wise error rate, but it steps down. It sorts the p-values, multiplies the p-value at each rank by the number of tests from that rank on (m minus the rank plus one), and keeps each adjusted value no lower than the one before. Its adjusted values are never larger than Bonferroni's, so it finds at least as many wins. Benjamini–Hochberg targets a different quantity. It controls the false discovery rate, which is the expected share of false wins among the wins. Because it does not aim at the chance of any false win, when some effects are real, as in this test, it does not keep that chance at 5%. In the resampled tests of [the twenty-metric test](#twenty-metrics-give-false-wins), a false win among the null metrics occurs in 22 of 500 (4.4%, [2.9%, 6.6%]) under Bonferroni, 23 of 500 (4.6%, [3.1%, 6.8%]) under Holm and 50 of 500 (10.0%, [7.7%, 12.9%]) under Benjamini–Hochberg. The Bonferroni and Holm intervals contain 5%, and Benjamini–Hochberg's lies above it.
+Three corrections are common, and each answers a different question. The Bonferroni correction is an adjustment for running several significance tests at once: divide the significance threshold by the number of tests, or multiply each p-value by it. It keeps the chance of any false positive across all the tests within the chosen level. That chance is the family-wise error rate, which this chapter keeps at 5%, so a metric passes only when its p-value is under 0.05 divided by twenty.
+
+Holm also controls the family-wise error rate, but it steps down. It sorts the p-values, multiplies the p-value at each rank by the number of tests from that rank on (m minus the rank plus one), and keeps each adjusted value no lower than the one before. Its adjusted values are never larger than Bonferroni's, so it finds at least as many wins.
+
+Benjamini–Hochberg targets a different quantity. The false discovery rate is the expected share of false positives among all the results called significant. When many tests are run, holding it at 5% means that at most about one in twenty of the declared findings is expected to be false. The declared findings are this chapter's wins, so Benjamini–Hochberg controls the share of false wins among them. Because it does not aim at the chance of any false win, when some effects are real, as in this test, it does not keep that chance at 5%. In the resampled tests of [the twenty-metric test](#twenty-metrics-give-false-wins), a false win among the null metrics occurs in 22 of 500 (4.4%, [2.9%, 6.6%]) under Bonferroni, 23 of 500 (4.6%, [3.1%, 6.8%]) under Holm and 50 of 500 (10.0%, [7.7%, 12.9%]) under Benjamini–Hochberg. The Bonferroni and Holm intervals contain 5%, and Benjamini–Hochberg's lies above it.
 
 Each correction is written out by hand, on the sorted p-values, and checked against the library versions: scipy's `false_discovery_control` and statsmodels' `multipletests`, along with the lib module's own functions. The code asserts that the by-hand, lib and library numbers agree for each method, so a difference would fail the run.
 
-Example `correction-checks` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `correction-checks` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """The twenty p-values of one simulated readout, adjusted by hand and checked against scipy and statsmodels.
@@ -186,7 +190,7 @@ The figure draws this run's twenty p-values, sorted, against each method's thres
 
 *Figure 8.1. The twenty sorted p-values against the Bonferroni, Holm and Benjamini–Hochberg thresholds for each rank.*
 
-![Twenty sorted p-values as dots, with one flat threshold line and two that rise with rank; the two smallest sit under every line and the third is above all of them](https://rollingedition.ai/books/experimentation-and-ab-testing/2027.01.1/figures/p-values-against-thresholds.svg)
+![Twenty sorted p-values as dots, with one flat threshold line and two that rise with rank; the two smallest sit under every line and the third is above all of them](https://rollingedition.ai/books/experimentation-and-ab-testing/2027.01.2/figures/p-values-against-thresholds.svg)
 
 Figure 8.1 has one flat line, for Bonferroni, at 0.05 divided by the number of metrics. Holm's line steps up with rank, and Benjamini–Hochberg's line rises in proportion to rank. Under Bonferroni a dot passes when it is under the line. Holm reads from the smallest p-value up and stops at the first dot above its line; Benjamini–Hochberg finds the largest rank whose dot is under its line and passes every dot up to it. The two smallest p-values lie under every line, and the third lies above all of them, which is why each method's count is two.
 
@@ -196,9 +200,9 @@ The Evaluating LLM Applications book sets the same kind of level for the interva
 
 [Chapter 1's readout](#what-the-first-readout-shows) found the primary's interval above zero and left the decision waiting. The decision rule needs each guardrail too, and chapter 1 read only orders per user. A guardrail metric is one that must not get worse by more than its margin. [Chapter 5](#one-primary-metric-decided-first) fixed each margin in the plan before the data: a margin is how far a guardrail may move the wrong way before the team treats the change as harm, so the guardrail can be read against it without a second decision about where to draw the line.
 
-A guardrail is tested differently from a primary metric. A non-inferiority test passes when the interval rules out harm larger than the guardrail's margin. The question is not whether the change moved the guardrail at all. The question is whether the change could have made the guardrail worse by more than the margin allows, so a pass means the bad end of the interval is inside the margin, not that nothing changed. Delivery minutes per order and cancellation rate are both metrics where higher is worse, so the bad end is the upper end of the interval for treatment minus control. The upper end of each guardrail's two-sided 95% interval is compared with the plan's margin, which makes this a one-sided test at 2.5%, the same interval that the rule reads for the primary.
+A guardrail is tested differently from a primary metric. A non-inferiority test checks that a change isn't worse than the current version by more than a small margin agreed beforehand. It passes when the confidence interval rules out any harm larger than that margin. Here the margin is the guardrail's, from the plan. The question is not whether the change moved the guardrail at all, so a pass means the bad end of the interval is inside the margin, not that nothing changed. Delivery minutes per order and cancellation rate are both metrics where higher is worse, so the bad end is the upper end of the interval for treatment minus control. The upper end of each guardrail's two-sided 95% interval is compared with the plan's margin, which makes this a one-sided test at 2.5%, the same interval that the rule reads for the primary.
 
-Example `guardrail-non-inferiority` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `guardrail-non-inferiority` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Chapter 1's reorder-button test read against its two guardrails, by non-inferiority at the plan's margins.
@@ -286,13 +290,13 @@ The rule as written gives ship. That word is the rule's output on this run, and 
 
 ## Three variants at once {#three-variants-at-once}
 
-A variant is any changed arm of a test with more than one. A test with a control and two banners has two variants, and each is compared with the same control. Two comparisons from one test form a family, so each needs the correction from [the corrections section](#correcting-for-many-tests). [Chapter 4's formula](#sample-size-by-formula) sizes a test of this kind at half the level for each comparison, so that the two comparisons together stay within the book's 5%. The test had 93,000 users, planned that way. We use Bonferroni here, as for the other families in this chapter, and a reader comparing several variants with one control may also look up Dunnett's procedure, which scipy implements as a test of several means against a control group ([scipy reference for `dunnett`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.dunnett.html)).
+A variant is one of the versions compared in an experiment, such as a page with a new button colour. It usually means a changed version, set against the unchanged one, the control, though some tools count the control as a variant too. In this book it is any changed arm of a test with more than one. A test with a control and two banners has two variants, and each is compared with the same control. Two comparisons from one test form a family, so each needs the correction from [the corrections section](#correcting-for-many-tests). [Chapter 4's formula](#sample-size-by-formula) sizes a test of this kind at half the level for each comparison, so that the two comparisons together stay within the book's 5%. The test had 93,000 users, planned that way. We use Bonferroni here, as for the other families in this chapter, and a reader comparing several variants with one control may also look up Dunnett's procedure, which scipy implements as a test of several means against a control group ([scipy reference for `dunnett`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.dunnett.html)).
 
 The three arms are three bucket ranges on one salt. That is the way [chapter 3's layers](#who-counts-as-in-the-test) keep experiments apart, applied here to the arms of one test.
 
 Holm's rule for two comparisons is short. It sorts the two p-values, multiplies the smaller by two, and keeps the larger no lower than that. Each comparison is decided by its Holm-adjusted p-value. The intervals are Bonferroni intervals at 97.5%. The Bonferroni method sets each of g intervals at 1 minus 0.05 divided by g, and the overall confidence coefficient is then at least 95% ([NIST handbook, Bonferroni's method](https://www.itl.nist.gov/div898/handbook/prc/section4/prc473.htm)). That is the same half level that the test was sized at. Holm can reject a comparison whose Bonferroni interval still includes zero; when that happens, report both.
 
-Example `three-variants` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `three-variants` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """A test of three arms: banner_a and banner_b each against control, with Holm-adjusted p-values and Bonferroni intervals.
@@ -348,11 +352,15 @@ For `banner_b`, this test shows no difference that Holm can separate from chance
 
 ## Bandits against a fixed split {#bandits-against-a-fixed-split}
 
-A multi-armed bandit shifts traffic toward the arm that looks best as data arrives; Thompson sampling does it by drawing from each arm's posterior; regret is the outcome lost to worse arms on the way. The code runs batched Thompson sampling, which updates the posteriors once a day. The bandit builds each arm's posterior with the same function as [chapter 7](#reading-the-odds), `beta_posterior`, from a uniform prior, so each arm's posterior is Beta with one plus its completed orders and one plus its users without an order.
+A multi-armed bandit shifts traffic toward the arm that looks best as data arrives; Thompson sampling does it by drawing from each arm's posterior.
+
+Regret is the total outcome that a test loses by giving some users worse options, compared with giving everyone the best one from the start. Tests that shift users toward the better option as they learn aim to keep it low. This section counts it in orders, for a bandit and for a fixed split.
+
+The code runs batched Thompson sampling, which updates the posteriors once a day. The bandit builds each arm's posterior with the same function as [chapter 7](#reading-the-odds), `beta_posterior`, from a uniform prior, so each arm's posterior is Beta with one plus its completed orders and one plus its users without an order.
 
 The tutorial by Russo and colleagues defines the algorithm for Bernoulli arms ([arXiv 1707.02038](https://arxiv.org/abs/1707.02038)). Each round it draws every arm's success probability from that arm's posterior and plays the arm with the larger draw. The draw is of the success probability, not of the next user's outcome, which is a common misreading. The code updates the posteriors once a day, which is batched Thompson sampling. Each user that day would get one draw from the day's posteriors. The code draws the day's count for treatment at once, as a binomial draw with the day's users and the probability that treatment's rate is the larger, estimated from 1,000 posterior draws. A binomial counts the successes in N trials at one fixed probability ([NIST handbook, binomial distribution](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366i.htm)), so the count is the one that a draw per user at that probability would give.
 
-Example `bandit-vs-fixed` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `bandit-vs-fixed` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Batched Thompson sampling against a fixed 50/50 split: 20 daily batches of 2,000 users, 1,000 repetitions of each
@@ -441,7 +449,7 @@ A heterogeneous treatment effect is one that differs between groups of users. A 
 
 The code takes the one A/A run of `aa-split`, where both arms run the same app, so no segment has a real effect. It takes random splits of that run's users, each user placed by a fair coin, and reads fifteen user segments on each split. The segments are groups such as the cities, the platforms, new or returning users, office or other users, and activity levels. One segment, new users, is named before the data, so it is tested once at 5%. The search covers all fifteen, uncorrected and with Holm.
 
-Example `segment-search` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `segment-search` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Effects in segments of one A/A run, over 500 random splits of its users: one segment named before the data

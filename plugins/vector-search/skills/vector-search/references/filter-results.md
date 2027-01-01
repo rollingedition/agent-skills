@@ -3,13 +3,13 @@ title: "Vector Search"
 chapter: "Filter without losing results"
 chapter_id: filter-results
 book: vector-search
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: BVYM-T5AD
+edition_code: CDGV-F60S
 canonical: https://rollingedition.com/vector-search/filter-results
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Filter without losing results,” chapter 5 of Vector Search, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/filter-results. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Filter without losing results,” chapter 5 of Vector Search, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/filter-results. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Filter without losing results
 
@@ -27,7 +27,7 @@ There are two repairs: scan the papers that pass, or filter inside the graph's w
 
 You can work out what to expect. The one day holds 1,774 of the 100,000 papers, or 1.8%. If the day of a paper has nothing to do with the question, each of the ten has a 1.8% chance of being from that day. Ten such chances leave 0.18 papers on the page on average. The chance that all ten miss is 0.982 multiplied by itself ten times, or about 84%.
 
-Example `filter-after` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `filter-after` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Filter after the search: the graph's ten nearest papers for each title, then each filter's cut. The point rests on how
@@ -128,7 +128,7 @@ The scan also settles what a right answer is. **Recall under a filter** is the s
 
 A scan's [work](#inverted-file), the number of vectors that it compares with the question, is the number of papers that pass.
 
-Example `scan-what-is-left` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `scan-what-is-left` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Scan the papers that pass: exact search over only the papers a filter lets through. The truth under a filter is the
@@ -193,7 +193,7 @@ At width 2, the walk keeps C as well, opens it, and scores E. E passes, scores h
 
 So in faiss, a filter can neither lengthen a walk nor turn it toward the papers that pass. The walk scores the same papers as it would with no filter, and the answer is whatever happens to pass among them. A walk of 978 comparisons should meet about 17 papers from the one day, if they were scattered evenly, and about seven from economics. Seven can't fill a page of ten.
 
-Example `filter-inside` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `filter-inside` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Filter inside the search: the graph and the clusters reject papers while they search. Each compares the same papers as
@@ -299,7 +299,7 @@ The [last section](#inside-the-index) estimated what a walk would meet by suppos
 
 Take the hep-th filter, which passes the 1,407 papers in high-energy theory.
 
-Example `related-or-random` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `related-or-random` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Does a question related to the filter change the answer? A title is related when its own paper is in the filter's
@@ -408,7 +408,7 @@ Figure 5.1 draws both kinds against selectivity. **Selectivity** is the share of
 
 *Figure 5.1. Recall at ten against the share of papers that a filter lets through: random filters as a dashed line, subject filters as labelled dots.*
 
-![Under real subject filters, related titles have higher recall than a random filter of the same size gives, and computer-science titles have lower](https://rollingedition.ai/books/vector-search/2027.01.1/figures/recall-by-share-let-through.svg)
+![Under real subject filters, related titles have higher recall than a random filter of the same size gives, and computer-science titles have lower](https://rollingedition.ai/books/vector-search/2027.01.2/figures/recall-by-share-let-through.svg)
 
 A filter's selectivity is therefore half of what you need. The other half is whether the questions come from inside the filter or from outside it. A test set drawn only from economists would pass the econ filter and tell you nothing about anyone else who uses it.
 
@@ -418,7 +418,7 @@ You now have two ways to run a filter. A scan is exact and costs the papers that
 
 Size suggests an answer. Take a random filter that passes as many papers as yours, find the narrowest width at which the graph reaches the recall you want, and use the cheaper of that width and a scan. Tuning such a rule takes no questions about your filter, only its size. Tune it here on the [tuning half](#nprobe-dial) of the titles, with recall 0.9 as the bar. That bar is this chapter's own, low enough for either method to win. Then run each choice on the judging half.
 
-Example `route-by-size` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `route-by-size` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Scan, or search inside the graph? Two rules choose for each filter. The first is tuned on a random filter that lets

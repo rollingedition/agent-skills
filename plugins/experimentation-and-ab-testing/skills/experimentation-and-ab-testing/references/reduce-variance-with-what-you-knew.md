@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Reduce variance with what you knew before"
 chapter_id: reduce-variance-with-what-you-knew
 book: experimentation-and-ab-testing
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: 8VAB-HTE5
+edition_code: T8EQ-SMVZ
 canonical: https://rollingedition.com/experimentation-and-ab-testing/reduce-variance-with-what-you-knew
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Reduce variance with what you knew before,” chapter 6 of Experimentation and A/B Testing, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/reduce-variance-with-what-you-knew. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Reduce variance with what you knew before,” chapter 6 of Experimentation and A/B Testing, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/reduce-variance-with-what-you-knew. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Reduce variance with what you knew before
 
@@ -21,7 +21,7 @@ The adjustment works only for some measurements. A covariate has to be something
 
 ## A covariate measured before the test {#a-covariate-measured-before-the-test}
 
-A covariate is a measurement of each user used in the analysis besides the arm. This chapter adjusts only for pre-treatment covariates, measured before assignment, which the change cannot move. The test's arms come from the hash rule that [chapter 3](#assign-users-and-check-the-split) checks, so each user's history is whatever it was before the change reached them. No arm can move a day that ended before the test began.
+A covariate is a measurement of each user or other unit, besides its group and its outcome, that an analysis takes into account, such as past spending. In an experiment, one taken before the start can reduce noise without biasing the result. This chapter adjusts only for pre-treatment covariates, measured before assignment, which the change cannot move. The test's arms come from the hash rule that [chapter 3](#assign-users-and-check-the-split) checks, so each user's history is whatever it was before the change reached them. No arm can move a day that ended before the test began.
 
 That is the whole argument for using history. Randomisation gives each arm a fair sample of the same users, so the two arms' histories differ only by chance. A gap in history between the arms says nothing about the change. It is a gap the adjustment can correct, and the correction is only honest because the history was fixed before the change could act on it.
 
@@ -33,20 +33,20 @@ The history has to stop on the day before the test starts, which in this book is
 
 [Chapter 4's sample-size formula](#sample-size-by-formula) takes σ, the spread of one user's outcome, and the users that the formula requires grow with σ squared. Chapter 4 computes 49,968 users for a 5% effect at 80% power, both arms together, and the plan sets 50,000 for this test. With a covariate, the spread that matters is the spread of the adjusted outcome. The paper's algebra makes it the unadjusted spread times the square root of one minus the squared correlation between outcome and covariate. The formula's σ squared falls by that factor, and so do the users it requires. The users saved in this section are counted against the same 50,000.
 
-The method is called CUPED, after the paper that introduced it. It subtracts from each user's outcome the part that the covariate predicts. Deng, Xu, Kohavi and Walker (2013) set out the form in a [WSDM paper](https://www.exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf). In the book's notation, with Y the outcome and X the covariate:
+CUPED, short for controlled-experiment using pre-experiment data, is a way to make an A/B test more precise. It adjusts each user's outcome by what their earlier behaviour predicts, which removes variation the change didn't cause, so smaller effects can be detected. Deng, Xu, Kohavi and Walker (2013) introduced it, and set out its form, in a [WSDM paper](https://www.exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf). In the book's notation, with Y the outcome and X the covariate:
 
 ```
 adjusted outcome = Y - theta * (X - mean of X over both arms)
 theta = covariance of Y and X / variance of X
 ```
 
-CUPED subtracts θ times each user's centred pre-test value from their outcome, with θ chosen to remove the most variance. θ is the CUPED coefficient. It is the slope of the outcome on the covariate, so a user with one more order before the test has θ more orders in the test taken away. The adjustment removes the part of each user's test orders that their history predicts. X is centred on its mean over all users in the test, so the adjusted outcome keeps the overall average. Each arm's mean moves by θ times that arm's covariate gap from it, which is what moves the difference below.
+The formula subtracts θ times each user's centred pre-test value from their outcome, with θ chosen to remove the most variance. θ is the CUPED coefficient. It is the slope of the outcome on the covariate, so a user with one more order before the test has θ more orders in the test taken away. The adjustment removes the part of each user's test orders that their history predicts. X is centred on its mean over all users in the test, so the adjusted outcome keeps the overall average. Each arm's mean moves by θ times that arm's covariate gap from it, which is what moves the difference below.
 
 The paper shows one thing about this form that matters here: the variance of the adjusted difference is the unadjusted variance times one minus the squared correlation between the outcome and the covariate. With θ estimated from the test's own data, the adjusted difference is unbiased in large samples, because its bias shrinks as n grows ([Lin 2013](https://arxiv.org/abs/1208.2301)), provided the covariate was measured before assignment. The paper reports that on Bing's experiments the method cut variance by about 50%, which it presents as the same power with half the users. That is one platform's result.
 
 The book's θ is computed inside each arm first. Each arm is centred on its own mean, and the slope is taken over both arms together. The difference between the arms therefore cannot enter θ.
 
-Example `cuped-by-hand` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
+Example `cuped-by-hand` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.2:
 
 ```python
 """Adjust the test with CUPED: subtract the part of each user's outcome that their pre-test orders predict.
@@ -117,7 +117,7 @@ On this run, the adjustment changes what the interval says. The unadjusted inter
 
 ## Check the adjustment with a regression {#regression-adjustment}
 
-Many teams already run regressions on their tests, and they will ask whether the adjustment is one. For this design it gives the same estimate. Regression adjustment is an ordinary least squares fit of the outcome on the arm and on the centred covariate, with standard errors that stay valid when users' outcomes vary by different amounts:
+Many teams already run regressions on their tests, and they will ask whether the adjustment is one. For this design it gives the same estimate. Regression adjustment is a way to estimate a treatment's effect: fit a regression of the outcome on the treatment and on characteristics measured before it. The treatment's coefficient then compares like with like on those characteristics, which can reduce bias in observational data and noise in experiments. Here it is an ordinary least squares fit of the outcome on the arm and on the centred covariate, with standard errors that stay valid when users' outcomes vary by different amounts:
 
 ```
 orders = a + b * treatment + c * (covariate - its mean)
@@ -127,7 +127,7 @@ The fit has one slope, c, shared by both arms, and no treatment-by-covariate int
 
 The robust standard errors are there because of a result by Lin (2013), ["Agnostic notes on regression adjustments to experimental data: Reexamining Freedman's critique"](https://arxiv.org/abs/1208.2301) in the *Annals of Applied Statistics*. It shows that the Huber–White sandwich standard error is consistent or asymptotically conservative, whether or not the interactions are in the model. The same paper shows that least squares adjustment with a full set of treatment-by-covariate interactions cannot hurt asymptotic precision, while without the interactions it can. This chapter's fit has no interactions, and its interval is the no-interaction fit's interval. Nothing in the examples tests whether the interacted fit would do better.
 
-Example `cuped-three-ways` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `cuped-three-ways` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """The same CUPED adjustment three ways: this book's regression code, statsmodels, and tea-tasting's covariate option.
@@ -197,7 +197,7 @@ A fit on the same window it predicts would look better than it is. [Chapter 5](#
 
 Before running it, guess whether a predictor built from eight features will remove much more of the variance than the pre-test orders alone.
 
-Example `cupac` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
+Example `cupac` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.2:
 
 ```python
 """CUPAC: predict each user's orders in the next 28-day window from earlier features, and use the prediction as the
@@ -275,11 +275,11 @@ On this data the two covariates remove the same share to the printed digit, and 
 
 ## Stratify by city {#stratify-by-city}
 
-City is another measure fixed before the test, and it can be used without a regression. Post-stratification splits the test's users by a measure that the change cannot move, here the city, compares treatment and control inside each group, and averages the group differences, weighted by each group's share of the test's users. Stratified randomisation does the splitting at assignment, which this book's hash rule doesn't.
+City is another measure fixed before the test, and it can be used without a regression. Post-stratification is an analysis step that splits an experiment's users into groups by a trait the change can't affect, such as country, compares treatment and control within each group, then averages the differences, weighted by group size. It makes the estimate more precise when outcomes differ between the groups. Here the groups are the cities, and each one's weight is its share of the test's users. Stratified randomisation does the splitting at assignment, which this book's hash rule doesn't.
 
 A city is a fixed attribute of the user, and the change cannot move it, so it meets [the same condition as the covariate in the first section](#a-covariate-measured-before-the-test). Each group must hold users in both arms. A group with users in one arm only has no difference to average.
 
-Example `post-stratify-by-city` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
+Example `post-stratify-by-city` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.2:
 
 ```python
 """Post-stratify the test by city: compare treatment and control inside each city, then average the city differences.
@@ -329,7 +329,7 @@ A measurement taken during the test must never be a covariate in this adjustment
 
 Take a measure the change does move: the orders each user places on test days 0 to 2, which this section calls the first-three-days covariate. Those days are part of the 14-day outcome window, days 0 to 13, so the covariate is a slice of the outcome itself. The adjustment compares treatment and control users who had the same number of those orders. If treatment raised those orders, the comparison holds back part of the difference that the treatment made. No primary source is cited here for the general rule.
 
-Example `post-assignment-covariate` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
+Example `post-assignment-covariate` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.2:
 
 ```python
 """A covariate measured after assignment absorbs part of the effect it was meant to help with.
@@ -392,7 +392,7 @@ Test data usually lives in a warehouse as one row per user per day, and the anal
 
 At the pinned version, DuckDB (2.0.1) returns a sum of squared integers as a 128-bit integer, so those sums come back exact and do not round. The query keeps the sums as whole numbers, and the code computes the pooled θ from the cross-products.
 
-Example `cuped-in-sql` (Python 3.13.16 · duckdb 2.0.1 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.1:
+Example `cuped-in-sql` (Python 3.13.16 · duckdb 2.0.1 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0), passing in Edition 2027.01.2:
 
 ```python
 """The CUPED estimate computed from per-arm sums in DuckDB SQL, beside the same estimate computed in Python.

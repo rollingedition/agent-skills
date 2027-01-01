@@ -1,6 +1,6 @@
 papers: 100,000
 embedding_model: BAAI/bge-small-en-v1.5 at revision 5c38ec7
-libraries: faiss 1.16.1, numpy 2.5.5
+libraries: faiss 1.16.1, numpy 2.6.0
 design: one-byte codes, 20 candidates rescored
 index_digest: 97c5652e0e
 recall_titles: 1.000

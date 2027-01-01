@@ -3,19 +3,21 @@ title: "Language Models from the Ground Up"
 chapter: "The transformer block"
 chapter_id: the-transformer-block
 book: language-models-from-the-ground-up
-edition: 2027.01.1
-verified: 2026-12-27
-edition_code: PKP0-JMCV
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 2DC7-1M05
 canonical: https://rollingedition.com/language-models-from-the-ground-up/the-transformer-block
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“The transformer block,” chapter 7 of Language Models from the Ground Up, Edition 2027.01.1, examples passed Dec 27, 2026. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/the-transformer-block. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“The transformer block,” chapter 7 of Language Models from the Ground Up, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/the-transformer-block. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # The transformer block
 
 By the end of this chapter you can assemble a transformer block from its parts, joined by residual connections: attention, normalization, a gated feed-forward layer and position information. You can then stack blocks into a complete language model. You'll check each part on the store's trained model, check the whole model against PyTorch's own implementations, measure what each block and each detail contributes, and count where the parameters go.
 
-[Chapter 6](#attention) built attention: each position looks back at earlier ones and takes a weighted average of what it finds. Attention alone isn't a language model, and the store, an online furniture and home-goods shop, needs more than attention. It moves information between positions but transforms little of it, and it has almost no sense of word order. Layers of it stacked directly also degrade: without the other parts of a block, the output of pure attention tends towards the same vector at every position, faster with every layer ([Dong et al., 2021](https://arxiv.org/abs/2103.03404)). The **transformer block** adds parts around attention that transform each position, give it word order (in the form this chapter builds) and keep a deep stack from degrading ([Vaswani et al., 2017](https://arxiv.org/abs/1706.03762)).
+[Chapter 6](#attention) built attention: each position looks back at earlier ones and takes a weighted average of what it finds. Attention alone isn't a language model, and the store, an online furniture and home-goods shop, needs more than attention. It moves information between positions but transforms little of it, and it has almost no sense of word order. Layers of it stacked directly also degrade: without the other parts of a block, the output of pure attention tends towards the same vector at every position, faster with every layer ([Dong et al., 2021](https://arxiv.org/abs/2103.03404)).
+
+A **transformer block** is the unit a transformer model repeats: an attention layer, which lets tokens exchange information, then a small network applied to each token on its own. Rescaling the vectors and adding each part's output to its input keep a deep stack of blocks trainable. So the block supplies what attention alone lacks ([Vaswani et al., 2017](https://arxiv.org/abs/1706.03762)): it transforms each position, it keeps a deep stack from degrading and, in the form this chapter builds, it gives attention word order.
 
 This chapter builds the block in the form the LLaMA models popularized: normalization of each part's input with RMSNorm, a gated feed-forward layer and rotary position embeddings in every layer ([Touvron et al., 2023](https://arxiv.org/abs/2302.13971), section 2.2). SmolLM2, whose tokenizer [chapter 2](#read-an-open-tokenizer) read, is built the same way. Its 360-million-parameter model has 960 dimensions, 32 layers and 15 heads, and differs from the store's model in two details covered below: its heads share keys and values, and its rotary positions turn more slowly ([configuration](https://huggingface.co/HuggingFaceTB/SmolLM2-360M/blob/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/config.json)).
 
@@ -26,13 +28,13 @@ The store's model, trained on the store's product text, is 4 of these blocks bet
 
 ## Add each part's output to a residual stream {#add-to-the-residual-stream}
 
-In [chapter 5](#a-neural-language-model)'s [window model](#predict-from-a-window), each layer replaced its input: the hidden layer's output was all the output layer saw. A transformer block adds to its input instead. Each part computes something from the current vector and adds its output to it: x ← x + attention(x), then x ← x + feed-forward(x). Adding a part's output to its input, instead of replacing the input, is a **residual connection**. It comes from image models, where very deep stacks of layers trained well only once each layer added to its input instead of replacing it ([He et al., 2016](https://arxiv.org/abs/1512.03385)).
+In [chapter 5](#a-neural-language-model)'s [window model](#predict-from-a-window), each layer replaced its input: the hidden layer's output was all the output layer saw. A transformer block adds to its input instead. A **residual connection** adds the input of a layer or block in a neural network to its output, instead of passing on the output alone. Each layer then learns a change to what it's given, which makes deep networks easier to train. In the block, each part computes something from the current vector and adds its output to it: x ← x + attention(x), then x ← x + feed-forward(x). The idea comes from image models, where very deep stacks of layers trained well only once each layer added to its input instead of replacing it ([He et al., 2016](https://arxiv.org/abs/1512.03385)).
 
-Two consequences follow. With the additions, the signal can pass "directly from one block to any other block", forwards and, as [gradients](#compute-gradients), backwards, so a deep stack trains far more reliably than it would without them ([He et al., 2016b](https://arxiv.org/abs/1603.05027)). And every position's vector becomes a shared workspace that each part reads from and writes to: the token's embedding goes in at the bottom, each part adds what it computes, and the output layer reads the sum at the top. Elhage and colleagues call this running sum, each position's vector with every part's output added to it, the **residual stream** ([Elhage et al., 2021](https://transformer-circuits.pub/2021/framework/index.html)).
+Two consequences follow. With the additions, the signal can pass "directly from one block to any other block", forwards and, as [gradients](#compute-gradients), backwards, so a deep stack trains far more reliably than it would without them ([He et al., 2016b](https://arxiv.org/abs/1603.05027)). And every position's vector becomes a shared workspace, which has its name from Elhage and colleagues ([Elhage et al., 2021](https://transformer-circuits.pub/2021/framework/index.html)). The **residual stream** is the running vector for each token as it passes through a transformer. Every layer reads from it and adds its output back to it, so later layers can use what earlier ones found. The token's embedding goes in at the bottom, each part of each block adds what it computes, and the output layer reads the sum at the top.
 
 Run the store's model on one validation product and, at every layer, measure the length of what attention adds, of what the [feed-forward layer](#transform-each-position) adds, and of the vectors after both additions, averaged over positions. A vector's length here is the square root of the sum of its squared numbers:
 
-Example `residual-stream` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `residual-stream` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Runs the store's model on one validation product, one block at a time, and prints how much attention and the
@@ -79,7 +81,11 @@ The stream grows through the layers, because each addition piles onto the last. 
 
 ## Normalize before each part {#normalize-before-each-part}
 
-The residual stream grows through the layers, as the [previous section](#add-to-the-residual-stream) measured, so each part should read a rescaled copy of it. **Normalization** rescales a vector to a standard size before a part reads it, so the part's weights work the same whether the stream is short or long. The original transformer normalized after each addition, with **layer normalization**, which subtracts each vector's mean and divides by its standard deviation, and applies a learned gain and bias ([Ba et al., 2016](https://arxiv.org/abs/1607.06450)). Xiong and colleagues showed that normalizing before each part instead trains more stably, because only the copy each part reads is rescaled, never the stream itself ([Xiong et al., 2020](https://arxiv.org/abs/2002.04745)). And **RMSNorm** drops the mean: it divides each vector by its root mean square, the square root of the average of its squared numbers, and multiplies each dimension by a learned gain ([Zhang and Sennrich, 2019](https://arxiv.org/abs/1910.07467)):
+The residual stream grows through the layers, as the [previous section](#add-to-the-residual-stream) measured, so each part should read a rescaled copy of it. **Normalization**, in a neural network, is a step that rescales the numbers passed between layers to a standard size. Each layer then reads values in a steady range, however large or small they had become, which keeps training stable. In a block, it means a part's weights work the same whether the stream is short or long.
+
+The original transformer normalized after each addition, and with a fuller method than the store's model uses. **Layer normalization** is a common form of normalization in neural networks: it rescales each vector to a mean of zero and a standard deviation of one, then applies a learned scale and shift. It gets there by subtracting the vector's mean and dividing by its standard deviation, and the learned scale and shift are called the gain and the bias ([Ba et al., 2016](https://arxiv.org/abs/1607.06450)).
+
+Xiong and colleagues showed that normalizing before each part instead trains more stably, because only the copy each part reads is rescaled, never the stream itself ([Xiong et al., 2020](https://arxiv.org/abs/2002.04745)). And **RMSNorm** drops the mean: it divides each vector by its root mean square, the square root of the average of its squared numbers, and multiplies each dimension by a learned gain ([Zhang and Sennrich, 2019](https://arxiv.org/abs/1910.07467)):
 
 RMSNorm(x) = x / √(mean(x²) + ε) · g
 
@@ -87,7 +93,7 @@ where ε is a tiny number, 10⁻⁵ here, that keeps the division safe, and g is
 
 Normalize the stream of the same validation product by hand at both ends of the model, entering the first block and leaving the last, with the gain left at 1, and compare every position's vector with `lib.transformer.rms_norm`:
 
-Example `rms-norm-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `rms-norm-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Normalizes one validation product's residual stream by hand, entering the first block and leaving the last, and
@@ -133,17 +139,19 @@ So though the stream grew many times longer across the layers, every attention a
 
 ## Transform each position with a gated feed-forward layer {#transform-each-position}
 
-Attention moves information between positions; the **feed-forward layer** transforms it, at each position separately. It's the same idea as [chapter 5](#a-neural-language-model)'s [hidden layer](#predict-from-a-window): widen the vector, apply a function that isn't a straight line, and narrow the result back to the stream's width. The store's model widens 128 numbers to 352.
+A **feed-forward layer** is a small neural network inside each block of a transformer. Attention moves information between positions in the text; the feed-forward layer then transforms what each position holds, separately and with the same weights. It's the same idea as [chapter 5](#a-neural-language-model)'s [hidden layer](#predict-from-a-window): widen the vector, apply a function that isn't a straight line, and narrow the result back to the stream's width. The store's model widens 128 numbers to 352.
 
-The form the LLaMA models use is **gated**. A gated feed-forward layer computes two widened vectors from the input, passes one through a function, here one called SiLU, and multiplies the two number by number, so the first decides how much of the second gets through ([Shazeer, 2020](https://arxiv.org/abs/2002.05202)):
+The form the LLaMA models use adds a gate. A **gated feed-forward layer** is a part of a transformer that computes two vectors from its input and multiplies them number by number, so one controls how much of the other gets through. SwiGLU, common in recent language models, is one version. The LLaMA models use it, and so does the store's model: it computes two widened vectors, passes the first through a function called SiLU, and multiplies the two, so the first is the gate ([Shazeer, 2020](https://arxiv.org/abs/2002.05202)):
 
 FFN(x) = (SiLU(x W_gate) ⊙ (x W_up)) W_down
 
-where ⊙ multiplies number by number, and SiLU(z) = z · σ(z), with σ the logistic function from [chapter 4](#learn-by-predicting-neighbours). SiLU passes large positive numbers almost unchanged and turns large negative ones to nearly zero, smoothly. Shazeer compared several gated forms with the plain one, at the same number of parameters, and found the gated ones predicted better; this form is called SwiGLU.
+where ⊙ multiplies number by number. Shazeer compared several gated forms with the plain one, at the same number of parameters, and found the gated ones predicted better.
+
+SiLU is an activation function, the step in a neural network that lets it learn more than straight-line relationships. It passes large positive numbers almost unchanged and turns large negative ones to nearly zero, with a smooth curve between. In symbols, SiLU(z) = z · σ(z), with σ the logistic function from [chapter 4](#learn-by-predicting-neighbours).
 
 What does the gate shut? Compute SiLU at three points, then run the first block's real feed-forward layer on the same validation product and count, at each position, how many of its hidden units the gate nearly shuts:
 
-Example `gated-feed-forward` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `gated-feed-forward` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Computes SiLU at three points, then runs block 1's feed-forward layer on one validation product and counts the hidden
@@ -193,7 +201,9 @@ The feed-forward layers hold most of a block's parameters: in the store's model,
 
 ## Give attention positions with rotations {#rotary-positions}
 
-A weighted average ignores the order of what it averages, as [chapter 6](#look-back-with-a-weighted-average) showed, so attention gets at most a weak sense of position from the causal mask alone. The original transformer added a vector for each position to each token's embedding ([Vaswani et al., 2017](https://arxiv.org/abs/1706.03762), section 3.5). The LLaMA models instead use **rotary position embeddings**, RoPE, which work inside attention, at each layer ([Su et al., 2021](https://arxiv.org/abs/2104.09864); [Touvron et al., 2023](https://arxiv.org/abs/2302.13971), section 2.2). Before scoring, RoPE rotates each query and key by angles that grow with its position. The vector's d numbers are taken in pairs, number i with number i + d/2 in the store's model, and each pair (a, b) is treated as a point on a plane and turned around the origin. At position p, pair i turns by the angle p·θᵢ, where θᵢ = 10000^(−i/(d/2)):
+A weighted average ignores the order of what it averages, as [chapter 6](#look-back-with-a-weighted-average) showed, so attention gets at most a weak sense of position from the causal mask alone. The original transformer added a vector for each position to each token's embedding ([Vaswani et al., 2017](https://arxiv.org/abs/1706.03762), section 3.5). The LLaMA models instead put position inside attention, at each layer, by rotating vectors ([Su et al., 2021](https://arxiv.org/abs/2104.09864); [Touvron et al., 2023](https://arxiv.org/abs/2302.13971), section 2.2).
+
+**Rotary position embeddings** (RoPE) are a way to tell a transformer the order of its tokens. Each query and key vector is rotated by angles that grow with its position, so attention scores depend on how far apart two tokens are. The rotation comes before scoring. The vector's d numbers are taken in pairs, number i with number i + d/2 in the store's model, and each pair (a, b) is treated as a point on a plane and turned around the origin. At position p, pair i turns by the angle p·θᵢ, where θᵢ = 10000^(−i/(d/2)):
 
 (a, b) → (a cos pθᵢ − b sin pθᵢ, a sin pθᵢ + b cos pθᵢ)
 
@@ -203,7 +213,7 @@ Rotation has two properties that suit attention. It doesn't change a vector's le
 
 Rotate a random query and key of 32 numbers, the size of the store's heads, for positions 0 to 19, and compare scaled scores, as [chapter 6](#attention) defines them, at three pairs, which tests that:
 
-Example `rope-by-hand` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `rope-by-hand` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Rotates one random query and key for each of 20 positions, checks that the rotation keeps their lengths, and scores
@@ -242,9 +252,9 @@ Figure 7.1 plots the scaled score of that query and key against the offset betwe
 
 *Figure 7.1. Scaled score of one random query and key against the offset between them, for keys at two positions.*
 
-![The score of one query and key follows the offset between them, so the two keys' lines lie on top of each other](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.1/figures/rope-depends-on-offset.svg)
+![The score of one query and key follows the offset between them, so the two keys' lines lie on top of each other](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/rope-depends-on-offset.svg)
 
-Example `figure-rope-depends-on-offset` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `figure-rope-depends-on-offset` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Scores the same random query and key as rope-by-hand, for every offset between them, once for a key at position 2 and
@@ -325,7 +335,7 @@ PyTorch trained the store's model once, in `recordings/transformer.py`, as it tr
 
 To test the whole forward pass, recompute the saved product's logits in NumPy and compare every position with PyTorch's:
 
-Example `transformer-same-as-pytorch` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `transformer-same-as-pytorch` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Recomputes the store's model's logits in NumPy for the validation product the training script saved, and checks every
@@ -365,7 +375,7 @@ The model is checked; now measure what its blocks contribute. Because every bloc
 
 Which block's removal hurts most? Predict one, then score the names and descriptions of the first 100 validation products, 7,624 predictions in all, with the full model and with each block left out in turn:
 
-Example `skip-a-block` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `skip-a-block` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Scores the names and descriptions of the first 100 validation products with the full model, and with each block left
@@ -429,7 +439,7 @@ Every detail of a block has to match the weights it runs with, and a mismatch do
 
 One wrong detail of RoPE at a time shows what each costs: score the same 100 validation products with the trained weights, pairing neighbouring numbers instead of halves, a base of 100,000, SmolLM2's, instead of the store's 10,000, and no RoPE at all:
 
-Example `mismatched-details` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `mismatched-details` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Scores the same 100 validation products with the trained weights, changing one detail of RoPE at a time: how it pairs
@@ -480,7 +490,7 @@ The other difference from SmolLM2 is [grouped-query attention](#parameters-at-sc
 
 With every part built, count what the model learns, and where. A model's parameters are its capacity to learn, and where they sit says what it spends that capacity on. The trained model's count, by part:
 
-Example `transformer-parameters` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `transformer-parameters` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Counts the store's model's parameters by part from its saved weights, and prints its settings. The prose's point
@@ -524,7 +534,9 @@ vocabulary: 4,142
 
 The model has 1,334,144 parameters, slightly fewer than the 1,394,732 of [chapter 5](#a-neural-language-model)'s window model. The two are about the same size but spend their parameters differently. The window model put about three quarters of its parameters in its output layer, and could see four tokens back. The transformer puts most of its parameters in its blocks, 540,672 of them in feed-forward layers alone. It shares its embeddings with its output, and can see every earlier token in a text of up to 160 tokens.
 
-The embedding table, shared with the output layer, holds 530,176 parameters, 40% of the total, because it has a row of 128 numbers for each of the 4,142 tokens. Those are the store tokenizer's vocabulary plus four markers: start, separator, end, and padding, which fills out short texts in a training batch. [Chapter 8](#training-a-small-model) explains how the model was trained, and measures it against the baseline.
+The embedding table, shared with the output layer, holds 530,176 parameters, 40% of the total, because it has a row of 128 numbers for each of the 4,142 tokens. Those are the store tokenizer's vocabulary plus four markers: start, separator, end and padding.
+
+The first three mark where a text's parts start and end. Padding is filler tokens added to shorter texts so that every text in a batch has the same length, which lets them be processed together as one block of numbers. Training leaves the filler out of the loss, so the model isn't taught to predict it. [Chapter 8](#training-a-small-model) explains how the model was trained, and measures it against the baseline.
 
 **Working rule:** Count parameters by part whenever you design or load a model. At small sizes, the embedding table is a large share of the total, so tie it to the output layer, and choose the vocabulary size with that cost in mind, as [chapter 2's](#choose-how-many-merges) choice of merges did.
 

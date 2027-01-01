@@ -3,13 +3,13 @@ title: "Vector Search"
 chapter: "Search only the nearest clusters"
 chapter_id: nearest-clusters
 book: vector-search
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: BVYM-T5AD
+edition_code: CDGV-F60S
 canonical: https://rollingedition.com/vector-search/nearest-clusters
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Search only the nearest clusters,” chapter 3 of Vector Search, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/nearest-clusters. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Search only the nearest clusters,” chapter 3 of Vector Search, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/nearest-clusters. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Search only the nearest clusters
 
@@ -27,7 +27,7 @@ That loop is called k-means. K-means is an algorithm that sorts points into a ch
 
 The finder ranks by dot product, so its clusters must use the same measure of near. After each move we rescale the centre to length 2,000, the length that [chapter 1](#what-near-means) gave every paper, because otherwise a longer centre would attract papers by its length alone. Spherical k-means is k-means that compares points by direction: each joins the centre with the highest dot product, and each centre is rescaled to a fixed length after it moves. That is the form used here. On the whole collection the loop starts from 316 papers picked at random and runs for 15 rounds. Watch how many papers change list in each. Whether 316 is a good number comes [later](#the-rule-of-thumb).
 
-Example `clusters-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.5.5 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `clusters-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """k-means written out one round at a time, on all 100,000 papers and 316 centres, and then the fields of the papers that
@@ -133,7 +133,7 @@ With the papers filed, the title about modular curves can skip most of them. The
 
 Probing is opening one of the clusters of an inverted file during a search, and comparing the query with every vector on its list. The more clusters a search probes, the less it misses and the more it costs. `nprobe` is the number of clusters that a search probes. Here the title goes through the three steps twice, probing one cluster and then 16.
 
-Example `ivf-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.5.5 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `ivf-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """One search of the inverted file worked by hand, for a title about modular curves, with one list opened and then 16. The
@@ -218,7 +218,7 @@ If you don't set `nprobe`, faiss opens one list: [its header file](https://raw.g
 
 More lists find more, and cost more. The way to see the exchange is a sweep: run the same queries at 1, 2, 4 and so on up to 64 lists, and record recall, the share of the true ten that come back, and work at each.
 
-Example `probe-sweep` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.5.5 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `probe-sweep` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """How many lists to open: faiss's inverted file on the 316 centres at nprobe 1 to 64. The point rests on the setting
@@ -320,7 +320,7 @@ figure: figures/probe-sweep.svg
 
 *Figure 3.1. Recall at ten against work, from 1 to 64 lists opened.*
 
-![Two lines of recall at ten against work on a log scale, one for titles and one for abstracts. The abstracts line is higher at every setting, and both lines flatten towards the right, where each step nearly doubles the work.](https://rollingedition.ai/books/vector-search/2027.01.1/figures/probe-sweep.svg)
+![Two lines of recall at ten against work on a log scale, one for titles and one for abstracts. The abstracts line is higher at every setting, and both lines flatten towards the right, where each step nearly doubles the work.](https://rollingedition.ai/books/vector-search/2027.01.2/figures/probe-sweep.svg)
 
 Each step buys less than the one before. In Figure 3.1, both lines climb steeply and then flatten. Going from 8 lists to 16 takes recall on titles from 0.875 to 0.942. Going from 32 to 64 adds far less, from 0.980 to 0.994, and it costs about ten thousand more comparisons a query. The curve has no corner that says "stop here", so someone has to say how much recall is enough.
 
@@ -342,11 +342,11 @@ Suppose that all lists are the same length. With N papers in K clusters, each li
 
 But we don't open one list. A search that opens p lists makes K + pN/K comparisons, and that is smallest when K is the square root of p times N. For the 16 lists that we open, it comes to 1,265 clusters, four times as many. The formula can't settle the matter either, because it holds p still. Shorter lists hold less of the true ten, so with more clusters a search has to open more of them.
 
-Published advice doesn't settle it. faiss's [guidelines for choosing an index](https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index), read on Dec 31, 2026, suggest 4 to 16 times the square root for the clustering step of an index under a million vectors, which is 1,265 to 5,060 here. The same page puts the least training data at 30 vectors for each cluster, and that caps this collection at about 3,300. [pgvector's README](https://github.com/pgvector/pgvector/blob/v0.8.5/README.md) suggests a thousandth of the rows up to a million, which is 100. The two start more than ten times apart, so we measure.
+Published advice doesn't settle it. faiss's [guidelines for choosing an index](https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index), read on Dec 31, 2026, suggest 4 to 16 times the square root for the clustering step of an index under a million vectors, which is 1,265 to 5,060 here. The same page puts the least training data at 30 vectors for each cluster, and that caps this collection at about 3,300. [pgvector's README](https://github.com/pgvector/pgvector/blob/v0.8.7/README.md) suggests a thousandth of the rows up to a million, which is 100. The two start more than ten times apart, so we measure.
 
 We build 158, 316 and 1,265 clusters, and compare them twice: first with 16 lists open in each, then with as many as each needs to reach 0.97 on the tuning half of the abstracts.
 
-Example `how-many-clusters` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.5.5 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `how-many-clusters` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """How many lists to build: 158, 316 and 1,265, compared first at one nprobe and then at the recall each has to reach. The
@@ -434,7 +434,7 @@ The target allows some misses, and they don't fall evenly. Imagine two centres, 
 
 You can tell the two kinds apart before searching. Take the score of the query's best centre minus the score of its second best, and call that the gap. A small gap means that the query is near a border. Sorted by gap, the abstract queries show what a border costs when one list is open, which is where it does the most harm. After them comes one title, searched at our usual 16 lists.
 
-Example `border-queries` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.5.5 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `border-queries` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Which queries lose the most at a border between clusters, and one title whose paper is filed just past the lists that a

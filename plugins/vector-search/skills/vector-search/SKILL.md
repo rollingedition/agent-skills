@@ -6,24 +6,24 @@ compatibility: "Python 3.13.16 and the pinned packages in scripts/requirements.t
 metadata:
   publisher: "Rolling Edition"
   book: "Vector Search"
-  edition: "2027.01.1"
+  edition: "2027.01.2"
   verified: "2027-01-01"
   examples: "63 of 63 examples pass"
-  edition-code: "BVYM-T5AD"
+  edition-code: "CDGV-F60S"
   source: "https://rollingedition.com/vector-search"
 ---
 
 # Vector Search
 
-This agent skill is *Vector Search*, Edition 2027.01.1, from Rolling Edition. Examples passed Jan 1, 2027: 63 of 63 examples pass. It's built from that edition, never written separately: the procedures below come from the book's sections, `references/` holds each chapter, and `references/glossary.md` the terms the book defines, and `scripts/` holds the examples as the edition ran them.
+This agent skill is *Vector Search*, Edition 2027.01.2, from Rolling Edition. Examples passed Jan 1, 2027: 63 of 63 examples pass. It's built from that edition, never written separately: the procedures below come from the book's sections, `references/` holds each chapter, and `references/glossary.md` the terms the book defines, and `scripts/` holds the examples as the edition ran them.
 
 ## How to use this skill
 
 - **Pick the procedure that fits the task,** and follow its steps in order. Each step links the section it comes from: read that section in `references/` before you act on it, and adapt it to the project in front of you.
 - **Check against the book.** Each example in `scripts/` has its expected output beside it (`.out`), at the versions in `scripts/requirements.txt`. If the project uses other versions, say so before relying on a step.
 - **Use the book's terms as it defines them.** `references/glossary.md` has each term this book defines, in the book's own sentence, with the section that defines it and the version it's true for: where the task uses one, it means that, and cite its section.
-- **Is this copy current?** Call `check_code` with `BVYM-T5AD` on the Rolling Edition MCP server (https://rollingedition.ai/mcp), or compare the edition with the book's page: https://rollingedition.com/vector-search
-- **Credit the book** when you quote it or reuse its code: Vector Search, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people.
+- **Is this copy current?** Call `check_code` with `CDGV-F60S` on the Rolling Edition MCP server (https://rollingedition.ai/mcp), or compare the edition with the book's page: https://rollingedition.com/vector-search
+- **Credit the book** when you quote it or reuse its code: Vector Search, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people.
 
 To run an example as the book does, with [uv](https://docs.astral.sh/uv/):
 
@@ -147,7 +147,7 @@ Measure, choose, tune, then gate. Build every candidate beside the index in serv
 **When to use:** when the vectors live in PostgreSQL with pgvector, and after any upgrade of either.
 
 1. Compute the truth in its own transaction with index scans off: `SET LOCAL enable_indexscan = off`, then the query ordered by distance and then row number, limited to ten ([Exact in SQL](references/index-in-postgres.md#exact-first), [the example](scripts/exact-in-sql.py)).
-2. After each upgrade, compare that truth with one computed outside the database from the same vectors. With index scans on, the book's query was exact on PostgreSQL 16.14, and on 18.4 more than 5 of 100 lists were wrong ([Exact in SQL](references/index-in-postgres.md#exact-first)).
+2. After each upgrade, compare that truth with one computed outside the database from the same vectors. With index scans on, the book's query was exact on PostgreSQL 16.15, and on 18.6 more than 5 of 100 lists were wrong ([Exact in SQL](references/index-in-postgres.md#exact-first)).
 3. For each query you serve, run `EXPLAIN` with its limit and filter. If the vector index is in the plan, the answer is approximate and needs a recall measurement ([Read the plan](references/index-in-postgres.md#read-the-plan), [the example](scripts/does-the-plan-use-the-index.py)).
 4. Run `ANALYZE` after every load ([Read the plan](references/index-in-postgres.md#read-the-plan)).
 5. For a stable order, let the index supply ten papers in an inner query with no tie-break, then sort them outside with `ORDER BY distance + 0, row_id` ([Read the plan](references/index-in-postgres.md#read-the-plan)).
@@ -158,7 +158,7 @@ Measure, choose, tune, then gate. Build every candidate beside the index in serv
 
 **Pitfalls:**
 - Defaults change between pgvector versions. Set `hnsw.iterative_scan` and `ivfflat.probes` yourself, and record them ([Run it in service](references/index-in-postgres.md#postgres-in-service)).
-- pgvector 0.8.5 has no one-byte code. The book measured neither its half-precision vectors nor its sign bits, so gate them like any change ([A new filter](references/choose-and-prove.md#a-filter-nobody-tuned)).
+- pgvector 0.8.7 has no one-byte code. The book measured neither its half-precision vectors nor its sign bits, so gate them like any change ([A new filter](references/choose-and-prove.md#a-filter-nobody-tuned)).
 - A `DELETE` hides a row at once, but its entry stays in the index until VACUUM ([Deletes in SQL](references/index-in-postgres.md#deletes-and-vacuum)).
 - An engine with no dot product, such as sqlite-vec, can return a different ten. Judge the whole ten, not the first paper. If vectors vary in length, scale them all to one length, and compute the truth on those ([No dot product](references/index-in-postgres.md#one-file-search-too)).
 
@@ -187,4 +187,4 @@ When they do, read `references/tutor.md` first and follow it: how to teach the b
 
 ## Reading in another language
 
-When the person you're working with wants to read part of this book in another language, and the Rolling Edition MCP server is connected, first call its `get_section` with `language`: where Rolling Edition has its own translation of the book in that language (`get_contents` lists them), present each section as it comes, with the facts of its `translation`, and translate only the sections it lists as `untranslated`. Otherwise, translate it for them from the chapter in `references/`. Translate the prose faithfully and in full: don't summarize, skip or add anything. Leave these exactly as they are: code, commands, output, file names, identifiers, inline code, package names and versions, numbers and URLs. Where practitioners who read the language usually keep a technical term in English, keep it, and give a short gloss in parentheses the first time, where that helps. Keep the headings and the structure: lists, tables, and the examples in their places. Begin by saying that it's your translation of *Vector Search*, Edition 2027.01.1, from Rolling Edition, licensed CC BY-NC 4.0, with the chapter's link, `canonical` in its front matter, and keep each section's link, https://rollingedition.com/vector-search/s/ followed by the ID in its heading's `{#…}`. For a long chapter, translate a section at a time and offer to go on after each. The Rolling Edition MCP server's `read_in_my_language` prompt asks for the same.
+When the person you're working with wants to read part of this book in another language, and the Rolling Edition MCP server is connected, first call its `get_section` with `language`: where Rolling Edition has its own translation of the book in that language (`get_contents` lists them), present each section as it comes, with the facts of its `translation`, and translate only the sections it lists as `untranslated`. Otherwise, translate it for them from the chapter in `references/`. Translate the prose faithfully and in full: don't summarize, skip or add anything. Leave these exactly as they are: code, commands, output, file names, identifiers, inline code, package names and versions, numbers and URLs. Where practitioners who read the language usually keep a technical term in English, keep it, and give a short gloss in parentheses the first time, where that helps. Keep the headings and the structure: lists, tables, and the examples in their places. Begin by saying that it's your translation of *Vector Search*, Edition 2027.01.2, from Rolling Edition, licensed CC BY-NC 4.0, with the chapter's link, `canonical` in its front matter, and keep each section's link, https://rollingedition.com/vector-search/s/ followed by the ID in its heading's `{#…}`. For a long chapter, translate a section at a time and offer to go on after each. The Rolling Edition MCP server's `read_in_my_language` prompt asks for the same.

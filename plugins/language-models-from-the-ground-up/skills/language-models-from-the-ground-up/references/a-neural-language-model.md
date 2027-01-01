@@ -3,13 +3,13 @@ title: "Language Models from the Ground Up"
 chapter: "A neural language model"
 chapter_id: a-neural-language-model
 book: language-models-from-the-ground-up
-edition: 2027.01.1
-verified: 2026-12-27
-edition_code: PKP0-JMCV
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 2DC7-1M05
 canonical: https://rollingedition.com/language-models-from-the-ground-up/a-neural-language-model
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“A neural language model,” chapter 5 of Language Models from the Ground Up, Edition 2027.01.1, examples passed Dec 27, 2026. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/a-neural-language-model. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“A neural language model,” chapter 5 of Language Models from the Ground Up, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/a-neural-language-model. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # A neural language model
 
@@ -21,15 +21,21 @@ The store supplies the text, and the test is the one every model since [chapter 
 
 ## Predict from a window of embeddings {#predict-from-a-window}
 
-This chapter's model looks at a fixed **window** of the previous tokens, four here, the same context a 5-gram counts. Each token is looked up in an **embedding table**, a matrix with one row of numbers per token in the vocabulary, as in [chapter 4](#compress-into-dense-vectors), except that this table is learned for predicting the next token rather than computed from counts. The four rows are joined side by side into one long vector, x. In this model, a **hidden layer** computes h = tanh(xW + b) from its input x: it multiplies x by a matrix of weights W, adds a vector of biases b, and passes each result through tanh, a function that squashes any number into the range from −1 to 1, so the layer can combine its inputs in ways sums alone can't. An **output layer** then computes z = hU + c from the hidden layer's output h, one score per token in the vocabulary, called the **logits**.
+The first choice is how far back the model looks. An **input window**, or context window, is the number of previous tokens a language model can look at when it predicts the next one. Anything earlier has no effect on the prediction. This chapter's model has a fixed window of four tokens, the same context a 5-gram counts.
 
-The last step turns scores into probabilities. **Softmax** exponentiates every logit and divides by the sum, so the results are positive and sum to one, and a higher score means a higher probability:
+Those four tokens have to become numbers. An **embedding table** is a matrix with one row of numbers for each token in a model's vocabulary. The model looks up a token's row to turn the token into a vector, and the rows are learned during training. [Chapter 4](#compress-into-dense-vectors) computed a table like this from counts; this one is learned for predicting the next token. The rows of the four tokens are joined side by side into one long vector, x.
+
+From there, the model does what any neural network does: arithmetic in layers, each working on the output of the one before. A **hidden layer** is a layer of a neural network between its input and its output. It multiplies its input by learned weights, adds learned offsets and applies a function that isn't a straight line, which lets the network learn patterns that weighted sums alone can't fit. This model has one, and it computes h = tanh(xW + b) from x. W is the matrix of weights, b is the vector of offsets, called biases, and the one here is tanh, a function that squashes any number into the range from −1 to 1. Without that curve, the layer could combine its inputs only as sums.
+
+An **output layer** is the last layer of a neural network. It turns the final hidden values into the network's answer, such as one score per class or one per word in the vocabulary. Here it computes z = hU + c from the hidden layer's output h, one score per token.
+
+The last step works on those scores. **Logits** are the raw scores a model gives to each possible output before they're turned into probabilities. In a language model there's one for each token in the vocabulary, the highest for the token it rates likeliest. **Softmax** exponentiates every logit and divides by the sum, so the results are positive and sum to one, and a higher score means a higher probability:
 
 P(token i) = exp(zᵢ) / Σⱼ exp(zⱼ)
 
 Worked through with the trained weights, one prediction shows how the model turns four tokens into probabilities: the next token after a name starting `patio bar`. Each line of the example is one of the formulas above, and its printed shapes show what each step does:
 
-Example `window-model-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `window-model-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """One prediction of the trained window model, computed by hand from its saved weights: the embeddings, the tanh layer,
@@ -81,19 +87,23 @@ P(with</w> | patio bar): 0.23
 P(&</w> | patio bar): 0.05
 ```
 
-The window is padded with start markers, because the name has only two tokens so far. Each of the four tokens becomes a vector of 64 numbers; joined, they make one vector of 256; the hidden layer turns that into 256 more; and the output layer gives one score for each of the 4,140 tokens the model knows, the store tokenizer's vocabulary plus the start and end markers. The window model has 1,394,732 parameters, the numbers it learns. About three quarters of them are in the output layer's weights, 1,059,840, because it needs a column for every token, and most of the rest are in the embedding table. Its prediction is sensible: `stool` with probability 0.63, then `with` and `&`, which continue names such as `patio bar with stools`.
+The window is padded with start markers, because the name has only two tokens so far. Each of the four tokens becomes a vector of 64 numbers; joined, they make one vector of 256; the hidden layer turns that into 256 more; and the output layer gives one score for each of the 4,140 tokens the model knows, the store tokenizer's vocabulary plus the start and end markers.
+
+A parameter is one of the numbers a model learns during training, such as a weight in a neural network. The count of parameters is the usual measure of a model's size. The window model has 1,394,732 of them. About three quarters are in the output layer's weights, 1,059,840, because it needs a column for every token, and most of the rest are in the embedding table.
+
+The model's prediction is sensible: `stool` with probability 0.63, then `with` and `&`, which continue names such as `patio bar with stools`.
 
 **Working rule:** Build the forward pass of any model you train by hand at least once, and print the shape of every intermediate array, as this example does: a wrong shape is a common bug in neural code, and the shapes say exactly what the model computes. Expect the output layer to hold most of the parameters whenever the vocabulary is large.
 
 ## Compute gradients by backpropagation {#compute-gradients}
 
-A model with random weights predicts badly; training adjusts the weights to predict well. To measure how badly a model predicts, use a **loss**, here the surprise whose average is chapter 1's cross-entropy: L = −log P(next token), the negative log probability the model gave to the token that actually came next, the same surprise [chapter 1](#score-with-perplexity) averaged into perplexity. Training lowers the average loss, and lower loss means lower perplexity. To lower the loss, each weight needs a **gradient**: how much the loss would change if that weight changed a little, written ∂L/∂w.
+A model with random weights predicts badly, and to improve it, training needs a measure of how badly. A **loss** is a number that measures how wrong a model's predictions are; training adjusts the model to make it smaller. For a language model, it's usually the negative log of the probability the model gave to the token that came next. This chapter uses that loss, L = −log P(next token). It is the surprise that [chapter 1](#score-with-perplexity) averaged into cross-entropy, so a lower average loss means a lower perplexity. To lower the loss, each weight needs a **gradient**: how much the loss would change if that weight changed a little, written ∂L/∂w.
 
 **Backpropagation** computes all the gradients at once, by applying the chain rule of calculus backwards through the forward pass: from the loss to the logits, from the logits through the output layer to the hidden layer, through tanh, and back to the embeddings that were used ([Rumelhart et al., 1986](https://doi.org/10.1038/323533a0)). Two of its steps are worth knowing by heart. The gradient of the loss with respect to the logits is the softmax probabilities minus 1 at the true token. And the gradient through tanh is multiplied by 1 − h², which is small where h is near ±1. The book's shared module `lib.tinynet` writes the whole of it out, line by line, for a tiny version of the store's model, with 5 tokens, embeddings of 2 numbers, a window of 2 and 3 hidden units.
 
 Backpropagation code often goes subtly wrong, so check it against a slower method that can't: nudge one weight up and down by a tiny amount, measure how the loss moves, and compare. The store's model would take more than a million nudges, so check every parameter of the tiny one:
 
-Example `gradients-by-hand` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `gradients-by-hand` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Backpropagation's gradients for the tiny model, checked against nudging every one of its parameters up and down.
@@ -136,11 +146,13 @@ All 45 gradients from backpropagation agree with the nudged estimates to six dec
 
 ## Take gradient descent steps {#take-gradient-descent-steps}
 
-With gradients in hand, training is a loop. **Gradient descent** moves every weight a small step against its gradient, w ← w − η · ∂L/∂w, where η, the **step size**, also called the **learning rate**, sets how far each step goes. Each step makes the loss a little smaller for the examples it was computed on, and repeated over many examples, the weights settle where the model predicts well.
+With gradients in hand, training is a loop. **Gradient descent** is a way to train a model: work out how the error changes as each weight changes, move every weight a small step in the direction that lowers the error, and repeat until the error stops falling. Here the error is the loss, and the direction that lowers it is against the gradient, so each step is w ← w − η · ∂L/∂w, where η is the step size. A step makes the loss a little smaller for the examples it was computed on, and repeated over many examples, the weights settle where the model predicts well.
+
+The **step size**, or **learning rate**, is the number that sets how far a model's weights move at each training step. Too large and training becomes unstable; too small and it takes far longer than it should.
 
 Twenty steps of gradient descent at a step size of 0.5, using `lib.tinynet`'s gradients, on three examples for the store's tiny model from the [previous section](#compute-gradients), show the loss falling:
 
-Example `gradient-descent-by-hand` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `gradient-descent-by-hand` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Twenty steps of gradient descent on three examples of the tiny model, printing the average loss before training and
@@ -178,7 +190,7 @@ average loss after 20 steps: 0.109
 
 The average loss falls at each step the example prints, from 1.568 before training to 0.109 after twenty. With only three examples to learn, the tiny model can drive its loss close to zero, which is memorizing; the store's model learns from hundreds of thousands of examples, where the same loop has to find patterns that hold across them.
 
-Real training changes two things about this loop. Each step of real training is computed on a **batch** of examples, a few hundred at a time here, instead of all of them, so each step is cheap and the steps vary a little. And it uses a refined update instead of a fixed step size, as the next section describes.
+Real training changes two things about this loop. The first is how many examples each step uses. A **batch** is a small group of training examples used to compute one update of a model's weights, instead of the whole training set. Each step is then cheap, at the price of some variation from one step to the next. Here a batch is a few hundred examples. The second is the update itself, which is refined instead of using a fixed step size, as the next section describes.
 
 **Working rule:** Start any new model by running a few steps on a handful of examples and checking that the loss falls: a loss that won't fall on three examples means a bug, not a hard problem. Choose the step size by trying a few: too small and the loss crawls, too large and it jumps around or grows.
 
@@ -193,11 +205,11 @@ loss.backward()                                        # backpropagation: a grad
 optimizer.step()                                       # move every weight against its gradient
 ```
 
-The training script's optimizer is **Adam**, a refinement of gradient descent ([Kingma and Ba, 2015](https://arxiv.org/abs/1412.6980)). It keeps, for every weight, a running average of its gradients and a running average of their squares, and steps by the first divided by the square root of the second. A weight whose gradients are consistently large gets steps of about the same size as one whose gradients are small, so one step size works for all of them.
+The last line leaves the update to an optimizer, and the training script's is Adam. **Adam** is an optimizer, an algorithm that updates a neural network's weights during training. It refines gradient descent by keeping running averages of each weight's gradient and its square, and uses them to scale each weight's update separately. Each step is the first average divided by the square root of the second, times the step size you set ([Kingma and Ba, 2015](https://arxiv.org/abs/1412.6980)). A weight whose gradients are consistently large then gets steps of about the same size as one whose gradients are small, so one setting works for all of them.
 
 Training depends on the machine's floating-point arithmetic, which [chapter 4](#compare-learned-and-counted) explains, so it runs once and the book's examples read the weights it saved, as they read every such result. The examples never import PyTorch: `lib.neural` recomputes the model's forward pass in NumPy, from those weights. That only works if the NumPy version computes what PyTorch computed, so the training script saved PyTorch's own logits for 64 validation contexts, and the next example compares:
 
-Example `same-as-pytorch` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `same-as-pytorch` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """The trained model's logits, recomputed in NumPy from its saved weights and compared with the logits PyTorch computed
@@ -231,11 +243,11 @@ The NumPy forward pass reproduces all 264,960 of PyTorch's logits to four decima
 
 ## Stop when validation loss turns up {#stop-at-the-best-epoch}
 
-A model with 1.4 million parameters, trained on a few hundred thousand tokens, can memorize its training text, as [chapter 3's 5-gram](#longer-contexts-fit-training) did. Training perplexity keeps falling as it does. Validation perplexity falls at first, while the model learns patterns that hold for new names, then rises, once it starts fitting quirks of the training names. A validation perplexity that turns up while training perplexity keeps falling is the sign of **overfitting**: the model fits its training text, noise included, so closely that it does worse on new text. The simplest defence is **early stopping**: measure validation loss after every **epoch**, one full pass over the training text, and keep the weights from the best epoch.
+A model with 1.4 million parameters, trained on a few hundred thousand tokens, can memorize its training text, as [chapter 3's 5-gram](#longer-contexts-fit-training) did. Training perplexity keeps falling as it does. Validation perplexity falls at first, while the model learns patterns that hold for new names, then rises, once it starts fitting quirks of the training names. A validation perplexity that turns up while training perplexity keeps falling is the sign of **overfitting**: the model fits its training text, noise included, so closely that it does worse on new text. The simplest defence is to keep the model from before that turn. **Early stopping** is a way to limit overfitting in a model trained in rounds: after each round, score it on data kept out of training, stop once the score no longer improves, and keep the model from the best round. Here a round is an **epoch**, one full pass over the training text, and the score is the validation loss.
 
-The training script recorded both perplexities after each of its twelve epochs. Read them for where validation stops improving:
+The training script went on for all twelve of its epochs, so the whole curve can be seen, and recorded both perplexities after each. Read them for where validation stops improving:
 
-Example `training-curve` (Python 3.12.15), passing in Edition 2027.01.1:
+Example `training-curve` (Python 3.12.15), passing in Edition 2027.01.2:
 
 ```python
 """The training script's record of training and validation perplexity after each epoch, and the epoch whose weights were
@@ -286,7 +298,7 @@ The gap between the two curves is the model memorizing. It grows every epoch, be
 
 The real test is the one every model in this book takes: perplexity per token on the validation names, against the [4-gram baseline](#the-baseline). Which matters more on these names: relating similar contexts, or exact counts? The neural model can relate similar contexts, which the 4-gram can't; the 4-gram has exact counts for every context it has seen.
 
-Example `neural-vs-baseline` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `neural-vs-baseline` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """The window model and the 4-gram baseline, each scored by perplexity per token on the same validation names. The
@@ -311,7 +323,7 @@ The counted model wins, by a wide margin: the window model's validation perplexi
 
 To see where, split the validation tokens by whether their three-token context occurs in the training names, and score both models on each part:
 
-Example `seen-and-unseen-contexts` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `seen-and-unseen-contexts` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Splits the validation tokens by whether their three-token context occurs in the training names, and scores both models
@@ -359,7 +371,7 @@ A model that's worse on average can still be useful, if its mistakes differ from
 
 Does a mix beat both ends? Score the validation names with the network's share of the mix at 0, 0.2, 0.3, 0.5 and 1, where 0 is the counted model alone and 1 is the network alone:
 
-Example `mix-neural-and-counts` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `mix-neural-and-counts` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Mixes the network's and the 4-gram's probability of every validation token, at five shares for the network, and prints
@@ -397,9 +409,9 @@ The mix beats both models. With a network share of 0.2, the validation perplexit
 
 *Figure 5.1. Validation perplexity of the mix at each network share from 0 to 1, with the counts alone dashed.*
 
-![The mix scores best at a small network share, stays flat around it, and ends above the dashed counts-alone line](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.1/figures/mixing-curve.svg)
+![The mix scores best at a small network share, stays flat around it, and ends above the dashed counts-alone line](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/mixing-curve.svg)
 
-Example `figure-mixing-curve` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `figure-mixing-curve` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Mixes the network's and the 4-gram's probability of every validation token at 21 shares for the network, from 0 to 1 in
@@ -485,7 +497,7 @@ If the network overfits because it learned from too little text, the obvious fix
 
 Compare the two recorded models on the validation names, one trained on names and one on names and descriptions:
 
-Example `more-text-of-another-kind` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `more-text-of-another-kind` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Scores the window model trained on names alone against the one trained on names and descriptions, counts the training
@@ -536,7 +548,7 @@ The network lost on average, including on contexts the training names lack, but 
 
 Next, the network's three likeliest tokens after five name prefixes, and a few embeddings, tell whether `outdoor bar` gets the `stool` suggestion that `patio bar` does:
 
-Example `neural-autocomplete` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `neural-autocomplete` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """The network's three likeliest next tokens after five typed prefixes, its probability of `stool` after `outdoor bar`,

@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Vector Search"
-edition: "2027.01.1"
+edition: "2027.01.2"
 canonical: "https://rollingedition.com/vector-search/glossary"
 ---
 
 # Glossary of *Vector Search*
 
-The 41 terms this book defines, as Edition 2027.01.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/vector-search/glossary
+The 41 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/vector-search/glossary
 
 ## binary quantization
 
@@ -196,7 +196,7 @@ An inverted file is a vector index that sorts the vectors into clusters and keep
 An iterative scan is a way to search a vector index that goes back for more candidates when a filter or deleted rows leave too few results.
 
 - Also: iterative index scan
-- True for: pixeltable-pgserver 0.7.1
+- True for: pixeltable-pgserver 0.7.2
 - Defined in: [Fill the page that a filter empties](index-in-postgres.md#filters-come-back-short)
 - Address: https://rollingedition.com/concepts/vector-databases/iterative-scan
 

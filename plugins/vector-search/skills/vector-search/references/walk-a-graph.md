@@ -3,13 +3,13 @@ title: "Vector Search"
 chapter: "Walk a graph to the nearest papers"
 chapter_id: walk-a-graph
 book: vector-search
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: BVYM-T5AD
+edition_code: CDGV-F60S
 canonical: https://rollingedition.com/vector-search/walk-a-graph
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Walk a graph to the nearest papers,” chapter 4 of Vector Search, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/walk-a-graph. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Walk a graph to the nearest papers,” chapter 4 of Vector Search, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/walk-a-graph. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Walk a graph to the nearest papers
 
@@ -43,7 +43,7 @@ When should a walk stop? It stops when its list is full and the best paper that 
 
 The same thing happens on real papers.
 
-Example `greedy-walk` (Python 3.13.16 · numpy 2.5.5 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `greedy-walk` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """A greedy walk over the first 5,000 papers, each linked to its 16 nearest, from paper 0 toward one abstract query.
@@ -142,7 +142,7 @@ The hand-built graphs in the next section are searched with it. After that, the 
 
 A [walk](#neighbour-graph) reaches a paper only along a link that leads to it, and linking each paper to its nearest doesn't make sure that there is one. Being among a paper's 16 nearest isn't mutual: a paper on the edge of its subject has 16 nearest papers like any other, and may be on nobody else's list. Of the first 5,000 papers, 85 are on no list at all, so no walk that starts elsewhere can find them.
 
-Example `hnsw-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.5.5 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `hnsw-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Ways of linking the first 5,000 papers, each searched at width 32 over 1,000 abstract queries. Links with no layers
@@ -255,7 +255,7 @@ Two settings fix a graph's shape when it is built. `M` sets how many links a pap
 
 Once a graph is built, a search can still change one thing: the [width of its walk](#neighbour-graph), which faiss calls `efSearch`. Here the same graph of all 100,000 papers is searched at five widths, each double the last.
 
-Example `ef-sweep` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.5.5 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `ef-sweep` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """faiss's graph at five search widths, over all 2,000 title queries and all 2,000 abstract queries. The width is
@@ -370,7 +370,7 @@ On titles the same width stays under 0.97, as the table shows. The clusters fell
 
 A graph and a set of clusters can be compared fairly only where they find the same share of the answers. At their reference settings they don't: on titles, the graph's recall is higher than [the clusters'](#nprobe-dial). So hold the graph at width 64, and open more lists until the clusters match it.
 
-Example `clusters-or-graph` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.5.5 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `clusters-or-graph` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """The graph and the clusters on the title queries, over all 100,000 papers: recall at ten against the work each search
@@ -447,7 +447,7 @@ The clusters do 8.3 times the graph's work for the same recall on titles. The gr
 
 *Figure 4.1. Recall at ten on titles against comparisons per title, for the graph by width and the clusters by lists probed.*
 
-![At every recall that both lines reach, the graph's line lies to the left of the clusters', at fewer comparisons per title.](https://rollingedition.ai/books/vector-search/2027.01.1/figures/recall-against-work-on-titles.svg)
+![At every recall that both lines reach, the graph's line lies to the left of the clusters', at fewer comparisons per title.](https://rollingedition.ai/books/vector-search/2027.01.2/figures/recall-against-work-on-titles.svg)
 
 Figure 4.1 shows that the gap isn't special to one setting. Pick a recall that both lines reach and read across: the graph's line is always to the left, at less work. A cluster search has to score a whole list to find the few papers in it that matter, while a walk scores only the links of papers that already look promising.
 
@@ -463,7 +463,7 @@ Widening the walk works only if some link leads to the paper. A paper that no ot
 
 How can there be one, when [links are made both ways](#links-and-layers)? They are made both ways, but they aren't kept both ways. When a paper joins, each neighbour that it picks links back to it. If that makes a neighbour's list too long, its links are picked again by the neighbour rule, and the link back may be dropped. The new paper still links out to that neighbour, but nothing returns. If all its neighbours do the same, the paper can lead a walk elsewhere and never be found by one.
 
-Example `papers-nobody-can-reach` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.5.5 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.1:
+Example `papers-nobody-can-reach` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Papers that no link leads to on the bottom layer of the graph over all 100,000 papers. Each is searched with its own
@@ -562,7 +562,7 @@ The [papers with no way in](#papers-with-no-way-in) depend on which links each p
 
 Two libraries answer differently. The second is **usearch**, which has a graph index of its own and appears in later chapters.
 
-Example `one-graph-or-many` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.5.5 · pyarrow 27.0.0 · usearch 2.26.6), passing in Edition 2027.01.1:
+Example `one-graph-or-many` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0 · usearch 2.26.6), passing in Edition 2027.01.2:
 
 ```python
 """Does building a graph twice give the same graph? The first 20,000 papers are built into faiss's graph at one, two

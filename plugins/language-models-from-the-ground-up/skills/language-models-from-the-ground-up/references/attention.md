@@ -3,13 +3,13 @@ title: "Language Models from the Ground Up"
 chapter: "Attention"
 chapter_id: attention
 book: language-models-from-the-ground-up
-edition: 2027.01.1
-verified: 2026-12-27
-edition_code: PKP0-JMCV
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 2DC7-1M05
 canonical: https://rollingedition.com/language-models-from-the-ground-up/attention
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Attention,” chapter 6 of Language Models from the Ground Up, Edition 2027.01.1, examples passed Dec 27, 2026. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/attention. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Attention,” chapter 6 of Language Models from the Ground Up, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/attention. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Attention
 
@@ -17,17 +17,17 @@ By the end of this chapter you can compute attention by hand: score how well eac
 
 [Chapter 5](#a-neural-language-model)'s window model predicted the next token of the store's names and descriptions from exactly four earlier tokens, joined side by side, each slot with its own weights. That design has two limits. It can't see a fifth token back, however much it matters, and it learns about a token in the first slot separately from the same token in the third. The store sells furniture and home goods online, and its descriptions show why the first limit hurts: a description often repeats words from the product's name, tens of tokens later, as in `protect your outdoor patio furniture from harsh elements with this outdoor patio furniture cover`. A model that can look back at the name sees which word comes next. One that sees only the last four tokens, `this outdoor patio furniture`, has to guess among everything that follows those words in other products.
 
-**Attention** lets every position look at other positions, in a language model every earlier one, and decide from their contents how much each matters. It was introduced to let a translation model look back at the words of the sentence it was translating ([Bahdanau et al., 2015](https://arxiv.org/abs/1409.0473)). It is the core of the transformer ([Vaswani et al., 2017](https://arxiv.org/abs/1706.03762)), the design of the open models this book reads in [chapter 10](#inside-an-open-model). This chapter builds attention on its own, then reads it inside the book's small transformer, which this book calls the store's model: a transformer trained once on the store's text, which [chapter 7](#the-transformer-block) assembles part by part.
+**Attention** is a step in a neural network that lets each token draw on other tokens in the text. It gives each of them a weight, worked out from their contents, and mixes in their information by those weights. In a language model, each position in the text looks back at every earlier one. Attention was introduced to let a translation model look back at the words of the sentence it was translating ([Bahdanau et al., 2015](https://arxiv.org/abs/1409.0473)). It is the core of the transformer ([Vaswani et al., 2017](https://arxiv.org/abs/1706.03762)), the design of the open models this book reads in [chapter 10](#inside-an-open-model). This chapter builds attention on its own, then reads it inside the book's small transformer, which this book calls the store's model: a transformer trained once on the store's text, which [chapter 7](#the-transformer-block) assembles part by part.
 
 ## Look back with a weighted average {#look-back-with-a-weighted-average}
 
 Attention replaces [chapter 5](#a-neural-language-model)'s fixed slots with a weighted average. At each position, the model computes a new vector as an average of vectors from the positions it can see, with weights it chooses from their content: high for the positions that matter here, low for the rest. The weights come from three vectors that each token's embedding is turned into, by three learned matrices:
 
-- a **query**, a vector for what this position is looking for,
-- a **key**, a vector for what this position offers to the positions that look at it,
-- a **value**, a vector for what this position passes on when it's looked at.
+- In attention, a **query** is a vector computed for each token that says what it's looking for in the others. It's compared with the other tokens' keys, which say what they offer, to set how much it takes from each.
+- In attention, a **key** is a vector computed for each token that says what it offers to the tokens that look at it. The better it matches another token's query, the more that token takes from it.
+- A **value**, in attention, is the vector that a token passes on to the tokens that look at it. Queries and keys set how much each token gets from the others; values are what it gets.
 
-The score of position j for position i is the dot product of i's query with j's key, divided by the square root of d, the size of each query and key, meaning how many numbers it holds. Softmax turns each row of scores into weights that are positive and sum to one, and the output at position i is the weighted sum of the values. In matrix form, for all positions at once:
+An attention score says how relevant one position in a text is to another. It's usually the dot product of one position's query vector and the other's key vector, divided by the square root of how many numbers each vector holds, and the scores are then turned into weights. Here the score of position j for position i is the dot product of i's query with j's key, divided by the square root of d, the size of each query and key. Softmax turns each row of scores into weights that are positive and sum to one, and the output at position i is the weighted sum of the values. In matrix form, for all positions at once:
 
 Attention(Q, K, V) = softmax(QKᵀ / √d) V
 
@@ -35,7 +35,7 @@ where Q, K and V hold every position's query, key and value as rows ([Vaswani et
 
 To watch the arithmetic on something small, take four tokens of the store's text, the start marker and `sled coffee table`, a table whose base is shaped like a sled's runners. Give each a random vector of 8 numbers, as an untrained embedding table would, and compute attention with random 8-by-4 query, key and value matrices:
 
-Example `attention-by-hand` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `attention-by-hand` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Computes one attention layer by hand for four tokens, with random matrices. The prose's point rests on the
@@ -80,13 +80,13 @@ Three properties of this arithmetic matter for everything that follows. The weig
 
 ## Hide the future with a causal mask {#hide-the-future}
 
-In the [first section](#look-back-with-a-weighted-average), `coffee` drew most of its average from `table`, a later token. A language model can't be allowed to do that, because it predicts each token from the tokens before it. If position i could attend to position i + 1, it would see the answer: training would reward copying the next token, and the model would learn nothing it could use when generating text, where the next token doesn't exist yet. The fix is the **causal mask**: before softmax, set every score for a later position to minus infinity. The exponential of minus infinity is zero, so those positions get a weight of zero, and each position averages only over itself and the positions before it.
+In the [first section](#look-back-with-a-weighted-average), `coffee` drew most of its average from `table`, a later token. A language model can't be allowed to do that, because it predicts each token from the tokens before it. If position i could attend to position i + 1, it would see the answer: training would reward copying the next token, and the model would learn nothing it could use when generating text, where the next token doesn't exist yet. The fix is to hide what comes later. A **causal mask** is the rule in a language model's attention that stops each token from seeing the tokens after it. The scores for later positions are set to minus infinity before softmax, so their weights become zero. That works because softmax exponentiates every score, and the exponential of minus infinity is zero. Each position then averages only over itself and the positions before it.
 
 The mask also makes training efficient. With it, one pass over a text predicts every position at once, each from its own past, where [chapter 5](#a-neural-language-model)'s window model needed a separate window for every prediction.
 
 A change to the last token can reach `coffee` only if `coffee` is allowed to look ahead. Apply the mask to the same four tokens' scores, replace `table` with a different vector, and measure how far the output at `coffee` moves, without the mask and with it:
 
-Example `causal-mask` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `causal-mask` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Applies the causal mask to the same four tokens, then changes the last token and measures how far the output at
@@ -150,7 +150,7 @@ Attention's formula divides every score by √d, and the reason is in the dot pr
 
 The store's model makes this concrete: its [heads](#several-heads) work with queries and keys of 32 numbers. Draw random queries and keys of three sizes, 4, 32 and 256, score each query against 16 keys with and without the division, and report the largest weight in each row, averaged over 1,000 queries. Guess first: with 256 numbers and no division, how large is a row's biggest weight on average?
 
-Example `scaling-matters` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `scaling-matters` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Measures the largest softmax weight in each row, at three sizes of query and key, with and without dividing by the
@@ -186,9 +186,9 @@ Figure 6.1 draws the same averages at 9 sizes, from 2 to 512, with the division 
 
 *Figure 6.1. Average largest weight in a row, unscaled and scaled, for queries and keys at each size drawn.*
 
-![The unscaled weight climbs as the vectors grow, while the scaled weight stays in a narrow band](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.1/figures/scaling-keeps-spread.svg)
+![The unscaled weight climbs as the vectors grow, while the scaled weight stays in a narrow band](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/scaling-keeps-spread.svg)
 
-Example `figure-scaling-keeps-spread` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `figure-scaling-keeps-spread` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Draws the average largest weight in a row against the size of each query and key, from 2 to 512, with and without
@@ -265,13 +265,15 @@ That's the state training should start from. Every position looks at several oth
 
 ## Several heads look for different things {#several-heads}
 
-Each attention computation so far gives one set of weights per position, which can look for one kind of thing: the previous token, say, or the product's name. A model usually needs several at once. **Multi-head attention** runs several attention computations, called **heads**, side by side, each with its own query, key and value matrices, and each in a share of the vector's numbers: with 8 numbers and 2 heads, each head works in 4. The heads' outputs are joined side by side and mixed back together by one more learned matrix, the **output projection** ([Vaswani et al., 2017](https://arxiv.org/abs/1706.03762), section 3.2.2).
+Each attention computation so far gives one set of weights per position, which can look for one kind of thing: the previous token, say, or the product's name. A model usually needs to look for several things at once. A head, or attention head, is a single attention computation with its own learned query matrix and, usually, its own key and value matrices. A model runs several on the same text, so that each can relate tokens in a different way.
+
+**Multi-head attention** runs several attention computations, called **heads**, side by side, each with its own query, key and value matrices, and each in a share of the vector's numbers: with 8 numbers and 2 heads, each head works in 4. The heads' outputs are joined side by side and mixed back together by one more learned matrix, the **output projection** ([Vaswani et al., 2017](https://arxiv.org/abs/1706.03762), section 3.2.2).
 
 Splitting the numbers keeps the cost about the same as one head over all of them, and gives each head its own pattern of weights. The store's model has 4 heads in each layer, each working in 32 numbers.
 
 Run two heads over four positions of random vectors, with the causal mask, and see whether the last position looks at the same places in each:
 
-Example `attention-heads` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `attention-heads` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Runs two heads of causal attention over four positions, each head working in four of the eight numbers, then mixes
@@ -323,7 +325,7 @@ Random matrices show the arithmetic; a trained model shows what attention is for
 
 The question is where the model looks for `cover` in a validation product it never trained on, `double chaise patio furniture cover`, whose description repeats the end of its name. Stop at the description's second `furniture`, where the next token is `cover`, and print the model's probability for `cover`, and each head's three largest weights in the first and last layers. `current:` marks the position being predicted from, `name:` a token in the name, and `description:` an earlier token in the description:
 
-Example `trained-attention` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `trained-attention` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Runs the store's trained model on one validation product, up to the description's second furniture, and prints where
@@ -401,7 +403,7 @@ its weight on from, after the description's earlier furniture: 0.00
 
 The model gives `cover` a probability of 0.97, and the heads show where it may have looked. In the first layer, one head attends mostly to the current token, `furniture`, and the other three spread their weight over the description and the name so far. In the last layer, head 1 puts 0.48 of its weight on `cover` in the name, many tokens back: the token that followed `furniture` in the name. The description's own earlier `furniture` was followed by `from`, and that head gives `from` only 0.00. A second last-layer head also puts its largest weight on the name's `cover`.
 
-That pattern has a name. Olsson and colleagues found pairs of heads that work this way in small models made only of attention layers, and heads with the same behaviour in large models. They call the later head of each pair an **induction head**: a head in an earlier layer copies each token's predecessor into its position, and the induction head uses that to find earlier positions that followed the current token, attends to them, and copies their token into the prediction ([Olsson et al., 2022](https://arxiv.org/abs/2209.11895)). The weights above are consistent with that behaviour, but weights show where a head drew its average from, not what the model used, so the [next section](#test-what-the-model-copies) tests it.
+That pattern has a name. An **induction head** is an attention head that continues repeated patterns: it finds where the current token appeared before, looks at what came next, and predicts the same again. It's one way a model picks up a pattern from the text it's reading. Olsson and colleagues found such heads working in pairs in small models made only of attention layers, and heads with the same behaviour in large models. The induction head is the later of each pair: a head in an earlier layer copies each token's predecessor into its position, and the induction head uses that to find earlier positions that followed the current token, attends to them, and copies their token into the prediction ([Olsson et al., 2022](https://arxiv.org/abs/2209.11895)). The weights above are consistent with that behaviour, but weights show where a head drew its average from, not what the model used, so the [next section](#test-what-the-model-copies) tests it.
 
 **Working rule:** Inspect a trained model by starting with specific tokens in texts you understand, where you know what the model should look at. Treat what the weights suggest as a hypothesis, and test it by changing the input, as the next section does.
 
@@ -411,7 +413,7 @@ If the model predicts `cover` by copying it from the name, then changing the nam
 
 Keep the description and change the name: as sold, without `cover`, or ending in `set`. The probabilities of `cover` and `set` at one position show whether the prediction follows the name. Then count what follows `this outdoor patio furniture` in the training descriptions, the four tokens a window model would see:
 
-Example `copy-from-the-name` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `copy-from-the-name` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Changes the name of one validation product and reads the model's probabilities for cover and set at the same position,
@@ -469,9 +471,9 @@ That's the behaviour the previous section's weights suggested, now shown by its 
 
 One text can mislead; an average over many shows a head's habits. One habit worth measuring is attending to the previous token. A head that does it carries each token's predecessor forward into its position, so later layers see pairs of tokens, as [chapter 1](#predicting-the-next-word)'s bigram counts did, and the copying of the [previous sections](#read-trained-heads) depends on it: to find what followed `furniture` before, a head needs each earlier position to know its predecessor.
 
-Average each head's weight on the previous token over the first 300 validation products, and compare the head with most weight on the previous token with an even spread, which puts 1 / (i + 1) on each of the i + 1 tokens position i can see:
+An average weight means little without something to set it against. In this book, an even spread is attention shared equally among all the tokens a position can see, so that each counts the same. It puts 1 / (i + 1) on each of the i + 1 tokens position i can see. Average each head's weight on the previous token over the first 300 validation products, and compare the head with the most weight there with an even spread:
 
-Example `previous-token-heads` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `previous-token-heads` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Averages each head's weight on the previous token over 300 validation products, and sets the largest average beside
@@ -520,9 +522,9 @@ Figure 6.2 shows one short text through two of these heads: the start marker, th
 
 *Figure 6.2. Attention weights of two heads over the start marker, copper wire basket, its separator and the start of its description.*
 
-![Layer 4, head 3 puts more weight on the previous token than layer 1, head 1, which puts almost none there](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.1/figures/previous-token-pattern.svg)
+![Layer 4, head 3 puts more weight on the previous token than layer 1, head 1, which puts almost none there](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/previous-token-pattern.svg)
 
-Example `figure-previous-token-pattern` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `figure-previous-token-pattern` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Draws the attention weights of two heads over one short text: the start marker, the name copper wire basket, <sep>
@@ -600,7 +602,7 @@ No head is purely a previous-token head; each mixes it with other habits. A head
 
 Attention's promise was to see past [chapter 5](#a-neural-language-model)'s four-token window, which predicts from the current token and the three before it. Whether the store's model does is measurable. How much lands beyond the window? For every description token in the first 300 validation products, leaving out the end marker, add up the weight each head puts on tokens 4 or more positions back, the nearest a four-token window can't see, and separately the weight on the two markers, `<s>` and `<sep>`. Average over tokens, heads and layers, and compare with an even spread over the positions each token can see:
 
-Example `attention-reaches-back` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `attention-reaches-back` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Measures how much attention a description token puts on tokens four or more positions back, and on the two markers,

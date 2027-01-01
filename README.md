@@ -18,8 +18,8 @@ This repository is generated from the books, so changes made here are overwritte
 | [Data Pipelines](https://rollingedition.com/data-pipelines) | `data-pipelines` | 2027.01.1 | 56 of 56 examples pass |
 | [Document Parsing and Extraction](https://rollingedition.com/document-parsing-and-extraction) | `document-parsing-and-extraction` | 2027.01.1 | 58 of 58 examples pass |
 | [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications) | `evaluating-llm-applications` | 2027.01.2 | 58 of 58 examples pass |
-| [Experimentation and A/B Testing](https://rollingedition.com/experimentation-and-ab-testing) | `experimentation-and-ab-testing` | 2027.01.1 | 55 of 55 examples pass |
-| [Language Models from the Ground Up](https://rollingedition.com/language-models-from-the-ground-up) | `language-models-from-the-ground-up` | 2027.01.1 | 100 of 100 examples pass |
+| [Experimentation and A/B Testing](https://rollingedition.com/experimentation-and-ab-testing) | `experimentation-and-ab-testing` | 2027.01.2 | 55 of 55 examples pass |
+| [Language Models from the Ground Up](https://rollingedition.com/language-models-from-the-ground-up) | `language-models-from-the-ground-up` | 2027.01.2 | 100 of 100 examples pass |
 | [Machine Learning with Tabular Data](https://rollingedition.com/machine-learning-with-tabular-data) | `machine-learning-with-tabular-data` | 2026.12.10 | 65 of 65 examples pass |
 | [Model Context Protocol in Practice](https://rollingedition.com/model-context-protocol-in-practice) | `model-context-protocol-in-practice` | 2027.01.1 | 72 of 72 examples pass |
 | [Observability for LLM Applications](https://rollingedition.com/observability-for-llm-applications) | `observability-for-llm-applications` | 2027.01.1 | 80 of 80 examples pass |
@@ -29,7 +29,7 @@ This repository is generated from the books, so changes made here are overwritte
 | [Small Open Models](https://rollingedition.com/small-open-models) | `small-open-models` | 2026.12.22 | 42 of 42 examples pass |
 | [Time Series Forecasting](https://rollingedition.com/time-series-forecasting) | `time-series-forecasting` | 2026.12.17 | 57 of 57 examples pass |
 | [Upgrading Python Dependencies](https://rollingedition.com/upgrading-python-dependencies) | `upgrading-python-dependencies` | 2027.01.2 | 63 of 63 examples pass |
-| [Vector Search](https://rollingedition.com/vector-search) | `vector-search` | 2027.01.1 | 63 of 63 examples pass |
+| [Vector Search](https://rollingedition.com/vector-search) | `vector-search` | 2027.01.2 | 63 of 63 examples pass |
 
 ## Install
 

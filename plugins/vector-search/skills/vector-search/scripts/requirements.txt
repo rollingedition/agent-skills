@@ -1,7 +1,7 @@
-numpy==2.5.5
+numpy==2.6.0
 faiss-cpu==1.16.1
 usearch==2.26.6
-pixeltable-pgserver==0.7.1
+pixeltable-pgserver==0.7.2
 pg8000==1.31.8
 sqlite-vec==0.1.9
 onnxruntime==1.32.0

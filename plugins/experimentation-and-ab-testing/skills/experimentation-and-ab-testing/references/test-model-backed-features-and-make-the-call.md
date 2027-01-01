@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Test model-backed features, and make the call"
 chapter_id: test-model-backed-features-and-make-the-call
 book: experimentation-and-ab-testing
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: 8VAB-HTE5
+edition_code: T8EQ-SMVZ
 canonical: https://rollingedition.com/experimentation-and-ab-testing/test-model-backed-features-and-make-the-call
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Test model-backed features, and make the call,” chapter 10 of Experimentation and A/B Testing, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/test-model-backed-features-and-make-the-call. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Test model-backed features, and make the call,” chapter 10 of Experimentation and A/B Testing, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/test-model-backed-features-and-make-the-call. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Test model-backed features, and make the call
 
@@ -19,13 +19,13 @@ The data science team's substitution model acts only when an item a user wants i
 
 A test of a change that reaches only some users has a readout problem. The readout reads every assigned user, and most of them never meet the change, so their orders dilute its effect. The app's substitution model shows a replacement only when a product a user wants is out of stock. [Chapter 3](#who-counts-as-in-the-test) named the condition that limits an analysis to the users a change can reach, a trigger, and pointed to this chapter for one.
 
-A triggered analysis keeps only users the change could affect, and dilution converts its effect into the effect on all users. They are different quantities, and each has its own truth.
+A triggered analysis of an experiment counts, in every group, only the users the change could have affected, such as those who reached the changed page. Leaving out everyone else removes noise, so smaller effects can be detected, as long as the change itself doesn't alter who is counted. The analysis estimates the effect on those users, and dilution converts that into the effect on all users. They are different quantities, and each has its own truth.
 
 Here the trigger is a stock-out at any point in the test's 14 days. The simulator takes the trigger from what each user would do without the model, for users in both arms, so the trigger is fixed before assignment and both arms share it. In a real test, the control arm logs every time the model would have run, and the trigger uses only events that the model cannot change. Of the assigned users, 2,249 of 40,000 (5.6%, [5.4%, 5.9%]) are triggered.
 
 Before you run the example, predict whether the triggered estimate's interval will contain the triggered truth, and what you would conclude if it did not.
 
-Example `triggered-vs-all` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `triggered-vs-all` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """The substitution model read on the users whom a stock-out reaches and on every assigned user, each beside its own truth; the two rescale lines show which dilution holds. The simulator decides the trigger from what each user would do without the model, for users in both arms, so the trigger is fixed before assignment and both arms share it.
@@ -105,7 +105,7 @@ The triggered read measured the model's effect on orders, and the team also has 
 
 This example compares a new model's top-1 ranking with the incumbent's on held-out stock-outs. A stock-out is held out when the model was not trained on it, and each case has a known correct item. It then reads the same online run as [the triggered read](#trigger-on-the-stock-out), so the online numbers are the ones already printed there. Online, the control arm runs without the substitution model, and the treatment arm runs with it, which is what the plan's hypothesis compares. No arm of the online test runs the incumbent. The offline pair is two ranking models, so the two sides measure different things.
 
-Example `offline-vs-online` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `offline-vs-online` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """A new top-1 model is compared offline on held-out logged stock-outs, then online with the same run as
@@ -191,9 +191,13 @@ Before launch, the plan says what each user is told, what harm the team checks f
 
 [Chapter 1](#what-the-first-readout-shows) defined the readout as the record that the team decides from, and read one test once. This section extends that readout to the free-delivery test that chapter 4 sized. The split check comes before any estimate. The covariates are checked for balance and used in the adjustment. Each guardrail is read as a non-inferiority test against its margin, and the decision rule gives the word. Every choice was fixed before the data arrived, in the plan or in an earlier chapter's decisions, and the test is read once, after day 13, as [the stopping decisions](#decisions-on-stopping) set.
 
-The plan names four covariates: each user's orders and sessions in the 28 days before the test, and their city and platform. A covariate, as [chapter 6](#a-covariate-measured-before-the-test) defined it, is something the analysis knows about each user other than their arm, and that chapter allows only ones measured before assignment. Balance means the two arms are alike on each covariate. The adjustment is a regression on the four covariates, as [regression adjustment](#regression-adjustment) sets out. The plan fixed these four before the test, and [chapter 6's decisions](#decisions-on-variance-reduction) fix the method, a regression with robust standard errors, so the adjusted primary is the one the rule reads. Balance is printed before any estimate because, like the split check, it reads no outcome. A large gap on a covariate measured before the test is a sign of a problem in assignment, and the readout shows it before any estimate is read.
+The plan names four covariates: each user's orders and sessions in the 28 days before the test, and their city and platform. A covariate, as [chapter 6](#a-covariate-measured-before-the-test) defined it, is a measurement of each user besides their arm and their outcome, and that chapter allows only ones measured before assignment.
 
-Example `readout` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Balance is how alike an experiment's groups are on characteristics measured before it starts, such as age or past activity. Random assignment gives it on average, so a gap too large for chance is a sign that something went wrong in the assignment. Here it compares the two arms on each covariate. It is printed before any estimate because, like the split check, it reads no outcome.
+
+The adjustment is a regression on the four covariates, as [regression adjustment](#regression-adjustment) sets out. The plan fixed these four before the test, and [chapter 6's decisions](#decisions-on-variance-reduction) fix the method, a regression with robust standard errors, so the adjusted primary is the one the rule reads.
+
+Example `readout` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """The free-delivery test, read once after day 13: the split check, the primary (adjusted and unadjusted), the three

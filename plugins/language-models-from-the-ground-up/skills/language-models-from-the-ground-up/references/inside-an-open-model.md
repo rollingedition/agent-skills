@@ -3,21 +3,27 @@ title: "Language Models from the Ground Up"
 chapter: "Inside an open model"
 chapter_id: inside-an-open-model
 book: language-models-from-the-ground-up
-edition: 2027.01.1
-verified: 2026-12-27
-edition_code: PKP0-JMCV
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 2DC7-1M05
 canonical: https://rollingedition.com/language-models-from-the-ground-up/inside-an-open-model
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Inside an open model,” chapter 10 of Language Models from the Ground Up, Edition 2027.01.1, examples passed Dec 27, 2026. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/inside-an-open-model. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Inside an open model,” chapter 10 of Language Models from the Ground Up, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/inside-an-open-model. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Inside an open model
 
 By the end of this chapter you can read an open language model with what this book has built: count where its parameters go, work out what it costs to run, score text with it fairly against a model with a different tokenizer, find the attention patterns of chapter 6 in its heads, test what it copies, and learn what its size buys on the store's text, and what it doesn't.
 
-[Chapter 9](#choosing-the-next-token) ended with descriptions from the store's own model that need checking before anyone reads them. That model is the small transformer that chapters 6 to 9 built, trained and used on one furniture and home-goods catalog. **SmolLM2-360M**, an open model released by Hugging Face under the Apache 2.0 licence, is built from the same parts, as [chapter 7](#the-transformer-block) showed. It has more than two hundred times as many parameters, and was trained on 4 trillion tokens ([model card](https://huggingface.co/HuggingFaceTB/SmolLM2-360M/blob/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/README.md)) of web text, code, mathematics and synthetic textbooks ([Allal et al., 2025](https://arxiv.org/abs/2502.02737), section 6). The question this chapter asks is whether a free, downloadable model trained on that much more text could do the jobs of the store's own model: suggesting the next word in the search box, and predicting descriptions. [Chapter 2](#read-an-open-tokenizer) read SmolLM2's tokenizer; this chapter reads the model.
+[Chapter 9](#choosing-the-next-token) ended with descriptions from the store's own model that need checking before anyone reads them. That model is the small transformer that chapters 6 to 9 built, trained and used on one furniture and home-goods catalog.
 
-Running SmolLM2 needs PyTorch and a download of about 0.7 gigabytes, its weights stored as 16-bit numbers, so it ran once, like the [book's other recorded results](#train-with-pytorch). The script `recordings/open_model.py` loaded the **base** model, the one trained only to predict the next token, as the store's model was, at a pinned revision, a fixed version of its repository. It ran the model on the store's text and saved what this chapter reads: every weight's shape, its scores on the store's validation names and descriptions, its heads' attention habits, [chapter 6](#attention)'s copying test and [chapter 8](#training-a-small-model)'s search-box prefixes. A second script, `recordings/open_model_family.py`, downloaded only the configuration files of SmolLM2's three sizes, also at pinned revisions. The examples read both recordings, in `examples/data/recorded/`, through `lib.open_model`.
+**SmolLM2-360M** is a small open language model from Hugging Face with about 360 million parameters, released under the Apache 2.0 licence. It's small enough to run on a laptop without a graphics card. It continues text, and wasn't trained to follow instructions. It's built from the same parts as the store's model, as [chapter 7](#the-transformer-block) showed. But small is relative: it has more than two hundred times as many parameters, and was trained on 4 trillion tokens ([model card](https://huggingface.co/HuggingFaceTB/SmolLM2-360M/blob/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/README.md)) of web text, code, mathematics and synthetic textbooks ([Allal et al., 2025](https://arxiv.org/abs/2502.02737), section 6). The question this chapter asks is whether a free, downloadable model trained on that much more text could do the jobs of the store's own model: suggesting the next word in the search box, and predicting descriptions. [Chapter 2](#read-an-open-tokenizer) read SmolLM2's tokenizer; this chapter reads the model.
+
+Running SmolLM2 needs PyTorch and a download of about 0.7 gigabytes, its weights stored as 16-bit numbers, so it ran once, like the [book's other recorded results](#train-with-pytorch).
+
+This chapter reads the model as it was before any tuning; [chapter 11](#from-predicting-to-following) reads its tuned version. A **base model** is a language model that has been trained only to predict the next token, before any further training to follow instructions or chat. Given a question, it tends to continue the text, not answer it. The store's model was trained that way too.
+
+The script `recordings/open_model.py` loaded the base model at a pinned revision. A pinned revision is one exact version of a repository, such as a published model's files, named by its full commit hash instead of a branch or tag. It makes sure that a later download gets the same files. The script ran the model on the store's text and saved what this chapter reads: every weight's shape, its scores on the store's validation names and descriptions, its heads' attention habits, [chapter 6](#attention)'s copying test and [chapter 8](#training-a-small-model)'s search-box prefixes. A second script, `recordings/open_model_family.py`, downloaded only the configuration files of SmolLM2's three sizes, also at pinned revisions. The examples read both recordings, in `examples/data/recorded/`, through `lib.open_model`.
 
 ## Count the parameters at scale {#parameters-at-scale}
 
@@ -25,7 +31,7 @@ The parts are familiar, so the first question is where the parameters sit. [Chap
 
 Run the same count on SmolLM2's recorded weights, and watch which part now holds the most:
 
-Example `open-model-parameters` (Python 3.12.15), passing in Edition 2027.01.1:
+Example `open-model-parameters` (Python 3.12.15), passing in Edition 2027.01.2:
 
 ```python
 """Counts SmolLM2-360M's recorded weights by part, with the embedding table shared with the output counted once.
@@ -76,11 +82,11 @@ one layer's key weights: [320, 960]
 
 The balance has shifted from the store's model. The feed-forward layers hold 235,929,600 (65%) of SmolLM2's 361,821,120 parameters. The embedding table, still shared with the output, holds 47,185,920 (13%), attention 78,643,200 (22%), and the normalization gains almost nothing. The blocks grow with the number of layers times the square of the width, and the embedding table, for a fixed vocabulary, only with the width, so as a model grows, the blocks take over.
 
-Attention holds fewer parameters than 15 full heads would, because of **grouped-query attention**, which shares each key and value head among several query heads. Each layer has 15 query heads but only 5 heads of keys and values, each shared by 3 query heads ([Ainslie et al., 2023](https://arxiv.org/abs/2305.13245)). The weights show it. One layer's query weights have the shape [960, 960], and its key weights [320, 960], a third as many numbers. Per layer, with the head size being the width divided by the number of query heads:
+Attention holds fewer parameters than 15 full heads would, because the heads are grouped. **Grouped-query attention** is a form of attention in which several query heads share one set of keys and values. It shrinks the store of keys and values that a model keeps while generating, so long texts take less memory. Here each layer has 15 query heads but only 5 heads of keys and values, each shared by 3 query heads ([Ainslie et al., 2023](https://arxiv.org/abs/2305.13245)). The weights show it. One layer's query weights have the shape [960, 960], and its key weights [320, 960], a third as many numbers. Per layer, with the head size being the width divided by the number of query heads:
 
 attention parameters = 2 × width² + 2 × width × key and value heads × head size
 
-for the query and output weights, then the key and value weights. During generation, a model keeps every layer's keys and values for every earlier token, so sharing them shrinks that store, as a [later section](#cost-to-run) measures; Ainslie and colleagues found it costs little in quality.
+for the query and output weights, then the key and value weights. A [later section](#cost-to-run) measures what the sharing saves during generation, when a model keeps every layer's keys and values for every earlier token; Ainslie and colleagues found it costs little in quality.
 
 **Working rule:** Count an open model's parameters by part from its weights before you use it, and read the shapes for its design choices: tied embeddings, grouped keys and values, a gated feed-forward layer. Expect the blocks, not the embeddings, to hold most of a large model's parameters.
 
@@ -90,7 +96,7 @@ SmolLM2 comes in three sizes, each built from the same parts, and their configur
 
 Count all three sizes from their recorded configurations, and check the 360M count against the weights the first recording saved:
 
-Example `open-model-family` (Python 3.12.15), passing in Edition 2027.01.1:
+Example `open-model-family` (Python 3.12.15), passing in Edition 2027.01.2:
 
 ```python
 """Counts all three SmolLM2 sizes from their recorded configurations, part by part, and checks the 360M model's count
@@ -153,7 +159,7 @@ The embedding table's share falls as the models grow, from 21% to 13% to 6%, bec
 
 ## Count what it costs to run {#cost-to-run}
 
-Parameters set what a model can learn; they also set what it costs to run. Its weights have to sit in memory, at two bytes each in 16-bit formats, the form SmolLM2's weights are stored in ([model card](https://huggingface.co/HuggingFaceTB/SmolLM2-360M/blob/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/README.md)). And during generation, as [chapter 9](#decoding-in-production) noted, every layer keeps a key and a value for every earlier token, so each new token doesn't redo the work for the text before it. The **key and value cache**, every layer's keys and values for the earlier tokens, grows with the length of the text:
+Parameters set what a model can learn; they also set what it costs to run. Its weights have to sit in memory, at two bytes each in 16-bit formats, the form SmolLM2's weights are stored in ([model card](https://huggingface.co/HuggingFaceTB/SmolLM2-360M/blob/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/README.md)). Generation adds a second cost, which [chapter 9](#decoding-in-production) noted. The **key and value cache**, or KV cache, is memory in which a language model keeps each layer's keys and values for the tokens already processed. Generating the next token then doesn't recompute them, but the cache grows with the length of the text. Each token adds:
 
 cache per token, in bytes = layers × 2 × key and value heads × head size × 2
 
@@ -161,7 +167,7 @@ counting a key and a value per layer, and two bytes per number.
 
 Budgeting needs, for each size, the weights, the cache per token and the cache for the longest text the models are set up for, 8,192 tokens, with and without grouped keys and values:
 
-Example `open-model-memory` (Python 3.12.15), passing in Edition 2027.01.1:
+Example `open-model-memory` (Python 3.12.15), passing in Edition 2027.01.2:
 
 ```python
 """Works out each size's weights and key and value cache, with and without grouped keys and values, in decimal gigabytes
@@ -210,9 +216,9 @@ For the smallest size, grouping decides whether one long text's cache outgrows t
 
 *Figure 10.1. SmolLM2-135M's key and value cache against text length, with and without grouping, beside its weights' memory.*
 
-![Without grouping, the smallest model's cache passes its weights part way through the longest text; grouped, it stays under them](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.1/figures/kv-cache-grows.svg)
+![Without grouping, the smallest model's cache passes its weights part way through the longest text; grouped, it stays under them](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/kv-cache-grows.svg)
 
-Example `figure-kv-cache-grows` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `figure-kv-cache-grows` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Draws SmolLM2-135M's key and value cache against text length, with and without grouped keys and values, beside its
@@ -264,7 +270,7 @@ figure: figures/kv-cache-grows.svg
 
 ## Score the store's text with a general model {#score-the-store-text}
 
-A model with two hundred times the parameters, trained on more than a million times as many tokens as the store's catalog holds, might be expected to predict the store's text better than the store's own small model. Testing that takes care, because the two models use different tokenizers: SmolLM2's vocabulary of 49,152 tokens splits text differently from the store's, so their [perplexities per token](#score-with-perplexity) count different things. What they share is the text. A **perplexity per word** divides a model's total log-probability of a text by the number of words in it, instead of by its number of tokens, before turning it back into a count. In symbols, for a text of W words whose tokens the model gives probabilities p₁ to pₙ, however many tokens that takes:
+A model with two hundred times the parameters, trained on more than a million times as many tokens as the store's catalog holds, might be expected to predict the store's text better than the store's own small model. Testing that takes care, because the two models use different tokenizers: SmolLM2's vocabulary of 49,152 tokens splits text differently from the store's, so their [perplexities per token](#score-with-perplexity) count different things. What they share is the text. **Perplexity per word** measures how well a language model predicts a text, lower being better, averaged over words instead of tokens. Because models split text into tokens differently, it lets models with different tokenizers be compared. It divides a model's total log-probability of a text by the number of words in it, instead of by its number of tokens, before turning it back into a count. In symbols, for a text of W words whose tokens the model gives probabilities p₁ to pₙ, however many tokens that takes:
 
 perplexity per word = exp(−(log p₁ + … + log pₙ) / W)
 
@@ -274,7 +280,7 @@ Each model scores the same events. For a name, the store's model starts from `<s
 
 Which model scores the store's names better per word, and by how much? Decide before reading on. Then compute the store's model's scores in NumPy, read SmolLM2's from the recording, and compare them per token and per word:
 
-Example `open-model-on-the-store` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `open-model-on-the-store` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Scores the store's model and SmolLM2-360M on the same names and the same descriptions, per word, the unit the two share.
@@ -346,7 +352,7 @@ The lesson isn't that small models are better. A model predicts best the kind of
 
 Look at each head's recorded average weight on the previous token and on the first token, over the first 50 of the 446 products scored above, each text a name, a newline and its description. The even spread is averaged the same way, so the two can be set side by side:
 
-Example `open-model-heads` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · tokenizers 1.0.1), passing in Edition 2027.01.1:
+Example `open-model-heads` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · tokenizers 1.0.1), passing in Edition 2027.01.2:
 
 ```python
 """Reads SmolLM2's recorded head averages over the recorded texts, and compares them with an even spread averaged the same way.
@@ -404,9 +410,9 @@ In 21 of 28 layers past the fourth, most heads put more than half their weight o
 
 *Figure 10.2. Each head's average weight on the first token, by layer, against the even spread.*
 
-![Heads in the first four layers put little weight on the first token; from layer 5 on, most heads in most layers put more than half there](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.1/figures/first-token-sinks.svg)
+![Heads in the first four layers put little weight on the first token; from layer 5 on, most heads in most layers put more than half there](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/first-token-sinks.svg)
 
-Example `figure-first-token-sinks` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · tokenizers 1.0.1), passing in Edition 2027.01.1:
+Example `figure-first-token-sinks` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · tokenizers 1.0.1), passing in Edition 2027.01.2:
 
 ```python
 """Draws each of SmolLM2's 480 recorded heads by its layer: its average weight on the first token, with the even spread as
@@ -467,7 +473,7 @@ figure: figures/first-token-sinks.svg
 
 Check SmolLM2's recorded probabilities of `cover` and `set` at one point in the description of `double chaise patio furniture cover`, after `this outdoor patio furniture`, with the name as sold, without `cover`, and ending in `set`:
 
-Example `open-model-copying` (Python 3.12.15), passing in Edition 2027.01.1:
+Example `open-model-copying` (Python 3.12.15), passing in Edition 2027.01.2:
 
 ```python
 """Prints SmolLM2's recorded probabilities of cover and set after the same words of a description, under three versions of the name.
@@ -505,7 +511,7 @@ The search box is where the store's text matters most. [Chapter 8](#autocomplete
 
 Here are SmolLM2's three likeliest next tokens after the same five prefixes, each given with nothing before it, the way the store's model got them:
 
-Example `open-model-autocomplete` (Python 3.12.15), passing in Edition 2027.01.1:
+Example `open-model-autocomplete` (Python 3.12.15), passing in Edition 2027.01.2:
 
 ```python
 """Prints SmolLM2's three likeliest next tokens after five search-box prefixes, and its probability of stool after outdoor bar.

@@ -3,13 +3,13 @@ title: "Experimentation and A/B Testing"
 chapter: "Size a test before it starts"
 chapter_id: size-a-test-before-it-starts
 book: experimentation-and-ab-testing
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: 8VAB-HTE5
+edition_code: T8EQ-SMVZ
 canonical: https://rollingedition.com/experimentation-and-ab-testing/size-a-test-before-it-starts
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Size a test before it starts,” chapter 4 of Experimentation and A/B Testing, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/size-a-test-before-it-starts. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Size a test before it starts,” chapter 4 of Experimentation and A/B Testing, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/experimentation-and-ab-testing/size-a-test-before-it-starts. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Size a test before it starts
 
@@ -25,7 +25,9 @@ The reorder button's question has two parts. How large a change would matter to 
 
 Think of an estimate as a number that moves from one run of the same test to the next, as [chapter 2](#tell-a-difference-from-noise) shows. A change that is large compared with that movement stands out. A change that is small compared with it does not stand out, however carefully the test is run. A sizing fixes how many users it takes for a change of a given size to stand out.
 
-Three terms carry the argument. Power is the chance that a test detects a true effect of a given size. The minimum detectable effect (MDE) is the smallest true effect that a test is sized to detect at its power and level. The sample size is the number of users per arm that gives the test that power at that MDE. The level, written α, is defined in [chapter 2](#tell-a-difference-from-noise), and this chapter keeps it at 5%. The power is one minus β, where β is the type II error rate that chapter 2 also defines.
+Three terms carry the argument. Power is the chance that a test detects a true effect of a given size. The minimum detectable effect (MDE) is the smallest true effect that a test is sized to detect at its power and level. The level, written α, is defined in [chapter 2](#tell-a-difference-from-noise), and this chapter keeps it at 5%. The power is one minus β, where β is the type II error rate that chapter 2 also defines.
+
+The third term is what a sizing usually solves for. The sample size is the number of users or items in an experiment, given for each group or in total, so check which. It should be chosen beforehand, large enough to give the test a good chance of detecting the smallest effect that would matter. In this book's sizing, it is the number of users per arm that gives the test that power at that MDE.
 
 Fix any two of the three and the third follows. A test with 80% power and a 5% level has an MDE that, for a given metric's spread and mean, depends only on its users per arm. A team that wants a particular MDE gets its users from the formula in the next section.
 
@@ -49,7 +51,7 @@ Two books the reader may know write this formula in other forms. [A Primer on Se
 
 The formula's answer for the reorder button's metric, its check against a second library, and the sizes of the other tests in the case all come out of one example.
 
-Example `sample-size-by-hand` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `sample-size-by-hand` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """The users a test needs for a 5% relative effect on orders per user, by formula for a mean and for a rate, checked
@@ -163,7 +165,7 @@ Each simulated test draws its users with replacement from the population of [the
 
 The share of 1,000 simulated tests that come out significant, at three sizes, sits beside the formula's power at the same sizes.
 
-Example `power-by-simulation` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `power-by-simulation` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """The share of simulated reorder-button tests that come out significant at three sizes, against the power the formula
@@ -253,7 +255,7 @@ Figure 4.1 draws the formula's curve from 5,000 to 50,000 users per arm, the thr
 
 *Figure 4.1. Power against users per arm, with the planned size marked.*
 
-![Power against users per arm: a formula curve rises with users, and three simulated shares lie near it, with the planned size marked.](https://rollingedition.ai/books/experimentation-and-ab-testing/2027.01.1/figures/power-against-users.svg)
+![Power against users per arm: a formula curve rises with users, and three simulated shares lie near it, with the planned size marked.](https://rollingedition.ai/books/experimentation-and-ab-testing/2027.01.2/figures/power-against-users.svg)
 
 For this pool the simulation and the formula agree. The simulation needs no assumption about that shape, so it can size a test whose analysis has no formula, provided the test inside the loop is the one the real test will use.
 
@@ -265,7 +267,7 @@ Each series is a sequence of checkpoints. The paper describes the checkpoints as
 
 For each metric, the example gives the median of the control arm's per-user variance across its series, and the users per arm that a 1% relative effect would need at 80% power from that variance.
 
-Example `asos-variances` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `asos-variances` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """The four unnamed ASOS metrics: each comparison's per-user variance at its final time point, and the users per arm a
@@ -361,7 +363,7 @@ Two errors name what happens. Among significant results, a type M error is an es
 
 The mechanism is short. A small test is significant only when its estimate happens to be large, so the estimates that clear the threshold are the large ones. The simulation shows how large.
 
-Example `underpowered-wins` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.1:
+Example `underpowered-wins` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pytest 9.2.0 · scipy 1.18.1 · statsmodels 0.15.0 · tea-tasting 2.0.0), passing in Edition 2027.01.2:
 
 ```python
 """Among the simulated reorder-button tests that come out significant, how far the estimates overshoot the true effect

@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Language Models from the Ground Up"
-edition: "2027.01.1"
+edition: "2027.01.2"
 canonical: "https://rollingedition.com/language-models-from-the-ground-up/glossary"
 ---
 
 # Glossary of *Language Models from the Ground Up*
 
-The 134 terms this book defines, as Edition 2027.01.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/language-models-from-the-ground-up/glossary
+The 134 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/language-models-from-the-ground-up/glossary
 
 ## <unk>
 
@@ -29,7 +29,7 @@ Leaving a part out allows a simple experiment, called an ablation: remove one pa
 
 ## Adam
 
-The training script's optimizer is Adam, a refinement of gradient descent (Kingma and Ba, 2015).
+Adam is an optimizer, an algorithm that updates a neural network's weights during training. It refines gradient descent by keeping running averages of each weight's gradient and its square, and uses them to scale each weight's update separately.
 
 - A kind of: gradient descent
 - Defined in: [Train with PyTorch](a-neural-language-model.md#train-with-pytorch)
@@ -37,7 +37,7 @@ The training script's optimizer is Adam, a refinement of gradient descent (Kingm
 
 ## AdamW
 
-AdamW, the Adam of chapter 5 with weight decay applied apart from the gradient
+AdamW is an optimizer for training neural networks. It is Adam, which scales each weight's update separately, with weight decay, a small pull of every weight towards zero, applied directly to the weights instead of through the gradient.
 
 - A kind of: Adam
 - Defined in: [Update with AdamW and clipped gradients](training-a-small-model.md#update-with-adamw)
@@ -45,7 +45,7 @@ AdamW, the Adam of chapter 5 with weight decay applied apart from the gradient
 
 ## add-one smoothing
 
-The simplest smoothing method, add-one smoothing, pretends that every possible pair occurred once more than it did.
+Add-one smoothing is a way to keep a language model built on word counts from giving zero probability to sequences it never saw: add one to every possible count before turning counts into probabilities. It's also called Laplace smoothing.
 
 - Formula: `P(v | w) = (count(w v) + 1) / (count(w) + V)`
 - A kind of: smoothing
@@ -55,7 +55,7 @@ The simplest smoothing method, add-one smoothing, pretends that every possible p
 
 ## analogy
 
-In vectors, the answer to "a is to b as c is to what?" is the token nearest to b − a + c, leaving out the three tokens in the question
+An analogy, for word vectors, is a question of the form: a is to b as c is to what? It's answered by the word, other than those three, whose vector is nearest to b − a + c, and it tests whether the vectors capture relationships between words.
 
 - Computed from: embedding
 - Defined in: [Analogies, and where they fail](words-as-vectors.md#analogies-and-where-they-fail)
@@ -63,7 +63,7 @@ In vectors, the answer to "a is to b as c is to what?" is the token nearest to b
 
 ## attention
 
-Attention lets every position look at other positions, in a language model every earlier one, and decide from their contents how much each matters.
+Attention is a step in a neural network that lets each token draw on other tokens in the text. It gives each of them a weight, worked out from their contents, and mixes in their information by those weights.
 
 - Contrasts with: input window
 - Part of: transformer block
@@ -72,7 +72,7 @@ Attention lets every position look at other positions, in a language model every
 
 ## attention score
 
-The score of position j for position i is the dot product of i's query with j's key, divided by the square root of d, the size of each query and key, meaning how many numbers it holds.
+An attention score says how relevant one position in a text is to another. It's usually the dot product of one position's query vector and the other's key vector, divided by the square root of how many numbers each vector holds, and the scores are then turned into weights.
 
 - Computed from: query
 - Computed from: key
@@ -100,7 +100,7 @@ Backpropagation computes all the gradients at once, by applying the chain rule o
 
 ## base model
 
-the base model, the one trained only to predict the next token
+A base model is a language model that has been trained only to predict the next token, before any further training to follow instructions or chat. Given a question, it tends to continue the text, not answer it.
 
 - A kind of: language model
 - Close to: https://rollingedition.com/concepts/fine-tuning/base-model
@@ -120,7 +120,7 @@ a baseline, a fixed yardstick: one model, one text, one tokenizer and one measur
 
 ## batch
 
-Each step of real training is computed on a batch of examples, a few hundred at a time here, instead of all of them, so each step is cheap and the steps vary a little.
+A batch is a small group of training examples used to compute one update of a model's weights, instead of the whole training set. Each step is then cheap, at the price of some variation from one step to the next.
 
 - Part of: gradient descent
 - Defined in: [Take gradient descent steps](a-neural-language-model.md#take-gradient-descent-steps)
@@ -128,7 +128,7 @@ Each step of real training is computed on a batch of examples, a few hundred at 
 
 ## beam search
 
-Beam search looks further, keeping the k likeliest partial texts, the beam, scored by their total log-probability
+Beam search is a way to generate text that keeps the k most likely partial texts at every step, instead of only one, and extends each of them. It can find a likelier whole text than always taking the likeliest next token.
 
 - Contrasts with: greedy decoding
 - Defined in: [Search for the likeliest text](choosing-the-next-token.md#search-for-the-likeliest-text)
@@ -143,7 +143,7 @@ A bigram is a pair of adjacent words, such as coffee table.
 
 ## byte
 
-in UTF-8, the usual text encoding, every character in every language is stored as one to four bytes, and there are only 256 possible byte values, so a vocabulary that starts from all 256 can represent any text at all
+A byte is a unit of eight bits that can hold one of 256 values. UTF-8, the usual text encoding, stores every character in every language as one to four bytes, so 256 symbols, one for each value, are enough to spell any text.
 
 - Defined in: [Characters cover everything](tokens.md#characters-cover-everything)
 - Address: https://rollingedition.com/concepts/natural-language-processing/byte
@@ -168,7 +168,7 @@ A model whose confidence matches how often it's right is calibrated
 
 ## causal mask
 
-the causal mask: before softmax, set every score for a later position to minus infinity.
+A causal mask is the rule in a language model's attention that stops each token from seeing the tokens after it. The scores for later positions are set to minus infinity before softmax, so their weights become zero.
 
 - Part of: attention
 - Defined in: [Hide the future with a causal mask](attention.md#hide-the-future)
@@ -183,7 +183,7 @@ A tuned model's chat template is the layout it learned: special tokens that mark
 
 ## co-occurrence window
 
-count, for every pair of tokens, how often one appears within a small window of the other, here two tokens either side, and never across the gap between two products' texts
+A co-occurrence window is the number of words on either side of a word that count as its neighbours when you tally which words appear together.
 
 - Comes before: pointwise mutual information
 - Defined in: [Describe a token by the tokens around it](words-as-vectors.md#describe-by-neighbours)
@@ -191,7 +191,7 @@ count, for every pair of tokens, how often one appears within a small window of 
 
 ## confidence per token
 
-a confidence per token can be computed for each answer, as a geometric mean
+Confidence per token is a measure of how sure a language model was of its own text: the geometric mean of the probabilities it gave each token. Averaging this way lets short and long answers be compared fairly.
 
 - Formula: `confidence per token = exp((log p₁ + … + log pₙ) / n)`
 - Computed from: total log-probability
@@ -208,7 +208,7 @@ The tokens before the one being predicted are its context.
 
 ## continuation count
 
-a token's continuation count, the number of different tokens it follows
+A continuation count is the number of different tokens that a given token follows in the training text. A language model built on counts can use it to judge how likely the token is to turn up in a new context.
 
 - Comes before: Kneser-Ney smoothing
 - Defined in: [Count the contexts a token follows](counting-further-back.md#count-contexts-a-token-follows)
@@ -216,7 +216,7 @@ a token's continuation count, the number of different tokens it follows
 
 ## cosine decay
 
-After the warm-up, the step size falls along half a cosine curve, here to a tenth of the peak by the last step
+Cosine decay is a learning-rate schedule: after any warm-up, the size of each training step falls along half a cosine curve from its peak to a small value. Large early steps cover ground, and small late ones let the model settle.
 
 - Formula: `rate = peak × (0.1 + 0.9 × ½ (1 + cos(π × progress)))`
 - Part of: schedule
@@ -234,7 +234,7 @@ To measure how alike two vectors are, this book uses cosine similarity: the cosi
 
 ## cross-entropy
 
-The cross-entropy of a text is the average surprise over every word in it
+Cross-entropy is a measure of how badly a model predicts a text: the average, over the words or pieces of words in it, of the negative logarithm of the probability the model gave each one. Lower is better, and language models are trained to reduce it.
 
 - Formula: `cross-entropy = −(1/N) Σ log P(next word | the words before it)`
 - Computed from: surprise
@@ -244,7 +244,7 @@ The cross-entropy of a text is the average surprise over every word in it
 
 ## declined answer
 
-An answer is declined if it says the product's data doesn't say
+A declined answer is a reply in which a system says it doesn't have the information to answer, instead of guessing. It is the right reply when the answer isn't in the data it was given.
 
 - Contrasts with: made-up answer
 - Defined in: [Measure made-up product details](from-predicting-to-following.md#measure-made-up-details)
@@ -273,7 +273,7 @@ Direct Preference Optimization, DPO, does preference tuning without a reward mod
 
 ## discount
 
-At each order, Kneser-Ney subtracts a fixed discount d from every count it has seen, and gives the probability it took to the next order down
+A discount, in a language model built from word counts, is a small fixed amount subtracted from the count of every word sequence seen in training. The probability it frees is shared among all the words that could come next, so sequences never seen get some of it.
 
 - Part of: Kneser-Ney smoothing
 - Defined in: [Smooth with Kneser-Ney](counting-further-back.md#smooth-with-kneser-ney)
@@ -281,7 +281,7 @@ At each order, Kneser-Ney subtracts a fixed discount d from every count it has s
 
 ## DPO loss
 
-DPO's loss works on a pair of responses to one request, one preferred and one rejected.
+The DPO loss (direct preference optimization) trains a language model on pairs of responses to one request, one preferred and one rejected. It falls as the preferred response gains probability over the rejected one, measured against a frozen copy of the model.
 
 - Also: DPO's loss
 - Formula: `loss = −log σ(margin)`
@@ -294,7 +294,7 @@ DPO's loss works on a pair of responses to one request, one preferred and one re
 
 ## early stopping
 
-The simplest defence is early stopping: measure validation loss after every epoch, one full pass over the training text, and keep the weights from the best epoch.
+Early stopping is a way to limit overfitting in a model trained in rounds: after each round, score it on data kept out of training, stop once the score no longer improves, and keep the model from the best round.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/early-stopping
 - Measured from: validation split
@@ -315,7 +315,7 @@ an embedding, a dense vector that stands for a token
 
 ## embedding table
 
-Each token is looked up in an embedding table, a matrix with one row of numbers per token in the vocabulary, as in chapter 4, except that this table is learned for predicting the next token rather than computed from counts.
+An embedding table is a matrix with one row of numbers for each token in a model's vocabulary. The model looks up a token's row to turn the token into a vector, and the rows are learned during training.
 
 - Part of: neural language model
 - Defined in: [Predict from a window of embeddings](a-neural-language-model.md#predict-from-a-window)
@@ -331,7 +331,7 @@ epoch, one full pass over the training text
 
 ## even spread
 
-an even spread, which puts 1 / (i + 1) on each of the i + 1 tokens position i can see
+In this book, an even spread is attention shared equally among all the tokens a position can see, so that each counts the same.
 
 - Formula: `1 / (i + 1)`
 - Defined in: [Some heads attend to the previous token](attention.md#attend-to-the-previous-token)
@@ -339,7 +339,7 @@ an even spread, which puts 1 / (i + 1) on each of the i + 1 tokens position i ca
 
 ## feed-forward layer
 
-Attention moves information between positions; the feed-forward layer transforms it, at each position separately.
+A feed-forward layer is a small neural network inside each block of a transformer. Attention moves information between positions in the text; the feed-forward layer then transforms what each position holds, separately and with the same weights.
 
 - Part of: transformer block
 - Contrasts with: attention
@@ -348,7 +348,7 @@ Attention moves information between positions; the feed-forward layer transforms
 
 ## fine-tuning
 
-The way to teach a general model the store's text is fine-tuning: continue training it on that text, the same training loop as chapter 8, starting from the general model's weights instead of random ones.
+Fine-tuning is continuing to train an already trained model on a smaller set of examples from a particular task or domain. It starts from the model's existing weights instead of random ones, so it needs far less data and computing than training from scratch.
 
 - Contrasts with: instruction tuning
 - Defined in: [Adapt a model to your text](from-predicting-to-following.md#adapt-a-model)
@@ -365,7 +365,7 @@ Full fine-tuning updates every weight, which for a model of hundreds of millions
 
 ## gated feed-forward layer
 
-A gated feed-forward layer computes two widened vectors from the input, passes one through a function, here one called SiLU, and multiplies the two number by number, so the first decides how much of the second gets through
+A gated feed-forward layer is a part of a transformer that computes two vectors from its input and multiplies them number by number, so one controls how much of the other gets through. SwiGLU, common in recent language models, is one version.
 
 - Also: SwiGLU
 - Formula: `FFN(x) = (SiLU(x W_gate) ⊙ (x W_up)) W_down`
@@ -375,7 +375,7 @@ A gated feed-forward layer computes two widened vectors from the input, passes o
 
 ## generation
 
-To generate from this model, start at <s>, draw the next word at random in proportion to its probability, append it, and repeat from the word you drew, until the model draws </s>.
+Generation is a language model writing text one token, a word or piece of a word, at a time. It gives each possible next token a probability, picks one, adds it to the text and repeats until an end mark or a length limit.
 
 - Also: generate
 - Close to: https://rollingedition.com/concepts/llm-observability/generation
@@ -393,7 +393,7 @@ To lower the loss, each weight needs a gradient: how much the loss would change 
 
 ## gradient clipping
 
-The training script also clips the gradients: when their combined length, measured as if every gradient were one long vector, exceeds 1.0, it scales them all down to that length
+Gradient clipping is a training safeguard that shrinks the gradients, the signals that update a model's weights, whenever their combined size passes a set limit. It stops one unusual batch from making an update so large that it harms the model.
 
 - Also: clipping
 - Computed from: gradient
@@ -402,7 +402,7 @@ The training script also clips the gradients: when their combined length, measur
 
 ## gradient descent
 
-Gradient descent moves every weight a small step against its gradient
+Gradient descent is a way to train a model: work out how the error changes as each weight changes, move every weight a small step in the direction that lowers the error, and repeat until the error stops falling.
 
 - Formula: `w ← w − η · ∂L/∂w`
 - Defined in: [Take gradient descent steps](a-neural-language-model.md#take-gradient-descent-steps)
@@ -420,7 +420,7 @@ The simplest decoder is greedy: at every step, take the single likeliest token.
 
 ## grouped-query attention
 
-grouped-query attention, which shares each key and value head among several query heads
+Grouped-query attention is a form of attention in which several query heads share one set of keys and values. It shrinks the store of keys and values that a model keeps while generating, so long texts take less memory.
 
 - Also: GQA
 - A kind of: multi-head attention
@@ -429,14 +429,14 @@ grouped-query attention, which shares each key and value head among several quer
 
 ## hallucination
 
-Making up a detail the input doesn't support is one kind of what's called hallucination
+A hallucination is output from a language model that reads as fact but is false or isn't supported by the source it was given, such as an invented quotation. The model predicts likely text, and likely text isn't always true.
 
 - Defined in: [Measure made-up product details](from-predicting-to-following.md#measure-made-up-details)
 - Address: https://rollingedition.com/concepts/large-language-models/hallucination
 
 ## head
 
-several attention computations, called heads, side by side, each with its own query, key and value matrices
+A head, or attention head, is a single attention computation with its own learned query matrix and, usually, its own key and value matrices. A model runs several on the same text, so that each can relate tokens in a different way.
 
 - Also: heads, attention head
 - Part of: multi-head attention
@@ -445,7 +445,7 @@ several attention computations, called heads, side by side, each with its own qu
 
 ## hidden layer
 
-In this model, a hidden layer computes h = tanh(xW + b) from its input x: it multiplies x by a matrix of weights W, adds a vector of biases b, and passes each result through tanh
+A hidden layer is a layer of a neural network between its input and its output. It multiplies its input by learned weights, adds learned offsets and applies a function that isn't a straight line, which lets the network learn patterns that weighted sums alone can't fit.
 
 - Formula: `h = tanh(xW + b)`
 - Part of: neural language model
@@ -454,7 +454,7 @@ In this model, a hidden layer computes h = tanh(xW + b) from its input x: it mul
 
 ## induction head
 
-an induction head: a head in an earlier layer copies each token's predecessor into its position, and the induction head uses that to find earlier positions that followed the current token, attends to them, and copies their token into the prediction
+An induction head is an attention head that continues repeated patterns: it finds where the current token appeared before, looks at what came next, and predicts the same again. It's one way a model picks up a pattern from the text it's reading.
 
 - Also: induction heads
 - A kind of: head
@@ -463,7 +463,7 @@ an induction head: a head in an earlier layer copies each token's predecessor in
 
 ## input window
 
-This chapter's model looks at a fixed window of the previous tokens, four here, the same context a 5-gram counts.
+An input window, or context window, is the number of previous tokens a language model can look at when it predicts the next one. Anything earlier has no effect on the prediction.
 
 - Part of: neural language model
 - A kind of: context
@@ -472,7 +472,7 @@ This chapter's model looks at a fixed window of the previous tokens, four here, 
 
 ## inputs
 
-The inputs are a text's tokens without the last
+Inputs, in training a language model to predict the next token, are a text's tokens without the last one. Each is paired with the token that follows it, the answer the model is trained to give, and the last token has none.
 
 - Contrasts with: targets
 - Computed from: token
@@ -493,7 +493,7 @@ Instruction tuning, or supervised fine-tuning, continues training a model on exa
 
 ## interpolation
 
-Interpolation falls back smoothly: the probability of a token is a weighted mix of what the counts of each order say (here trigram, bigram and unigram)
+Interpolation, in an n-gram language model, is a weighted mix of the probabilities given by longer and shorter word sequences. When a long sequence is rare or unseen, the shorter ones still give the next word a usable probability.
 
 - Formula: `P(token | a b) = λ₃ · P₃(token | a b) + λ₂ · P₂(token | b) + λ₁ · P₁(token)`
 - A kind of: smoothing
@@ -506,7 +506,7 @@ Interpolation falls back smoothly: the probability of a token is a weighted mix 
 
 ## key
 
-a key, a vector for what this position offers to the positions that look at it
+In attention, a key is a vector computed for each token that says what it offers to the tokens that look at it. The better it matches another token's query, the more that token takes from it.
 
 - Part of: attention
 - A kind of: vector
@@ -517,7 +517,7 @@ a key, a vector for what this position offers to the positions that look at it
 
 ## key and value cache
 
-The key and value cache, every layer's keys and values for the earlier tokens, grows with the length of the text
+The key and value cache, or KV cache, is memory in which a language model keeps each layer's keys and values for the tokens already processed. Generating the next token then doesn't recompute them, but the cache grows with the length of the text.
 
 - Also: KV cache
 - Formula: `cache per token, in bytes = layers × 2 × key and value heads × head size × 2`
@@ -528,7 +528,7 @@ The key and value cache, every layer's keys and values for the earlier tokens, g
 
 ## Kneser-Ney smoothing
 
-Kneser-Ney smoothing combines discounting, interpolation of orders and continuation counts.
+Kneser-Ney smoothing is a way for an n-gram language model to give sensible probabilities to word sequences it has rarely or never seen. It moves some probability from seen sequences to others, favouring words that appear in many different contexts.
 
 - Also: Kneser-Ney, interpolated Kneser-Ney
 - Formula: `P(w | h) = max(c(h w) − d, 0) / c(h) + d · N(h) / c(h) · P(w | shorter h)`
@@ -547,7 +547,7 @@ A language model is a program that assigns a probability to every word that coul
 
 ## layer normalization
 
-layer normalization, which subtracts each vector's mean and divides by its standard deviation, and applies a learned gain and bias
+Layer normalization is a common form of normalization in neural networks: it rescales each vector to a mean of zero and a standard deviation of one, then applies a learned scale and shift.
 
 - Defined in: [Normalize before each part](the-transformer-block.md#normalize-before-each-part)
 - Address: https://rollingedition.com/concepts/deep-learning/layer-normalization
@@ -563,7 +563,7 @@ the logistic function, σ(s) = 1 / (1 + e⁻ˢ), which turns a score into a prob
 
 ## logits
 
-one score per token in the vocabulary, called the logits
+Logits are the raw scores a model gives to each possible output before they're turned into probabilities. In a language model there's one for each token in the vocabulary, the highest for the token it rates likeliest.
 
 - Also: logit
 - Comes before: softmax
@@ -576,7 +576,7 @@ one score per token in the vocabulary, called the logits
 
 ## LoRA
 
-LoRA, low-rank adaptation, freezes the model's weights and trains a small correction beside some of them.
+LoRA, low-rank adaptation, is a way to fine-tune a large model cheaply: the original weights stay frozen, and training changes only small added matrices beside some of them. The result is a small file that can be stored and swapped separately from the model.
 
 - Also: low-rank adaptation
 - Formula: `W + BA`
@@ -588,7 +588,7 @@ LoRA, low-rank adaptation, freezes the model's weights and trains a small correc
 
 ## loss
 
-To measure how badly a model predicts, use a loss, here the surprise whose average is chapter 1's cross-entropy: L = −log P(next token), the negative log probability the model gave to the token that actually came next, the same surprise chapter 1 averaged into perplexity.
+A loss is a number that measures how wrong a model's predictions are; training adjusts the model to make it smaller. For a language model, it's usually the negative log of the probability the model gave to the token that came next.
 
 - Formula: `L = −log P(next token)`
 - Comes before: gradient
@@ -600,7 +600,7 @@ To measure how badly a model predicts, use a loss, here the surprise whose avera
 
 ## made-up answer
 
-An answer is made up if it names a material that the product's name and description don't contain.
+A made-up answer is one that states something the source text the model was given doesn't contain, however plausible it sounds.
 
 - A kind of: hallucination
 - Defined in: [Measure made-up product details](from-predicting-to-following.md#measure-made-up-details)
@@ -608,7 +608,7 @@ An answer is made up if it names a material that the product's name and descript
 
 ## maximum likelihood estimation
 
-Estimating probabilities from the fraction of times something happened is an example of maximum likelihood estimation: of all the probability tables you could choose, it's the one that makes the training text likeliest
+Maximum likelihood estimation is a way to fit a model to data: of all the numbers the model could use, choose the ones that make the observed data most probable. For a coin, it sets the chance of heads to the fraction of flips that came up heads.
 
 - Also: maximum likelihood, MLE
 - Formula: `P(v | w) = count(w v) / count(w)`
@@ -618,7 +618,7 @@ Estimating probabilities from the fraction of times something happened is an exa
 
 ## minimum length
 
-a minimum length: forbid the end marker, by setting its logit to minus infinity, until the description has some number of tokens
+A minimum length is a text-generation setting that stops a model from ending its output before a set number of tokens. It works by giving the end-of-text token zero probability until then.
 
 - Part of: decoding
 - Defined in: [Forbid an empty description](choosing-the-next-token.md#forbid-an-empty-description)
@@ -626,7 +626,7 @@ a minimum length: forbid the end marker, by setting its logit to minus infinity,
 
 ## modified Kneser-Ney
 
-A variant, modified Kneser-Ney, uses three discounts instead of one
+Modified Kneser-Ney is a version of Kneser-Ney smoothing for n-gram language models. It takes different discounts off word sequences seen once, twice, and three or more times, where the original takes one discount off them all.
 
 - A kind of: Kneser-Ney smoothing
 - Defined in: [Smooth with Kneser-Ney](counting-further-back.md#smooth-with-kneser-ney)
@@ -660,7 +660,7 @@ A neural language model reads the previous tokens as vectors, combines them with
 
 ## noise token
 
-For a few random noise tokens drawn from the vocabulary, the model nudges the probability down.
+A noise token is a token drawn at random from the vocabulary and used as a wrong answer when training word embeddings. The model learns to score real neighbours high and noise tokens low, a method called negative sampling.
 
 - Part of: skip-gram with negative sampling
 - Computed from: vocabulary
@@ -669,7 +669,7 @@ For a few random noise tokens drawn from the vocabulary, the model nudges the pr
 
 ## normalization
 
-Normalization rescales a vector to a standard size before a part reads it, so the part's weights work the same whether the stream is short or long.
+Normalization, in a neural network, is a step that rescales the numbers passed between layers to a standard size. Each layer then reads values in a steady range, however large or small they had become, which keeps training stable.
 
 - Part of: transformer block
 - Kinds: layer normalization
@@ -690,7 +690,7 @@ a one-hot encoding, in which each token gets a vector as long as the vocabulary,
 
 ## out-of-vocabulary
 
-any word that first appears after training is out of reach: an out-of-vocabulary word
+An out-of-vocabulary (OOV) word is one that isn't in the fixed list of words a model was built with, so the model has no entry for it. Systems swap it for a placeholder or split it into smaller known pieces.
 
 - Also: OOV
 - Defined in: [Words leave gaps](tokens.md#words-leave-gaps)
@@ -698,7 +698,7 @@ any word that first appears after training is out of reach: an out-of-vocabulary
 
 ## output layer
 
-An output layer then computes z = hU + c from the hidden layer's output h
+An output layer is the last layer of a neural network. It turns the final hidden values into the network's answer, such as one score per class or one per word in the vocabulary.
 
 - Formula: `z = hU + c`
 - Part of: neural language model
@@ -727,7 +727,7 @@ A validation perplexity that turns up while training perplexity keeps falling is
 
 ## packing
 
-packing, several texts end to end in each row, with the attention kept from crossing between them
+In training a language model, packing is placing several short texts end to end in one fixed-length sequence, so that less of each batch is wasted on padding.
 
 - Contrasts with: padding
 - Defined in: [Turn products into batches](training-a-small-model.md#turn-products-into-batches)
@@ -735,7 +735,7 @@ packing, several texts end to end in each row, with the attention kept from cros
 
 ## padding
 
-padding, which fills out short texts in a training batch
+Padding is filler tokens added to shorter texts so that every text in a batch has the same length, which lets them be processed together as one block of numbers. Training leaves the filler out of the loss, so the model isn't taught to predict it.
 
 - Also: padding token
 - Part of: batch
@@ -744,7 +744,7 @@ padding, which fills out short texts in a training batch
 
 ## parameter
 
-The window model has 1,394,732 parameters, the numbers it learns.
+A parameter is one of the numbers a model learns during training, such as a weight in a neural network. The count of parameters is the usual measure of a model's size.
 
 - Also: parameters
 - The same as: https://rollingedition.com/concepts/large-language-models/parameter
@@ -754,7 +754,7 @@ The window model has 1,394,732 parameters, the numbers it learns.
 
 ## perplexity
 
-Perplexity is the cross-entropy turned back into a count
+Perplexity measures how well a language model predicts a text, and lower is better: a perplexity of 20 means it did as well, on average, as if it had been choosing among 20 equally likely options at each step. It is the exponential of the model's cross-entropy on that text.
 
 - Formula: `perplexity = exp(cross-entropy)`
 - Computed from: cross-entropy
@@ -763,7 +763,7 @@ Perplexity is the cross-entropy turned back into a count
 
 ## perplexity per word
 
-A perplexity per word divides a model's total log-probability of a text by the number of words in it, instead of by its number of tokens, before turning it back into a count.
+Perplexity per word measures how well a language model predicts a text, lower being better, averaged over words instead of tokens. Because models split text into tokens differently, it lets models with different tokenizers be compared.
 
 - Also: per-word perplexity
 - Formula: `perplexity per word = exp(−(log p₁ + … + log pₙ) / W)`
@@ -774,7 +774,7 @@ A perplexity per word divides a model's total log-probability of a text by the n
 
 ## pinned revision
 
-a pinned revision, a fixed version of its repository
+A pinned revision is one exact version of a repository, such as a published model's files, named by its full commit hash instead of a branch or tag. It makes sure that a later download gets the same files.
 
 - Also: revision
 - The same as: https://rollingedition.com/concepts/artificial-intelligence/pinned-revision
@@ -792,7 +792,7 @@ Pointwise mutual information, or PMI, measures how far the real count departs fr
 
 ## positive PMI
 
-positive PMI, or PPMI, replaces every negative value with zero.
+Positive PMI (PPMI, from pointwise mutual information) is a score of how much more often two words appear together than chance would predict, with every negative score set to zero. Negative scores are dropped because a pair that scores below chance has usually been seen too rarely to trust.
 
 - Also: PPMI, positive pointwise mutual information
 - Computed from: pointwise mutual information
@@ -801,7 +801,7 @@ positive PMI, or PPMI, replaces every negative value with zero.
 
 ## pre-tokenizer
 
-A pre-tokenizer splits text into pieces before any merging
+A pre-tokenizer is an early stage of a tokenizer: it splits text into rough pieces, such as words and punctuation, before the main step turns each piece into tokens. No token can then cross from one piece to the next.
 
 - Part of: tokenizer
 - Implemented by: tokenizers 1.0.1
@@ -817,7 +817,7 @@ Preference tuning then trains a model to prefer the better of two responses to t
 
 ## query
 
-a query, a vector for what this position is looking for
+In attention, a query is a vector computed for each token that says what it's looking for in the others. It's compared with the other tokens' keys, which say what they offer, to set how much it takes from each.
 
 - Part of: attention
 - A kind of: vector
@@ -828,7 +828,7 @@ a query, a vector for what this position is looking for
 
 ## reference model
 
-DPO compares how much more likely the model being tuned makes each response than the reference model it started from, the model after instruction tuning, and rewards it for raising the preferred one more.
+A reference model, in preference tuning, is a frozen copy of the model as it was before that tuning began. Training compares the tuned model's probabilities with it, so the model learns the preferences without drifting far from where it started.
 
 - Defined in: [Build the two training losses by hand](from-predicting-to-following.md#build-the-losses)
 - Address: https://rollingedition.com/concepts/large-language-models/reference-model
@@ -842,7 +842,7 @@ regularization, which is anything in training that discourages memorizing
 
 ## repetition
 
-repetition: the share of four-token phrases that repeat an earlier one in the same description
+Repetition, as a measure of generated text, is the share of short phrases, such as runs of four tokens, that already appeared earlier in the same text. A high value is a sign that the model is stuck in a loop.
 
 - Measured from: generation
 - Defined in: [Measure what each setting writes](choosing-the-next-token.md#measure-each-setting)
@@ -858,7 +858,7 @@ Keskar and colleagues proposed a repetition penalty: divide the logit of every t
 
 ## residual connection
 
-Adding a part's output to its input, instead of replacing the input, is a residual connection.
+A residual connection adds the input of a layer or block in a neural network to its output, instead of passing on the output alone. Each layer then learns a change to what it's given, which makes deep networks easier to train.
 
 - Formula: `x ← x + attention(x), then x ← x + feed-forward(x)`
 - Part of: transformer block
@@ -869,7 +869,7 @@ Adding a part's output to its input, instead of replacing the input, is a residu
 
 ## residual stream
 
-Elhage and colleagues call this running sum, each position's vector with every part's output added to it, the residual stream
+The residual stream is the running vector for each token as it passes through a transformer. Every layer reads from it and adds its output back to it, so later layers can use what earlier ones found.
 
 - Computed from: embedding
 - Defined in: [Add each part's output to a residual stream](the-transformer-block.md#add-to-the-residual-stream)
@@ -895,7 +895,7 @@ root mean square, the square root of the average of its squared numbers
 
 ## rotary position embeddings
 
-Before scoring, RoPE rotates each query and key by angles that grow with its position.
+Rotary position embeddings (RoPE) are a way to tell a transformer the order of its tokens. Each query and key vector is rotated by angles that grow with its position, so attention scores depend on how far apart two tokens are.
 
 - Also: RoPE
 - Formula: `(a, b) → (a cos pθᵢ − b sin pθᵢ, a sin pθᵢ + b cos pθᵢ)`
@@ -905,7 +905,7 @@ Before scoring, RoPE rotates each query and key by angles that grow with its pos
 
 ## sampling
 
-Sampling, which chapter 1 used to generate names, uses all of the distribution: draw the next token at random, in proportion to its probability, so a token with probability 0.2 is chosen one time in five.
+Sampling is generating text by drawing each next token at random, in proportion to the probability the model gives it, instead of always taking the likeliest. A token with probability 0.2 is chosen about one time in five.
 
 - Kinds: top-k
 - Kinds: top-p
@@ -915,7 +915,7 @@ Sampling, which chapter 1 used to generate names, uses all of the distribution: 
 
 ## schedule
 
-changes the step size after every batch, following a schedule, which sets the step size for each step of the run
+A schedule, or learning-rate schedule, is a plan for how large each update to a model's weights should be as training goes on. A common one rises over the first steps, then falls slowly so that the model settles.
 
 - Also: learning-rate schedule
 - Defined in: [Warm up, then decay the step size](training-a-small-model.md#warm-up-then-decay)
@@ -923,7 +923,7 @@ changes the step size after every batch, following a schedule, which sets the st
 
 ## shared module
 
-the book's shared modules: short files in examples/lib/ that hold setup code many examples need, which you can open and read
+In this book, a shared module is a short code file that holds setup code many of the examples need, kept in one folder and open to read.
 
 - The same as: https://rollingedition.com/concepts/data-engineering/shared-module
 - Defined in: [Load the store's text](predicting-the-next-word.md#load-the-store-text)
@@ -931,7 +931,7 @@ the book's shared modules: short files in examples/lib/ that hold setup code man
 
 ## SiLU
 
-SiLU passes large positive numbers almost unchanged and turns large negative ones to nearly zero, smoothly.
+SiLU is an activation function, the step in a neural network that lets it learn more than straight-line relationships. It passes large positive numbers almost unchanged and turns large negative ones to nearly zero, with a smooth curve between.
 
 - Formula: `SiLU(z) = z · σ(z)`
 - Comes before: gated feed-forward layer
@@ -941,7 +941,7 @@ SiLU passes large positive numbers almost unchanged and turns large negative one
 
 ## singular value decomposition
 
-the singular value decomposition, SVD, which finds the directions that reconstruct the PPMI rows best, in order, so that the first 64 together reconstruct them best of any 64, and weights each by how much of the rows it explains
+Singular value decomposition (SVD) is a way to break a table of numbers into a set of directions, ordered by how much of the data each explains. Keeping only the first few gives a smaller table that loses as little as possible.
 
 - Also: SVD
 - Computed from: positive PMI
@@ -950,7 +950,7 @@ the singular value decomposition, SVD, which finds the directions that reconstru
 
 ## skip-gram loss
 
-The skip-gram loss for one pair is the surprise at the real neighbour plus the surprise at each noise token's not being one
+The skip-gram loss is the error that training lowers when word embeddings are learned by predicting each word's neighbours. With negative sampling, it's low when the model rates real neighbours as likely and randomly drawn words as unlikely.
 
 - Formula: `L = −log σ(v·u) − Σₙ log σ(−v·uₙ)`
 - Part of: skip-gram with negative sampling
@@ -972,7 +972,7 @@ Skip-gram with negative sampling, the method behind word2vec, gives each token t
 
 ## SmolLM2-360M
 
-SmolLM2-360M, an open model released by Hugging Face under the Apache 2.0 licence
+SmolLM2-360M is a small open language model from Hugging Face with about 360 million parameters, released under the Apache 2.0 licence. It's small enough to run on a laptop without a graphics card. It continues text, and wasn't trained to follow instructions.
 
 - A kind of: base model
 - Part of: https://rollingedition.com/concepts/artificial-intelligence/smollm2
@@ -981,7 +981,7 @@ SmolLM2-360M, an open model released by Hugging Face under the Apache 2.0 licenc
 
 ## SmolLM2-360M-Instruct
 
-SmolLM2-360M-Instruct is the base model of chapter 10 after both steps: supervised fine-tuning on public and curated datasets, then DPO on UltraFeedback
+SmolLM2-360M-Instruct is a small open language model from Hugging Face, with about 360 million parameters, trained to follow instructions. It is small enough to run on an ordinary laptop.
 
 - Computed from: SmolLM2-360M
 - Defined in: [From predicting to following instructions](from-predicting-to-following.md)
@@ -1016,7 +1016,7 @@ Open models mark the start or end of a text, or a turn in a conversation, with s
 
 ## step size
 
-η, the step size, also called the learning rate, sets how far each step goes
+The step size, or learning rate, is the number that sets how far a model's weights move at each training step. Too large and training becomes unstable; too small and it takes far longer than it should.
 
 - Also: learning rate
 - Part of: gradient descent
@@ -1026,7 +1026,7 @@ Open models mark the start or end of a text, or a turn in a conversation, with s
 
 ## supported answer
 
-An answer is supported if it names a material and every material it names is in the product's name or description
+A supported answer is one in which everything it states can be found in the source text the model was given. An answer that's true but not in the source still counts as unsupported.
 
 - Contrasts with: made-up answer
 - Defined in: [Measure made-up product details](from-predicting-to-following.md#measure-made-up-details)
@@ -1061,7 +1061,7 @@ tanh, a function that squashes any number into the range from −1 to 1
 
 ## targets
 
-the targets are the text's tokens without the first, so position i is trained to predict token i + 1
+Targets are the correct outputs a model is trained to predict. For a language model they're the training text moved along by one token, so that at each position the target is the token that comes next.
 
 - Close to: https://rollingedition.com/concepts/feature-engineering/target
 - Computed from: token
@@ -1079,7 +1079,7 @@ Before sampling, the distribution can be made sharper or flatter with a temperat
 
 ## test split
 
-a test split kept for final reports
+A test split is the part of a dataset kept out of training and every tuning decision, then scored once at the end. Because nothing was chosen on it, its score fairly estimates performance on new data.
 
 - The same as: https://rollingedition.com/concepts/llm-evaluation/held-out
 - The same as: https://rollingedition.com/concepts/model-evaluation/held-out-set
@@ -1103,7 +1103,7 @@ A token is the unit a language model reads and predicts: whatever the text is cu
 
 ## token type
 
-The different tokens a text uses are its token types.
+A token type is a distinct token, counted once however often it appears. Cut into words, the sentence "the cat saw the dog" has five tokens but four token types, because "the" appears twice.
 
 - A kind of: token
 - Defined in: [Choose how many merges](tokens.md#choose-how-many-merges)
@@ -1111,7 +1111,7 @@ The different tokens a text uses are its token types.
 
 ## tokenizer
 
-A tokenizer cuts text into tokens; a BPE tokenizer is the list of merges, in the order they were learned, applied to the characters it starts from.
+A tokenizer is the fixed procedure that cuts text into tokens, the units a language model reads, and turns the model's output back into text. Models use different ones, so the same text can give different token counts.
 
 - Implemented by: tokenizers 1.0.1
 - Close to: https://rollingedition.com/concepts/large-language-models/tokenizer
@@ -1146,7 +1146,7 @@ total log-probability, the sum of the logarithms of a text's token probabilities
 
 ## training split
 
-a training split that models learn from
+A training split, or training set, is the part of a dataset that a model learns from. It is kept apart from the data used to tune and test the model, so that scores on those reflect new cases.
 
 - Comes before: epoch
 - Close to: https://rollingedition.com/concepts/model-evaluation/training-set
@@ -1155,7 +1155,7 @@ a training split that models learn from
 
 ## transformer block
 
-The transformer block adds parts around attention that transform each position, give it word order (in the form this chapter builds) and keep a deep stack from degrading
+A transformer block is the unit a transformer model repeats: an attention layer, which lets tokens exchange information, then a small network applied to each token on its own. Rescaling the vectors and adding each part's output to its input keep a deep stack of blocks trainable.
 
 - Part of: neural language model
 - Defined in: [The transformer block](the-transformer-block.md)
@@ -1163,7 +1163,7 @@ The transformer block adds parts around attention that transform each position, 
 
 ## validation split
 
-a validation split for comparing models while you build them
+A validation split, or dev split, is the part of a dataset used to compare versions and choose settings while a system is being built. It's kept apart from the training data and from the test split, which gives the final score.
 
 - The same as: https://rollingedition.com/concepts/model-evaluation/dev-split
 - Close to: https://rollingedition.com/concepts/llm-evaluation/dev
@@ -1173,7 +1173,7 @@ a validation split for comparing models while you build them
 
 ## value
 
-a value, a vector for what this position passes on when it's looked at
+A value, in attention, is the vector that a token passes on to the tokens that look at it. Queries and keys set how much each token gets from the others; values are what it gets.
 
 - Part of: attention
 - A kind of: vector
@@ -1207,7 +1207,7 @@ A model can only predict tokens in its vocabulary, the set of tokens it learned 
 
 ## warm-up
 
-For the first 200 steps, the step size rises in a straight line from nearly zero to its peak, 0.003: a warm-up
+Warm-up is the opening stretch of training in which the learning rate rises gradually from near zero to its full value. It keeps the first updates small, when they're at their least reliable.
 
 - Part of: schedule
 - Defined in: [Warm up, then decay the step size](training-a-small-model.md#warm-up-then-decay)
@@ -1215,7 +1215,7 @@ For the first 200 steps, the step size rises in a straight line from nearly zero
 
 ## weight decay
 
-Weight decay reduces each weight at every step by its value times the step size times a decay factor
+Weight decay is a training technique that shrinks every weight of a model slightly at each step, in proportion to its size. It keeps weights from growing large, which helps the model avoid memorizing its training data.
 
 - A kind of: regularization
 - Comes before: AdamW

@@ -3,13 +3,13 @@ title: "Language Models from the Ground Up"
 chapter: "Choosing the next token"
 chapter_id: choosing-the-next-token
 book: language-models-from-the-ground-up
-edition: 2027.01.1
-verified: 2026-12-27
-edition_code: PKP0-JMCV
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 2DC7-1M05
 canonical: https://rollingedition.com/language-models-from-the-ground-up/choosing-the-next-token
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Choosing the next token,” chapter 9 of Language Models from the Ground Up, Edition 2027.01.1, examples passed Dec 27, 2026. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/choosing-the-next-token. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Choosing the next token,” chapter 9 of Language Models from the Ground Up, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/choosing-the-next-token. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Choosing the next token
 
@@ -25,7 +25,7 @@ The simplest decoder is **greedy**: at every step, take the single likeliest tok
 
 A product with no description is the store's need, so start with one: `front porch welcome sign wall décor`, decoded greedily for up to 60 tokens. Then take a second product, `5 light light bulb`, and print the probability that its description is empty:
 
-Example `greedy-description` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `greedy-description` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Greedy decoding writes one description of a product that has none, and shows how it repeats itself, and how likely
@@ -77,7 +77,7 @@ The greedy description also says the sign is `made of natural wood`, which nothi
 
 ## Search for the likeliest text {#search-for-the-likeliest-text}
 
-[Greedy decoding](#choose-the-likeliest-token) picks the likeliest token at each step, which isn't the same as the likeliest text: a slightly less likely first word can lead to much likelier words after it. **Beam search** looks further, keeping the k likeliest partial texts, the beam, scored by their **total log-probability**, the sum of the logarithms of a text's token probabilities, where higher means likelier. At each step it extends every text in the beam by its k likeliest next tokens, and keeps the best k of the results. A text that reaches the end marker is finished and stays in the running. The heart of `lib.decoding.beam` is the line that scores each extension:
+[Greedy decoding](#choose-the-likeliest-token) picks the likeliest token at each step, which isn't the same as the likeliest text: a slightly less likely first word can lead to much likelier words after it. **Beam search** is a way to generate text that keeps the k most likely partial texts at every step, instead of only one, and extends each of them. It can find a likelier whole text than always taking the likeliest next token. The texts it keeps are the beam, and each is scored by its **total log-probability**, the sum of the logarithms of a text's token probabilities, where higher means likelier. At each step it extends every text in the beam by its k likeliest next tokens, and keeps the best k of the results. A text that reaches the end marker is finished and stays in the running. The heart of `lib.decoding.beam` is the line that scores each extension:
 
 ```python
             candidates += [(score + log_p[token], written + [int(token)]) for token in np.argsort(-log_p, kind="stable")[:width]]
@@ -85,7 +85,7 @@ The greedy description also says the sign is `made of natural wood`, which nothi
 
 Which description do you expect beam search to rank likeliest for the welcome sign? Run it twice, with a beam of 4. The first run completes the search query `outdoor bar` by up to 4 tokens, the end of the name included, the way a search box might offer whole phrases; the second writes the welcome sign's description and prints the likeliest text overall and per token, its total log-probability divided by its length.
 
-Example `beam-search` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `beam-search` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Beam search with a beam of four, on a search query and on a product's description. The prose quotes the two
@@ -131,7 +131,7 @@ The likeliest description overall is empty. Ending at once has a probability of 
 
 ## Sample, with a temperature {#sample-with-a-temperature}
 
-Greedy decoding and beam search use only the top of the distribution. **Sampling**, which [chapter 1](#predicting-the-next-word) used to generate names, uses all of the distribution: draw the next token at random, in proportion to its probability, so a token with probability 0.2 is chosen one time in five. Before sampling, the distribution can be made sharper or flatter with a **temperature**, T: divide every logit by T before the softmax. In symbols, with zᵢ the logit of token i, as in [chapter 5](#predict-from-a-window):
+Greedy decoding and beam search use only the top of the distribution. **Sampling** is generating text by drawing each next token at random, in proportion to the probability the model gives it, instead of always taking the likeliest. A token with probability 0.2 is chosen about one time in five. So sampling uses all of the distribution, and it's how [chapter 1](#predicting-the-next-word) generated names. Before sampling, the distribution can be made sharper or flatter with a **temperature**, T: divide every logit by T before the softmax. In symbols, with zᵢ the logit of token i, as in [chapter 5](#predict-from-a-window):
 
 P(token i) = exp(zᵢ / T) / Σⱼ exp(zⱼ / T)
 
@@ -139,7 +139,7 @@ A temperature below 1 sharpens the distribution, giving more of the probability 
 
 To see what temperature does to one real choice, stop the greedy description early and read the next token's distribution at three temperatures. For each one, the example prints the three likeliest tokens, how many cover 90% of the probability, and how much falls outside temperature 1's 90% cover.
 
-Example `temperature-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `temperature-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """The next token's distribution after the first nine tokens of the greedy description, at three temperatures, and how
@@ -197,9 +197,9 @@ The higher the temperature, the more probability lies past the 40 likeliest toke
 
 *Figure 9.1. The likeliest next tokens after the temperature example's text, at three temperatures, on a log scale.*
 
-![The higher the temperature, the flatter the curve, and the more probability lies past the likeliest tokens drawn](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.1/figures/temperature-flattens.svg)
+![The higher the temperature, the flatter the curve, and the more probability lies past the likeliest tokens drawn](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/temperature-flattens.svg)
 
-Example `figure-temperature-flattens` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `figure-temperature-flattens` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Draws the 40 likeliest next tokens after the temperature example's text, at temperatures 0.5, 1 and 1.5, on a log scale.
@@ -269,7 +269,7 @@ Top-p adapts to the model's confidence, where top-k doesn't. At the point in the
 
 Four samplers, each from the same random seed, write the welcome sign's description up to 40 tokens: sampling at temperature 1, sampling at 0.7, top-k with k = 20, and top-p with p = 0.9. Then the example replays the temperature-1 sample, listing the tokens drawn from outside each step's 90% nucleus, which top-p 0.9 would have cut.
 
-Example `sample-descriptions` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `sample-descriptions` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Four samplers write the same description from one seed, and the temperature-1 draws are then replayed to mark the
@@ -324,9 +324,9 @@ Across this chapter, the welcome sign has been given a material six times, by gr
 
 ## Measure what each setting writes {#measure-each-setting}
 
-Single samples show the flavour of each method; measurements show the trade-offs. Several properties can be measured without a person reading the text:
+Single samples show the flavour of each method; measurements show the trade-offs. The loops of greedy decoding, for one, can be counted. Repetition, as a measure of generated text, is the share of short phrases, such as runs of four tokens, that already appeared earlier in the same text. A high value is a sign that the model is stuck in a loop. It's one of several properties that can be measured without a person reading the text:
 
-- **repetition:** the share of four-token phrases that repeat an earlier one in the same description
+- **repetition**, counted here over the four-token phrases of each description
 - **the model's own [perplexity](#score-with-perplexity) of the text:** how surprising the model finds what it wrote, pooled over every token, where low means predictable
 - **whether the description ends** within the limit, as real ones do
 - **whether it uses a whole word of the product's name**, as a description of that product should
@@ -334,7 +334,7 @@ Single samples show the flavour of each method; measurements show the trade-offs
 
 How close does each setting come to real text? Draw 20 validation products at random from those with a description, write a description for each with every method, and compare them with the real ones, cut at the same 60-token limit:
 
-Example `measure-decoding` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `measure-decoding` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Seven ways of choosing the next token, measured on the same 20 product descriptions: how often each repeats
@@ -433,7 +433,7 @@ What the measures can't say is whether a description is true. A description can 
 
 Go back to where the [greedy description](#choose-the-likeliest-token) was about to write `distressed` a second time. Apply the penalty by hand to the next token's logits, check the result against `lib.decoding.penalize`, and compare the probabilities before and after. Then write it greedily with the penalty, to see whether the loop goes:
 
-Example `repetition-penalty-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `repetition-penalty-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """The repetition penalty applied by hand to the next token's logits, checked against lib.decoding.penalize, and then
@@ -485,11 +485,11 @@ The penalty has a side effect that the [measurements](#measure-each-setting) sho
 
 ## Forbid an empty description {#forbid-an-empty-description}
 
-The [greedy example](#choose-the-likeliest-token) found the model ready to write nothing for a bulb, and [beam search](#search-for-the-likeliest-text) found nothing to be the likeliest description for a sign. Both come from the catalog: many products have no description, so the model learned that ending at once is common. To fill exactly those gaps, the model has to be stopped from reproducing them. The simple fix is a **minimum length**: forbid the end marker, by setting its logit to minus infinity, until the description has some number of tokens. `lib.decoding.generate` takes it as `shortest`.
+The [greedy example](#choose-the-likeliest-token) found the model ready to write nothing for a bulb, and [beam search](#search-for-the-likeliest-text) found nothing to be the likeliest description for a sign. Both come from the catalog: many products have no description, so the model learned that ending at once is common. To fill exactly those gaps, the model has to be stopped from reproducing them. One setting does that. A **minimum length** is a text-generation setting that stops a model from ending its output before a set number of tokens. It works by giving the end-of-text token zero probability until then. For the store's model that token is the end marker, and setting its logit to minus infinity forbids it. `lib.decoding.generate` takes the minimum as `shortest`.
 
 The bulb that greedy decoding left empty is the test case. Decode it twice, with no minimum and then with a minimum of 10 tokens; the output first gives the chance its description ends at once:
 
-Example `minimum-length` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.1:
+Example `minimum-length` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
 
 ```python
 """Greedy decoding of the bulb's description, without a minimum length and with one that forbids the end marker until
