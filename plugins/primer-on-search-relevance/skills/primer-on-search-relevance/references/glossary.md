@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "A Primer on Search Relevance"
-edition: "2026.12.12"
+edition: "2027.01.1"
 canonical: "https://rollingedition.com/primer-on-search-relevance/glossary"
 ---
 
 # Glossary of *A Primer on Search Relevance*
 
-The 184 terms this book defines, as Edition 2026.12.12 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/primer-on-search-relevance/glossary
+The 184 terms this book defines, as Edition 2027.01.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/primer-on-search-relevance/glossary
 
 ## A/A test
 
@@ -114,7 +114,7 @@ BM25 is a lexical scoring function with three parts.
 
 - Computed from: term frequency
 - Computed from: inverse document frequency
-- Implemented by: bm25s 0.3.17
+- Implemented by: bm25s 0.3.18
 - The same as: https://rollingedition.com/concepts/retrieval-augmented-generation/bm25
 - Part of: Lexical retrieval
 - Defined in: [Rank products with BM25](search-end-to-end.md#rank-with-bm25)
