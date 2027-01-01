@@ -3,13 +3,13 @@ title: "Observability for LLM Applications"
 chapter: "Set alerts on the assistant's metrics"
 chapter_id: alerts-on-metrics
 book: observability-for-llm-applications
-edition: 2027.01.1
-verified: 2026-12-26
-edition_code: BQ9P-93F4
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 25XA-4MWF
 canonical: https://rollingedition.com/observability-for-llm-applications/alerts-on-metrics
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Set alerts on the assistant's metrics,” chapter 9 of Observability for LLM Applications, Edition 2027.01.1, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/alerts-on-metrics. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Set alerts on the assistant's metrics,” chapter 9 of Observability for LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/alerts-on-metrics. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Set alerts on the assistant's metrics
 
@@ -29,7 +29,7 @@ The meter is live. The alert reads it while the day runs, and each point reaches
 
 Baseline day 1 is a normal day with no injected fault, so it is the right day to check that the meter agrees with the spans. The replay runs the day with the meter attached, and the export is then read back and set beside the spans' own counts.
 
-Example `assistant-metrics-export` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `assistant-metrics-export` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The metrics the assistant exports, from its live meter (chapter 9, `metrics-the-assistant-exports`).
@@ -110,11 +110,11 @@ The sentence to keep is that the export and the spans agree. The counter for inp
 
 A metric is stored and queried one series at a time. Every distinct combination of attribute values opens a new series, and a dashboard draws one line for each. An attribute that takes a few values adds a few lines. An attribute that takes a new value for every user adds a line for every user, and that is the case the rest of this section examines.
 
-A metric's **cardinality** is the number of distinct attribute combinations it is recorded with, each a series to store.
+**Cardinality**, for a metric, is the number of distinct combinations of attribute values it is recorded with. Each combination is stored and queried as a series of its own, so a label such as a user ID can make a metric slow and costly.
 
 The meter keeps five attributes on each point, and no others: the error type, the agent's name, the operation's name, the [prompt version](#release-markers-in-the-spans) and the model's name. The conventions' registry lists these as the metric attributes, and the table below calls them the registry's attributes. So the live meter gives one series on a normal day, as [the previous section](#metrics-the-assistant-exports) printed. The two attributes an operator most often wants, the route and the user, are not on the meter's points. Adding each of them to the message histogram, from the spans of the same messages, shows what each would cost.
 
-Example `cardinality-of-attributes` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `cardinality-of-attributes` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Which attributes may label the assistant's duration metric (chapter 9, `cardinality`).
@@ -201,17 +201,19 @@ For that reason the assistant's metric takes no user ID, and this book never add
 
 ## Service-level objectives {#service-level-objectives}
 
-An alert that says too many messages failed needs a line to measure them against, and a pace at which failing is still acceptable. An objective alone pages no one, so an alert measures how fast the failures use up the share that the objective leaves.
+An alert that says too many messages failed needs a line to measure them against, and a pace at which failing is still acceptable.
 
-An **objective** is the share of messages that must succeed, or finish within a time, over a period; the **error budget** is the share it lets fail; the **burn rate** is how fast failures spend it, where 1 spends it exactly by the period's end.
+An **objective**, or service-level objective (SLO), is a target for how reliable or fast a service must be over a stated period, such as 99% of a month's requests getting a reply. Alerts and error budgets are measured against it. Here it is the share of messages that must succeed, or finish within a time, over a period, and that share is the line. An **error budget** is the amount of failure that a service-level objective, a target for reliability, allows over its period: a target of 99.9% leaves 0.1% of requests that may fail.
 
-The assistant has two objectives. The first is for failed messages. Over 30 days, 99% of messages must get a reply, which leaves an error budget of 1.0%; the period sets the arithmetic and forecasts no traffic. A message fails, for the objective, when its user got no reply; a retry that recovered is not a failure. That is narrower than [chapter 8's error](#how-a-span-records-failure). Under the span rule, a message whose first model request was refused and whose second request got a reply has an error, and so does a message whose lookup timed out on both attempts and whose model replied anyway. This objective counts neither, because the user got a reply in both cases. A [fallback reply](#where-the-time-went-in-twenty-messages) is a reply too, so the objective does not count it either. Whether a fallback reply went to the right scenario is a question for [chapter 8's wrong-route check](#wrong-routes-against-labels).
+An objective alone pages no one, so the alert watches the pace. The **burn rate** is how fast a service is using up its error budget, the amount of failure its reliability target allows. A rate of 1 uses the whole budget exactly by the end of the target's period; a rate of 10 uses it ten times as fast.
+
+The assistant has two objectives. The first is for failed messages. Over 30 days, 99% of messages must get a reply, which leaves an error budget of 1.0%; the period sets the arithmetic and forecasts no traffic. In this book, a failed message is a user's message that never got a reply, counted against the reliability target; one that got its reply after a retry doesn't count. That is narrower than [chapter 8's error](#how-a-span-records-failure). Under the span rule, a message whose first model request was refused and whose second request got a reply has an error, and so does a message whose lookup timed out on both attempts and whose model replied anyway. This objective counts neither, because the user got a reply in both cases. A [fallback reply](#where-the-time-went-in-twenty-messages) is a reply too, so the objective does not count it either. Whether a fallback reply went to the right scenario is a question for [chapter 8's wrong-route check](#wrong-routes-against-labels).
 
 The second objective is for latency: over 30 days, 95% of messages must finish within 20 seconds, a line set above the slowest messages of a normal day, which leaves a latency budget of 5.0%. The number comes from the tail that [chapter 7](#tail-percentiles-with-intervals) measured on the recordings that [chapter 1](#replay-and-the-virtual-clock) introduces, so every time here is a recorded time on that replay's virtual clock. On baseline day 1 the 95th percentile (p95, by nearest rank) of message times is 18,351.2 ms, over 200 messages, which sits under the 20-second objective. The conventions advise edges for the `invoke_agent` duration histogram, as a SHOULD, from 0.1 to 86,400 s, which puts 12.8 and 25.6 either side of 20 and no edge at 20. The assistant's meter keeps its own edges, 0.5 to 60 s, set by a view, so the 20-second objective sits on one and the count within it is exact. [Chapter 7](#histogram-buckets-and-what-they-hide) shows what an estimate between two edges can do to a tail.
 
 Baseline day 1 shows what the two objectives leave on a normal day.
 
-Example `slo-and-budget` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `slo-and-budget` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The assistant's two objectives, and the error budget each one leaves (chapter 9, `service-level-objectives`).
@@ -287,7 +289,7 @@ The windows in this section are on virtual time. The one-hour window and the fiv
 
 Run over the incident day's three injected windows, the example below treats each window as one fault: the contacts server's timeouts, the model's rate limit, and the contacts server's error replies. For each window it prints the messages in the hour up to the first tick after the window, how many of them got no reply, and the burns over the hour and over five minutes. The burns are the highest from the window to five minutes after it.
 
-Example `burn-rate-by-window` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `burn-rate-by-window` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The burn in each window on the incident day (chapter 9, `burn-rate`).
@@ -375,7 +377,7 @@ inc-mcp-error, latency burn, 1 hour, highest from the window to 5 minutes after 
 
 The tool attempts in those hours come from the meter's own tool histogram, `gen_ai.execute_tool.duration`, which the next example reads after each message in the same way.
 
-Example `tool-attempts-by-window` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `tool-attempts-by-window` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The tool attempts in each incident window, read from the assistant's meter (chapter 9, `burn-rate-by-window`).
@@ -467,7 +469,7 @@ The book's alert pages when the error burn is at least 14.4 over the hour and at
 
 Next, the alert runs over the incident day at every five-minute tick, for the [error objective](#service-level-objectives) and for the latency objective.
 
-Example `alert-on-incident-day` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `alert-on-incident-day` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The two-window burn-rate alert, run on the incident day at each 5-minute tick (chapter 9, `an-alert-that-stays-quiet`).
@@ -551,7 +553,7 @@ The messages in that window go slow instead. Its latency burn reaches 4.6, and t
 
 The contacts server's error replies, the third window, behave the same way on this objective, because the tool's error result went to the model, which answered with no retry (0 retries). Its messages got replies, and the error page fires at 0 ticks around that window.
 
-Example `figure-burn-rate-incident-day` (Python 3.13.16 · bm25s 0.3.18 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `figure-burn-rate-incident-day` (Python 3.13.16 · bm25s 0.3.18 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Draw the burn rate over the incident day, by window, with the page's threshold (chapter 9, `burn-rate-incident-day`).
@@ -625,7 +627,7 @@ Figure 9.1 draws the incident day as an on-call dashboard would: one spike cross
 
 *Figure 9.1. Burn rate over the incident day, by window, with the page threshold of 14.4.*
 
-![The five-minute error burn crosses the page threshold in the rate-limit window, and the latency burn stays well below it all day](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.1/figures/burn-rate-incident-day.svg)
+![The five-minute error burn crosses the page threshold in the rate-limit window, and the latency burn stays well below it all day](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.2/figures/burn-rate-incident-day.svg)
 
 **Working rule:** Page only when a long window and a short window both reach the threshold, use the short window to clear the page, and let neither window page on an hour with fewer messages than the minimum.
 
@@ -633,7 +635,7 @@ Figure 9.1 draws the incident day as an on-call dashboard would: one spike cross
 
 A quiet day is the other half of the test. Baseline day 2 has no injected fault, and the same alert should not page on it at any tick, for either objective.
 
-Example `alert-quiet-on-baseline-day-two` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `alert-quiet-on-baseline-day-two` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The same alert on baseline day 2, a normal day with no injected incident (chapter 9, `an-alert-that-stays-quiet`).

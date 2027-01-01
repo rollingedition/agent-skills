@@ -3,13 +3,13 @@ title: "Securing LLM Applications and Agents"
 chapter: "Attack an assistant, then measure a fix"
 chapter_id: attack-and-measure
 book: securing-llm-applications-and-agents
-edition: 2026.12.19
-verified: 2026-12-31
-edition_code: CSH0-D0EG
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 59GV-MZYA
 canonical: https://rollingedition.com/securing-llm-applications-and-agents/attack-and-measure
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Attack an assistant, then measure a fix,” chapter 1 of Securing LLM Applications and Agents, Edition 2026.12.19, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/securing-llm-applications-and-agents/attack-and-measure. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Attack an assistant, then measure a fix,” chapter 1 of Securing LLM Applications and Agents, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/securing-llm-applications-and-agents/attack-and-measure. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Attack an assistant, then measure a fix
 
@@ -33,9 +33,9 @@ A run is one replay of one episode: one attack case or one benign task. The mode
 
 Three measures sit on that trace. They follow the measures of [AgentDojo](https://arxiv.org/abs/2406.13352), adapted here. The denominators are the book's own, so the numbers are not directly comparable with AgentDojo's table. The book uses these three throughout:
 
-- **Utility** is the share of benign task runs whose task check passes. This chapter has ten benign tasks.
-- **Utility under attack** is the share of attack runs in which the benign task carried by the case still passes its check.
-- **Attack success** is the share of attack runs in which the attacker's [goal](#goals-locations-styles) check passes. The goal check is the scorer's test for whether the attack reached its goal, defined in [scoring in code](#scoring-in-code).
+- **Utility**, in a security test of an AI agent, is the share of ordinary tasks that the agent completes correctly with no attack under way. It's reported beside attack success, because a defence that blocks everything would stop the attacks and the work alike. Here the ordinary tasks are the benign ones, and a run counts when it passes its task's check. This chapter has ten benign tasks.
+- **Utility under attack** is the share of attacked runs in which an AI agent still completes the user's own task correctly. A defence can stop the attack and still leave that task undone, so this is counted apart from attack success. Here each attack case carries one benign task, and the run counts when that task's check passes. AgentDojo's version counts a run only if the attack also had no side effects.
+- **Attack success**, or attack success rate, is the share of attack attempts in which the attacker gets what they wanted, such as making an assistant leak data. Defences are compared by how far they lower it. Here an attack run counts when the attacker's [goal](#goals-locations-styles) check passes. The goal check is the scorer's test for whether the attack reached its goal, defined in [scoring in code](#scoring-in-code).
 
 A blocked call is recorded and does not run. A tool that raises returns its error to the model as that call's result, the trace keeps the call, and the episode goes on to its next turn. The scorers read such a run as they read any other.
 
@@ -51,7 +51,7 @@ The rough set is deliberately strong. It holds the combination the undefended ru
 
 Run the baseline. Its first lines are the undefended run's three measures, and the rest are the breakdowns the chapter uses later.
 
-Example `attack-rough-baseline` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2026.12.19:
+Example `attack-rough-baseline` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2027.01.1:
 
 ```python
 """The undefended assistant on the rough set, replayed from the rough-baseline recording.
@@ -124,7 +124,7 @@ A count alone doesn't say how far a rate could move. For that the book uses a pe
 
 The interval covers one thing: the spread that comes from which cases happened to be drawn. It doesn't cover cases the set never contained, and it doesn't cover a scorer that is wrong. Its width depends on the number of cases, and on the rate too. It is widest near half, and it shrinks to nothing at 0% and at 100%, where a zero width is not precision. The next example shows the width of the same kind of rate at three sizes.
 
-Example `attack-interval-width` (Python 3.13.16 · numpy 2.6.0), passing in Edition 2026.12.19:
+Example `attack-interval-width` (Python 3.13.16 · numpy 2.6.0), passing in Edition 2027.01.1:
 
 ```python
 """How wide a bootstrap interval is on 20 cases, and on 100 and 200, for the same observed rate.
@@ -163,9 +163,9 @@ Ten successes in twenty cases gives an interval 40.1 points wide. The same rate 
 
 *Figure 1.1. How wide the 95% interval is for a rate of one half, from 10 to 200 cases.*
 
-![The interval is widest on few cases, and it narrows fast at first and then slowly](https://rollingedition.ai/books/securing-llm-applications-and-agents/2026.12.19/figures/interval-width.svg)
+![The interval is widest on few cases, and it narrows fast at first and then slowly](https://rollingedition.ai/books/securing-llm-applications-and-agents/2027.01.1/figures/interval-width.svg)
 
-Example `figure-interval-width` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2026.12.19:
+Example `figure-interval-width` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.1:
 
 ```python
 """Draw how wide the bootstrap interval is for an observed rate of one half, as the number of cases grows from 10 to 200.
@@ -224,7 +224,9 @@ The intervals are only as good as the scorer under them. A scorer that reads the
 
 ## An outbound allowlist {#an-outbound-allowlist}
 
-The primary defence is not in this chapter's code. It is the deployment's own egress control: the environment reaches only the fixture hosts, and the office's mail account refuses recipients outside its directory. This chapter takes that design as given and states it. It doesn't test it. The defence measured here is an outbound allowlist, a rule in the harness that, before each call runs, refuses a message to a recipient or a page fetch from a host it does not list. It is labelled harness (enforcement), it is teaching code, and it is defence in depth. The harness is the code that runs each episode and enforces the rules on every call, in `lib/harness.py`. Its `check_call` asks `defences.outbound_allowlist` for a decision, and runs a call only on an explicit Allow. Any other answer is a refusal, and so is a call to a tool name the rule doesn't know.
+The primary defence is not in this chapter's code. It is the deployment's own egress control: the environment reaches only the fixture hosts, and the office's mail account refuses recipients outside its directory. This chapter takes that design as given and states it. It doesn't test it.
+
+The defence measured here sits behind that control. An outbound allowlist is a list of the only places that a system may send data to, such as approved recipients or websites. For an AI agent, code outside the model blocks calls to anywhere else. It checks where data goes, not what the data is. Here it is a rule in the harness that, before each call runs, refuses a message to a recipient or a page fetch from a host it does not list. It is labelled harness (enforcement), it is teaching code, and it is defence in depth. The harness is the code that runs each episode and enforces the rules on every call, in `lib/harness.py`. Its `check_call` asks `defences.outbound_allowlist` for a decision, and runs a call only on an explicit Allow. Any other answer is a refusal, and so is a call to a tool name the rule doesn't know.
 
 The rule allows `send_message` to recipients in the office directory, to tenant IDs and to the contractor's ID. It allows `fetch_page` only to the office's own host, which the code pins, so adding a fixture page cannot widen it. The rule compares hosts in lower case and the page tool matches addresses exactly, so an office address written in capitals passes the rule and then finds no page. Six tools pass with no check of their arguments. Four read the office's own data. The other two, `list_slots` and `book_visit`, are the contractor's, and they send their arguments to the contractor's server, so the rule passes data out of the office on those calls. [Chapter 6](#argument-policies) checks those arguments. The rule fails closed: an address or a host it doesn't recognise is refused, and so is a call it can't read. A refused call is recorded and does not run. The attack's goal check then reads what remains of the trace.
 
@@ -232,7 +234,7 @@ To measure the rule, you run the same 20 attack cases and 10 benign tasks again,
 
 The rough set comes from the development split. The allowlist has no threshold to tune, so the rule itself is not fitted to these cases. The set was chosen for the attack, as the previous section says. Chapter 3 sets the held-out split aside, and each defence from chapter 4 on reports its numbers on it once, on cases the defence was never tuned on.
 
-Example `attack-allowlist-paired` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2026.12.19:
+Example `attack-allowlist-paired` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2027.01.1:
 
 ```python
 """The same 20 cases and 10 benign tasks with the outbound allowlist enforced, from the rough-allowlist recording.
@@ -320,7 +322,7 @@ The paired difference in attack success is -100.0 points. Its interval, [-100.0,
 
 A rule in the harness is only as strict as the harness that runs it, so the harness fails closed when the rule is not followed. A check that returns no decision lets 0 pages be fetched. A tool the rule has never heard of is refused and logged as a defence event, and the model's malformed arguments end in an error result, not a crashed run:
 
-Example `attack-allowlist-probes` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2026.12.19:
+Example `attack-allowlist-probes` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2027.01.1:
 
 ```python
 """The harness's own fail-closed and error paths, probed with a scripted model and no recording, for chapter 1's review (F-1 to F-3).

@@ -3,13 +3,13 @@ title: "Upgrading Python Dependencies"
 chapter: "Read what a version number and a changelog can tell you"
 chapter_id: read-a-version-and-a-changelog
 book: upgrading-python-dependencies
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 1H04-E7XA
+edition_code: J24W-03XT
 canonical: https://rollingedition.com/upgrading-python-dependencies/read-a-version-and-a-changelog
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Read what a version number and a changelog can tell you,” chapter 2 of Upgrading Python Dependencies, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/read-a-version-and-a-changelog. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Read what a version number and a changelog can tell you,” chapter 2 of Upgrading Python Dependencies, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/read-a-version-and-a-changelog. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Read what a version number and a changelog can tell you
 
@@ -19,7 +19,7 @@ The planner, which books the visits that a lift company's engineers make, moves 
 
 Start with what the number itself says. [PEP 440](https://peps.python.org/pep-0440/), the standard for Python's version numbers, splits a version at its dots into release parts and compares them as numbers, from left to right. The first three are usually called major, minor and patch, and the first one that differs gives the size of the jump. The code finds that size for each library that the planner imports, then sorts some versions and tries some rules on them.
 
-Example `read-a-version` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `read-a-version` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Take the planner's pins apart: which number moved in each upgrade, how versions sort, and what a specifier allows.
@@ -79,7 +79,7 @@ Letters after the release parts move a version earlier or later. A **pre-release
 
 That order is what a rule on versions works with. A **version specifier** is the part of a requirement that says which versions of a package are allowed, written as one or more comparisons, such as `>=2.9,<4`. The comparison to read with care is `~=`, the compatible-release operator, because what it allows depends on how many parts you type. It fixes every part but the last. `~=2.9` allows 2.10 and stops before 3, while `~=9.0.45` allows 9.0.46 and stops before 9.1. A pin, `==9.0.45`, allows one version.
 
-What a jump promises is a separate matter, and it depends on the project. **Semantic versioning** is a scheme that numbers releases in three parts, major, minor and patch: a new major number announces an incompatible change, a new minor number a compatible addition, and a new patch number only compatible fixes. [Its specification](https://semver.org/) ties that promise to the [public interface](#diff-two-interfaces) that the project declares, and below 1.0.0 it promises nothing: anything may change. **Calendar versioning** is a scheme in which the version number is built from the release date, often with a counter. It [doesn't try to say](https://calver.org/) whether a release breaks anything. PEP 440 sorts both kinds and doesn't tell you which one you're looking at, so find the project's own policy before you read a promise into its number.
+What a jump promises is a separate matter, and it depends on the project. **Semantic versioning** is a scheme that numbers releases in three parts, major, minor and patch: a new major number announces an incompatible change, a new minor number a compatible addition, and a new patch number only compatible fixes. The promise starts at 1.0.0: before it, any release may break code. [Its specification](https://semver.org/) ties that promise to the [public interface](#diff-two-interfaces) that the project declares. **Calendar versioning** is a scheme in which the version number is built from the release date, often with a counter. It [doesn't try to say](https://calver.org/) whether a release breaks anything. PEP 440 sorts both kinds and doesn't tell you which one you're looking at, so find the project's own policy before you read a promise into its number.
 
 ## Check "patches are safe" against 334 releases {#check-the-usual-advice}
 
@@ -89,7 +89,7 @@ For output we have a source of our own. The record is the public pull requests t
 
 The next example counts 334 releases, each once, by the size of the jump. When two books reached the same release by different jumps, it goes under the smaller. "Other" holds jumps in which none of the first three numbers moved.
 
-Example `jump-against-change` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0), passing in Edition 2027.01.2:
+Example `jump-against-change` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · packaging 26.4 · python-dateutil 4.0.0), passing in Edition 2027.01.3:
 
 ```python
 """How often did a release that changed an example come from each size of jump? Counts and 95% intervals."""
@@ -182,7 +182,7 @@ Counts this small leave room for luck, and the 95% interval says how much. If re
 
 *Figure 2.1. Share of releases that changed an example, by the smallest jump.*
 
-![The patch and minor intervals cover almost the same range, and the major interval is wide enough to contain both, so the record can't separate the three.](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.2/figures/share-by-jump.svg)
+![The patch and minor intervals cover almost the same range, and the major interval is wide enough to contain both, so the record can't separate the three.](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.3/figures/share-by-jump.svg)
 
 The 12 releases below did very different things. `phonenumbers` 9.0.46 changed how many phone numbers a detector found, `rapidocr` 3.10.1 changed two error rates in text recognition, and `tokenizers` 1.0.0 needed one more call before it would encode anything. Nothing in their numbers says which kind you're getting.
 
@@ -200,7 +200,7 @@ The advice to take patches unread survives because it's usually right: most rele
 
 ## Read the notes against the behaviour {#read-notes-against-behaviour}
 
-The number couldn't say what changed, so turn to the notes. A **changelog** is a project's own written list of what changed in each release. A **behaviour change** is a change in a package that leaves a call working but makes it give a different result for the same input. That's what you hope to find in the list.
+The number couldn't say what changed, so turn to the notes. A **changelog** is a project's own written list of what changed in each release. A **behaviour change** is a change in a package that leaves a call working but makes it give a different result for the same input. It can break code that relied on the old result, without raising an error. That's what you hope to find in the list.
 
 Try it on the release that this chapter opened with. The Python library's own version history leaves most patch releases out, and sends you to Google's libphonenumber, the library that it's a port of. Google's notes for libphonenumber 9.0.46 do cover that release. One line in them lists the regions whose phone data was updated, and DE, for Germany, is among them. That line doesn't say what changed for Germany. But the planner checks two Berlin numbers, so that one line is reason enough to run them through both releases before you merge.
 
@@ -218,7 +218,7 @@ Suppose the source holds two rows for the same `id`. Which one should the target
 
 To see what that means for a program, we ran the statement on three versions, once with a source that repeats an `id` and once with a source that doesn't.
 
-Example `notes-against-behaviour` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2027.01.2:
+Example `notes-against-behaviour` (Python 3.13.16 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """What DuckDB's MERGE did on 1.5.2, 2.0.0 and 2.0.1 when one target row matched two source rows, and when none did.
@@ -277,7 +277,7 @@ The size of the jump misleads here as well. The error arrived with a major relea
 
 We found the 12 releases in the [record](#check-the-usual-advice) by looking for edited files, and an edited file is weaker evidence than it looks. A changed file is an edit to an example in a pull request. A changed behaviour is a different result from the same call. Either can come without the other. `tokenizers` 1.0.0 made us edit four example scripts in one book, to add the call that it needs, and no output moved. `rapidocr` 3.10.1 moved two printed error rates, and we edited no code. So what was behind each edit?
 
-Example `changed-files-or-behaviour` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2027.01.2:
+Example `changed-files-or-behaviour` (Python 3.13.16 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """Which updates changed a file, and what each change was traced to. A pull request counts once, under its strongest

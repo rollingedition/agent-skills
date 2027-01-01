@@ -3,13 +3,13 @@ title: "Observability for LLM Applications"
 chapter: "Keep private data out of telemetry"
 chapter_id: keep-private-data-out
 book: observability-for-llm-applications
-edition: 2027.01.1
-verified: 2026-12-26
-edition_code: BQ9P-93F4
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 25XA-4MWF
 canonical: https://rollingedition.com/observability-for-llm-applications/keep-private-data-out
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Keep private data out of telemetry,” chapter 12 of Observability for LLM Applications, Edition 2027.01.1, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/keep-private-data-out. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Keep private data out of telemetry,” chapter 12 of Observability for LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/keep-private-data-out. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Keep private data out of telemetry
 
@@ -25,7 +25,7 @@ The [content capture](#the-capture-switch) switch from chapter 3 is the primary 
 
 One model call under each of the four modes shows what each mode writes, to the span and to the logs.
 
-Example `capture-modes` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.5.5 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `capture-modes` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.6.0 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The four content modes of the official package, each set before the package is instrumented and run on the same
@@ -107,11 +107,11 @@ Names behave differently. With capture off, the [leak example](#what-leaks-when-
 
 Suppose an engineer turns capture on to debug one wrong route. The reason is a good one, and what it costs is the same for every message that day. Each mode writes content to a different place. In `SPAN_ONLY` the prompt and the reply go into two span attributes, `gen_ai.input.messages` and `gen_ai.output.messages`, the names the registry gives them. The system text is folded into the input messages, so the instructions the model was given travel with the user's text. In `EVENT_ONLY` the same content goes onto a log record named `gen_ai.client.inference.operation.details`, and the span holds none of it. `SPAN_AND_EVENT` writes both. The logs SDK is published as `opentelemetry.sdk.logs` at 1.46.2, which deprecates the private `opentelemetry.sdk._logs`. A reader configures a `LoggerProvider` from it, and `InMemoryLogRecordExporter` is the class that reads records back. The package writes through the logs API, not that path. A second switch writes content as well. The upload hook writes messages to a store whenever it is on, with capture set or not, and [keeping content by reference](#keep-content-by-reference) shows what that does.
 
-A personal-looking value is a person, place or relation name in a request's text, written by the dataset's crowd workers and labelled by its slots; it looks like personal data in a span and is treated as such; it was written for the dataset and is not drawn from anyone's messages, though the dataset keeps some public names as written. [Data Governance as Code](https://rollingedition.com/concepts/data-governance/personal-data) treats personal data as data that relates to an identifiable person. The handling here, to find, redact and count, is the same. The same reading covers the other slot labels the scanner counts. The scanner finds these values by their words in the captured text. A word that is a value under one label can match under another, so the counts are measures.
+In this book, a personal-looking value is a word or phrase in a sample request that names a person, a place or a relation, such as a parent or a friend. It was written for a public dataset, but it's treated as if it were real personal data. The dataset's crowd workers wrote it, and the dataset's slots label it. It looks like personal data in a span, but it is not drawn from anyone's messages, though the dataset keeps some public names as written. [Data Governance as Code](https://rollingedition.com/concepts/data-governance/personal-data) treats personal data as data that relates to an identifiable person. The handling here, to find, redact and count, is the same. The same reading covers the other slot labels the scanner counts. The scanner finds these values by their words in the captured text. A word that is a value under one label can match under another, so the counts are measures.
 
 Running the day twice, with capture off and then on, shows what each run's spans hold.
 
-Example `leak-with-capture-on` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.5.5 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `leak-with-capture-on` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.6.0 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """What the day's telemetry holds before any redaction, with content capture off and on, and the stack traces that leave the
@@ -198,7 +198,7 @@ With capture off, each of the 200 messages leaves a user ID on its root span, an
 
 Capture also adds bytes to every message's trace, and [chapter 11](#retention) asked for that number before any period was set. Measuring the bytes on the same export path puts a number on the cost.
 
-Example `content-bytes-per-message` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.5.5 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `content-bytes-per-message` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.6.0 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """What content capture adds to a message's bytes on baseline day 1, and what the SDK does to a long content value. A
@@ -282,13 +282,13 @@ This is the leak that capture cannot stop, and the assistant's redactor cannot r
 
 ## Redaction is defence in depth {#redaction-as-defence-in-depth}
 
-Redaction replaces a personal value in a span's attributes or events with a placeholder before the span is stored: in the process that made it, or where every service's spans pass. The assistant's process does that with a span processor, as [chapter 1](#spans-by-hand) defined it. This processor exports a redacted copy of each span as the span ends. It has to copy, because the SDK freezes a span's attributes when the span ends, and after that an in-place edit is not possible. [Data Governance as Code's `redact`](https://rollingedition.com/concepts/data-governance/redact) is a NULL cast on a query's column, which is a different operation from this one, since this redaction applies to telemetry.
+Redaction is removing private values, such as names and email addresses, from text or data, or replacing them with a placeholder, before it's stored or shared. It reaches only what it's built to recognise. Here it works on a span's attributes and events, before the span is stored. There are two places to do it: in the process that made the span, or where every service's spans pass. The assistant's process does it with a span processor, as [chapter 1](#spans-by-hand) defined it. This processor exports a redacted copy of each span as the span ends. It has to copy, because the SDK freezes a span's attributes when the span ends, and after that an in-place edit is not possible. [Data Governance as Code's `redact`](https://rollingedition.com/concepts/data-governance/redact) is a NULL cast on a query's column, which is a different operation from this one, since this redaction applies to telemetry.
 
 What the processor removes is specific. The synthetic users' names and addresses become the placeholders `[name]` and `[email]`. A user ID becomes its pseudonym, which the next section defines. A stack trace is dropped rather than replaced, because its paths name the folders of the process that ran the code. A `file://` reference keeps its scheme and its file name, and its folder becomes a placeholder. A span's status description is redacted too, since it can hold an exception's message. Personal-looking values pass through unchanged, since the processor cannot tell a name in free text from any other word, and the case gives it no labels that would tell them apart.
 
 The next example runs the processor over the day's spans and counts what it leaves, then runs the receiver's redaction over the incident day's stored rows.
 
-Example `scan-after-redaction` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.5.5 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `scan-after-redaction` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.6.0 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The scanner's count after redaction, with the redacting processor on every set of spans. On baseline day 1 the synthetic
@@ -360,7 +360,7 @@ Redaction removes every synthetic item the day holds and leaves the personal-loo
 
 On the incident day the stack traces reach the receiver from both processes, and redaction there removes them. The assistant's spans hold 4 stack traces and the contacts server's spans hold 3. The server's spans go from its exporter to the receiver without passing the assistant's processor, so that processor cannot see them. After redaction at the receiver, the counts are 0 and 0.
 
-The receiver is where both processes' spans pass. [Chapter 5](#the-book-receiver) stored them there, and the example runs the same redaction over the stored rows. That is the second place the definition names, where every service's spans pass, and [changing the backend](#changing-backends) in chapter 5 named the Collector as the place where a rule sees every service's spans. The Collector's redaction processor does this work in production. It deletes keys that are not on an allow-list and masks values that match a blocked list, and its README calls it "one line of defence rather than the only compliance measure in place". The receiver stands in for that place in this book.
+The receiver is where both processes' spans pass. [Chapter 5](#the-book-receiver) stored them there, and the example runs the same redaction over the stored rows. That is the second of the two places, where every service's spans pass, and [changing the backend](#changing-backends) in chapter 5 named the Collector as the place where a rule sees every service's spans. The Collector's redaction processor does this work in production. It deletes keys that are not on an allow-list and masks values that match a blocked list, and its README calls it "one line of defence rather than the only compliance measure in place". The receiver stands in for that place in this book.
 
 A process can redact only the spans it writes, so a redactor in one service protects that service and nothing else. Redaction works where the spans of every service pass, and a redactor in each process is a second line behind that.
 
@@ -368,13 +368,13 @@ A process can redact only the spans it writes, so a redactor in one service prot
 
 ## Keyed user pseudonyms {#keyed-user-pseudonyms}
 
-A user ID is the one identifier that every trace keeps, so redaction has to replace it and not drop it. A keyed pseudonym replaces a user ID with an HMAC-SHA256 of it under a key, kept to twelve hexadecimal digits, the same for one user wherever it appears. [Data Governance as Code](https://rollingedition.com/concepts/data-governance/keyed-pseudonym) has a keyed pseudonym of its own, which is related to this one and is not the same. That book keeps eight digits and hashes the entity type and the case-folded value under a key only its corpus job holds. This chapter's code keeps twelve digits and hashes the raw user ID under a demonstration key in the code, because the case has one identifier type and the key is there to show the construction.
+A user ID is the one identifier that every trace keeps, so redaction has to replace it and not drop it. A keyed pseudonym is a code that replaces an identifier such as a name or a user ID, computed by hashing the identifier with a secret key. The same identifier always gets the same code, but without the key nobody can recompute it from a guess. Here it is an HMAC-SHA256 of the user ID, kept to twelve hexadecimal digits, and it is the same for one user wherever it appears, as long as the key stays the same. [Data Governance as Code](https://rollingedition.com/concepts/data-governance/keyed-pseudonym) has a keyed pseudonym of its own, which is related to this one and is not the same. That book keeps eight digits and hashes the entity type and the case-folded value under a key only its corpus job holds. This chapter's code keeps twelve digits and hashes the raw user ID under a demonstration key in the code, because the case has one identifier type and the key is there to show the construction.
 
 The key matters because the user IDs are sequential, so anyone can write out every candidate. A plain SHA-256 of each candidate matches a stored hash directly, and the hash of a real ID protects nothing. The key changes the question. A reader who does not hold the key can hash every candidate and still match nothing.
 
 Trying every candidate ID against one stored hash shows what the key is for.
 
-Example `redact-and-hash` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.5.5 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `redact-and-hash` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.6.0 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The redacting processor, and the keyed pseudonym that replaces a user ID. Redaction is defence in depth: it removes
@@ -455,13 +455,13 @@ That is why a pseudonym is safer than the raw ID to put in a span, which [chapte
 
 ## Keep content by reference {#keep-content-by-reference}
 
-Redaction removes what it knows how to find. Another route keeps the content out of the span altogether. An external content reference puts a pointer in the span, a `*_ref` attribute, and the content itself in a store with its own access rules.
+Redaction removes what it knows how to find. Another route keeps the content out of the span altogether. In this book, an external content reference is a pointer stored in a trace in place of private or bulky content, such as a prompt. The content itself is kept in a separate store, which needs access rules of its own. Here the pointer is a span attribute whose name ends in `_ref`.
 
 The package has an upload hook, which the variable `OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK` names, with the value `upload`. The specification names the variable `OTEL_INSTRUMENTATION_GENAI_CONTENT_HOOK`, but the package reads only the completion-hook name, so that is the one to set. The hook writes each call's messages to files and puts references on the span, `gen_ai.input.messages_ref` and `gen_ai.output.messages_ref`, which are the registry's names. The hook also needs `OTEL_INSTRUMENTATION_GENAI_UPLOAD_BASE_PATH` set, and it imports `fsspec`, which this book pins at 2026.9.0. [Chapter 3](#the-capture-switch) set neither, so this is the first point in the book where the hook runs.
 
 Sending the same twenty calls through the hook three ways sorts out where the content goes.
 
-Example `content-by-reference` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.5.5 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `content-by-reference` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.6.0 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The upload hook, which writes each call's messages to a store and puts a reference on the span. The same twenty calls
@@ -554,7 +554,7 @@ Two slot labels need a further word. The English annotations in the slice the bo
 
 The next example draws the spans that hold each kind, before and after redaction, in two panels.
 
-Example `figure-personal-items-before-after` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.5.5 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `figure-personal-items-before-after` (Python 3.13.16 · bm25s 0.3.18 · httpx 0.29.0 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.6.0 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """How many spans of baseline day 1 hold each kind of personal item, before and after redaction, in two panels: the
@@ -633,7 +633,7 @@ Figure 12.1 draws the spans on baseline day 1 that hold each kind of item, befor
 
 *Figure 12.1. Spans holding each kind of personal item, before and after redaction, in two panels.*
 
-![The synthetic users' items fall to nothing after redaction, and the dataset's personal-looking values keep their bars before and after.](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.1/figures/personal-items-before-after.svg)
+![The synthetic users' items fall to nothing after redaction, and the dataset's personal-looking values keep their bars before and after.](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.2/figures/personal-items-before-after.svg)
 
 The 55 person values that redaction leaves measure how much of the request text the redactor cannot reach. That is a count of the redactor's reach, not of anyone's records, and a reader should not take it as one.
 

@@ -3,13 +3,13 @@ title: "Observability for LLM Applications"
 chapter: "Let the client library instrument the calls"
 chapter_id: client-library-instrumentation
 book: observability-for-llm-applications
-edition: 2027.01.1
-verified: 2026-12-26
-edition_code: BQ9P-93F4
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 25XA-4MWF
 canonical: https://rollingedition.com/observability-for-llm-applications/client-library-instrumentation
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Let the client library instrument the calls,” chapter 3 of Observability for LLM Applications, Edition 2027.01.1, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/client-library-instrumentation. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Let the client library instrument the calls,” chapter 3 of Observability for LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/client-library-instrumentation. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Let the client library instrument the calls
 
@@ -19,9 +19,9 @@ Ambrewick's assistant calls its model through the `openai` client library, and t
 
 ## A call through the client {#a-call-through-the-client}
 
-There are two ways to get a span for a model call. Manual instrumentation is spans your code makes; automatic instrumentation collects telemetry with no change to the application's source code. Chapter 1 used the first kind. This section uses an instrumentation library. An instrumentation library is a package that makes the telemetry for another library's calls: one call in the start-up code installs it, and the zero-code agent, `opentelemetry-instrument`, loads the same package with no change to the calls.
+There are two ways to get a span for a model call. Manual instrumentation is code you write in your own application to record telemetry, such as the timed records called spans. It can cover steps particular to your app, which automatic instrumentation of libraries can't see. The other way needs none of that code. Automatic instrumentation collects telemetry from an application with no change to its source code, for example through a program that starts the app and patches the libraries it calls. Chapter 1 used the first kind. This section uses an instrumentation library. An instrumentation library is a package that records telemetry for the calls made through another library, such as an HTTP client or a model provider's client. It saves you from writing a span around each call yourself. One call in the start-up code installs it, and the zero-code agent, `opentelemetry-instrument`, loads the same package with no change to the calls.
 
-Example `instrumented-chat-call` (Python 3.13.16 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.5.5 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `instrumented-chat-call` (Python 3.13.16 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.6.0 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """One chat call through the openai client, instrumented by the official package and answered from the recording. The
@@ -124,7 +124,7 @@ The chapter prints each instrument's name, unit and point count, and no value, f
 
 Chapter 2 checks the book's own spans against the registry, and this section measures the package the same way. The names are observed from the package's output, and the mapping to v0.1.0 is the book's judgement, written once in the generator, `examples/data/genai/build_names_map.py`, and checked against the registry. The output came from the recorded call, from a streamed reply that the generator builds for the names a stream adds, and from a call with content events on, which gives the name of the event. One entry comes from the package's source rather than from a run: `gen_ai.usage.cache_read.input_tokens`. The package writes it only when a reply carries cached prompt tokens, and the recorded replies carry none.
 
-Example `diff-hand-and-instrumented` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2027.01.1:
+Example `diff-hand-and-instrumented` (Python 3.13.16 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """The names the official package emits, set against the GenAI conventions v0.1.0 names this book uses. The table is
@@ -194,7 +194,7 @@ Because chapter 2 checked the book's own spans against the registry, every gap i
 
 Three packages called `openai` instrument the client, and they differ on names and on content. Their names, as PyPI spells them, are `opentelemetry-instrumentation-genai-openai`, `opentelemetry-instrumentation-openai-v2` and `opentelemetry-instrumentation-openai`. The first two are OpenTelemetry's. The third is Traceloop's. Only the first is installed here, at the version the pins hold. The other two are neither installed nor pinned, so this section reads their published wheels, at the versions and dates the table gives, and does not run them. Their versions are written as text for that reason: the pins file does not hold them, and no example prints them.
 
-Example `three-openai-packages` (Python 3.13.16 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0), passing in Edition 2027.01.1:
+Example `three-openai-packages` (Python 3.13.16 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0), passing in Edition 2027.01.2:
 
 ```python
 """Three packages called openai instrument the client, and they disagree on names and on content. Two are OpenTelemetry's
@@ -276,11 +276,11 @@ For this book we use the first package. It is the one the pins hold, and its nam
 
 ## The capture switch {#the-capture-switch}
 
-Content capture is the instrumentation's switch for recording prompts and replies themselves, and it is off, `NO_CONTENT`, unless set. The first package's default is `NO_CONTENT` and the second's is `false`; Traceloop's 0.63.1 wheel turns it on ([Three packages called openai](#the-three-openai-packages)).
+Content capture is a setting in tools that monitor language model applications: when on, they record the full text of prompts and replies, not only timings and token counts. It is often off by default because that text can hold personal data. Here the setting is an environment variable that each instrumentation package reads. The first package's default is `NO_CONTENT` and the second's is `false`, and both mean off; Traceloop's 0.63.1 wheel turns capture on ([Three packages called openai](#the-three-openai-packages)).
 
 The GenAI conventions v0.1.0 spans page says the switch MUST be named `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`, and the first package departs from that MUST. It reads a different variable, `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`, and reads the spec's name nowhere. The next run shows what that does. It sets the spec's name to `SPAN_ONLY` and makes one call. Then it does the same with the package's own name, as a control, and counts the content attributes each call's span holds.
 
-Example `capture-switch-names` (Python 3.13.16 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.5.5 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `capture-switch-names` (Python 3.13.16 · httpx 0.29.0 · mcp 2.4.1 · numpy 2.6.0 · openai 3.76.1 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The content switch: whether the official package's span holds the prompt and the reply. The package reads one variable,
@@ -367,7 +367,7 @@ Two more naming schemes describe the same facts as the GenAI conventions: OpenIn
 
 OpenInference's module, at its pinned version `0.1.48`, names the model, the provider, the token counts, the span kind and the messages in its own constants. The script reads those constants and sets each one beside the GenAI name for the same fact.
 
-Example `openinference-mapping` (Python 3.13.16 · numpy 2.5.5 · openinference-semantic-conventions 0.1.48), passing in Edition 2027.01.1:
+Example `openinference-mapping` (Python 3.13.16 · numpy 2.6.0 · openinference-semantic-conventions 0.1.48), passing in Edition 2027.01.2:
 
 ```python
 """OpenInference, a naming scheme the book does not emit, at its pinned version. Its module names the facts a model call

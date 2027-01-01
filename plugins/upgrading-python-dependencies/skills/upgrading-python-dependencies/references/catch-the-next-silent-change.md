@@ -3,13 +3,13 @@ title: "Upgrading Python Dependencies"
 chapter: "Catch the next silent change with a snapshot and a property"
 chapter_id: catch-the-next-silent-change
 book: upgrading-python-dependencies
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 1H04-E7XA
+edition_code: J24W-03XT
 canonical: https://rollingedition.com/upgrading-python-dependencies/catch-the-next-silent-change
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Catch the next silent change with a snapshot and a property,” chapter 5 of Upgrading Python Dependencies, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/catch-the-next-silent-change. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Catch the next silent change with a snapshot and a property,” chapter 5 of Upgrading Python Dependencies, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/catch-the-next-silent-change. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Catch the next silent change with a snapshot and a property
 
@@ -21,7 +21,7 @@ A lift company plans its maintenance visits with the planner, and the planner ha
 
 Two passing tests and a changed plan look like a contradiction. Run both on each set of pins and put the plans side by side, and it's clear that nothing is wrong with either result.
 
-Example `ordinary-tests-pass` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `ordinary-tests-pass` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Run the planner's two ordinary tests on the old pins and on the new. Both sets pass both tests, while the plan
@@ -67,9 +67,9 @@ This matters most where a bot opens the upgrade and a passing run is all that a 
 
 ## Store the plan as a snapshot {#store-the-plan-as-a-snapshot}
 
-[The planner's ordinary tests](#why-the-tests-stayed-green) each hold one answer. The test that we want holds all of them: it stores the plan once and compares every later plan with it. An **output snapshot** is a stored copy of a program's output that a test compares with a new run, so that any change in the output makes the test fail. By hand, it's a text file and a comparison line by line.
+[The planner's ordinary tests](#why-the-tests-stayed-green) each hold one answer. The test that we want holds all of them: it stores the plan once and compares every later plan with it. An **output snapshot** is a stored copy of a program's output that a test compares with a new run, so that a change in the output makes the test fail, unless the test allows for it. By hand, it's a text file and a comparison line by line.
 
-Example `snapshot-by-hand` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `snapshot-by-hand` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Keep the whole plan by hand: store the old pins' plan as text, then compare the new pins' plan with it, line by line.
@@ -135,7 +135,7 @@ The first run fails, and it should. syrupy treats a missing snapshot as a failur
 
 The next example does all this with the planner on the old pins, then runs the same test on the new pins. Its test is the one above, except that it finds the planner in the book's own folders.
 
-Example `snapshot-with-syrupy` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `snapshot-with-syrupy` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Hold the plan as a syrupy snapshot. On the new pins the test fails, and pytest's default diff leaves out the
@@ -229,7 +229,7 @@ Nobody can store the right answer for an input that hasn't been typed yet. But y
 
 A day has few enough minutes to try them all. The next example takes the 1440 minutes of Mar 15, 2027, types each one as fourteen digits, and gives it to `isoparse`, the function that the planner reads dates with. Then it hands the same rule to Hypothesis, a library for property tests, which draws its inputs instead of trying them all.
 
-Example `property-finds-a-misread` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `property-finds-a-misread` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Hold the planner's date reader to two rules. Fourteen digits are read as typed or rejected: the old pins break it,
@@ -303,7 +303,7 @@ Figure 5.1 shows which minutes the old pins misread, and they follow a pattern. 
 
 *Figure 5.1. Every minute of one day, typed as fourteen digits: read as typed, misread or rejected by each set of pins.*
 
-![On the old pins the misread minutes form regular blocks, in the hours that end in 0, 1 or 2 and the minutes that end in 0 to 5; on the new pins every minute is rejected](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.2/figures/misread-minutes-by-release.svg)
+![On the old pins the misread minutes form regular blocks, in the hours that end in 0, 1 or 2 and the minutes that end in 0 to 5; on the new pins every minute is rejected](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.3/figures/misread-minutes-by-release.svg)
 
 Now think of testing one time by hand. You'd have found the fault with 12:15. With 09:30 you'd have seen a sensible error, and with 00:00 the right answer. A single test tries one cell of this grid, and four cells in five don't show the fault.
 
@@ -357,7 +357,7 @@ Sometimes nobody can state the rule. The typed time has an obvious answer. A str
 
 Two releases of one package can't share an environment, so the next example runs a small script in each, with the same strings, and compares the answers.
 
-Example `old-against-new` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `old-against-new` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Read the same strings on the old pins and on the new, and list where the two disagree. A disagreement isn't a fault

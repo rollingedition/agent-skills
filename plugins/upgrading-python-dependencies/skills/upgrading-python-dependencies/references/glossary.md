@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Upgrading Python Dependencies"
-edition: "2027.01.2"
+edition: "2027.01.3"
 canonical: "https://rollingedition.com/upgrading-python-dependencies/glossary"
 ---
 
 # Glossary of *Upgrading Python Dependencies*
 
-The 49 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/upgrading-python-dependencies/glossary
+The 49 terms this book defines, as Edition 2027.01.3 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/upgrading-python-dependencies/glossary
 
 ## advisory
 
@@ -42,7 +42,7 @@ Backtracking is a resolver's way of searching: when a choice breaks a rule, it g
 
 ## behaviour change
 
-A behaviour change is a change in a package that leaves a call working but makes it give a different result for the same input.
+A behaviour change is a change in a package that leaves a call working but makes it give a different result for the same input. It can break code that relied on the old result, without raising an error.
 
 - Also: behavior change
 - Defined in: [Read the notes against the behaviour](read-a-version-and-a-changelog.md#read-notes-against-behaviour)
@@ -161,7 +161,7 @@ A known-good set is a set of package versions that has been tested together and 
 
 ## lock file
 
-A lock file is a generated file that records the exact version of every package a project needs, transitive dependencies included, usually with a hash of each file. Installing from it gives every machine the same versions.
+A lock file is a generated file that records the exact version of every package a project needs, transitive dependencies included, usually with a hash of each file. Machines with the same platform and Python version that install from it get the same versions.
 
 - Also: lockfile
 - Defined in: [Lock twice, get the same bytes](pin-lock-and-choose-the-day.md#lock-the-same-set-twice)
@@ -177,11 +177,11 @@ A one-hot split is a decision-tree split on a categorical column that separates 
 
 ## output snapshot
 
-An output snapshot is a stored copy of a program's output that a test compares with a new run, so that any change in the output makes the test fail.
+An output snapshot is a stored copy of a program's output that a test compares with a new run, so that a change in the output makes the test fail, unless the test allows for it.
 
 - Also: golden file
-- True for: syrupy 8.0.1
-- Implemented by: syrupy 8.0.1
+- True for: syrupy 8.0.2
+- Implemented by: syrupy 8.0.2
 - Defined in: [Store the plan as a snapshot](catch-the-next-silent-change.md#store-the-plan-as-a-snapshot)
 - Address: https://rollingedition.com/concepts/dependency-management/output-snapshot
 
@@ -194,7 +194,7 @@ A package index is a server that lists the releases of many packages and offers 
 
 ## partition split
 
-A partition split is a decision-tree split on a categorical column that divides the categories into two groups, and either group can hold several.
+A partition split is a decision-tree split on a categorical column that divides the categories into two groups of any size.
 
 - Also: partition-based split
 - Defined in: [Prove that the new default did it](measure-how-far-the-numbers-move.md#prove-the-default-did-it)
@@ -292,7 +292,7 @@ A security update is an update taken to remove a known vulnerability, by moving 
 
 ## semantic versioning
 
-Semantic versioning is a scheme that numbers releases in three parts, major, minor and patch: a new major number announces an incompatible change, a new minor number a compatible addition, and a new patch number only compatible fixes.
+Semantic versioning is a scheme that numbers releases in three parts, major, minor and patch: a new major number announces an incompatible change, a new minor number a compatible addition, and a new patch number only compatible fixes. The promise starts at 1.0.0: before it, any release may break code.
 
 - Also: SemVer
 - Contrasts with: calendar versioning
@@ -351,7 +351,7 @@ A tolerance is the largest difference at which two numbers still count as equal,
 
 ## training seed
 
-A training seed is the number that fixes the random choices made while a model is fitted, such as which part of the data each step uses, so that the same fit can be repeated.
+A training seed is the number that starts the random choices made while a model is fitted, such as which part of the data each step uses. With the same data, settings, software and hardware, the same seed usually repeats the fit.
 
 - Defined in: [Compare the move with a new seed's](measure-how-far-the-numbers-move.md#compare-with-a-new-seed)
 - Address: https://rollingedition.com/concepts/dependency-management/training-seed

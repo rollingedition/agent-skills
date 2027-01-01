@@ -3,13 +3,13 @@ title: "Upgrading Python Dependencies"
 chapter: "Trace each change to the package that caused it"
 chapter_id: trace-each-change-to-its-package
 book: upgrading-python-dependencies
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 1H04-E7XA
+edition_code: J24W-03XT
 canonical: https://rollingedition.com/upgrading-python-dependencies/trace-each-change-to-its-package
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Trace each change to the package that caused it,” chapter 4 of Upgrading Python Dependencies, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/trace-each-change-to-its-package. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Trace each change to the package that caused it,” chapter 4 of Upgrading Python Dependencies, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/trace-each-change-to-its-package. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Trace each change to the package that caused it
 
@@ -29,7 +29,7 @@ diff seed0.txt seed1.txt
 
 An empty `diff` is the result you want. The same check on the planner, with the lines counted:
 
-Example `run-the-old-set-twice` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `run-the-old-set-twice` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Run the old pins twice, under two hash seeds, and compare the two plans line by line.
@@ -89,7 +89,7 @@ Here `seed0.txt` is the plan that the old pins printed under seed 0. Start every
 
 Four of the planner's five libraries can move this way. holidays 0.109 doesn't accept a newer python-dateutil, so python-dateutil moves from a set where holidays is already at 0.111, and is compared with that set's plan. [The next section](#when-a-package-cant-move-alone) shows why that's fair.
 
-Example `one-at-a-time` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `one-at-a-time` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Move one package at a time and compare each plan with the plan it started from, then check the moves against the full
@@ -162,7 +162,7 @@ Every guess from chapter 1 holds, and each now has a rerun behind it. Figure 4.1
 
 *Figure 4.1. Each changed line of the plan, against the packages that change it when they move alone.*
 
-![Each of the five changed lines has one square, in the column of the one package that changes it: python-dateutil for Hafen, phonenumbers for both Marktplatz visits, holidays for Bazaar and sqlglot for the report; cachetools has none](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.2/figures/changed-lines-by-package.svg)
+![Each of the five changed lines has one square, in the column of the one package that changes it: python-dateutil for Hafen, phonenumbers for both Marktplatz visits, holidays for Bazaar and sqlglot for the report; cachetools has none](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.3/figures/changed-lines-by-package.svg)
 
 Read it down the columns. phonenumbers has 2 squares, for the two Marktplatz visits. holidays has 1, for Bazaar's visit; sqlglot has 1, for the query; and python-dateutil has 1, for Hafen's visit on Mar 28. The cachetools column is all dots. That zero belongs to this plan: no line of it depends on what changed in cachetools 8.0.0, and something else in your project still might.
 
@@ -192,7 +192,7 @@ A traced cause names a package, and a package may have had several releases betw
 
 Our lists are too short for halving to save anything. Between the ends there's one release of holidays, one of python-dateutil and none of phonenumbers, and for sqlglot we tried the release right after the old pin first. So the script runs each listed release in order, the last one included, which also shows that the change stays.
 
-Example `bisect-releases` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `bisect-releases` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """For each changed line, find the first release that changes it. The lists are too short to halve, so every release listed
@@ -278,7 +278,7 @@ The right release can still be a lot to read. Between phonenumbers 9.0.45 and 9.
 
 Both lines hold a German number, so the first suspect is the file with Germany's data, `phonenumbers/data/region_DE.py`. That's a guess again, and a rerun can test it by moving one file instead of one package. It takes two runs, because there are two questions. Put the old file into the new release: if the lines go back, they need the new file. Then put the new file into the old release: if the lines change, that file is enough by itself.
 
-Example `one-file-back` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `one-file-back` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Swap one file between two phonenumbers releases, in both directions, and compare each plan with the old plan. The old
@@ -356,7 +356,7 @@ In your own project, make the swap in an environment that you build for it and d
 
 Each line of the plan had [one cause](#move-one-package-at-a-time), and that was luck as much as method. Suppose that Hafen's site had been given Marktplatz's contact. Its visit on Mar 28 would then carry a time that python-dateutil changes and a number that phonenumbers changes, on one line. We put that row in a sites file of its own and made the same moves.
 
-Example `two-causes-one-line` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `two-causes-one-line` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Two packages that change one line. Hafen's visit of Mar 28, 2027 is planned from a one-row sites file that has

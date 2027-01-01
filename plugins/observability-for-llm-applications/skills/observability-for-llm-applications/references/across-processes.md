@@ -3,13 +3,13 @@ title: "Observability for LLM Applications"
 chapter: "Follow a request across processes"
 chapter_id: across-processes
 book: observability-for-llm-applications
-edition: 2027.01.1
-verified: 2026-12-26
-edition_code: BQ9P-93F4
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 25XA-4MWF
 canonical: https://rollingedition.com/observability-for-llm-applications/across-processes
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Follow a request across processes,” chapter 4 of Observability for LLM Applications, Edition 2027.01.1, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/across-processes. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Follow a request across processes,” chapter 4 of Observability for LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/across-processes. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Follow a request across processes
 
@@ -27,7 +27,7 @@ This chapter calls the contacts server's life a run, not a session. The [2026-07
 
 The recording shows the failure this section is about. Baseline day 1 was recorded with a client that had no tracer provider, so the client sent no context. The example reads that recording.
 
-Example `server-span-without-context` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `server-span-without-context` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Read baseline day 1's recorded contacts-server spans for message 16297. The recorder's client sent no context, so the
@@ -61,13 +61,13 @@ The file holds 3 `tools/call find_contact` spans, and 0 of them have a parent. T
 
 ## The MCP SDK writes traceparent into _meta {#traceparent-in-meta}
 
-For a server span to join the trace, the request has to carry the trace's identity, and MCP gives each request a `_meta` object beside its arguments for that. The field that holds the identity is defined by [W3C Trace Context](https://www.w3.org/TR/2021/REC-trace-context-1-20211123/), a Recommendation of 23 November 2021. Its `traceparent` header has four fields joined by hyphens: a version, a trace ID, a parent span ID and flags. The trace ID is 32 hexadecimal digits and the parent ID 16; all-zero values of either are invalid. The flags carry the sampled decision, which chapter 11 uses in [parent-based sampling](#parent-based-sampling).
+For a server span to join the trace, the request has to carry the trace's identity. Context propagation is passing the identity of the current trace and span along with a request, often in an HTTP header, from one process or service to the next. It lets the spans that each one records join up into a single trace. What travels is the context, which holds the span's identity and any [baggage](#what-goes-in-baggage), and MCP gives each request a `_meta` object beside its arguments to carry it.
 
-Context propagation carries the context, the span's identity and any [baggage](#what-goes-in-baggage), to the next process; `traceparent` is the W3C field for the span's part: the trace ID, the parent's span ID and the trace flags, of which the sampled flag is the only one defined. A span's context has more in it, the trace state among other things, but those three are the part a server needs to attach its span under the right parent.
+The format of the span's identity is defined by [W3C Trace Context](https://www.w3.org/TR/2021/REC-trace-context-1-20211123/), a Recommendation of 23 November 2021. `traceparent` is the W3C standard header that carries a trace's identity from one service to the next. It holds the trace ID, the calling span's ID and a flag saying whether the trace is sampled, so the next service's spans can join it. MCP keeps its name and its format, and carries it in `_meta`. Written out, it has four fields joined by hyphens: a version, the trace ID, the parent's span ID and the flags. The trace ID is 32 hexadecimal digits and the parent ID 16; all-zero values of either are invalid. The sampled flag is the only flag defined, and chapter 11 uses it in [parent-based sampling](#parent-based-sampling). A span's context has more in it, the trace state among other things, but the trace ID, the parent's span ID and the flags are the part a server needs to attach its span under the right parent.
 
 The first thing to try is to write the header yourself, and see what the server does with it. Below, one call carries a header that names a trace this assistant never made, and a second call asks for a tool the server does not have.
 
-Example `propagate-into-the-tool` (Python 3.13.16 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `propagate-into-the-tool` (Python 3.13.16 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Write a traceparent into one call to the contacts server, then ask for a tool the server does not have. The prose's claim
@@ -138,7 +138,7 @@ The specification's 2026-07-28 revision reserves three `_meta` keys for trace co
 
 With the header written by the MCP SDK, as [The MCP SDK writes traceparent into _meta](#traceparent-in-meta) showed, the server's span lands under the right parent. Replaying message 16297 with the live server shows the parent links from the assistant's tool span down to the server's own lookup.
 
-Example `server-span-joins` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `server-span-joins` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Replay baseline day 1's message 16297 with the real contacts server over stdio, and check that the server's span joins
@@ -205,7 +205,7 @@ The client span is the one the assistant does not write. Its name, `MCP send too
 
 The figure draws the same trace as a tree. Dots are the assistant's spans and squares are the server's, and a dashed line marks each parent link that crosses from one process to the other. The layout puts each span by its depth, not its time, because the server's clock is its own, and no time in this chapter comes from a server span: the figure and the output carry structure and parent links only.
 
-Example `figure-cross-process-tree` (Python 3.13.16 · bm25s 0.3.18 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `figure-cross-process-tree` (Python 3.13.16 · bm25s 0.3.18 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Draw baseline day 1's message 16297 as one trace across the assistant and the contacts server, replayed with the live
@@ -270,7 +270,7 @@ figure: figures/cross-process-tree.svg
 
 *Figure 4.1. The spans of message 16297 as one trace, by depth; dashed links cross between the two processes.*
 
-![One trace drawn as an indented tree: the assistant's spans, as dots, lead down to `execute_tool find_contact`, whose two SDK client spans each have one contacts-server span, as a square, joined by a dashed link; the server's `contacts.lookup` sits under its `tools/call` span](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.1/figures/cross-process-tree.svg)
+![One trace drawn as an indented tree: the assistant's spans, as dots, lead down to `execute_tool find_contact`, whose two SDK client spans each have one contacts-server span, as a square, joined by a dashed link; the server's `contacts.lookup` sits under its `tools/call` span](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.2/figures/cross-process-tree.svg)
 
 Figure 4.1 has two dashed links, and the printed count agrees: 2. One is the server's `tools/call find_contact`, whose parent is the client span for the lookup. The other is the server's `tools/list`, whose parent is the client span for the request the SDK sends for the server's tool list. The MCP SDK lists a server's tools after the first successful reply from a tool it has not listed yet, so that it can check the reply against the tool's output schema (`src/mcp/client/session.py`, `call_tool` and `validate_tool_result`, at mcp 2.4.1). This message's lookup succeeded, which is why it has that second link.
 
@@ -280,11 +280,13 @@ Figure 4.1 has two dashed links, and the printed count agrees: 2. One is the ser
 
 The join works because the SDK's call runs in the same context as the tool span that made it. Python keeps the current span in a `ContextVar`, and each thread and each asyncio task has its own value of it. Three common ways of moving work lose that value: `threading.Thread(target=...)`, `executor.submit` and `loop.run_in_executor` each start the function with an empty context, so a span made there finds no parent. `asyncio.to_thread` and `asyncio.run_coroutine_threadsafe` copy the context, and that is why the book's `LiveContacts`, which sends each call to the client's thread with `run_coroutine_threadsafe`, keeps `find_contact`'s span in the message's trace.
 
-A span that starts a trace of its own this way is a detached root: a span whose context was lost, so it starts a new trace and sits outside the message's trace. An orphan is a different failure. An orphan is a span whose parent ID names a span the store does not hold. It keeps the message's trace ID and stays in the message's trace. The two look different in the store. An orphan shows as a gap, a parent with no span behind it. A detached root looks like a healthy one-span trace, so nothing marks what it lost. [Spans by hand](#spans-by-hand) shows the other way a parent goes missing, when a process crashes partway through a message.
+In this book, a detached root is a span that started without its parent's context, so it began a new trace of its own instead of joining the trace of the request it belongs to. That is what a span becomes when one of the first three calls starts the function that makes it.
+
+Losing the parent itself is a different failure. An orphan, in tracing, is a span whose parent was never stored, so the trace can't show what it was part of. The parent may have been lost in a crash or on its way to the store. The orphan's parent ID names a span the store does not hold, but its trace ID is the message's, so it stays in the message's trace. The two look different in the store. An orphan shows as a gap, a parent with no span behind it. A detached root looks like a healthy one-span trace, so nothing marks what it lost. [Spans by hand](#spans-by-hand) shows the other way a parent goes missing, when a process crashes partway through a message.
 
 The example makes one span on each of four workers, all started inside one tool span, and shows which of them find its context.
 
-Example `orphan-span-demo` (Python 3.13.16 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0), passing in Edition 2027.01.1:
+Example `orphan-span-demo` (Python 3.13.16 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0), passing in Edition 2027.01.2:
 
 ```python
 """Make one span on each of four workers started inside one tool span, and show which ones find its context: a plain pool
@@ -362,11 +364,11 @@ The fix is `carry()`, from the book's shared module `lib/context.py`, which wrap
 
 ## What goes in baggage {#what-goes-in-baggage}
 
-A trace ID and a parent ID say where a span belongs, and a server often needs one more value to label its own spans: which release and which [prompt version](#release-markers-in-the-spans) made the call. Baggage is the mechanism for that. The standard for it is the [W3C Baggage specification](https://www.w3.org/TR/2024/CR-baggage-20240530/), a Candidate Recommendation Snapshot of 30 May 2024. It is not yet a Recommendation, and we cite it at that status.
+A trace ID and a parent ID say where a span belongs, and a server often needs one more value to label its own spans: which release and which [prompt version](#release-markers-in-the-spans) made the call. Baggage, in OpenTelemetry, is a set of key-value pairs, such as the version of the calling service, that is passed along with a request from service to service. Each service can read the pairs and add them to its own logs and traces. The standard for it is the [W3C Baggage specification](https://www.w3.org/TR/2024/CR-baggage-20240530/), a Candidate Recommendation Snapshot of 30 May 2024. It is not yet a Recommendation, and we cite it at that status.
 
-Baggage is a set of key-value pairs that travels with the context into every later process when every process along the way propagates it. The specification warns that baggage may carry sensitive information, advises that no proprietary or confidential information goes in it, and says that its keys and values can be passed on to other systems. Those warnings decide what we put there. Only the release and the prompt version go in, under the keys `ambrewick.release` and `ambrewick.prompt.version`. A release has the form `MAJOR.MINOR.PATCH` in digits, and a prompt version is `p` followed by digits. Running the example below shows the allowed list, the keys a call carries, and the refusals.
+Baggage reaches a later process only when every process along the way propagates it. The specification warns that baggage may carry sensitive information, advises that no proprietary or confidential information goes in it, and says that its keys and values can be passed on to other systems. Those warnings decide what we put there. Only the release and the prompt version go in, under the keys `ambrewick.release` and `ambrewick.prompt.version`. A release has the form `MAJOR.MINOR.PATCH` in digits, and a prompt version is `p` followed by digits. Running the example below shows the allowed list, the keys a call carries, and the refusals.
 
-Example `baggage-keys` (Python 3.13.16 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0), passing in Edition 2027.01.1:
+Example `baggage-keys` (Python 3.13.16 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0), passing in Edition 2027.01.2:
 
 ```python
 """Put the release and the prompt version in baggage, and carry them as an MCP call would: the global propagator writes the
@@ -427,7 +429,7 @@ The specification assigns no code to errors that are purely local to an implemen
 
 This section uses an injected incident, `inc-contacts-timeout`, which makes the contacts server answer too slowly for a window of the incident day. The injection is labelled as one in the spans it touches, and the example's first printed line names it.
 
-Example `contacts-timeout-live` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `contacts-timeout-live` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Replay incident-day message 16297 with the live contacts server, inside the injected timeout window. Each attempt of

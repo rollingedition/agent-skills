@@ -3,13 +3,13 @@ title: "Observability for LLM Applications"
 chapter: "Find where the latency comes from"
 chapter_id: latency-sources
 book: observability-for-llm-applications
-edition: 2027.01.1
-verified: 2026-12-26
-edition_code: BQ9P-93F4
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 25XA-4MWF
 canonical: https://rollingedition.com/observability-for-llm-applications/latency-sources
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Find where the latency comes from,” chapter 7 of Observability for LLM Applications, Edition 2027.01.1, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/latency-sources. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Find where the latency comes from,” chapter 7 of Observability for LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/latency-sources. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Find where the latency comes from
 
@@ -21,9 +21,11 @@ The chapter builds the chain of calls that sets a message's end, the split of ea
 
 ## The critical path sets the end time {#the-critical-path}
 
-A message's trace is a tree of timed spans, and the root span ends when the reply goes out. Most spans sit inside the root, and most of them do not set that end. To find the ones that do, walk back from the root's end: take the child that ends last, then the child that ends last before that child starts, and keep going until the walk reaches the root's start. The critical path is the chain of spans that sets a message's end time; shortening any other span doesn't end the message sooner. Shorten a span on the chain and the message gets shorter, until another chain becomes the longer one.
+A message's trace is a tree of timed spans, and the root span ends when the reply goes out. Most spans sit inside the root, and most of them do not set that end. To find the ones that do, walk back from the root's end: take the child that ends last, then the child that ends last before that child starts, and keep going until the walk reaches the root's start.
 
-Example `critical-path-one-message` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+The spans on that walk are the message's critical path. The critical path is the chain of steps in a trace that determines when the whole request finishes. Making any step outside it faster doesn't make the request finish sooner, so it shows where speeding things up is worthwhile. Shorten a span on the chain and the message gets shorter, until another chain becomes the longer one.
+
+Example `critical-path-one-message` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Replay the slowest message of baseline day 1 and list the chain of spans that sets its end time. The replay runs the
@@ -107,13 +109,13 @@ Overlap is the case a replay cannot show. No recorded message has two calls runn
 
 ## Time to first chunk {#time-to-first-chunk}
 
-The answer calls hold most of the path, so the next question is where inside a call the time goes. Time to first chunk is the time from sending a model call to receiving the first streamed piece of its reply. The conventions at tag 0.1.0 measure that wait with the metric `gen_ai.client.inference.time_to_first_chunk`, which is a [histogram](#totals-from-metrics-not-spans) in seconds, on streaming calls only and only when a chunk arrives. The span attribute `gen_ai.response.time_to_first_chunk` measures from the start of the logical operation, before authentication and the first attempt, so a hosted client's [retries](#retries-under-a-timeout) count toward it. [Chapter 3's name table](#hand-made-against-instrumented) maps the package's name for the metric to the standard's.
+The answer calls hold most of the path, so the next question is where inside a call the time goes. Time to first chunk is the time from sending a call to a language model to receiving the first streamed piece of its reply, which may hold several tokens. It is roughly how long a user waits before the answer starts to appear. The conventions at tag 0.1.0 measure that wait with the metric `gen_ai.client.inference.time_to_first_chunk`, which is a [histogram](#totals-from-metrics-not-spans) in seconds, on streaming calls only and only when a chunk arrives. The span attribute `gen_ai.response.time_to_first_chunk` measures from the start of the logical operation, before authentication and the first attempt, so a hosted client's [retries](#retries-under-a-timeout) count toward it. [Chapter 3's name table](#hand-made-against-instrumented) maps the package's name for the metric to the standard's.
 
 The numbers in this section come from the recorder, not from the metric, which these examples do not run. The recorder timed the first stream event of each streamed reply, which this runtime sends together with the first content. A local model has no authentication step to add.
 
 Each median in this section comes with a 95% interval, which [tail percentiles with intervals](#tail-percentiles-with-intervals) defines.
 
-Example `time-to-first-chunk-by-route` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `time-to-first-chunk-by-route` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Take each message's last answer call on baseline day 1, the one that writes the reply the user reads, and compare its time
@@ -210,13 +212,15 @@ The messages route needs the most care. Its median first chunk is 9,289.0 ms, fr
 
 ## Prefill against generation {#prefill-against-generation}
 
-The first chunk waits on the prompt, so the next question is how much of that wait is reading the prompt and how much is something else. Prefill is the model reading the prompt; generation is it writing the reply, one token at a time. Serving papers for GPUs make the same split: prefill keeps the compute busy, and each decoding step leaves most of it idle ([Agrawal et al., Sarathi-Serve](https://www.usenix.org/conference/osdi24/presentation/agrawal), OSDI 2024; [Yu et al., Orca](https://www.usenix.org/conference/osdi22/presentation/yu), OSDI 2022, for one output token per iteration).
+The first chunk waits on the prompt, so the next question is how much of that wait is reading the prompt and how much is something else. Prefill is the first phase of generating a reply, in which a language model processes the whole prompt before it writes the first new token. A long prompt makes prefill, and so the wait for that token, longer.
+
+The rest of the call is generation. Generation is a language model writing text one token, a word or piece of a word, at a time. It gives each possible next token a probability, picks one, adds it to the text and repeats until an end mark or a length limit. Serving papers for GPUs make the same split: prefill keeps the compute busy, and each decoding step leaves most of it idle ([Agrawal et al., Sarathi-Serve](https://www.usenix.org/conference/osdi24/presentation/agrawal), OSDI 2024; [Yu et al., Orca](https://www.usenix.org/conference/osdi22/presentation/yu), OSDI 2022, for one output token per iteration).
 
 The counts in this section need no new definition. [Chapter 6](#three-token-counts) says where input and output tokens come from, and [its cached-input section](#cached-prompt-tokens) says how the cached share is derived. The tokens evaluated are what remains of the input once the cached prefix is taken away, which is the input the model actually read.
 
 The counters come from llama-cpp-python, which exposes llama.cpp's counters for each context: the prompt tokens evaluated and the time they took, and the tokens generated and the time they took. The counters only add up, so the recorder takes the difference before and after each call. Its four warm-up calls, made before each process's first recorded message, are outside the split.
 
-Example `prefill-generation-split` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `prefill-generation-split` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Split the recorded compute of each model call on baseline day 1 into prefill (the prompt the model read) and generation
@@ -272,7 +276,7 @@ Retrieval puts articles into the answer call's prompt, so a release that retriev
 
 The comparison uses the same messages under both releases, the paired 60: the messages of baseline day 1 that the top-8 release was also recorded on. The output's r0 is the baseline and r3 is the top-8 release. It sums each release's answer calls over those messages, and that is a sum, not a comparison with an interval. Chapter 10 pairs the same messages and gives the interval on the difference.
 
-Example `context-against-prefill` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `context-against-prefill` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Compare the same 60 messages under r0 (the baseline, on baseline day 1) and r3 (the top-8 release): the answer calls'
@@ -371,7 +375,9 @@ Prefill follows tokens evaluated rather than input. Across baseline day 1's answ
 
 ## Tail percentiles with intervals {#tail-percentiles-with-intervals}
 
-The medians so far leave out the messages that wait longest, and those are the ones a tail percentile is for. This book uses the nearest rank. The p-th percentile is the value at sorted position ceil(p/100 × n); the tail is the slowest few percent of messages. Sort the n values, count to position ceil(p/100 × n), and take the value there. It always returns a message that occurred.
+The medians so far leave out the messages that wait longest, and those are the ones a tail percentile is for. Tail latency is the response time of the slowest few percent of requests, often given as the 95th or 99th percentile. It can be long even when the typical response is fast. Here the requests are the day's messages, and the slowest few percent of them are the tail.
+
+A percentile is the value that a given share of readings fall at or below: 95% of requests finish within the p95 latency. High percentiles of response time show the slow cases that an average hides. This book uses the nearest rank: sort the n values, count to position ceil(p/100 × n), and take the value there. It always returns a message that occurred.
 
 [Chapter 1](#whats-rough) said that twenty messages cannot support a tail percentile. Two hundred can, with an interval beside it, and every percentile in this chapter states its count, n. A percentile of seven messages is a different kind of number from one of 200, and the output shows which.
 
@@ -379,7 +385,7 @@ The rule has a consequence at the top of the list. On 200 values the 99th percen
 
 Predict before you run it. How many messages does a route need before its 95th percentile is anything but its slowest message? Work it from ceil(0.95 × n), then check the output.
 
-Example `percentiles-by-route` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `percentiles-by-route` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Print each route's median, p95 and p99 of message time on baseline day 1, every one with its message count n, and a 95%
@@ -482,7 +488,7 @@ The messages route's 95th percentile is 24,253.7 ms from 7 messages, with a 95% 
 
 The all-routes median, 8,099.3 ms, is lower than the median of every route that answered. The reason is the fallback route. 89 of the 200 messages took the fallback reply, which makes one route call and no answer call, and their median is 1,392.0 ms. The all-routes median is the middle value of all the messages, so those messages pull it down.
 
-Example `figure-latency-tail-by-route` (Python 3.13.16 · bm25s 0.3.18 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `figure-latency-tail-by-route` (Python 3.13.16 · bm25s 0.3.18 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Draw each route's median and p95 of message time on baseline day 1, with a 95% interval on the p95, so the tail's place
@@ -556,11 +562,11 @@ figure: figures/latency-tail-by-route.svg
 
 *Figure 7.1. Each route's median and 95th percentile of message time on baseline day 1, with a 95% interval on the 95th percentile.*
 
-![The answering routes' 95th percentiles have mostly overlapping intervals, and the fallback route's is far shorter](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.1/figures/latency-tail-by-route.svg)
+![The answering routes' 95th percentiles have mostly overlapping intervals, and the fallback route's is far shorter](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.2/figures/latency-tail-by-route.svg)
 
 Figure 7.1 draws each route's median and 95th percentile, with the interval on the 95th percentile as a bar. The top row is all routes together. Read the answering routes' bars against one another. Most of their intervals overlap, and the messages interval overlaps calendar's, as the example asserts. The 4 routes under 20 messages have bars that end at their own largest message. The fallback bar is far shorter than the rest. So the tail depends on whether the route answers, and the count decides how sure the reader can be of where a route's tail sits.
 
-The interval is a percentile bootstrap, and this is the one place the chapter builds it. An interval says how far a number would move had the day brought other messages drawn the same way; here, the middle 95% of 2,000 bootstrap resamples of messages. The question behind it is whether another day's 95th percentile would be the same. The interval answers that only for a day drawn the same way. A different day, a release or a load lies outside what it covers.
+An interval, short for confidence interval, is a range of plausible values for the true figure behind a measurement, such as a system's pass rate. It allows for chance in which cases were sampled, and a wider range means less certainty. The kind used here is a percentile bootstrap, and this is the one place the chapter builds it. It says how far a number would move had the day brought other messages drawn the same way, and it is the middle 95% of 2,000 bootstrap resamples of messages. The question behind it is whether another day's 95th percentile would be the same. The interval answers that only for a day drawn the same way. A different day, a release or a load lies outside what it covers.
 
 For each route, the code draws as many messages as the route has, with replacement, takes the 95th percentile of that resample, and repeats the draw 2,000 times with the seed 20261207. The interval is the 50th and the 1,950th of the 2,000 results, which bracket 95% of them. [Efron](https://doi.org/10.1214/aos/1176344552) introduced the bootstrap in 1979, and [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications/s/bootstrap-over-items) uses the same method over items. Here the unit is the message, not the span, because the spans of one message are not independent of one another.
 
@@ -570,9 +576,9 @@ The same bootstrap applies to any statistic taken per message, such as the share
 
 ## Histogram buckets and what they hide {#histogram-buckets-and-what-they-hide}
 
-A histogram keeps no messages, only counts. A bucket counts the values between two edges, so a percentile read from buckets is known only to within its bucket. The GenAI conventions at tag 0.1.0 say the boundaries SHOULD be these, in seconds, for their duration histograms, the agent's `gen_ai.client.invoke_agent.duration` included. The book uses them for message time, the duration this chapter measures: 0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64, 1.28, 2.56, 5.12, 10.24, 20.48, 40.96, 81.92. A service exports the edges its configuration sets, which may not be these.
+A histogram keeps no messages, only counts. A histogram bucket is one of the ranges that a histogram sorts values into, such as 5 to 10 seconds, and it keeps only how many fell between its two edges. So a percentile read from buckets is known only to within one of them. The GenAI conventions at tag 0.1.0 say the boundaries SHOULD be these, in seconds, for their duration histograms, the agent's `gen_ai.client.invoke_agent.duration` included. The book uses them for message time, the duration this chapter measures: 0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64, 1.28, 2.56, 5.12, 10.24, 20.48, 40.96, 81.92. A service exports the edges its configuration sets, which may not be these.
 
-Example `bucket-edges-hide-tail` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `bucket-edges-hide-tail` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Count baseline day 1's message times into the buckets the GenAI conventions advise for the agent's duration histogram, then
@@ -653,7 +659,7 @@ The output counts the same messages of baseline day 1 into those buckets, estima
 
 The buckets place the 95th percentile between those edges, and no closer. The estimate spreads the messages in the bucket evenly across it. That is the rule of [Prometheus's percentile estimate from buckets](https://raw.githubusercontent.com/prometheus/prometheus/v2.53.0/promql/quantile.go), which assumes a linear distribution within a bucket. Other backends may interpolate differently, so the estimate moves when the edges move. Here the estimate is 20,019.8 ms and the nearest-rank value of the raw messages is 18,351.2 ms, so the estimate is 1,668.6 ms too high on this day.
 
-Example `figure-bucket-hides-tail` (Python 3.13.16 · bm25s 0.3.18 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `figure-bucket-hides-tail` (Python 3.13.16 · bm25s 0.3.18 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Draw baseline day 1's message times twice, on one millisecond scale: each message as a point in the upper panel, and the
@@ -726,7 +732,7 @@ figure: figures/bucket-hides-tail.svg
 
 *Figure 7.2. Baseline day 1's messages as points, and as bucket counts, with the 95th percentile as a dashed line.*
 
-![The 95th percentile falls in a bucket, and the bucket counts alone cannot say where in it the messages lie](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.1/figures/bucket-hides-tail.svg)
+![The 95th percentile falls in a bucket, and the bucket counts alone cannot say where in it the messages lie](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.2/figures/bucket-hides-tail.svg)
 
 Figure 7.2 draws the same messages twice on one millisecond scale. The upper panel plots each message at the share of messages at or below it, so the points climb. The dotted lines are the bucket edges, and the dashed line is the nearest-rank 95th percentile. The lower panel shows each bucket's count, drawn across the range the bucket covers. The 95th-percentile line falls inside a wide bucket, and nothing in the lower panel says where in that bucket the messages sit. That is what a bucket loses, and it is why the estimate is off.
 
@@ -738,7 +744,7 @@ A message's time is not only its own work. When a message arrives while the mode
 
 The numbers in this section are computed, not recorded. The code models one server. Its arrivals come at random, at a fixed average rate set by the load, which is a Poisson process: the gaps between arrivals are independent, with an exponential spread. Each message's service time is one of the day's recorded message times, drawn with replacement. Little's law says that the average number in a system equals its arrival rate times the average time each item spends in it, L = λW. [Little's 1961 proof](https://doi.org/10.1287/opre.9.3.383) establishes it, and [MIT's course notes on the M/M/1 queue](https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/927056a1af54772a587fd84ad4951e71_MIT2_854F16_Mm1Queue.pdf) state it in the form used here.
 
-Example `queue-on-service-times` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `queue-on-service-times` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Queue baseline day 1's recorded message times behind one first-come, first-served server at three loads, with seeded Poisson

@@ -3,13 +3,13 @@ title: "Observability for LLM Applications"
 chapter: "Attribute tokens and cost to each step"
 chapter_id: tokens-and-cost
 book: observability-for-llm-applications
-edition: 2027.01.1
-verified: 2026-12-26
-edition_code: BQ9P-93F4
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 25XA-4MWF
 canonical: https://rollingedition.com/observability-for-llm-applications/tokens-and-cost
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Attribute tokens and cost to each step,” chapter 6 of Observability for LLM Applications, Edition 2027.01.1, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/tokens-and-cost. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Attribute tokens and cost to each step,” chapter 6 of Observability for LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/tokens-and-cost. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Attribute tokens and cost to each step
 
@@ -21,13 +21,19 @@ Tokens come first, because they are what the model did. Money comes second, beca
 
 ## Three counts for each call {#three-token-counts}
 
-A token count is the number of tokens a model reads or writes for one call, in that model's own vocabulary. The book keeps three counts for each call. Input tokens are the whole prompt the model read, cached part included; cached input tokens are the part its cache held; output tokens are what it wrote. The GenAI conventions, at version 0.1.0, define the input total the same way: `gen_ai.usage.input_tokens` includes the cached tokens. So the cached count sits inside the input count, and adding the two together counts the cached part twice.
+A token count is the number of tokens, the words and pieces of words a language model works in, that it reads or writes for one call. Models can have different vocabularies, so the same text can give different counts. The book keeps three counts for each call:
+
+- Input tokens, also called prompt tokens, are the tokens of everything a language model reads for one call, such as its instructions, the documents it was given and the request. OpenTelemetry's count includes any part reused from a cache.
+- Cached input tokens are the tokens of a prompt that the model's server had already processed for an earlier request and reused from its cache. They count as input tokens too, and get a count of their own because they're usually cheaper and faster than tokens processed anew.
+- Output tokens, also called completion tokens, are the tokens a language model writes in reply to a request. They are counted apart from the input tokens it reads, because the two usually have different prices.
+
+The GenAI conventions, at version 0.1.0, say that `gen_ai.usage.input_tokens` includes the cached tokens. So the cached count sits inside the input count, and adding the two together counts the cached part twice.
 
 The [prompt count and completion count](https://rollingedition.com/agent-harnesses/s/token-counts) in Agent Harnesses are close to these two, and they have no cached part. This book adds one, and it adds a price to the counts later in the chapter.
 
 Each message makes one route call, and a message on any route but `fallback` makes one or more answer calls. The most calls one message made on this day is 3: a route call and two answer calls, when a tool's request comes before the reply. The script below sorts every call of the day by its three counts and its step.
 
-Example `token-counts-per-step` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `token-counts-per-step` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Tokens per model call (a request), per message, per resolved message and per route, over baseline day 1's 200
@@ -138,7 +144,7 @@ The obvious way to total a day's tokens is to add the usage on every span. That 
 
 Adding the usage up three ways over the same day shows where the extra comes from.
 
-Example `totals-metric-against-spans` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `totals-metric-against-spans` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Summing usage over every span counts each input token twice, because the agent span carries its message's usage as well as
@@ -200,7 +206,9 @@ GenAI conventions version: 0.1.0
 package token histogram, gen_ai.client.token.usage, v0.1.0 names: gen_ai.client.inference.operation.input_tokens, gen_ai.client.inference.operation.output_tokens
 ```
 
-The assistant records each model call's tokens on its meter as the call ends, and the book reads two instruments from that meter. A metric is a measurement the SDK aggregates over many operations and exports without each one's detail; a counter only adds, and a histogram counts values into buckets with their sum and count. The input-token counter, `gen_ai.client.inference.usage.input_tokens`, gives one total for the day. The per-operation histogram records one value for each model call, its input tokens, and keeps their sum and their count.
+The assistant also records each model call's tokens as metrics, and that is the third way. A metric, in observability, is a numeric measurement of a running system, such as a request count, the memory in use or the spread of response times. It is cheap to keep and to set alerts on, but unlike a trace it doesn't show each operation. Here the assistant's meter records each call as it ends, and the SDK does the adding up and exports the result without the calls behind it.
+
+The book reads two instruments from that meter. A counter is a metric that only goes up while a program runs, such as the number of requests served or tokens used. It starts again from zero when the program restarts, so it's usually read as the amount added over a period. The input-token counter, `gen_ai.client.inference.usage.input_tokens`, gives one total for the day. The other instrument keeps more than one number. A histogram, as a metric, is a count of how many values fell into each of a set of ranges, called buckets, kept with their sum and total count. It shows how values such as response times are spread without storing each one. The per-operation histogram records one value for each model call, its input tokens, and keeps their sum and their count.
 
 Summed over the inference spans, the input is 104,811 tokens. Summed over every span, it is 209,622. The second figure is the first with the agent spans' copy added, so it is too high by exactly that copy. The token counter, which the assistant adds to on each model call, gives 104,811, the same total as the inference spans. The point to keep is that the counter and the inference spans agree, and the sum over every span does not.
 
@@ -218,7 +226,7 @@ The pinned llama-cpp-python 0.3.37 has no cached-token field in its Python API o
 
 The same 60 messages run twice here, a seeded sample of baseline day 1: once on the baseline release, `r0`, and once on the cache-off release, `r4`. Release `r4` differs from `r0` in two ways. Its RAM cache is off, and `llm.reset()` clears the runtime's state before each call, which is the way the book's recorder gives each call a fresh state. Setting the cache to none is not enough, because the next call still reuses the prefix of the last one, as the book's probe at the pinned version found.
 
-Example `cached-tokens-from-replay` (Python 3.13.16 · bm25s 0.3.18 · huggingface-hub 2.8.0 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4 · tokenizers 1.0.1), passing in Edition 2027.01.1:
+Example `cached-tokens-from-replay` (Python 3.13.16 · bm25s 0.3.18 · huggingface-hub 2.8.0 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4 · tokenizers 1.0.1), passing in Edition 2027.01.2:
 
 ```python
 """Cached input tokens for each model call, derived as prompt tokens minus the tokens llama.cpp evaluated (PL-21), on baseline
@@ -308,7 +316,7 @@ Only the English messages ran through the assistant. The other five locales are 
 
 Each locale's count is the tokenizer file's count: the utterance's text alone, normalised to NFC and tokenized by `tokenizers` 1.0.1 with the 4B's `tokenizer.json`; no model read it, and it is not a whole prompt.
 
-Example `count-locales-with-the-tokenizer` (Python 3.13.16 · huggingface-hub 2.8.0 · numpy 2.5.5 · tokenizers 1.0.1), passing in Edition 2027.01.1:
+Example `count-locales-with-the-tokenizer` (Python 3.13.16 · huggingface-hub 2.8.0 · numpy 2.6.0 · tokenizers 1.0.1), passing in Edition 2027.01.2:
 
 ```python
 """Count the same 200 baseline utterances in six locales with the 4B's own tokenizer file, and price the counts at the book's
@@ -400,7 +408,7 @@ Some of the Hindi text is not in the normal form the tokenizer expects. 8 of the
 
 ## The price table {#the-price-table}
 
-Every money figure in this chapter comes from one file, the book's price table, `examples/data/case/prices.toml`, at version `book-2026-11-02`. The price table is a dated, versioned file of rates per million tokens, read at each call's virtual timestamp. For each model it gives rates in US dollars for input, cached input and output, and a date from which each row applies. The rows were written for this book, not quoted from any provider; each row says what a hosted endpoint would charge at those rates. The ratios matter most: on the 4B row, output costs 4.0 times input, and cached input 0.2 of input.
+A price table is a dated list of what each language model costs per token, with a price for each kind, such as input, cached input and output. A call is priced at the rates in force when it was made. Every money figure in this chapter comes from one such table, the book's, in `examples/data/case/prices.toml`, at version `book-2026-11-02`. For each model it gives rates in US dollars per million tokens for input, cached input and output, and a date from which each row applies, and it is read at each call's virtual timestamp. The rows were written for this book, not quoted from any provider; each row says what a hosted endpoint would charge at those rates. The ratios matter most: on the 4B row, output costs 4.0 times input, and cached input 0.2 of input.
 
 Hosted providers do not all report input the same way. Anthropic's `input_tokens` excludes cached tokens, and the conventions' [Anthropic note](https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/v0.1.0/docs/gen-ai/anthropic.md) asks instrumentation to add them in, so a reader pricing such a provider normalises its fields to the registry's input total before pricing. Cache writes are counted apart, in `gen_ai.usage.cache_write.input_tokens`. The book's runtime writes no cache, so its table has no cache-write rate.
 
@@ -410,7 +418,7 @@ The nearest real price is the genai-prices listing, and it differs from the book
 
 One answer request from the day, priced three ways, shows how the tables differ.
 
-Example `price-one-request` (Python 3.13.16 · bm25s 0.3.18 · genai-prices 0.4.2 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `price-one-request` (Python 3.13.16 · bm25s 0.3.18 · genai-prices 0.4.2 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Price one answer call twice: at the book's own rates, and at the genai-prices 0.2.5 listing for the 4B, which needs its
@@ -488,9 +496,9 @@ The table's version and dates matter once a price changes. The release compariso
 
 ## Cost by route and step {#cost-per-route}
 
-A call's cost is its tokens priced by a named, dated price table, and cost attribution assigns each call's cost to the step, route and user that caused it. [Agent Harnesses](https://rollingedition.com/agent-harnesses/s/cost-not-money) stops its cost at counts on purpose; this book adds money, tokens first. The book computes cost at query time, from each call's tokens and the table, and does not store cost on the spans. A price change then reprices the query and leaves the stored spans as they were. [Chapter 1](#where-the-time-went-in-twenty-messages) asked which step costs the most money, and this section answers it.
+Cost, for a call to a language model, is the money it comes to: the number of tokens of each kind, such as uncached input, cached input and output, multiplied by that kind's price when the call was made. The list here is [the book's price table](#the-price-table). Cost attribution is assigning what a system spends to the parts that caused it, such as a step, a feature or a user. It shows which of them the money goes to. Here it assigns each call's cost to the step, route and user that caused it. [Agent Harnesses](https://rollingedition.com/agent-harnesses/s/cost-not-money) stops its cost at counts on purpose; this book adds money, tokens first. The book computes cost at query time, from each call's tokens and the table, and does not store cost on the spans. A price change then reprices the query and leaves the stored spans as they were. [Chapter 1](#where-the-time-went-in-twenty-messages) asked which step costs the most money, and this section answers it.
 
-Example `cost-by-route-and-user` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `cost-by-route-and-user` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Cost by step, by route, per resolved message and per user on baseline day 1, at the book's rates. Each call is priced at
@@ -588,7 +596,7 @@ The routes differ in what a message costs. The table gives each route's messages
 
 The `messages` route costs the most per message. It rests on 7 messages, though, so read it as one day's sample and not as a settled rate. The `fallback` route costs the least. Its reply is the fixed one that [chapter 1](#where-the-time-went-in-twenty-messages) describes, and its span records that no model wrote it. The route makes its one route call and no answer call, so its row carries the route call alone.
 
-Example `figure-route-token-mix` (Python 3.13.16 · bm25s 0.3.18 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `figure-route-token-mix` (Python 3.13.16 · bm25s 0.3.18 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Draw the input, cached and output tokens per message on each route, over baseline day 1's 200 messages. The cached part is
@@ -665,7 +673,7 @@ Figure 6.1 shows each route's input tokens per message, with the cached part ins
 
 *Figure 6.1. Input, cached input and output tokens per message, by route. The fallback route's bars are its route call alone.*
 
-![Each route's input tokens per message, with the cached part hatched inside the input bar, and its output tokens beside it. The messages route's input is the tallest bar, and every route's output is short.](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.1/figures/route-token-mix.svg)
+![Each route's input tokens per message, with the cached part hatched inside the input bar, and its output tokens beside it. The messages route's input is the tallest bar, and every route's output is short.](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.2/figures/route-token-mix.svg)
 
 Figure 6.1 shows that the lists route writes the least output of any route but the fallback route, 29.0 tokens per message, and still reads 936.5 input tokens per message. The messages route reads 1415.4 input tokens per message, of which 711.7 are cached. Every route reads far more than it writes.
 
@@ -679,7 +687,7 @@ The costliest of those users sent 3 messages and holds 3.0% of the day's cost.
 
 An average hides the few messages that cost much more than the rest. The check is to rank the messages by cost and ask what share of the day's money the top 1% holds. With 200 messages, the top 1% is two messages.
 
-Example `expensive-tail-share` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `expensive-tail-share` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The most expensive 1% of baseline day 1's messages, and their share of the day's cost at the book's rates. The count is

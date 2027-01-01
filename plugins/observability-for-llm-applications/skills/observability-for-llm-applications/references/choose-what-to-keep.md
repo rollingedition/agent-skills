@@ -3,13 +3,13 @@ title: "Observability for LLM Applications"
 chapter: "Choose which traces to keep"
 chapter_id: choose-what-to-keep
 book: observability-for-llm-applications
-edition: 2027.01.1
-verified: 2026-12-26
-edition_code: BQ9P-93F4
+edition: 2027.01.2
+verified: 2027-01-01
+edition_code: 25XA-4MWF
 canonical: https://rollingedition.com/observability-for-llm-applications/choose-what-to-keep
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Choose which traces to keep,” chapter 11 of Observability for LLM Applications, Edition 2027.01.1, examples passed Dec 26, 2026. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/choose-what-to-keep. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Choose which traces to keep,” chapter 11 of Observability for LLM Applications, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/observability-for-llm-applications/choose-what-to-keep. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Choose which traces to keep
 
@@ -21,13 +21,13 @@ This chapter builds the three kinds of decision that trace sampling makes, and t
 
 ## Head sampling decides before the trace runs {#head-sampling}
 
-Head sampling decides whether to keep a trace when it starts, before any span has run. The kind this chapter uses keeps a fixed share by the trace ID, so it cannot know whether the message will fail and cannot aim at failures. The ratio is the share of traces kept, and the sample is keyed on the [trace ID](#one-message-one-trace).
+Head sampling is deciding whether to keep a trace at its start, usually at random at a set rate. It avoids the work of recording the traces it drops, but it can't favour failed or slow requests, because nothing has happened yet. The kind this chapter uses keeps a fixed share by the trace ID, so it cannot know whether the message will fail and cannot aim at failures. A sampling ratio is the share of traces that a sampler keeps, set in advance: at 0.1, about one in ten. A smaller one costs less to store, but it makes totals worked out from the kept traces less certain. The sample here is keyed on the [trace ID](#one-message-one-trace).
 
 The SDK's ratio sampler compares the trace ID with the ratio. It reads the low 64 bits of the trace ID as a number, and it keeps the trace when that number falls below the ratio's share of the whole range ([the sampler in the Python SDK](https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/v1.46.2/opentelemetry-sdk/src/opentelemetry/sdk/trace/sampling.py), pinned here at 1.46.2). The decision depends on the ID alone, so every span of a trace agrees with the others, and the same trace gets the same answer on every run. The book's trace IDs count up from 1, and small counts all fall under any ratio above zero, so the book hashes each count to 128 bits before the sampler reads it. The specification deprecates `TraceIdRatioBased` in favour of `ProbabilitySampler`, which decides from the 56 bits of randomness that W3C Trace Context Level 2 specifies ([the trace SDK specification at v1.50.0](https://raw.githubusercontent.com/open-telemetry/opentelemetry-specification/v1.50.0/specification/trace/sdk.md)). The pinned SDK has no `ProbabilitySampler`, so the book uses the ratio sampler at the root.
 
 The replay runs every message first and makes the head decision afterward. The decision is applied to the completed traces, and it is the same decision the assistant's own sampler would make at the source, because the trace ID alone settles it. The example's last lines check that claim: at each ratio it uses, a provider with the same sampler starts a root span for every trace ID of the day, and the example asserts that the two decisions agree.
 
-Example `head-sample-ratio` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `head-sample-ratio` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Head sampling on baseline day 1: the share of messages each ratio keeps, and the rule that a larger ratio keeps every
@@ -92,11 +92,11 @@ A larger ratio keeps every message that a smaller one kept, and the example chec
 
 ## Children follow the root's decision {#parent-based-sampling}
 
-A trace crosses a process boundary, and the contacts server is the second process. [Chapter 4](#traceparent-in-meta) put the trace's identity into each request as `traceparent`, and one of that header's flags is the sampled flag (Trace Context Level 1, the version the book pins). Parent-based sampling makes each span follow its parent's decision. A root span asks the head sampler, and every span below it reads its parent's flag instead of running a ratio of its own. That matters across processes, because the server never sees the assistant's ratio, only the flag.
+A trace crosses a process boundary, and the contacts server is the second process. [Chapter 4](#traceparent-in-meta) put the trace's identity into each request as `traceparent`, and one of that header's flags is the sampled flag (Trace Context Level 1, the version the book pins). Parent-based sampling is a tracing rule in which each span is kept or dropped as its parent was. The decision made at the start of a request then holds in every service that follows the rule, so a trace is kept whole or not at all. A root span asks the head sampler, and every span below it reads its parent's flag instead of running a ratio of its own. That matters across processes, because the server never sees the assistant's ratio, only the flag.
 
 The contacts server sets no sampler of its own. Its tracer provider takes the SDK's default, with `OTEL_TRACES_SAMPLER` unset, which follows a remote parent's sampled flag: when the flag is set the server samples the span, and when it is not set the server drops it. The probe below turns the assistant's sampler on at the source, at a ratio of 0.5, and counts what the server records under each root.
 
-Example `parent-based-follows-root` (Python 3.13.16 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `parent-based-follows-root` (Python 3.13.16 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """A parent-based sampler at the assistant decides each message's trace once, at its root, and the contacts server follows
@@ -162,7 +162,7 @@ The contacts server made no decision of its own, so a trace was recorded on both
 
 ## Tail sampling reads the whole trace {#tail-sampling}
 
-Head sampling decides before the message runs, and the failure happens while it runs. Tail sampling decides once the whole trace is in, by what it holds. The rule in this chapter keeps three kinds of trace, in this order. It keeps a trace whose message has an error, in the sense [chapter 8](#how-a-span-records-failure) defines. It keeps a trace whose message ran past the latency objective from [chapter 9](#service-level-objectives), which is 20,000.0 ms. And it keeps a trace whose model calls cost more than the 99th percentile of baseline day 1, which is $0.000115 per message, the costly tail that [chapter 6](#the-expensive-tail) counts. Each kept trace is kept whole, with every span from both processes, and the rule stops once its span budget is spent.
+Head sampling decides before the message runs, and the failure happens while it runs. Tail sampling is deciding whether to keep a trace once its spans have arrived, by what they hold, such as an error or a slow step. It can keep the traces of failed and slow requests, which a choice made at the start can't recognise. The rule in this chapter keeps three kinds of trace, in this order. It keeps a trace whose message has an error, in the sense [chapter 8](#how-a-span-records-failure) defines. It keeps a trace whose message ran past the latency objective from [chapter 9](#service-level-objectives), which is 20,000.0 ms. And it keeps a trace whose model calls cost more than the 99th percentile of baseline day 1, which is $0.000115 per message, the costly tail that [chapter 6](#the-expensive-tail) counts. Each kept trace is kept whole, with every span from both processes, and the rule stops once its span budget is spent.
 
 The rule is this book's own code, `TailRule` in `lib/sampling.py`, and it runs at the receiver once a trace's root has arrived. In every trace of the incident day the root is the last span to end, so a trace is whole when its root arrives. That is by end time. Spans can arrive over a network in another order, so a receiver should also wait.
 
@@ -170,7 +170,7 @@ The rule reads each whole trace, so the errors it keeps are the ones it found, n
 
 Before the first run, make a prediction. The incident day has messages with an error, and a 10% head sample decides for each of them before anything runs. Predict how many of those messages the head sample keeps: all of them, about a tenth of them, or none. Write the number down, then run the example.
 
-Example `tail-rule-keeps-errors` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `tail-rule-keeps-errors` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The incident day's failed messages, kept by a 10 percent head sample and by the tail rule. A message failed when a span
@@ -235,7 +235,7 @@ The tail rule loses none. It keeps all 17 of them.
 
 A rule that keeps every error can still cost too much, so the book's rule also takes a budget of spans for the day. Spans are what the backend stores, and a trace with many model calls holds many of them. Next, the rule is given a budget that the incident day cannot fit whole: 120 spans against a day of 276.
 
-Example `tail-rule-span-budget` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `tail-rule-span-budget` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """The tail rule under a span budget on the incident day: errors first, then the slowest messages, then the costliest, each
@@ -317,13 +317,15 @@ The expensive class keeps nothing extra on either day. The number of messages ab
 
 ## Estimate the day's totals from a sample {#estimating-totals-from-a-sample}
 
-Sampling thins spans, so a total summed from the kept spans is smaller than the day, and sampling does not thin the counters. [Chapter 6](#totals-from-metrics-not-spans) showed that summing spans double counts, so the book reads totals from the counters, which the assistant's meter adds to as each model call ends. [Chapter 9](#metrics-the-assistant-exports) reads its alerts from the same meter, so sampling never thins a total or an alert. An estimate from a sample is for a split that the counters cannot make, and a split is only as good as each part's kept count.
+Sampling thins spans, so a total summed from the kept spans is smaller than the day, and sampling does not thin the counters. [Chapter 6](#totals-from-metrics-not-spans) showed that summing spans double counts, so the book reads totals from the counters, which the assistant's meter adds to as each model call ends. [Chapter 9](#metrics-the-assistant-exports) reads its alerts from the same meter, so sampling never thins a total or an alert.
 
-Scaling a head sample's total by the inverse of its ratio estimates the whole, because every trace has the same chance of being kept: the kept total, times the inverse of the ratio, estimates the day. The interval is the estimate plus or minus 1.96 standard errors, with the standard error taken from the sampled traces alone. A tail rule keeps some traces whatever the ratio, so its kept set is not a fixed share of the day. Once the head ratio and the tail rule run together ([the decisions below](#choose-what-to-keep-decisions)), the backend holds their union, which is not a head sample, so mark each trace with the reason it was kept and scale only the head sample's traces. This section scales head samples only.
+An estimate from a sample, in tracing, is a figure for all requests worked out from only the traces that were kept. Each kept trace stands for one divided by its chance of being kept: with one in ten kept at random, each stands for ten. In a head sample every trace had the same chance, so the kept total, times the inverse of the ratio, estimates the day. We use such an estimate for a split that the counters cannot make, and a split is only as good as each part's kept count.
+
+The interval is the estimate plus or minus 1.96 standard errors, with the standard error taken from the sampled traces alone. A tail rule keeps some traces whatever the ratio, so its kept set is not a fixed share of the day. Once the head ratio and the tail rule run together ([the decisions below](#choose-what-to-keep-decisions)), the backend holds their union, which is not a head sample, so mark each trace with the reason it was kept and scale only the head sample's traces. This section scales head samples only.
 
 Scaling one 10% sample of baseline day 1 by ten gives an estimate that can be set against the day's full count and against the token counter.
 
-Example `estimate-totals-error` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `estimate-totals-error` (Python 3.13.16 · bm25s 0.3.18 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Estimate baseline day 1's total tokens and cost from a 10 percent head sample, scaled by one over the ratio, with the 95
@@ -406,7 +408,7 @@ Its interval runs from 29.6% to 116.5% of the full cost, and 1,854 of the same s
 
 Varying the ratio shows how the error depends on how much is kept.
 
-Example `figure-sampling-error-by-ratio` (Python 3.13.16 · bm25s 0.3.18 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.5.5 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.1:
+Example `figure-sampling-error-by-ratio` (Python 3.13.16 · bm25s 0.3.18 · matplotlib 3.11.2 · mcp 2.4.1 · numpy 2.6.0 · opentelemetry-api 1.46.2 · opentelemetry-exporter-http-transport 0.67b2 · opentelemetry-exporter-otlp-common 0.67b2 · opentelemetry-exporter-otlp-proto-common 1.46.2 · opentelemetry-exporter-otlp-proto-http 1.46.2 · opentelemetry-instrumentation 0.67b2 · opentelemetry-instrumentation-genai-openai 1.3b0 · opentelemetry-proto 1.46.2 · opentelemetry-sdk 1.46.2 · opentelemetry-semantic-conventions 0.67b2 · opentelemetry-util-genai 1.3b0 · pydantic 2.14.4), passing in Edition 2027.01.2:
 
 ```python
 """Draw the error of a head sample's estimate of baseline day 1's total tokens against the sampling ratio, with the 95 percent
@@ -481,7 +483,7 @@ Ratio 0.5 keeps 96 messages, and the estimate is 97.5% of the full count, with a
 
 *Figure 11.1. The token estimate from a head sample, as a share of the full count, at eight sampling ratios, with its 95% interval.*
 
-![A line of the estimated token total, as a share of the full count, against the sampling ratio on a log scale, with a shaded 95% interval; the band narrows overall as the ratio rises and closes at ratio 1.0](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.1/figures/sampling-error-by-ratio.svg)
+![A line of the estimated token total, as a share of the full count, against the sampling ratio on a log scale, with a shaded 95% interval; the band narrows overall as the ratio rises and closes at ratio 1.0](https://rollingedition.ai/books/observability-for-llm-applications/2027.01.2/figures/sampling-error-by-ratio.svg)
 
 The interval measures the sampling's chance on this one day. Whether another day would give the same total is a different question, and this interval does not answer it.
 
@@ -489,7 +491,7 @@ The interval measures the sampling's chance on this one day. Whether another day
 
 ## What a kept trace costs to hold {#retention}
 
-Retention is how long the backend keeps each kind of telemetry. [Data Governance as Code](https://rollingedition.com/concepts/data-governance/retention) states the same idea for a platform's data: how long each kind of data is kept. This chapter applies it to telemetry only, and it sets no period. The period depends on how far back an engineer must look after an incident and on what the storage costs, and both belong to the team that runs the backend.
+Retention is how long a kind of data is kept before it is deleted. Keeping less limits both the cost and what a leak can expose. [Data Governance as Code](https://rollingedition.com/concepts/data-governance/retention) applies the idea to a platform's data. This chapter applies it to telemetry only, to how long the backend keeps each kind, and it sets no period. The period depends on how far back an engineer must look after an incident and on what the storage costs, and both belong to the team that runs the backend.
 
 A period is paid for in bytes, so the [tail-rule example](#tail-sampling) that prints the kept share also measures what a message's trace takes. On baseline day 1 a message's span rows take 2,831 bytes in the JSON-lines export, with capture off, and the count holds span rows only. The kept traces of the incident day hold 42.7% of that day's bytes, against 42.0% of its spans. Here the bytes follow the spans closely, so the kept share of spans is a fair guide to the kept share of bytes on this day.
 

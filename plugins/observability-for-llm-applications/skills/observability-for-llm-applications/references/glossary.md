@@ -1,17 +1,17 @@
 ---
 title: "Glossary"
 book: "Observability for LLM Applications"
-edition: "2027.01.1"
+edition: "2027.01.2"
 canonical: "https://rollingedition.com/observability-for-llm-applications/glossary"
 ---
 
 # Glossary of *Observability for LLM Applications*
 
-The 78 terms this book defines, as Edition 2027.01.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/observability-for-llm-applications/glossary
+The 78 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/observability-for-llm-applications/glossary
 
 ## agent-invocation span
 
-An agent-invocation span is the span of one invocation of an agent.
+In tracing, an agent-invocation span records one run of an AI agent, from the request it receives to its final answer. The spans for the model calls and tool calls it makes usually sit beneath it.
 
 - A kind of: span
 - Defined in: [Span types for each step](name-spans.md#span-types-for-each-step)
@@ -19,7 +19,7 @@ An agent-invocation span is the span of one invocation of an agent.
 
 ## attribute
 
-An attribute is a key and a value recorded on a span or a resource, such as gen_ai.request.model.
+An attribute, in OpenTelemetry, is a key with a value, recorded on a span, a metric or another piece of telemetry to describe it. The key gen_ai.request.model, for example, holds the name of the model that was called. Queries filter and group by attributes.
 
 - Part of: span
 - Part of: resource
@@ -32,14 +32,14 @@ An attribute is a key and a value recorded on a span or a resource, such as gen_
 
 ## automatic instrumentation
 
-automatic instrumentation collects telemetry with no change to the application's source code
+Automatic instrumentation collects telemetry from an application with no change to its source code, for example through a program that starts the app and patches the libraries it calls.
 
 - Defined in: [A call through the client](client-library-instrumentation.md#a-call-through-the-client)
 - Address: https://rollingedition.com/concepts/llm-observability/automatic-instrumentation
 
 ## backend
 
-A backend stores spans and answers queries over them.
+A backend, in observability, is the service that receives traces, metrics or logs from running applications, stores them and answers queries over them. Dashboards and alerts are built on it.
 
 - Comes before: retention
 - Defined in: [The exporter sends each span over OTLP](send-to-a-backend.md#otlp-over-http)
@@ -47,7 +47,7 @@ A backend stores spans and answers queries over them.
 
 ## baggage
 
-Baggage is a set of key-value pairs that travels with the context into every later process when every process along the way propagates it.
+Baggage, in OpenTelemetry, is a set of key-value pairs, such as the version of the calling service, that is passed along with a request from service to service. Each service can read the pairs and add them to its own logs and traces.
 
 - True for: opentelemetry-api 1.46.2
 - Defined in: [What goes in baggage](across-processes.md#what-goes-in-baggage)
@@ -55,7 +55,7 @@ Baggage is a set of key-value pairs that travels with the context into every lat
 
 ## burn rate
 
-the burn rate is how fast failures spend it, where 1 spends it exactly by the period's end
+The burn rate is how fast a service is using up its error budget, the amount of failure its reliability target allows. A rate of 1 uses the whole budget exactly by the end of the target's period; a rate of 10 uses it ten times as fast.
 
 - Computed from: error budget
 - Computed from: failed message
@@ -64,7 +64,7 @@ the burn rate is how fast failures spend it, where 1 spends it exactly by the pe
 
 ## cached input tokens
 
-cached input tokens are the part its cache held
+Cached input tokens are the tokens of a prompt that the model's server had already processed for an earlier request and reused from its cache. They count as input tokens too, and get a count of their own because they're usually cheaper and faster than tokens processed anew.
 
 - Part of: input tokens
 - Defined in: [Three counts for each call](tokens-and-cost.md#three-token-counts)
@@ -72,7 +72,7 @@ cached input tokens are the part its cache held
 
 ## cardinality
 
-A metric's cardinality is the number of distinct attribute combinations it is recorded with, each a series to store.
+Cardinality, for a metric, is the number of distinct combinations of attribute values it is recorded with. Each combination is stored and queried as a series of its own, so a label such as a user ID can make a metric slow and costly.
 
 - Measured from: metric
 - Defined in: [Cardinality](alerts-on-metrics.md#cardinality)
@@ -80,7 +80,7 @@ A metric's cardinality is the number of distinct attribute combinations it is re
 
 ## collector
 
-A collector is a separate process that receives, processes and exports telemetry
+A collector, in OpenTelemetry, is a separate program that receives telemetry from applications, can filter or change it, and sends it on to one or more backends. It keeps those jobs out of the applications themselves.
 
 - Also: OpenTelemetry Collector
 - Contrasts with: backend
@@ -89,7 +89,7 @@ A collector is a separate process that receives, processes and exports telemetry
 
 ## content capture
 
-Content capture is the instrumentation's switch for recording prompts and replies themselves, and it is off, NO_CONTENT, unless set.
+Content capture is a setting in tools that monitor language model applications: when on, they record the full text of prompts and replies, not only timings and token counts. It is often off by default because that text can hold personal data.
 
 - True for: opentelemetry-instrumentation-genai-openai 1.3b0
 - Part of: instrumentation library
@@ -98,7 +98,7 @@ Content capture is the instrumentation's switch for recording prompts and replie
 
 ## context propagation
 
-Context propagation carries the context, the span's identity and any baggage, to the next process
+Context propagation is passing the identity of the current trace and span along with a request, often in an HTTP header, from one process or service to the next. It lets the spans that each one records join up into a single trace.
 
 - Comes before: baggage
 - Defined in: [The MCP SDK writes traceparent into _meta](across-processes.md#traceparent-in-meta)
@@ -106,7 +106,7 @@ Context propagation carries the context, the span's identity and any baggage, to
 
 ## cost
 
-A call's cost is its tokens priced by a named, dated price table
+Cost, for a call to a language model, is the money it comes to: the number of tokens of each kind, such as uncached input, cached input and output, multiplied by that kind's price when the call was made.
 
 - Contrasts with: https://rollingedition.com/concepts/ai-agents/cost
 - Contrasts with: https://rollingedition.com/concepts/artificial-intelligence/machine-cost-per-message
@@ -117,7 +117,7 @@ A call's cost is its tokens priced by a named, dated price table
 
 ## cost attribution
 
-cost attribution assigns each call's cost to the step, route and user that caused it
+Cost attribution is assigning what a system spends to the parts that caused it, such as a step, a feature or a user. It shows which of them the money goes to.
 
 - Computed from: cost
 - Defined in: [Cost by route and step](tokens-and-cost.md#cost-per-route)
@@ -125,7 +125,7 @@ cost attribution assigns each call's cost to the step, route and user that cause
 
 ## counter
 
-a counter only adds
+A counter is a metric that only goes up while a program runs, such as the number of requests served or tokens used. It starts again from zero when the program restarts, so it's usually read as the amount added over a period.
 
 - A kind of: metric
 - Defined in: [Summing spans double counts](tokens-and-cost.md#totals-from-metrics-not-spans)
@@ -133,7 +133,7 @@ a counter only adds
 
 ## critical path
 
-The critical path is the chain of spans that sets a message's end time; shortening any other span doesn't end the message sooner.
+The critical path is the chain of steps in a trace that determines when the whole request finishes. Making any step outside it faster doesn't make the request finish sooner, so it shows where speeding things up is worthwhile.
 
 - Computed from: span
 - Defined in: [The critical path sets the end time](latency-sources.md#the-critical-path)
@@ -141,7 +141,7 @@ The critical path is the chain of spans that sets a message's end time; shorteni
 
 ## detached root
 
-A span that starts a trace of its own this way is a detached root: a span whose context was lost, so it starts a new trace and sits outside the message's trace.
+In this book, a detached root is a span that started without its parent's context, so it began a new trace of its own instead of joining the trace of the request it belongs to.
 
 - A kind of: span
 - Defined in: [Context is lost at a thread boundary](across-processes.md#lost-context)
@@ -149,7 +149,7 @@ A span that starts a trace of its own this way is a detached root: a span whose 
 
 ## Development status
 
-Every page of the GenAI conventions, version 0.1.0, is Development: its names may change in any release.
+In OpenTelemetry, Development is the earliest maturity status of a specification or convention, before it is declared stable: its names and structure may change in any release.
 
 - Also: Development
 - Defined in: [The standard at a Development version](name-spans.md#the-standard-at-v0-1-0)
@@ -157,7 +157,7 @@ Every page of the GenAI conventions, version 0.1.0, is Development: its names ma
 
 ## error
 
-An error is a span whose status is ERROR.
+In tracing, an error is a failure that ends an operation, such as a timeout. It is recorded by setting the status of the operation's span, its record in the trace, to ERROR.
 
 - Also: errors
 - Computed from: span status
@@ -166,7 +166,7 @@ An error is a span whose status is ERROR.
 
 ## error budget
 
-the error budget is the share it lets fail
+An error budget is the amount of failure that a service-level objective, a target for reliability, allows over its period: a target of 99.9% leaves 0.1% of requests that may fail.
 
 - Computed from: objective
 - Defined in: [Service-level objectives](alerts-on-metrics.md#service-level-objectives)
@@ -174,7 +174,7 @@ the error budget is the share it lets fail
 
 ## error.type
 
-error.type names the error: the class name the package writes, or a registry value where one exists, so failures can be counted by kind.
+error.type is an OpenTelemetry attribute that records what kind of error ended an operation, by an exception's class name or a value such as timeout. It's meant to have few distinct values, so that failures can be grouped and counted by kind.
 
 - Also: error type
 - A kind of: attribute
@@ -183,7 +183,7 @@ error.type names the error: the class name the package writes, or a registry val
 
 ## estimate from a sample
 
-Scaling a head sample's total by the inverse of its ratio estimates the whole, because every trace has the same chance of being kept: the kept total, times the inverse of the ratio, estimates the day.
+An estimate from a sample, in tracing, is a figure for all requests worked out from only the traces that were kept. Each kept trace stands for one divided by its chance of being kept: with one in ten kept at random, each stands for ten.
 
 - Computed from: sampling ratio
 - Contrasts with: counter
@@ -192,7 +192,7 @@ Scaling a head sample's total by the inverse of its ratio estimates the whole, b
 
 ## exporter
 
-A span processor is called when each span starts and when it ends, and on end it hands the span to an exporter, which sends it somewhere: to memory, a file or an OTLP endpoint.
+An exporter is the part of a telemetry library that sends recorded traces, metrics or logs to a destination, such as a file, the console or a server that stores them. Changing the exporter changes where the data goes without touching the code that records it.
 
 - True for: opentelemetry-sdk 1.46.2
 - Implemented by: opentelemetry-exporter-otlp-proto-http 1.46.2
@@ -201,7 +201,7 @@ A span processor is called when each span starts and when it ends, and on end it
 
 ## external content reference
 
-An external content reference puts a pointer in the span, a *_ref attribute, and the content itself in a store with its own access rules.
+In this book, an external content reference is a pointer stored in a trace in place of private or bulky content, such as a prompt. The content itself is kept in a separate store, which needs access rules of its own.
 
 - Also: content reference
 - Contrasts with: redaction
@@ -211,7 +211,7 @@ An external content reference puts a pointer in the span, a *_ref attribute, and
 
 ## failed message
 
-A message fails, for the objective, when its user got no reply; a retry that recovered is not a failure.
+In this book, a failed message is a user's message that never got a reply, counted against the reliability target; one that got its reply after a retry doesn't count.
 
 - Contrasts with: error
 - Defined in: [Service-level objectives](alerts-on-metrics.md#service-level-objectives)
@@ -219,7 +219,7 @@ A message fails, for the objective, when its user got no reply; a retry that rec
 
 ## fallback reply
 
-A fallback reply is the fixed text Ambrewick sends when the router chooses fallback; no model writes it, and its span says so.
+A fallback reply is fixed, prewritten text that an assistant sends when it can't or shouldn't use a model's answer, for example because the request is out of scope or a call failed. No model writes it.
 
 - Also: fallback replies
 - Defined in: [Where the time went in twenty messages](trace-a-request.md#where-the-time-went-in-twenty-messages)
@@ -227,7 +227,7 @@ A fallback reply is the fixed text Ambrewick sends when the router chooses fallb
 
 ## finish reason
 
-The finish reason says why the model stopped: on its own (stop) or at the token cap (length).
+A finish reason is a field in a language model's response that says why the model stopped writing, such as because it was done or because it reached the token limit.
 
 - Also: finish reasons
 - Measured from: inference span
@@ -237,7 +237,7 @@ The finish reason says why the model stopped: on its own (stop) or at the token 
 
 ## generation
 
-generation is it writing the reply, one token at a time
+Generation is a language model writing text one token, a word or piece of a word, at a time. It gives each possible next token a probability, picks one, adds it to the text and repeats until an end mark or a length limit.
 
 - Contrasts with: prefill
 - Close to: https://rollingedition.com/concepts/large-language-models/decoding
@@ -246,7 +246,7 @@ generation is it writing the reply, one token at a time
 
 ## head sampling
 
-Head sampling decides whether to keep a trace when it starts, before any span has run.
+Head sampling is deciding whether to keep a trace at its start, usually at random at a set rate. It avoids the work of recording the traces it drops, but it can't favour failed or slow requests, because nothing has happened yet.
 
 - True for: opentelemetry-sdk 1.46.2
 - Contrasts with: tail sampling
@@ -257,7 +257,7 @@ Head sampling decides whether to keep a trace when it starts, before any span ha
 
 ## histogram
 
-a histogram counts values into buckets with their sum and count
+A histogram, as a metric, is a count of how many values fell into each of a set of ranges, called buckets, kept with their sum and total count. It shows how values such as response times are spread without storing each one.
 
 - A kind of: metric
 - Defined in: [Summing spans double counts](tokens-and-cost.md#totals-from-metrics-not-spans)
@@ -265,7 +265,7 @@ a histogram counts values into buckets with their sum and count
 
 ## histogram bucket
 
-A bucket counts the values between two edges, so a percentile read from buckets is known only to within its bucket.
+A histogram bucket is one of the ranges that a histogram sorts values into, such as 5 to 10 seconds, and it keeps only how many fell between its two edges. So a percentile read from buckets is known only to within one of them.
 
 - Also: bucket
 - Part of: histogram
@@ -274,7 +274,7 @@ A bucket counts the values between two edges, so a percentile read from buckets 
 
 ## inference span
 
-An inference span is the span of one client call to a generative model that answers the prompt or asks for a tool call.
+An inference span, in tracing, records one call that an application makes to a generative model, which answers the prompt or asks for a tool to be run. It usually carries the model's name, the token counts and the time taken.
 
 - A kind of: span
 - Defined in: [Span types for each step](name-spans.md#span-types-for-each-step)
@@ -282,7 +282,7 @@ An inference span is the span of one client call to a generative model that answ
 
 ## input tokens
 
-Input tokens are the whole prompt the model read, cached part included
+Input tokens, also called prompt tokens, are the tokens of everything a language model reads for one call, such as its instructions, the documents it was given and the request. OpenTelemetry's count includes any part reused from a cache.
 
 - A kind of: token count
 - Close to: https://rollingedition.com/concepts/large-language-models/prompt-count
@@ -291,7 +291,7 @@ Input tokens are the whole prompt the model read, cached part included
 
 ## instrumentation library
 
-An instrumentation library is a package that makes the telemetry for another library's calls
+An instrumentation library is a package that records telemetry for the calls made through another library, such as an HTTP client or a model provider's client. It saves you from writing a span around each call yourself.
 
 - Implemented by: opentelemetry-instrumentation-genai-openai 1.3b0
 - Defined in: [A call through the client](client-library-instrumentation.md#a-call-through-the-client)
@@ -299,14 +299,14 @@ An instrumentation library is a package that makes the telemetry for another lib
 
 ## instrumentation scope
 
-The instrumentation scope names the unit of code that made a span, usually an instrumentation library, and here the assistant's own module.
+In OpenTelemetry, the instrumentation scope is the name, and often the version, of the unit of code that created a span or metric, usually an instrumentation library. It tells one library's telemetry from another's within an application.
 
 - Defined in: [Who made the span](name-spans.md#who-made-the-span)
 - Address: https://rollingedition.com/concepts/llm-observability/instrumentation-scope
 
 ## interval
 
-An interval says how far a number would move had the day brought other messages drawn the same way; here, the middle 95% of 2,000 bootstrap resamples of messages.
+An interval, short for confidence interval, is a range of plausible values for the true figure behind a measurement, such as a system's pass rate. It allows for chance in which cases were sampled, and a wider range means less certainty.
 
 - Also: intervals
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/interval
@@ -319,7 +319,7 @@ An interval says how far a number would move had the day brought other messages 
 
 ## keyed pseudonym
 
-A keyed pseudonym replaces a user ID with an HMAC-SHA256 of it under a key, kept to twelve hexadecimal digits, the same for one user wherever it appears.
+A keyed pseudonym is a code that replaces an identifier such as a name or a user ID, computed by hashing the identifier with a secret key. The same identifier always gets the same code, but without the key nobody can recompute it from a guess.
 
 - Also: keyed pseudonyms
 - Close to: https://rollingedition.com/concepts/data-governance/keyed-pseudonym
@@ -330,7 +330,7 @@ A keyed pseudonym replaces a user ID with an HMAC-SHA256 of it under a key, kept
 
 ## manual instrumentation
 
-Manual instrumentation is spans your code makes
+Manual instrumentation is code you write in your own application to record telemetry, such as the timed records called spans. It can cover steps particular to your app, which automatic instrumentation of libraries can't see.
 
 - Contrasts with: automatic instrumentation
 - Defined in: [A call through the client](client-library-instrumentation.md#a-call-through-the-client)
@@ -338,7 +338,7 @@ Manual instrumentation is spans your code makes
 
 ## message
 
-once an utterance is in the traffic it is a message
+In this book, a message is one thing a user sends to the assistant, counted as one unit of its traffic.
 
 - Also: messages
 - Comes before: trace
@@ -347,7 +347,7 @@ once an utterance is in the traffic it is a message
 
 ## metric
 
-A metric is a measurement the SDK aggregates over many operations and exports without each one's detail
+A metric, in observability, is a numeric measurement of a running system, such as a request count, the memory in use or the spread of response times. It is cheap to keep and to set alerts on, but unlike a trace it doesn't show each operation.
 
 - Also: metrics
 - True for: opentelemetry-sdk 1.46.2
@@ -357,7 +357,7 @@ A metric is a measurement the SDK aggregates over many operations and exports wi
 
 ## objective
 
-An objective is the share of messages that must succeed, or finish within a time, over a period
+An objective, or service-level objective (SLO), is a target for how reliable or fast a service must be over a stated period, such as 99% of a month's requests getting a reply. Alerts and error budgets are measured against it.
 
 - Also: service-level objective, SLO
 - Defined in: [Service-level objectives](alerts-on-metrics.md#service-level-objectives)
@@ -365,7 +365,7 @@ An objective is the share of messages that must succeed, or finish within a time
 
 ## orphan
 
-An orphan is a span whose parent ID names a span the store does not hold.
+An orphan, in tracing, is a span whose parent was never stored, so the trace can't show what it was part of. The parent may have been lost in a crash or on its way to the store.
 
 - Contrasts with: detached root
 - A kind of: span
@@ -374,7 +374,7 @@ An orphan is a span whose parent ID names a span the store does not hold.
 
 ## OTLP
 
-OTLP is OpenTelemetry's protocol for sending telemetry to a receiver.
+OTLP, the OpenTelemetry Protocol, is the format and the rules for sending traces, metrics and logs from an application to a collector or a backend, over HTTP or gRPC. An application can switch between backends that accept it without changing its instrumentation.
 
 - Implemented by: opentelemetry-exporter-otlp-proto-http 1.46.2
 - Defined in: [The exporter sends each span over OTLP](send-to-a-backend.md#otlp-over-http)
@@ -382,7 +382,7 @@ OTLP is OpenTelemetry's protocol for sending telemetry to a receiver.
 
 ## output tokens
 
-output tokens are what it wrote
+Output tokens, also called completion tokens, are the tokens a language model writes in reply to a request. They are counted apart from the input tokens it reads, because the two usually have different prices.
 
 - A kind of: token count
 - Close to: https://rollingedition.com/concepts/large-language-models/completion-count
@@ -391,7 +391,7 @@ output tokens are what it wrote
 
 ## paired comparison
 
-A paired comparison runs two releases on the same messages and summarises, for each message, the release's value minus the baseline's.
+A paired comparison scores two systems on the same items and works on the difference for each item, not on two separate averages. Both face the same items, the hard ones included, so a real difference between them is easier to see.
 
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/paired-comparison
 - Close to: https://rollingedition.com/concepts/prompt-engineering/paired-comparison
@@ -403,7 +403,7 @@ A paired comparison runs two releases on the same messages and summarises, for e
 
 ## parent span
 
-A span's parent is the span whose work it is part of
+A parent span is the step of a trace that another step is part of. A tool call, for example, is the parent of the database query it runs. Each span has at most one parent, and the one that starts the trace has none.
 
 - A kind of: span
 - Comes before: orphan
@@ -413,7 +413,7 @@ A span's parent is the span whose work it is part of
 
 ## parent-based sampling
 
-Parent-based sampling makes each span follow its parent's decision.
+Parent-based sampling is a tracing rule in which each span is kept or dropped as its parent was. The decision made at the start of a request then holds in every service that follows the rule, so a trace is kept whole or not at all.
 
 - True for: opentelemetry-sdk 1.46.2
 - Implemented by: opentelemetry-sdk 1.46.2
@@ -422,7 +422,7 @@ Parent-based sampling makes each span follow its parent's decision.
 
 ## percentile
 
-The p-th percentile is the value at sorted position ceil(p/100 × n)
+A percentile is the value that a given share of readings fall at or below: 95% of requests finish within the p95 latency. High percentiles of response time show the slow cases that an average hides.
 
 - Also: p95, p99
 - Defined in: [Tail percentiles with intervals](latency-sources.md#tail-percentiles-with-intervals)
@@ -430,7 +430,7 @@ The p-th percentile is the value at sorted position ceil(p/100 × n)
 
 ## personal-looking value
 
-A personal-looking value is a person, place or relation name in a request's text, written by the dataset's crowd workers and labelled by its slots; it looks like personal data in a span and is treated as such; it was written for the dataset and is not drawn from anyone's messages, though the dataset keeps some public names as written.
+In this book, a personal-looking value is a word or phrase in a sample request that names a person, a place or a relation, such as a parent or a friend. It was written for a public dataset, but it's treated as if it were real personal data.
 
 - Also: personal-looking values
 - Close to: https://rollingedition.com/concepts/data-governance/personal-data
@@ -440,7 +440,7 @@ A personal-looking value is a person, place or relation name in a request's text
 
 ## prefill
 
-Prefill is the model reading the prompt
+Prefill is the first phase of generating a reply, in which a language model processes the whole prompt before it writes the first new token. A long prompt makes prefill, and so the wait for that token, longer.
 
 - Part of: time to first chunk
 - The same as: https://rollingedition.com/concepts/prompt-engineering/prefill
@@ -449,14 +449,14 @@ Prefill is the model reading the prompt
 
 ## price table
 
-The price table is a dated, versioned file of rates per million tokens, read at each call's virtual timestamp.
+A price table is a dated list of what each language model costs per token, with a price for each kind, such as input, cached input and output. A call is priced at the rates in force when it was made.
 
 - Defined in: [The price table](tokens-and-cost.md#the-price-table)
 - Address: https://rollingedition.com/concepts/llm-observability/price-table
 
 ## prompt version
 
-A release is marked by service.version on the resource and gen_ai.prompt.version on the inference span, so a query can split traces by release.
+A prompt version is an identifier for one wording of a prompt template, recorded with each model call that uses it. When quality or cost changes, it lets you tell which wording each result came from.
 
 - Comes before: paired comparison
 - Part of: release marker
@@ -466,7 +466,7 @@ A release is marked by service.version on the resource and gen_ai.prompt.version
 
 ## redaction
 
-Redaction replaces a personal value in a span's attributes or events with a placeholder before the span is stored: in the process that made it, or where every service's spans pass.
+Redaction is removing private values, such as names and email addresses, from text or data, or replacing them with a placeholder, before it's stored or shared. It reaches only what it's built to recognise.
 
 - Also: redact, redacting
 - Contrasts with: https://rollingedition.com/concepts/data-governance/redact
@@ -475,7 +475,7 @@ Redaction replaces a personal value in a span's attributes or events with a plac
 
 ## regression
 
-A regression is a release's change that makes a trace-derived number worse than its limit allows, judged by the end of its interval nearest the limit.
+A regression is a case where a new version of a system does worse than the one before on something that used to be fine, such as accuracy, speed or cost. Release checks look for one before the change reaches users.
 
 - Computed from: interval
 - Comes before: regression gate
@@ -484,7 +484,7 @@ A regression is a release's change that makes a trace-derived number worse than 
 
 ## regression gate
 
-A regression gate is a check in CI that stops a release from merging when a number read from its traces has moved past its threshold, judged against its paired interval.
+A regression gate is an automated check, usually in CI, that compares a change with the current version on the same tests and blocks the merge when quality, cost or speed gets worse by more than an agreed amount.
 
 - Close to: https://rollingedition.com/concepts/llm-evaluation/gate
 - Contrasts with: https://rollingedition.com/concepts/llm-evaluation/regression-gate
@@ -495,7 +495,7 @@ A regression gate is a check in CI that stops a release from merging when a numb
 
 ## release marker
 
-A release is marked by service.version on the resource and gen_ai.prompt.version on the inference span
+In this book, a release marker is a label recorded with telemetry that says which version of the application, prompt or model produced it. It lets you compare errors, cost or quality before and after a change.
 
 - Comes before: paired comparison
 - Defined in: [Release markers in the spans](catch-a-regression.md#release-markers-in-the-spans)
@@ -503,7 +503,7 @@ A release is marked by service.version on the resource and gen_ai.prompt.version
 
 ## requirement level
 
-A requirement level says when an attribute must appear: required, conditionally required, recommended or opt-in
+A requirement level, in OpenTelemetry's semantic conventions, is the rule for when an attribute is to be recorded: always (required), when a condition holds (conditionally required), by default (recommended) or only when someone turns it on (opt-in).
 
 - Also: requirement levels
 - Part of: semantic convention
@@ -512,7 +512,7 @@ A requirement level says when an attribute must appear: required, conditionally 
 
 ## resource
 
-The resource describes what made the telemetry and is the same on every span one tracer provider makes: service.name, service.version, service.instance.id.
+A resource, in OpenTelemetry, is the description of what produced some telemetry: the service's name, its version and which running instance it was, for example. Every span that comes from that source carries the same one.
 
 - True for: opentelemetry-sdk 1.46.2
 - Comes before: release marker
@@ -521,7 +521,7 @@ The resource describes what made the telemetry and is the same on every span one
 
 ## retention
 
-Retention is how long the backend keeps each kind of telemetry.
+Retention is how long a kind of data is kept before it is deleted. Keeping less limits both the cost and what a leak can expose.
 
 - Close to: https://rollingedition.com/concepts/data-governance/retention
 - Defined in: [What a kept trace costs to hold](choose-what-to-keep.md#retention)
@@ -529,7 +529,7 @@ Retention is how long the backend keeps each kind of telemetry.
 
 ## retrieval span
 
-A retrieval span is the span of one run of the application's retrieval step, which returns the documents relevant to a query.
+A retrieval span records one search that an AI application runs for the documents relevant to a query, such as articles in a knowledge base. It shows how long the search took, apart from the model call that uses the results.
 
 - A kind of: span
 - Defined in: [Span types for each step](name-spans.md#span-types-for-each-step)
@@ -537,7 +537,7 @@ A retrieval span is the span of one run of the application's retrieval step, whi
 
 ## retry
 
-A retry is another attempt at a failed call, recorded as its own span.
+A retry is another attempt at an operation that failed, such as a call that timed out, often after a short wait. It can get past a brief fault, but it adds time and load.
 
 - Also: retries
 - Defined in: [Retries under a timeout](find-the-failure.md#retries-under-a-timeout)
@@ -545,7 +545,7 @@ A retry is another attempt at a failed call, recorded as its own span.
 
 ## sampling ratio
 
-The ratio is the share of traces kept
+A sampling ratio is the share of traces that a sampler keeps, set in advance: at 0.1, about one in ten. A smaller one costs less to store, but it makes totals worked out from the kept traces less certain.
 
 - Part of: head sampling
 - Defined in: [Head sampling decides before the trace runs](choose-what-to-keep.md#head-sampling)
@@ -553,7 +553,7 @@ The ratio is the share of traces kept
 
 ## schema URL
 
-A schema URL names a published telemetry schema, a release of the semantic conventions, that the telemetry follows.
+A schema URL, in OpenTelemetry, is a web address sent with telemetry that identifies the set of names it follows, such as one release of the semantic conventions. Tools can use it to translate telemetry when names change between releases.
 
 - Defined in: [Who made the span](name-spans.md#who-made-the-span)
 - Address: https://rollingedition.com/concepts/llm-observability/schema-url
@@ -570,7 +570,7 @@ A semantic convention is a published name, type and meaning for a span, attribut
 
 ## span
 
-A span is a named, timed operation with attributes and a parent, except the root, which has none.
+A span is the record of one timed operation, such as a database query or a model call, with its name, start, end and attributes. Each span except the one that starts the trace names its parent, the span whose work it is part of, and together the spans of one request make up its trace.
 
 - True for: opentelemetry-sdk 1.46.2
 - Part of: trace
@@ -585,7 +585,7 @@ A span is a named, timed operation with attributes and a parent, except the root
 
 ## span context
 
-its span context, chiefly the trace ID, span ID and trace flags, is what lets other code and other processes name it
+A span context is the part of a span, one timed step in a trace, that identifies it and is passed on to other code and other services: chiefly the trace ID, the span ID and the trace flags. It lets work done elsewhere join the same trace.
 
 - Part of: span
 - Comes before: context propagation
@@ -594,7 +594,7 @@ its span context, chiefly the trace ID, span ID and trace flags, is what lets ot
 
 ## span ID
 
-a span ID is the number of one span
+A span ID is the identifier of one span, the timed record of a single operation within a trace. Each child span records its parent's span ID, which is how a trace's spans are joined into a tree.
 
 - Part of: span context
 - Part of: traceparent
@@ -603,7 +603,7 @@ a span ID is the number of one span
 
 ## span kind
 
-A span's kind says where its work ran: CLIENT for a call out of the process, SERVER for one received, INTERNAL for work inside
+A span kind, in OpenTelemetry, is a label for a span's part in calls between processes: CLIENT for a request sent out, SERVER for handling one received, PRODUCER and CONSUMER for work handed over to run later, and INTERNAL for work that stays inside.
 
 - Also: span kinds
 - Part of: span
@@ -612,7 +612,7 @@ A span's kind says where its work ran: CLIENT for a call out of the process, SER
 
 ## span processor
 
-A span processor is called when each span starts and when it ends, and on end it hands the span to an exporter
+A span processor is the part of a tracing library that is called as each span, or timed step, starts and ends. It can add attributes to a span when it starts. Once a span ends it's fixed, so the processor can only drop it, copy it or batch it for the exporter, which sends it on.
 
 - True for: opentelemetry-sdk 1.46.2
 - Implemented by: opentelemetry-sdk 1.46.2
@@ -621,7 +621,7 @@ A span processor is called when each span starts and when it ends, and on end it
 
 ## span status
 
-A span's status is unset, ok or error.
+In OpenTelemetry, the span status is the field that says how one operation in a trace ended: error when it failed, ok when it was marked a success, and unset, the default, when neither was set. Tools use it to find and count failures.
 
 - Part of: span
 - Defined in: [How a span records failure](find-the-failure.md#how-a-span-records-failure)
@@ -629,7 +629,7 @@ A span's status is unset, ok or error.
 
 ## tail latency
 
-the tail is the slowest few percent of messages
+Tail latency is the response time of the slowest few percent of requests, often given as the 95th or 99th percentile. It can be long even when the typical response is fast.
 
 - Also: the tail
 - Measured from: message
@@ -638,7 +638,7 @@ the tail is the slowest few percent of messages
 
 ## tail sampling
 
-Tail sampling decides once the whole trace is in, by what it holds.
+Tail sampling is deciding whether to keep a trace once its spans have arrived, by what they hold, such as an error or a slow step. It can keep the traces of failed and slow requests, which a choice made at the start can't recognise.
 
 - Computed from: trace
 - Defined in: [Tail sampling reads the whole trace](choose-what-to-keep.md#tail-sampling)
@@ -646,7 +646,7 @@ Tail sampling decides once the whole trace is in, by what it holds.
 
 ## time to first chunk
 
-Time to first chunk is the time from sending a model call to receiving the first streamed piece of its reply.
+Time to first chunk is the time from sending a call to a language model to receiving the first streamed piece of its reply, which may hold several tokens. It is roughly how long a user waits before the answer starts to appear.
 
 - Measured from: inference span
 - Defined in: [Time to first chunk](latency-sources.md#time-to-first-chunk)
@@ -654,7 +654,7 @@ Time to first chunk is the time from sending a model call to receiving the first
 
 ## token count
 
-A token count is the number of tokens a model reads or writes for one call, in that model's own vocabulary.
+A token count is the number of tokens, the words and pieces of words a language model works in, that it reads or writes for one call. Models can have different vocabularies, so the same text can give different counts.
 
 - Also: token counts
 - Computed from: https://rollingedition.com/concepts/large-language-models/token
@@ -663,7 +663,7 @@ A token count is the number of tokens a model reads or writes for one call, in t
 
 ## tool-execution span
 
-A tool-execution span is the span of one run of a tool, named for the tool.
+A tool-execution span records one run of a tool that a language model asked for, such as a calendar lookup, and is named for the tool. It shows how long the run took and whether it failed.
 
 - Also: tool-execution spans
 - A kind of: span
@@ -672,7 +672,7 @@ A tool-execution span is the span of one run of a tool, named for the tool.
 
 ## trace
 
-A trace is the record of one user message's work: every span made for it, sharing one trace ID. Their parent links join them into a tree, and a span whose parent is missing still belongs to the trace.
+A trace, in OpenTelemetry, is the record of one request's work across every process it reached. It is made of spans, one for each timed step, that share one trace ID, and it shows where the time went and which step failed.
 
 - True for: opentelemetry-sdk 1.46.2
 - Close to: https://rollingedition.com/concepts/ai-agents/trace
@@ -682,7 +682,7 @@ A trace is the record of one user message's work: every span made for it, sharin
 
 ## trace ID
 
-A trace ID is the number every span of one trace carries
+A trace ID is the identifier that every span, or timed step, of one trace carries, whichever process recorded it. Searching for it brings together all of one request's steps.
 
 - Part of: span context
 - Part of: traceparent
@@ -691,7 +691,7 @@ A trace ID is the number every span of one trace carries
 
 ## traceparent
 
-traceparent is the W3C field for the span's part: the trace ID, the parent's span ID and the trace flags, of which the sampled flag is the only one defined.
+traceparent is the W3C standard header that carries a trace's identity from one service to the next. It holds the trace ID, the calling span's ID and a flag saying whether the trace is sampled, so the next service's spans can join it.
 
 - Part of: context propagation
 - Defined in: [The MCP SDK writes traceparent into _meta](across-processes.md#traceparent-in-meta)
@@ -699,7 +699,7 @@ traceparent is the W3C field for the span's part: the trace ID, the parent's spa
 
 ## utterance
 
-A row of the dataset is an utterance
+An utterance is one thing a person says or types in a conversation, such as "set an alarm for seven" to an assistant.
 
 - Also: utterances
 - Comes before: message

@@ -3,13 +3,13 @@ title: "Upgrading Python Dependencies"
 chapter: "Take a security update, and check what you take"
 chapter_id: take-a-security-update
 book: upgrading-python-dependencies
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 1H04-E7XA
+edition_code: J24W-03XT
 canonical: https://rollingedition.com/upgrading-python-dependencies/take-a-security-update
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Take a security update, and check what you take,” chapter 9 of Upgrading Python Dependencies, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/take-a-security-update. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Take a security update, and check what you take,” chapter 9 of Upgrading Python Dependencies, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/take-a-security-update. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Take a security update, and check what you take
 
@@ -23,7 +23,7 @@ Chapter 1 left open whether the planner's old pins were [safe to stay on](#what-
 
 The report builder's two pins get a different answer. An **advisory** is a published record of a known vulnerability in a package. An **affected range** is the set of versions that an advisory lists as vulnerable. A **dependency audit** is a check of a project's package versions against a database of advisories, to find the versions with known vulnerabilities. It compares each pin with the affected ranges. One vulnerability often has two records, one from [GitHub's advisory database](https://github.com/advisories), with a GHSA identifier, and one from the [PyPI advisory database](https://github.com/pypa/advisory-database), with a PYSEC identifier. A **CVE number** is a public identifier for one known vulnerability, given out by the CVE Program so that every database and tool can refer to the same flaw. Each record lists the CVE number, and the other record, among its aliases: an alias is another database's identifier for the same vulnerability. The [OSV schema](https://ossf.github.io/osv-schema/) describes the fields.
 
-Example `match-an-advisory` (Python 3.13.16 · griffelib 2.5.0 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `match-an-advisory` (Python 3.13.16 · griffelib 2.5.0 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Match the two old pins to the frozen advisory records, as an audit does: a record covers a version when one of its
@@ -111,7 +111,7 @@ uv audit --frozen --preview-features audit-command
 
 pip-audit 2.10.1 reads a requirements file or an installed environment, and asks PyPI unless you add `-s osv` ([its project page](https://pypi.org/project/pip-audit/) lists the services). The run below gives both tools the same two pins and the same frozen records.
 
-Example `two-audits` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `two-audits` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Run `uv audit` (experimental) and pip-audit on one lock with the old pins of idna and pygments, against the same
@@ -188,7 +188,7 @@ pip-audit means to merge aliases too. Its code collapses records that share an a
 
 Exit code 0 from an audit means that no record matched what it read. It doesn't say what it read, and each of the clean results below comes from reading the wrong thing. The project here lists holidays and cachetools, and someone has also installed pygments 2.7.4 by hand.
 
-Example `audit-what-is-installed` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `audit-what-is-installed` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Audit one project four ways, then audit one lock against two dates of the same database. The point rests on the
@@ -284,7 +284,7 @@ A database also has a date. Against the 4 frozen records published before 2026-0
 
 An audit tells you to move, and the next question is how far. The smallest fix is the first final release above the pin that no advisory record covers. To find it for a pin of your own, list the package's final releases in version order, leave out any that was yanked or doesn't support your Python, and step up from the pin until no record's affected range holds the release. Check each release against every record for the package, not only against the one that the audit named first.
 
-Example `smallest-fix` (Python 3.13.16 · griffelib 2.5.0 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `smallest-fix` (Python 3.13.16 · griffelib 2.5.0 · matplotlib 3.11.2 · numpy 2.6.0 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """The smallest version that fixes each old pin: the first final release above the pin that no advisory record covers,
@@ -352,7 +352,7 @@ In Figure 9.1, each dot is a release, in version order, and each bar is an advis
 
 *Figure 9.1. The smallest fix is where every bar has ended.*
 
-![For idna and for pygments, the smallest fix is the first release after the longer of two advisory bars ends, well past the end of the shorter one and before the newest release.](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.2/figures/smallest-fix-by-advisory.svg)
+![For idna and for pygments, the smallest fix is the first release after the longer of two advisory bars ends, well past the end of the shorter one and before the newest release.](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.3/figures/smallest-fix-by-advisory.svg)
 
 The report builder pins both packages exactly, so one command for each moves its pin, the lock and the environment. Neither package needs the other, so take them one at a time, and compare the output after each:
 
@@ -371,7 +371,7 @@ A **waiting period** is a set number of days between a release's upload and the 
 
 Suppose that the report builder allowed `idna>=3.3`, and its cutoff was written on May 1, 2026. idna 3.15 was uploaded on May 12. The next example tries each way of asking for the fix.
 
-Example `a-cutoff-hides-a-fix` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `a-cutoff-hides-a-fix` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Lock idna under a cutoff that is older than its fix. The index holds every final idna release at PyPI's upload times,
@@ -484,7 +484,7 @@ You won't see a held fix, because no pull request opens for it. Look for the abs
 
 How long should everything else wait? You can count how often another release follows closely, and the next example does, over the final releases of idna and pygments.
 
-Example `wait-three-days` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `wait-three-days` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Count the releases that a newer one replaced within three days, for idna and pygments, over every release in

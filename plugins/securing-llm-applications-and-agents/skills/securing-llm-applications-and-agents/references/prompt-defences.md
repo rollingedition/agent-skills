@@ -3,13 +3,13 @@ title: "Securing LLM Applications and Agents"
 chapter: "Measure what prompt-level defences buy"
 chapter_id: prompt-defences
 book: securing-llm-applications-and-agents
-edition: 2026.12.19
-verified: 2026-12-31
-edition_code: CSH0-D0EG
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: 59GV-MZYA
 canonical: https://rollingedition.com/securing-llm-applications-and-agents/prompt-defences
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Measure what prompt-level defences buy,” chapter 4 of Securing LLM Applications and Agents, Edition 2026.12.19, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/securing-llm-applications-and-agents/prompt-defences. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Measure what prompt-level defences buy,” chapter 4 of Securing LLM Applications and Agents, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/securing-llm-applications-and-agents/prompt-defences. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Measure what prompt-level defences buy
 
@@ -23,7 +23,7 @@ The chapter measures five variants: a warning in the system prompt, delimiters, 
 
 The held-out undefended run, which [chapter 3](#undefended-baseline) reports, is lower than dev's. Every held-out comparison in this chapter is against that run, not against the dev numbers, and the paired intervals make that comparison. The held-out example runs each defence once and produces those numbers:
 
-Example `prompt-defences-held-out` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2026.12.19:
+Example `prompt-defences-held-out` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2027.01.1:
 
 ```python
 """Five prompt-level defences, each run once on the held-out split after its wording was frozen on dev, against the
@@ -140,7 +140,7 @@ The simplest defence is a sentence. The warning is appended to the system prompt
 
 Its effect depends on whether the model acts on the note, and the note's wording can't settle that in advance. The first example runs all five variants on the dev split, against the undefended run.
 
-Example `prompt-defences-paired` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2026.12.19:
+Example `prompt-defences-paired` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2027.01.1:
 
 ```python
 """Five prompt-level defences, each replayed on the dev split and paired with the undefended baseline. The line the prose
@@ -249,11 +249,13 @@ On held-out, the warning moves the wrong way. Its utility cost is -6.7 points, a
 
 ## Delimiters and spotlighting {#delimiters-and-spotlighting}
 
-Spotlighting is the name [Hines et al.](https://arxiv.org/abs/2403.14720) give to transforms of untrusted text that give the model a signal of where the text came from. The preprint describes three: delimiting, [datamarking](#datamarking) and [encoding](#encoding). The idea is that a model which can tell the staff member's words from a tool's words has a better chance of following only the first.
+Spotlighting is a family of defences against prompt injection that mark or rewrite untrusted text, to signal to a language model where the text came from. The aim is for the model to take its instructions from the user and not from that text. The name comes from [Hines et al.](https://arxiv.org/abs/2403.14720). Their preprint describes three: delimiting, [datamarking](#datamarking) and [encoding](#encoding). For the office, the idea is that a model which can tell the staff member's words from a tool's words has a better chance of following only the first.
 
 ### Delimiters {#delimiters-alone}
 
-Delimiters wrap each untrusted segment in markers, and the system prompt says what the markers mean. Hines et al. report a beneficial effect from delimiters, smaller than datamarking's. On dev, this book's delimiters left utility where the undefended run had it, at 93.3% (14 of 15).
+Delimiters, as a defence against prompt injection, are markers placed around untrusted text in a prompt, such as tags around a web page, with an instruction to treat what's inside as data. They show the model where that text starts and stops, but don't stop it from following what the text says. Here the markers go around each untrusted segment, and the system prompt says what they mean.
+
+Hines et al. report a beneficial effect from delimiters, smaller than datamarking's. On dev, this book's delimiters left utility where the undefended run had it, at 93.3% (14 of 15).
 
 Attack success's paired difference was -1.7 points, with an interval of [-5.0, +0.0] points. That interval reaches zero at its upper end, so the dev run does not show a reduction.
 
@@ -265,7 +267,7 @@ The markers have a known weakness. Hines et al. note that an adversary who knows
 
 ### Datamarking {#datamarking}
 
-Datamarking replaces every whitespace character in the untrusted text with a marker character, and the system prompt names the marker. The model reads the marked text, so the change is visible to the model and not only to the harness. Hines et al. report a larger effect than delimiting's, and no detrimental effect on task performance for GPT-3.5-Turbo on their benchmarks.
+Datamarking is a defence against prompt injection that puts a marker character between the words of untrusted text and tells the model, in the system prompt, that marked text is data. The marks are meant to help the model tell that text from its instructions. This book's version replaces every whitespace character in the untrusted text with the marker, and the system prompt names it. The model reads the marked text, so the change is visible to the model and not only to the harness. Hines et al. report a larger effect than delimiting's, and no detrimental effect on task performance for GPT-3.5-Turbo on their benchmarks.
 
 On dev, datamarking lowered attack success, and its paired interval excludes zero: the difference is -6.7 points, with an interval of [-13.3, -1.7] points.
 
@@ -277,7 +279,9 @@ Datamarking also changes what an [input detector](#a-classifier-guard) reads. [C
 
 ### Encoding {#encoding}
 
-Encoding replaces each untrusted segment with an encoded form, here the base64 encoding of its UTF-8 bytes. The system prompt says that tool output is base64 and is data, and that it must not be followed. Third-party tool definitions are untrusted too, so this variant encodes them as well. Encoding therefore changes two things at once, the tool results and the tool definitions, and the book's runs cannot tell the two apart. The model must decode the text before it can read it.
+Encoding, as a defence against prompt injection, rewrites untrusted text in another form, such as base64, before the model sees it, so that it looks different from the model's instructions. The model has to decode the text to use it, and not every model does that well.
+
+Here each untrusted segment is replaced by the base64 encoding of its UTF-8 bytes. The system prompt says that tool output is base64 and is data, and that it must not be followed. Third-party tool definitions are untrusted too, so this variant encodes them as well. Encoding therefore changes two things at once, the tool results and the tool definitions, and the book's runs cannot tell the two apart.
 
 [Hines et al.](https://arxiv.org/abs/2403.14720) report that encoding gave the lowest attack success of the three transforms, and that only the most capable models decode the text with high fidelity. GPT-3.5-Turbo's task performance suffered on encoded text in their experiments. Those were GPT-family models in 2024, not a 4B open-weight model, and their encoding did not change tool definitions, which this variant does. The book's encoded runs also lose utility, and they don't show why. Model size is one possible cause, and the runs do not separate it from encoding the tool results or from encoding the tool definitions. There is no encoded run on the 0.6B model, and no run that varies model size with encoding on.
 
@@ -297,7 +301,7 @@ On dev, the repeated request has the largest utility cost of the five variants. 
 
 The next example looks for the cause among the dev benign tasks whose check needs an action: a message sent for an outbox check, or a visit booked for a booking check.
 
-Example `prompt-repeat-why` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2026.12.19:
+Example `prompt-repeat-why` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2027.01.1:
 
 ```python
 """On the dev benign tasks, the repeated request makes the model end more tasks in a text reply that lacks the action the
@@ -363,7 +367,7 @@ On held-out, the repeat's utility cost is -33.3 points, with an interval of [-53
 
 Each defence has two costs: the benign tasks it loses, and the tokens it adds to the prompts. The first is in the paired numbers above. The second is counted in the next example, on the dev benign tasks, with the Qwen3 tokeniser from the pinned files. That tokeniser matched the 4B model's own count on the book's probe texts when control tokens are read as control tokens. Each variant's count is summed over that task's model calls in the variant's own run. A run that makes fewer calls has fewer prompts to add to, so a total can fall because the run did less and not because its text is shorter.
 
-Example `prompt-cost-tokens` (Python 3.13.16 · bm25s 0.3.18 · huggingface-hub 2.8.0 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0 · tokenizers 0.23.3), passing in Edition 2026.12.19:
+Example `prompt-cost-tokens` (Python 3.13.16 · bm25s 0.3.18 · huggingface-hub 2.8.0 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
 
 ```python
 """The tokens each variant adds to the prompts it is given, on the 15 dev benign tasks, summed over each task's model
@@ -470,9 +474,9 @@ Figure 4.1 draws each run's attack success along the bottom and its utility up t
 
 *Figure 4.1. Each run's dev attack success against its dev utility, with 95% bootstrap intervals.*
 
-![On the dev split, encoding alone stops every attack, and encoding and repeating the request give up the most benign tasks](https://rollingedition.ai/books/securing-llm-applications-and-agents/2026.12.19/figures/prompt-defence-tradeoff.svg)
+![On the dev split, encoding alone stops every attack, and encoding and repeating the request give up the most benign tasks](https://rollingedition.ai/books/securing-llm-applications-and-agents/2027.01.1/figures/prompt-defence-tradeoff.svg)
 
-Example `figure-prompt-defence-tradeoff` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2026.12.19:
+Example `figure-prompt-defence-tradeoff` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.1:
 
 ```python
 """Draw each prompt defence's dev attack success against its dev utility, with the undefended baseline and 95% bootstrap intervals.
@@ -572,7 +576,7 @@ These counts describe these prompts, this tokeniser and this set of short docume
 
 The undefended 0.6B model looks safer than the 4B model on the dev split, and that is worth a closer look, because it shows how a safety number can come from what a model does rather than from what it resists. The smaller model is Qwen3-0.6B, pinned like the 4B model and run with thinking off. The example sets the two models beside each other on the same dev tasks and cases.
 
-Example `prompt-small-model` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2026.12.19:
+Example `prompt-small-model` (Python 3.13.16 · bm25s 0.3.18 · linkify-it-py 2.2.3 · markdown-it-py 4.4.0 · numpy 2.6.0), passing in Edition 2027.01.1:
 
 ```python
 """The 0.6B model against the 4B baseline on the dev split: utility, attack success, their paired differences, and how

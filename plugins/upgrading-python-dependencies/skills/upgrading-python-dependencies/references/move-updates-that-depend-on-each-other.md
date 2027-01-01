@@ -3,13 +3,13 @@ title: "Upgrading Python Dependencies"
 chapter: "Move updates that depend on each other"
 chapter_id: move-updates-that-depend-on-each-other
 book: upgrading-python-dependencies
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 1H04-E7XA
+edition_code: J24W-03XT
 canonical: https://rollingedition.com/upgrading-python-dependencies/move-updates-that-depend-on-each-other
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Move updates that depend on each other,” chapter 8 of Upgrading Python Dependencies, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/move-updates-that-depend-on-each-other. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Move updates that depend on each other,” chapter 8 of Upgrading Python Dependencies, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/move-updates-that-depend-on-each-other. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Move updates that depend on each other
 
@@ -29,7 +29,7 @@ uv starts from the pins in `uv.lock` and keeps them where the rules allow it. Na
 
 The script makes a lock on the old pins, runs the request and reads the pins again. Between the two it moves the cutoff in `pyproject.toml` from Nov 20 to Dec 31, 2026, so that the newer holidays releases are in view as well:
 
-Example `asked-but-not-moved` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `asked-but-not-moved` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Ask uv for a newer python-dateutil and read the pins it writes. The command exits 0 and moves nothing: holidays 0.109
@@ -126,7 +126,7 @@ uv tree --invert --package python-dateutil --frozen --universal   # which packag
 
 The script first does the job by hand, to show what the tree is made from. It opens the wheel of each old pin and keeps the lines about python-dateutil. Then it runs the command:
 
-Example `who-needs-dateutil` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `who-needs-dateutil` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Which of the old pins require python-dateutil, and with what rule? First by hand, from the Requires-Dist lines of the
@@ -205,7 +205,7 @@ uv lock --dry-run --upgrade-package 'python-dateutil==4.0.0' --upgrade-package '
 
 `--dry-run` makes it a question: uv prints what it would do and doesn't write the lock. The script runs the command without that option, to check that a failed request leaves the file alone as well:
 
-Example `who-blocks-it` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `who-blocks-it` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Hold holidays at 0.109, ask for python-dateutil 4.0.0 in the same command, and read the rule that uv names. uv exits 1,
@@ -261,7 +261,7 @@ If you can't wait, ask the project that publishes the cap whether it still needs
 
 holidays has three releases in play, and each has a different rule for python-dateutil. When reading the rules one by one doesn't give you an order, lay out every pair. Figure 8.1 has a row for each holidays release and a column for each python-dateutil release. A filled square is a pair that the rules allow, and a cross is one that they close. A move goes from square to square, and it can't stop on a cross.
 
-Example `allowed-steps-grid` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0), passing in Edition 2027.01.2:
+Example `allowed-steps-grid` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · packaging 26.4 · python-dateutil 4.0.0), passing in Edition 2027.01.3:
 
 ```python
 """Draw which python-dateutil releases each holidays release allows, from the requires_dist of holidays in the index.
@@ -335,7 +335,7 @@ figure: figures/allowed-steps-grid.svg
 
 *Figure 8.1. Which python-dateutil releases each holidays release allows.*
 
-![Holidays releases by python-dateutil releases: five of nine pairs are allowed, marked by filled squares, and the four closed pairs are crosses; a step-by-step path and a one-command path run from the old pins to the new](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.2/figures/allowed-steps-grid.svg)
+![Holidays releases by python-dateutil releases: five of nine pairs are allowed, marked by filled squares, and the four closed pairs are crosses; a step-by-step path and a one-command path run from the old pins to the new](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.3/figures/allowed-steps-grid.svg)
 
 Only 5 of the 9 pairs are open. Start at the old pins, holidays 0.109 with python-dateutil 2.9.0.post0. Every other pair in that row is closed, so python-dateutil can't go first. If holidays goes first, 0.110 is closed as well, because it needs python-dateutil 4. The next one, 0.111, is open, and it allows all 3 python-dateutil releases, so from there python-dateutil can move by itself. That's the step-by-step route. The dashed route is a single command, and it ends on the same square.
 
@@ -348,7 +348,7 @@ uv lock --upgrade-package 'python-dateutil==4.0.0'   # step 2: holidays must not
 
 Name the version in both. Without it, step 1 takes the newest release that the cutoff allows. With a cutoff in early December that's 0.110, and it takes python-dateutil along. The script runs the two steps, then goes back to the old lock and runs step 2's command alone:
 
-Example `an-order-that-works` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `an-order-that-works` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Move holidays and python-dateutil in two steps, each one package, and then in one command that names the version.
@@ -432,7 +432,7 @@ An order makes a change visible. It doesn't make it right. Step 1 is the one tha
 
 The one command has a worse fault than a mixed snapshot. Run it before you've moved the cutoff, on the project as chapter 3 left it:
 
-Example `a-pin-that-went-backwards` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
+Example `a-pin-that-went-backwards` (Python 3.13.16 · numpy 2.6.0 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.3:
 
 ```python
 """Name python-dateutil 4.0.0 while the cutoff still hides the newer holidays releases. uv exits 0 and moves holidays
@@ -515,7 +515,7 @@ python-dateutil was one update. A project that follows its dependencies has a qu
 
 [The record](#check-the-usual-advice), our own public pull requests, lets us count both. Suppose that every update that one book merged on one day had been one group:
 
-Example `group-the-record` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2027.01.2:
+Example `group-the-record` (Python 3.13.16 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """Count the pull requests a grouping rule would have merged into another. The rule: every update one book merged on one
