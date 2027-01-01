@@ -3,13 +3,13 @@ title: "Data Pipelines"
 chapter: "Load each file exactly once"
 chapter_id: load-each-file-once
 book: data-pipelines
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: QP46-NCR4
+edition_code: MFVH-ZXVN
 canonical: https://rollingedition.com/data-pipelines/load-each-file-once
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Load each file exactly once,” chapter 2 of Data Pipelines, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/load-each-file-once. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Load each file exactly once,” chapter 2 of Data Pipelines, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/load-each-file-once. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Load each file exactly once
 
@@ -21,7 +21,7 @@ Run chapter 1's pipeline twice on one night, as its [second run](#run-the-same-n
 
 Each file holds the changes between the two dates in its name. A load that appends a file's rows has no record of which files it has added, so running it again adds them again. A load that replaces a file's rows first removes the rows that the file's end date already holds, and then writes the file's rows. Does a second run change the table? Here the load runs up to 29 November twice by appending and twice by replacing, and the insert rows print after each run:
 
-Example `load-twice` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `load-twice` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Load the files up to 29 November twice by appending, then twice by replacing, and print the insert rows after each run.
@@ -99,7 +99,7 @@ A replacement is two statements: delete the rows the file's end date holds, then
 
 A bad value goes into row 60 of a copy of one file. It then inserts the rows one statement at a time, first without a transaction and then inside one, to show what a failure partway through leaves behind:
 
-Example `fail-mid-load` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `fail-mid-load` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Load one file a row at a time, where row 60 holds a value that isn't a number, first without a transaction and then
@@ -177,7 +177,7 @@ Each file also has a place in the order the load applies them. **Load order** is
 
 What should a second night do when one of the files has changed? Load the season through the manifest, then again, then once more after one file has been edited in scratch:
 
-Example `skip-what-is-loaded` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `skip-what-is-loaded` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Load the season through a manifest of SHA-256 hashes, then again, then once more after one file is edited in scratch.
@@ -272,7 +272,7 @@ A fourth case is an overlap, where two files cover some of the same changes. The
 
 Here the check reads every file's dates and reports each of the three cases:
 
-Example `check-the-chain` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `check-the-chain` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Check the chain of change files for breaks, overlaps and empty files. Counting the days that no file touches finds the
@@ -374,7 +374,7 @@ A **schema contract**, in dlt, is a rule for what a data load does when the inco
 
 Is a rerun as safe here as it was for our own load? The first file of the season has no rows, so dlt writes no table for it, and the count has to allow for a table that isn't there. The first three files that have rows load in turn, then the first of them again:
 
-Example `load-with-dlt` (Python 3.13.16 · dbt-oss 2.0.15 · dlt 1.34.0 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `load-with-dlt` (Python 3.13.16 · dbt-oss 2.0.15 · dlt 1.34.0 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Load three change files with dlt, merging each row on station, day and element, then load the oldest of them again.
@@ -453,7 +453,7 @@ The count is the same after the rerun, and the table is wrong. 10 readings go ba
 
 A new column is the case the contract exists for, and no file of the season has one. A scratch copy of the file ending 4 October gains a `unit` column, as a source might add one. It loads the file ending 3 October, then the copy, under `evolve`, and then under `freeze`:
 
-Example `refuse-a-new-column` (Python 3.13.16 · dbt-oss 2.0.15 · dlt 1.34.0 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `refuse-a-new-column` (Python 3.13.16 · dbt-oss 2.0.15 · dlt 1.34.0 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Add a column to a scratch copy of a change file, as a source might, and load it under dlt's evolve contract and then

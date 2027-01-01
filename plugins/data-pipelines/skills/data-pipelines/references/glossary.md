@@ -1,17 +1,17 @@
 ---
 title: "Glossary"
 book: "Data Pipelines"
-edition: "2027.01.1"
+edition: "2027.01.2"
 canonical: "https://rollingedition.com/data-pipelines/glossary"
 ---
 
 # Glossary of *Data Pipelines*
 
-The 49 terms this book defines, as Edition 2027.01.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/data-pipelines/glossary
+The 49 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/data-pipelines/glossary
 
 ## as-of join
 
-An as-of join matches each row of one table to the most recent row of another at or before its time, such as each sale to the price in force when it was made. Unlike an equality join, it doesn't need the times to match.
+An as-of join matches each row of one table to the most recent row of another at or before its time, usually within a shared key, such as each sale of a product to that product's price when it was made. Unlike an equality join, it doesn't need the times to match.
 
 - Also: ASOF join
 - Implemented by: duckdb 2.0.1
@@ -27,14 +27,14 @@ An asset, in data orchestration, is a stored object that a run produces and the 
 
 ## backfill
 
-A backfill is the work of running a data pipeline over past dates, in one run or several, to fill in dates it never processed or rebuild results that have to change. A scheduled run processes only what has arrived since the last one.
+A backfill is the work of running a data pipeline over past dates, in one run or several, to fill in dates it never processed or rebuild results that have to change. Ordinary scheduled runs usually handle only new or recent data.
 
 - Defined in: [Take old readings from the full file](backfill-earlier-months.md#take-old-readings-from-the-full-file)
 - Address: https://rollingedition.com/concepts/data-pipelines/backfill
 
 ## batch
 
-A batch is a slice of a larger data job, such as one week of a long date range, that is processed as a unit and succeeds or fails as a whole. When one batch fails, only that slice has to run again.
+A batch is a slice of a larger data job, such as one week of a long date range, that is processed as a unit. If each is saved whole or not at all, and doesn't depend on the others, one that fails can run again alone.
 
 - Defined in: [Choose the size of a batch](backfill-earlier-months.md#choose-a-batch-size)
 - Address: https://rollingedition.com/concepts/data-pipelines/batch
@@ -62,7 +62,7 @@ A data test is a query that looks in a table for rows that break a rule, such as
 
 ## dbt snapshot
 
-A dbt snapshot is a table in which dbt keeps each version of a source table's rows that its runs have seen, with the dates between which that version held. It preserves earlier values that the source itself overwrites.
+A dbt snapshot is a table in which dbt keeps each version of another table's rows that its runs have seen, with dates for when each version held. It preserves earlier values that the original overwrites. The dates come from a last-updated column or from the runs themselves.
 
 - True for: dbt-oss 2.0.15
 - Defined in: [Snapshot the dealer's tanks](keep-the-history.md#snapshot-the-dealers-tanks)
@@ -117,14 +117,14 @@ The grain of a table is what one of its rows stands for, such as one order, or o
 
 ## hard delete
 
-A hard delete is the removal of a row from a table outright, with no mark left to say that it was there. Anything that copies the table later can only notice that the row is gone.
+A hard delete is the removal of a row from a table outright, with no mark left in the table to say that it was there. A copy that reads only new or changed rows misses it; finding it takes a full comparison or the database's own log of changes.
 
 - Defined in: [Date versions by the source's clock](keep-the-history.md#date-versions-by-the-source)
 - Address: https://rollingedition.com/concepts/data-warehousing/hard-delete
 
 ## heating degree days
 
-Heating degree days measure how much heating a day's weather calls for: the number of degrees by which the day's mean temperature falls below a base temperature. A day at or above the base counts zero.
+Heating degree days measure how much heating a day's weather calls for: the number of degrees by which the day's mean temperature falls below a base temperature. A day at or above the base counts zero, and days are added up for a month or a season.
 
 - Also: HDD
 - Defined in: [Turn readings into a list with dbt](build-the-refill-pipeline.md#turn-readings-into-a-list)
@@ -193,7 +193,7 @@ A merge, in SQL, is a statement that writes new rows into a table by key: it usu
 
 ## model
 
-A model, in dbt, is a transformation, usually one SQL query, kept in its own file, whose result dbt usually stores as a table or a view. Other models can read that result by name, so one long calculation becomes a chain of short queries.
+A model, in dbt, is a transformation, usually one SQL query, kept in its own file and usually built as a table or a view in the database. Other models can read it by name, so one long calculation becomes a chain of short queries.
 
 - Also: dbt model
 - True for: dbt-oss 2.0.15
@@ -203,7 +203,7 @@ A model, in dbt, is a transformation, usually one SQL query, kept in its own fil
 
 ## model contract
 
-A model contract, in dbt, is a declared list of the columns that a model must return, with the type of each. The build stops when the model's query doesn't match it, so a changed column can't reach whatever reads the table.
+A model contract, in dbt, is a declared list of the columns that a model must return, with the type of each. When it's enforced, the build stops if the query's column names or types don't match. It guards the table's shape, not what its values mean.
 
 - True for: dbt-oss 2.0.15
 - Defined in: [Refuse a changed type, and warn on the rest](test-data-and-logic.md#contracts-and-severity)
@@ -321,7 +321,7 @@ A soft delete is a way to delete a record by marking its row as deleted instead 
 
 ## source freshness
 
-Source freshness is the age of the newest data that a source has sent, measured at the moment of the check. A high age shows that the source is quiet or that a file is missing, but not which of the two.
+Source freshness is the age of the newest data received from a source, measured at the moment of a check. A high age can mean a quiet source, a missing delivery or a failed load, and doesn't say which.
 
 - Close to: https://rollingedition.com/concepts/data-warehousing/freshness
 - Defined in: [Notice when no file comes](recover-and-notice.md#notice-when-no-file-comes)
@@ -394,7 +394,7 @@ A volume check is a check on whether a data load adds or removes an unusual numb
 
 ## watermark
 
-A watermark, in a batch pipeline, is a marker of the newest point in the input already processed, such as a date. The next run reads only what comes after it, so that input already used isn't read again.
+A watermark, in a batch pipeline, is a marker of the newest point in the input already processed, such as a date. The next run starts from there, or a little before it to catch late rows, instead of reading all the input again.
 
 - Also: high-water mark
 - Comes before: lookback window

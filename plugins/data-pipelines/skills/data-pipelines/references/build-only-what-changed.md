@@ -3,13 +3,13 @@ title: "Data Pipelines"
 chapter: "Build only what changed"
 chapter_id: build-only-what-changed
 book: data-pipelines
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: QP46-NCR4
+edition_code: MFVH-ZXVN
 canonical: https://rollingedition.com/data-pipelines/build-only-what-changed
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build only what changed,” chapter 5 of Data Pipelines, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/build-only-what-changed. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build only what changed,” chapter 5 of Data Pipelines, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/build-only-what-changed. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build only what changed
 
@@ -23,7 +23,7 @@ The repair is a different question. Don't ask which files are newer; ask which r
 
 An incremental model, in dbt, is a model whose table is kept between builds, so that each build writes only the rows that new input affects. It saves rebuilding a large table, but the table can drift from what a full rebuild would give. You set `materialized='incremental'`, and the first build makes the whole table. On later builds the macro `is_incremental()` is true, unless you ask for a [full refresh](#repair-after-an-edit), and the SQL inside it can narrow what the model reads. [dbt's page on incremental models](https://docs.getdbt.com/docs/build/incremental-models) describes the mechanism and leaves the filter to you.
 
-The filter that most people write first uses a watermark. A watermark, in a [batch](#choose-a-batch-size) pipeline, is a marker of the newest point in the input already processed, such as a date. The next run reads only what comes after it, so that input already used isn't read again. Here the point is a file's end date. The model keeps the end dates of the files it has built from in a small table, `main.applied_files`, and reads only what ends after the newest of them:
+The filter that most people write first uses a watermark. A watermark, in a [batch](#choose-a-batch-size) pipeline, is a marker of the newest point in the input already processed, such as a date. The next run starts from there, or a little before it to catch late rows, instead of reading all the input again. Here the point is a file's end date. The model keeps the end dates of the files it has built from in a small table, `main.applied_files`, and reads only what ends after the newest of them:
 
 ```sql
 {% if is_incremental() %}
@@ -35,7 +35,7 @@ This is right only while each file that arrives ends after every file already bu
 
 To see the loss, we kept the file ending 29 November out of the loads until after the build of 1 December. NOAA didn't send it late; the delay is ours. The shortcut, which is the model in `faults/newer-than-newest`, then builds three nights: 29 November and 1 December without the file, and 30 December with it loaded. A single build over every file gives the table to compare with.
 
-Example `skip-a-late-file` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `skip-a-late-file` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Hold back the file that ends 29 November until after the build of 1 December, then compare two tables with one build
@@ -177,7 +177,7 @@ The record has a blind spot: it holds end dates, not contents. [Chapter 2](#keep
 
 We edited one to see it. In a copy of the file ending 14 November, we raised one reading's value from 111 to 161 tenths of a degree and dropped another reading's only row. Then we loaded the copy over the original and built the night of 29 November three ways.
 
-Example `edit-a-loaded-file` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `edit-a-loaded-file` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Edit a change file that the table was built from: raise one reading's value and drop another reading's row. The load
@@ -256,7 +256,7 @@ Delete+insert is a way to write new rows into a table by key: it deletes every r
 
 Suppose that a key has one row in the batch, at most one in the table, and no NULL in any of its columns. Then both strategies leave one row for it, the batch's. That is the whole condition for their agreement, and both sides matter: the batch and the table. The chapter's model meets it, because the ranking step keeps one row for each key in every batch, so the table never gains a second, and a key's columns are never NULL.
 
-Example `merge-against-delete-insert` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `merge-against-delete-insert` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Load the 65 change files in order, building after every eighth file, once with delete+insert and once with merge, and
@@ -302,7 +302,7 @@ The ranking step can look redundant beside a merge, which has a unique key of it
 
 By the documentation, this should fail. [DuckDB's 2.0 migration guide](https://duckdb.org/docs/2.0/operations_manual/migration) says that a `MERGE` whose source matches one target row more than once now throws an error. On DuckDB 2.0.1 it doesn't: all the season's builds succeed.
 
-Example `duplicate-keys-in-a-merge` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `duplicate-keys-in-a-merge` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Build the season with a merge whose source keeps every change row of a touched key, and count its two kinds of damage:
@@ -375,7 +375,7 @@ The change-row test covers one table, and it repeats the model's own rule. The w
 
 Start with the files in order. The code below builds the season on 16 nights, loading before each build the files that end by that night, and then builds it once from every file in a second warehouse.
 
-Example `incremental-equals-full` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `incremental-equals-full` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Build the season on the sixteen nights of the plan, and compare three tables with one build over every file, by digest.
@@ -449,7 +449,7 @@ The readings, the station-days and the refill list all have equal digests. The l
 
 Files don't always come in order, so the second proof shuffles them. It loads the 65 files in a random order with a fixed seed and builds after every fifth. In that order, 60 files arrive after one that ends later, and the shortcut would skip any of them that the watermark had passed.
 
-Example `rebuild-touched-keys` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `rebuild-touched-keys` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Load the 65 change files in a shuffled order, with a build after every fifth file, and compare the table with one

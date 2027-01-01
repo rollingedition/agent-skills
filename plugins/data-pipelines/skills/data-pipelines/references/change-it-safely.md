@@ -3,13 +3,13 @@ title: "Data Pipelines"
 chapter: "Change the pipeline without breaking it"
 chapter_id: change-it-safely
 book: data-pipelines
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: QP46-NCR4
+edition_code: MFVH-ZXVN
 canonical: https://rollingedition.com/data-pipelines/change-it-safely
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Change the pipeline without breaking it,” chapter 11 of Data Pipelines, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/change-it-safely. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Change the pipeline without breaking it,” chapter 11 of Data Pipelines, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/change-it-safely. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Change the pipeline without breaking it
 
@@ -36,7 +36,7 @@ The saved record is dbt's manifest file, which describes every node of the proje
 
 The script makes that file from the project as it ships, and compares five edits with it: the keep-flagged edit, and four smaller ones that show what the comparison notices.
 
-Example `what-a-change-touches` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `what-a-change-touches` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Lists the nodes that the keep-flagged edit selects, by comparing the edited project with a manifest of the project as it
@@ -112,7 +112,7 @@ So both builds must have the same files, the same night and the same history of 
 
 A copy of the warehouse file has all three. The script builds the season's sixteen nights as the pipeline ships, up to 30 December, copies the warehouse, and builds 30 December again on the copy with the edit. It also builds that night in a fresh database, with no edit, to show what the missing history does.
 
-Example `compare-before-you-ship` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `compare-before-you-ship` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Builds 30 December twice from one season's files and snapshot history: as the pipeline ships, and on a copy of the same
@@ -226,7 +226,7 @@ dbt has a setting for what happens to the table, `on_schema_change`, and [its gu
 
 To see what that leaves, we build the season up to 29 December without the column, switch it on, and build 30 December as any other night. A full refresh follows.
 
-Example `add-a-column` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `add-a-column` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Adds last_file_end to readings, an incremental model, and builds 30 December with it. The count of rows left empty is the
@@ -297,7 +297,7 @@ Whether they can depends on the file. A **storage version** is the label of a da
 
 We met this when we set the project up. Left to itself, dbt downloaded a driver from a DuckDB release older than 2.0, and that driver couldn't open the warehouse that our Python code had made. So the pipeline now writes a small file, the driver manifest, that points dbt to the DuckDB library already installed for Python. To check that it works, ask each side which DuckDB it is:
 
-Example `which-duckdb-runs-dbt` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `which-duckdb-runs-dbt` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Asks DuckDB for its version from two sides: from this book's Python, and from inside dbt, where a model calls version().

@@ -3,13 +3,13 @@ title: "Data Pipelines"
 chapter: "Recover from failures and catch the silent ones"
 chapter_id: recover-and-notice
 book: data-pipelines
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: QP46-NCR4
+edition_code: MFVH-ZXVN
 canonical: https://rollingedition.com/data-pipelines/recover-and-notice
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Recover from failures and catch the silent ones,” chapter 10 of Data Pipelines, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/recover-and-notice. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Recover from failures and catch the silent ones,” chapter 10 of Data Pipelines, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/recover-and-notice. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Recover from failures and catch the silent ones
 
@@ -25,7 +25,7 @@ A build can die at any moment, because the machine restarts or the process runs 
 
 To find out, we start a real `dbt build` in a child process and kill it with no warning, ten times. The model it builds is slow on purpose. A pre-hook, which is SQL that dbt runs before the model's own, writes a marker file when the build reaches the model, and the script kills the build as soon as the marker appears. Waiting for a set time instead would sometimes kill a build that hadn't reached the model yet.
 
-Example `kill-and-rerun` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `kill-and-rerun` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Kill a dbt build ten times, each time after a marker shows that its slow model has started. The table the last good build
@@ -102,7 +102,7 @@ Most failed builds aren't killed. A model or a test fails, and dbt stops there a
 
 We plant a failure in `station_days`, the model that turns each day's high and low into degree days. The faulty version reads NOAA's quality flag as a number. That works for a reading with no flag, which is all that [chapter 4](#test-data-and-logic)'s unit tests contain, so they pass. The first real flag is a letter, and the build stops. The builds before it are for 2 October, which gives the snapshot the K-factors from before the dealer's change, and for 27 November. The build with the fault is for 29 November.
 
-Example `retry-what-failed` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `retry-what-failed` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Build 27 November, then 29 November with a station_days that reads the quality flag as a number. The build stops at
@@ -213,7 +213,7 @@ Every failure so far announced itself. A silent failure is a fault that raises n
 
 What would you look at on the morning after 29 October? Most likely the total. There were 5,926 live readings before the night and 5,870 after it. A change of -56 in a table of that size would worry nobody. The script takes the change apart:
 
-Example `the-night-readings-vanished` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `the-night-readings-vanished` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """The night of 29 October, when the source withdrew 374 readings and sent 318, so the live total fell by 56. The total is
@@ -267,7 +267,7 @@ A person can't look every night, so a count has to say which nights need it. A v
 
 Where should the limit be? The season's own nights are the evidence. The script works out what each file removed, with every earlier file loaded, and tries three limits. For the largest nights it also counts how many of the readings were back in the next file.
 
-Example `share-deleted-each-night` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · matplotlib 3.11.2 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `share-deleted-each-night` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · matplotlib 3.11.2 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Work out the share of the live readings that each of the season's files removed, and count the nights that a limit of 3%,
@@ -339,7 +339,7 @@ Figure 10.1 draws the shares. Three nights in late October stand far above the r
 
 *Figure 10.1. The share of live readings removed each night, with the 3%, 5% and 10% limits.*
 
-![Three late-October nights rise above the 3% line, two of them above 5%, and no night reaches 10%](https://rollingedition.ai/books/data-pipelines/2027.01.1/figures/share-deleted-by-night.svg)
+![Three late-October nights rise above the 3% line, two of them above 5%, and no night reaches 10%](https://rollingedition.ai/books/data-pipelines/2027.01.2/figures/share-deleted-by-night.svg)
 
 We recommend 3% for this season. It stops 3 nights of 65, few enough that someone will look each time. A limit of 10% would never have stopped a load, and one of 5% would have passed 23 October, when 4.7% of the readings went.
 
@@ -353,7 +353,7 @@ When the guard stops a file, something has to keep that file out. The load takes
 
 This example starts on 28 October and runs the guard before each of the next four loads. A second warehouse builds the same nights with every file, to show what the hold changed.
 
-Example `hold-a-suspicious-file` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `hold-a-suspicious-file` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Run the volume check before each load from 29 October to 1 November. It stops one file, which stays out of the raw table
@@ -444,13 +444,13 @@ One part isn't built here. [Chapter 9](#decide-what-to-run)'s tick requests ever
 
 The guard needs a file to count. When none comes, nothing runs, and [chapter 9](#decide-what-to-run)'s tick truthfully reports that every file is loaded. [Chapter 2](#check-the-dates-join-up)'s check on the chain of dates is no help either, because it finds a file that's missing between two others and can't see one that's missing at the end.
 
-What does change is the age of what we have. Source freshness is the age of the newest data that a source has sent, measured at the moment of the check. A high age shows that the source is quiet or that a file is missing, but not which of the two. We measure it by the end dates in the file names. *Business Intelligence with Agents*, another Rolling Edition book, measures the same thing by load times.
+What does change is the age of what we have. Source freshness is the age of the newest data received from a source, measured at the moment of a check. A high age can mean a quiet source, a missing delivery or a failed load, and doesn't say which. We measure it by the end dates in the file names. *Business Intelligence with Agents*, another Rolling Edition book, measures the same thing by load times.
 
 dbt has a check of this kind too. Its [page on source freshness](https://raw.githubusercontent.com/dbt-labs/docs.getdbt.com/current/website/docs/docs/build/sources.md) describes one that takes the newest load time, from a column or from the warehouse's own metadata, and compares it with the clock. For a live source that's a good default. It can't answer for a past morning, though, and nothing in this book reads the clock, so our check takes the morning as an argument.
 
 It runs at 6 a.m. and counts as chapter 9's tick does, so a file counts from the morning after its end date. The files carry no arrival times, so that is a convention, and not a measurement of when NOAA sent them. The script counts the mornings on which three limits would have given a warning, and then builds the lists from either side of the longest silence.
 
-Example `is-the-source-late` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `is-the-source-late` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Measure a silence by the source's own dates, as a check at 6 a.m. would: how old the newest file is each morning, and on

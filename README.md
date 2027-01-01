@@ -15,7 +15,7 @@ This repository is generated from the books, so changes made here are overwritte
 | [Causal Inference for Data Scientists](https://rollingedition.com/causal-inference-for-data-scientists) | `causal-inference-for-data-scientists` | 2027.01.1 | 58 of 58 examples pass |
 | [Context Engineering](https://rollingedition.com/context-engineering) | `context-engineering` | 2027.01.2 | 57 of 57 examples pass |
 | [Data Governance as Code](https://rollingedition.com/data-governance-as-code) | `data-governance-as-code` | 2027.01.1 | 112 of 112 examples pass |
-| [Data Pipelines](https://rollingedition.com/data-pipelines) | `data-pipelines` | 2027.01.1 | 56 of 56 examples pass |
+| [Data Pipelines](https://rollingedition.com/data-pipelines) | `data-pipelines` | 2027.01.2 | 56 of 56 examples pass |
 | [Document Parsing and Extraction](https://rollingedition.com/document-parsing-and-extraction) | `document-parsing-and-extraction` | 2027.01.2 | 58 of 58 examples pass |
 | [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications) | `evaluating-llm-applications` | 2027.01.3 | 58 of 58 examples pass |
 | [Experimentation and A/B Testing](https://rollingedition.com/experimentation-and-ab-testing) | `experimentation-and-ab-testing` | 2027.01.3 | 55 of 55 examples pass |

@@ -3,13 +3,13 @@ title: "Data Pipelines"
 chapter: "Handle readings that arrive late, change or vanish"
 chapter_id: late-changed-and-withdrawn
 book: data-pipelines
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: QP46-NCR4
+edition_code: MFVH-ZXVN
 canonical: https://rollingedition.com/data-pipelines/late-changed-and-withdrawn
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Handle readings that arrive late, change or vanish,” chapter 6 of Data Pipelines, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/late-changed-and-withdrawn. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Handle readings that arrive late, change or vanish,” chapter 6 of Data Pipelines, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/late-changed-and-withdrawn. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Handle readings that arrive late, change or vanish
 
@@ -29,7 +29,7 @@ How late should you expect a reading to be? [Menne and others](https://doi.org/1
 
 Run the example to take it. It loads every change file in order, finds the first one that inserts each reading, and subtracts the reading's day from that file's end date.
 
-Example `how-late-are-readings` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · matplotlib 3.11.2 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `how-late-are-readings` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · matplotlib 3.11.2 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Measure how late each reading first reaches the pipeline: the end date of the change file that first inserts it, less
@@ -108,7 +108,7 @@ Figure 6.1 shows that the lateness doesn't fade out evenly. The bars peak at 2 d
 
 *Figure 6.1. How many days after its day each reading was first inserted, over the season.*
 
-![Most readings first arrive one to four days after their day. The bars almost vanish after two weeks, and the last one, which holds the readings thirty or more days late, stands up again.](https://rollingedition.ai/books/data-pipelines/2027.01.1/figures/lateness-of-first-readings.svg)
+![Most readings first arrive one to four days after their day. The bars almost vanish after two weeks, and the last one, which holds the readings thirty or more days late, stands up again.](https://rollingedition.ai/books/data-pipelines/2027.01.2/figures/lateness-of-first-readings.svg)
 
 This matters because of how a list counts. It counts only the readings that had arrived by its night, and a day without them adds no burn. So a reading that is still on its way can make the list call a tank late, never early. [Chapter 4](#count-days-without-a-reading) counted the gaps that this leaves on the night of 29 November, and [the last section of this chapter](#see-which-refills-moved) follows them to the tanks.
 
@@ -122,7 +122,7 @@ A changed value changes the degree days that the list adds up. A changed quality
 
 Sorting each update by the row before it for the same reading shows which kind of change it is.
 
-Example `what-updates-change` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `what-updates-change` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Sort each update row by the row before it for the same reading. An update that follows an insert changes a value or
@@ -199,7 +199,7 @@ The mark also tells a reading that NOAA has withdrawn from one that it never sen
 
 Following each delete row to the reading's next row shows whether the reading comes back.
 
-Example `deleted-then-sent-again` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `deleted-then-sent-again` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Follow each delete row to the reading's next row, to see whether NOAA sends the reading again. The lines that matter are
@@ -284,7 +284,7 @@ The three lines come in one order throughout the book. A missing reading is in t
 
 Chapter 5's table, built over the season one night at a time, is the one set beside the file here.
 
-Example `reconcile-with-the-full-file` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `reconcile-with-the-full-file` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Reconcile chapter 5's table with NOAA's full file, reading by reading, over 1 October to 30 December, after a season of
@@ -377,7 +377,7 @@ After each build the model writes every file's status to `applied_files`, so a f
 
 The table is built on 14 December, then on 19 December, then on 30 December, and the last build is compared with NOAA's full file.
 
-Example `replace-a-superseded-file` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `replace-a-superseded-file` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Build chapter 6's table on 14 December, then on 19 December, when the file ending 19 December covers the file ending 14
@@ -464,7 +464,7 @@ The two lists share their tanks and their K-factors, because every change to a K
 
 The next script compares the lists tank by tank and works out what moved each call. Then it sets beside them what chapter 4's station average would have done on the same night.
 
-Example `refills-that-moved` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `refills-that-moved` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Build the refill list for the night of 29 November twice, with the same tanks and K-factors: from the readings that had

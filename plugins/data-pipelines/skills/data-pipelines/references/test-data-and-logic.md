@@ -3,13 +3,13 @@ title: "Data Pipelines"
 chapter: "Test the data and the logic"
 chapter_id: test-data-and-logic
 book: data-pipelines
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: QP46-NCR4
+edition_code: MFVH-ZXVN
 canonical: https://rollingedition.com/data-pipelines/test-data-and-logic
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Test the data and the logic,” chapter 4 of Data Pipelines, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/test-data-and-logic. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Test the data and the logic,” chapter 4 of Data Pipelines, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/test-data-and-logic. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Test the data and the logic
 
@@ -31,7 +31,7 @@ The quickest tests to write are about single columns and keys. We gave this proj
 
 Would those tests have found the station with no low? Build the night of 29 November with the formula from [chapter 3](#convert-units-in-one-place), run all 8, and then count the station-days that have 0 degree days and a value missing.
 
-Example `tests-that-pass-on-wrong-data` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `tests-that-pass-on-wrong-data` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Build the night of 29 November with the formula from chapter 3, then run the eight usual tests on it: they all pass.
@@ -168,7 +168,7 @@ unit_tests:
 
 The script runs the two unit tests of `station_days` on the chapter 3 formula, and then on the chapter 4 one. It uses `dbt test`, because in `dbt build` a failing unit test stops its model and everything that depends on it. It builds `readings` first, because dbt takes the types of a unit test's input rows from that table in the warehouse.
 
-Example `unit-test-the-formula` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `unit-test-the-formula` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Run the two unit tests of station_days on the chapter 3 formula, then on the chapter 4 formula. The test that expects
@@ -262,7 +262,7 @@ The key has two columns on purpose. `day` repeats because many stations report o
 
 The next script builds the table with the join and without it, and runs the key test on each.
 
-Example `test-the-grain` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `test-the-grain` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Build station_days with a planted join to a seasons table in which 1 October belongs to two seasons, and run the test on
@@ -336,7 +336,7 @@ A grain test also says nothing about a row that isn't there. When a station-day 
 
 ## Refuse a changed type, and warn on the rest {#contracts-and-severity}
 
-Some mistakes aren't in the values at all. An edit changes a column's type, or drops a column, and whatever reads the table gets an error or, worse, text where a number should be. A model contract, in dbt, is a declared list of the columns that a model must return, with the type of each. The build stops when the model's query doesn't match it, so a changed column can't reach whatever reads the table. dbt [checks the contract before it writes](https://docs.getdbt.com/docs/mesh/govern/model-contracts), so a table that already exists is left as it was. The check compares kinds of type, [not size or precision](https://docs.getdbt.com/reference/resource-configs/contract): a `decimal` passes for a `double`, and is stored as one. You set the contract in the model's YAML, with a `data_type` for each column:
+Some mistakes aren't in the values at all. An edit changes a column's type, or drops a column, and whatever reads the table gets an error or, worse, text where a number should be. A model contract, in dbt, is a declared list of the columns that a model must return, with the type of each. When it's enforced, the build stops if the query's column names or types don't match. It guards the table's shape, not what its values mean. dbt [checks the contract before it writes](https://docs.getdbt.com/docs/mesh/govern/model-contracts), so a table that already exists is left as it was. The check compares kinds of type, [not size or precision](https://docs.getdbt.com/reference/resource-configs/contract): a `decimal` passes for a `double`, and is stored as one. You set the contract in the model's YAML, with a `data_type` for each column:
 
 ```yaml
   - name: station_days
@@ -349,7 +349,7 @@ Some mistakes aren't in the values at all. An edit changes a column's type, or d
 
 A contract stops a build, and a data test can do so too, but they stop it at different moments. The script shows both. It first casts `high_f` to text in a copy of the model, as a careless edit might. Then it builds the chapter 3 formula twice, with the missing-value test set first to stop the run and then only to warn.
 
-Example `enforce-a-contract` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `enforce-a-contract` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Refuse a changed type, then compare a failing data test at each severity, on the night of 29 November. The lines to
@@ -441,7 +441,7 @@ The guard leaves a NULL where nobody measured a day, so those days can be counte
 
 Count in tank-days: one tank on one day, from its fill date to the night, or to the day it was due if that came first. A tank-day is without a reading when its station has no usable high and low for that day. The script counts those, and then works out which tanks would be called if each of them had been an ordinary day at its station.
 
-Example `days-without-a-reading` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `days-without-a-reading` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Count the tank-days on the night of 29 November that have no reading, and what the list rests on. Then give each

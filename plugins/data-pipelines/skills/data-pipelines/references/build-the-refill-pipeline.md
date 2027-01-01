@@ -3,13 +3,13 @@ title: "Data Pipelines"
 chapter: "Build a pipeline that says which tanks to fill"
 chapter_id: build-the-refill-pipeline
 book: data-pipelines
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: QP46-NCR4
+edition_code: MFVH-ZXVN
 canonical: https://rollingedition.com/data-pipelines/build-the-refill-pipeline
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build a pipeline that says which tanks to fill,” chapter 1 of Data Pipelines, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/build-the-refill-pipeline. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build a pipeline that says which tanks to fill,” chapter 1 of Data Pipelines, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/build-the-refill-pipeline. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build a pipeline that says which tanks to fill
 
@@ -31,7 +31,7 @@ This book names each change file by its end date, and a night is that end date, 
 
 Before we write any code to load a change file, what does one file hold? Count that file's rows by kind, and print its first lines as they are written:
 
-Example `read-a-change-file` (Python 3.13.16 · numpy 2.6.0), passing in Edition 2027.01.1:
+Example `read-a-change-file` (Python 3.13.16 · numpy 2.6.0), passing in Edition 2027.01.2:
 
 ```python
 """Count the rows of one change file by kind, and print its first three lines as they are written. The file ends on
@@ -92,7 +92,7 @@ The load keeps each file's end date with its rows and reads the files in order, 
 
 ## Turn readings into a list with dbt {#turn-readings-into-a-list}
 
-A tank's burn depends on the weather, and the weather is counted in degree days. Heating degree days measure how much heating a day's weather calls for: the number of degrees by which the day's mean temperature falls below a base temperature. A day at or above the base counts zero. The National Weather Service uses a base of 65 °F, and so does this book ([NWS glossary](https://forecast.weather.gov/glossary.php?word=HDD)). The mean is the day's high plus its low, divided by two ([EIA](https://www.eia.gov/energyexplained/units-and-calculators/degree-days.php)).
+A tank's burn depends on the weather, and the weather is counted in degree days. Heating degree days measure how much heating a day's weather calls for: the number of degrees by which the day's mean temperature falls below a base temperature. A day at or above the base counts zero, and days are added up for a month or a season. The National Weather Service uses a base of 65 °F, and so does this book ([NWS glossary](https://forecast.weather.gov/glossary.php?word=HDD)). The mean is the day's high plus its low, divided by two ([EIA](https://www.eia.gov/energyexplained/units-and-calculators/degree-days.php)).
 
 A tank converts degree days into gallons with its K-factor. A K-factor, in heating fuel delivery, is the number of degree days over which a building burns one gallon of fuel. A supplier divides degree days by it to estimate the fuel burned, so a higher K-factor means a slower burn. This dealer uses it that way, and so does the whole book: a day's gallons burned are its degree days divided by K. [FuelMor](https://fuelmor.freshdesk.com/support/solutions/articles/64000310662-k-factor-in-location), which sells software to fuel dealers, defines K the same way. [Griffith Energy Services](https://www.griffithenergyservices.com/degree-days-and-the-k-factor) describes K as gallons per degree day, and then works an example the way this book does: 800 degree days over 100 gallons give a K-factor of 8.0. A K-factor is a trade convention, not an industry standard, so check which way a K-factor is defined before you divide by it.
 
@@ -116,7 +116,7 @@ sum(greatest(0, 65 - ((s.tmax + s.tmin) / 20.0 * 9 / 5 + 32))) / t.k_factor as g
 
 Run the load and the build for the night of 29 November, and print what the list says:
 
-Example `build-the-refill-list` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `build-the-refill-list` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Build the rough refill list for the night of 29 November 2026 and print the tanks it calls. Its count starts from
@@ -190,7 +190,7 @@ Try this: lose a file. In `load_change_rows`, in `examples/lib/rough.py`, change
 
 A run is one execution of a data pipeline or another job, with its own start, end and result. The same job can succeed in one run and fail in the next. A job runs again after a failure, or someone reruns it to check a result, and the list should come out the same both times. Run the build twice on one warehouse:
 
-Example `run-it-twice` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `run-it-twice` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Run the rough build twice on the same warehouse, as a nightly job runs again after a failure, and print what each
@@ -242,7 +242,7 @@ A list that changes when it runs again needs a check, and the source can supply 
 
 Before you run the check, predict how many of the rough list's 143 tanks the full file's list also calls. Then run it and compare:
 
-Example `compare-with-noaa` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `compare-with-noaa` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Compare the rough load with NOAA's full file for 1 October to 29 November, reading by reading and then tank by tank.

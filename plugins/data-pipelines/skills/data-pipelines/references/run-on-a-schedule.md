@@ -3,13 +3,13 @@ title: "Data Pipelines"
 chapter: "Run the pipeline on a schedule"
 chapter_id: run-on-a-schedule
 book: data-pipelines
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: QP46-NCR4
+edition_code: MFVH-ZXVN
 canonical: https://rollingedition.com/data-pipelines/run-on-a-schedule
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Run the pipeline on a schedule,” chapter 9 of Data Pipelines, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/run-on-a-schedule. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Run the pipeline on a schedule,” chapter 9 of Data Pipelines, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/run-on-a-schedule. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Run the pipeline on a schedule
 
@@ -55,7 +55,7 @@ July to September has no change files, so it has no partitions either. Its backf
 
 To see the list at work, we hold back two files that NOAA sent on time, load the rest, and then fill the two:
 
-Example `partitions-loaded-and-missing` (Python 3.13.16 · dagster 1.13.35 · dagster-dbt 0.29.35 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `partitions-loaded-and-missing` (Python 3.13.16 · dagster 1.13.35 · dagster-dbt 0.29.35 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Load the season with one partition for each change file, holding two files back, and let the partitions name what is
@@ -153,7 +153,7 @@ It comes back under the same `run_key`, the file's end date. Dagster rejects a t
 
 When nothing is waiting, the tick returns a reason and starts nothing. Compare two mornings in the output, 15 December and 16 December:
 
-Example `what-runs-tonight` (Python 3.13.16 · dagster 1.13.35 · dagster-dbt 0.29.35 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `what-runs-tonight` (Python 3.13.16 · dagster 1.13.35 · dagster-dbt 0.29.35 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """A schedule at 06:00 UTC requests, each morning, the change files that end before that day and are not loaded. The
@@ -263,7 +263,7 @@ Two properties from chapter 2 make the load safe to repeat, and each does its ow
 
 The next example breaks two loads in different ways. For the file ending 3 October, the commit fails twice, after the rows are written. In a scratch copy of the file ending 4 October, we put the word `warm` where the first value belongs.
 
-Example `retry-a-failed-load` (Python 3.13.16 · dagster 1.13.35 · dagster-dbt 0.29.35 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `retry-a-failed-load` (Python 3.13.16 · dagster 1.13.35 · dagster-dbt 0.29.35 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Two loads fail, and Dagster tries each up to three times. The file ending 3 October fails twice at its commit, after
@@ -330,7 +330,7 @@ We put no retry on the build. When a build fails, it's often because a data test
 
 The job's other half is the dbt build. If Dagster ran it as one command, a failure would say only that dbt had failed. The dagster-dbt library reads the manifest file that `dbt parse` writes, and makes each model and dbt snapshot an asset. It makes each data test an [asset check](https://docs.dagster.io/guides/test/asset-checks), Dagster's name for a test that it reports against an asset. A failed test then shows beside the table that it tests.
 
-Example `dbt-inside-dagster` (Python 3.13.16 · dagster 1.13.35 · dagster-dbt 0.29.35 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `dbt-inside-dagster` (Python 3.13.16 · dagster 1.13.35 · dagster-dbt 0.29.35 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Dagster reads the dbt project's manifest file and makes each model and snapshot an asset, and each data test a check.

@@ -3,13 +3,13 @@ title: "Data Pipelines"
 chapter: "Keep the history that a rebuild loses"
 chapter_id: keep-the-history
 book: data-pipelines
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: QP46-NCR4
+edition_code: MFVH-ZXVN
 canonical: https://rollingedition.com/data-pipelines/keep-the-history
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Keep the history that a rebuild loses,” chapter 7 of Data Pipelines, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/keep-the-history. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Keep the history that a rebuild loses,” chapter 7 of Data Pipelines, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/keep-the-history. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Keep the history that a rebuild loses
 
@@ -25,7 +25,7 @@ A true answer needs two histories. One is what NOAA had sent by a given night. T
 
 The dealer's table is overwritten in place. When the dealer changes a tank's K-factor, the row takes the new value, and the old one is gone. Data warehouses have met this problem for a long time, and have a name for such a table. A **slowly changing dimension** is a table that describes things, such as customers or products, whose attributes change now and then. A change can overwrite the old value, which loses it, or add a dated row, which keeps it. Kimball Group calls the first of these [type 1](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-1/) and the second [type 2](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/). The dealer's table is type 1, and we build a type 2 table from it.
 
-dbt has a tool for that. A **dbt snapshot** is a table in which dbt keeps each version of a source table's rows that its runs have seen, with the dates between which that version held. It preserves earlier values that the source itself overwrites. Each row carries the source's columns and four that dbt adds. Two of them matter here, `dbt_valid_from` and `dbt_valid_to`, because they give the version's validity interval.
+dbt has a tool for that. A **dbt snapshot** is a table in which dbt keeps each version of another table's rows that its runs have seen, with dates for when each version held. It preserves earlier values that the original overwrites. The dates come from a last-updated column or from the runs themselves. Each row carries the source's columns and four that dbt adds. Two of them matter here, `dbt_valid_from` and `dbt_valid_to`, because they give the version's validity interval.
 
 A **validity interval** is the period over which one version of a record held, from the moment it took effect up to, but not including, the moment it was replaced. The current version's interval has no end yet. So a tank whose K-factor changed once has two rows with the same ID, and the day on which the first row ends is the second row's first day.
 
@@ -45,7 +45,7 @@ snapshots:
 
 Every build runs the snapshot as one of its steps, so each build looks at the dealer's export and records what it finds. Running the season's builds up to 29 November, the nights that [chapter 5](#build-only-what-changed) built, leaves a snapshot to read, and two tanks' versions show what it holds.
 
-Example `snapshot-the-tanks` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `snapshot-the-tanks` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Keep the dealer's tanks as a dbt snapshot over the season's builds, and print two tanks' versions. T203's K-factor changed
@@ -108,7 +108,7 @@ The timestamp strategy trusts that column completely, and that is its weakness. 
 
 The check strategy finds that change, because it compares the values. By default, it dates a change with the run's own time, so the date says when a build noticed, not when the source changed, and it differs from one run to the next. Give check an `updated_at` as well, and it takes the date from that column while still finding changes by value. That is the setting for a source whose date column is there but can't be trusted to move.
 
-Deletes need the same care. A hard delete is the removal of a row from a table outright, with no mark left to say that it was there. Anything that copies the table later can only notice that the row is gone. When that happens in the source, the snapshot's `hard_deletes` option says what dbt does. The default, `ignore`, leaves the last version open, so a tank that vanished would stay on the list. With `invalidate`, dbt closes that version at the run's own time. The dealer's export needs neither, because a removed tank stays in it with `removed_on` set, and the removal keeps the dealer's date.
+Deletes need the same care. A hard delete is the removal of a row from a table outright, with no mark left in the table to say that it was there. A copy that reads only new or changed rows misses it; finding it takes a full comparison or the database's own log of changes. When that happens in the source, the snapshot's `hard_deletes` option says what dbt does. The default, `ignore`, leaves the last version open, so a tank that vanished would stay on the list. With `invalidate`, dbt closes that version at the run's own time. The dealer's export needs neither, because a removed tank stays in it with `removed_on` set, and the removal keeps the dealer's date.
 
 **Working rule:** Use the timestamp strategy where the source reliably moves a date whenever a row changes. Where the date exists but doesn't always move, use check with `updated_at` set. Where there is no date at all, use check alone, list every column whose change matters in `check_cols`, and read its dates as the day a build noticed.
 
@@ -116,7 +116,7 @@ Deletes need the same care. A hard delete is the removal of a row from a table o
 
 With dated versions in hand, the list can use them. It works out each tank's burn one day at a time, as the day's degree days divided by a K-factor. Take a day of 31 degree days. At T203's old K-factor of 6.2 it burns 5.0 gallons, and at 4.7 it burns 6.6. A day in October needs the first, and today's table offers only the second.
 
-Pairing each day with the right version is an as-of join. An **as-of join** matches each row of one table to the most recent row of another at or before its time, such as each sale to the price in force when it was made. Unlike an equality join, it doesn't need the times to match. DuckDB has one built in, the [ASOF join](https://duckdb.org/docs/2.0/sql/query_syntax/from).
+Pairing each day with the right version is an as-of join. An **as-of join** matches each row of one table to the most recent row of another at or before its time, usually within a shared key, such as each sale of a product to that product's price when it was made. Unlike an equality join, it doesn't need the times to match. DuckDB has one built in, the [ASOF join](https://duckdb.org/docs/2.0/sql/query_syntax/from).
 
 This chapter's `refill_list.sql` gets the same pairing without that keyword, in SQL that is plainer to read. Each version becomes the days it covers, from its `dbt_valid_from` up to, not including, its `dbt_valid_to`, and those days are joined to the station-days. The first day is cut at the tank's fill day and the last at the night.
 
@@ -126,7 +126,7 @@ Which K-factor should a day use? "Today's K" is the value in the dealer's table 
 
 To see what the rule changes, build the list for 29 November by each rule, from the same files and the same export.
 
-Example `k-factor-in-force` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · matplotlib 3.11.2 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `k-factor-in-force` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · matplotlib 3.11.2 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Build the refill list for 29 November two ways, from the same files: with today's K-factor on every day, as chapter 6
@@ -210,7 +210,7 @@ Figure 7.1 draws T203's burn day by day in both ways, with the 175-gallon line t
 
 *Figure 7.1. T203's gallons burned since 1 October, by today's K-factor and by the K-factor in force.*
 
-![With today's K-factor, T203's burn passes 175 gallons before the end of November, while with the K-factor in force it is still below the line on the last day with a reading](https://rollingedition.ai/books/data-pipelines/2027.01.1/figures/burn-by-k-in-force.svg)
+![With today's K-factor, T203's burn passes 175 gallons before the end of November, while with the K-factor in force it is still below the line on the last day with a reading](https://rollingedition.ai/books/data-pipelines/2027.01.2/figures/burn-by-k-in-force.svg)
 
 The two lines part from 1 October, and today's K gives the upper one. From 4 November they climb by the same amount each day, since from then on both use the same K-factor, so the gap between them is all from the days before. Both lines stop on 2026-11-22, the last day for which the readings that had arrived give T203's station its degree days. On that day the lower line is still under 175 gallons. That is as far as the night's list could see, and it doesn't show that the tank wasn't due by the 29th.
 
@@ -228,7 +228,7 @@ Build the past night in a fresh database, not in the warehouse you already have.
 
 `nightly.rebuild_night` does all of this. It takes the night, a folder for the new database, the chapter whose project to use, and the warehouse that kept the history. The run below rebuilds 29 November, and then takes away or adds one thing at a time.
 
-Example `the-list-as-of-nov-29` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `the-list-as-of-nov-29` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Rebuild past nights in fresh databases, from the files that had arrived and the kept snapshot's versions. For 29
@@ -330,7 +330,7 @@ A dbt snapshot sees each tank at each build, and at no other time. If a row chan
 
 The dealer's log for T076 has such a case. On 20 November its K-factor was typed as 45.0, then corrected to 7.0 the same day. The nearest builds in our season are those of 12 and 25 November, so set the log beside what the snapshot holds.
 
-Example `changes-between-snapshots` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `changes-between-snapshots` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Set the dealer's log for T076 beside its snapshot. The log has a K-factor typed as 45.0 and corrected to 7.0 the same

@@ -3,13 +3,13 @@ title: "Data Pipelines"
 chapter: "Backfill the months before the pipeline began"
 chapter_id: backfill-earlier-months
 book: data-pipelines
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: QP46-NCR4
+edition_code: MFVH-ZXVN
 canonical: https://rollingedition.com/data-pipelines/backfill-earlier-months
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Backfill the months before the pipeline began,” chapter 8 of Data Pipelines, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/backfill-earlier-months. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Backfill the months before the pipeline began,” chapter 8 of Data Pipelines, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/backfill-earlier-months. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Backfill the months before the pipeline began
 
@@ -23,7 +23,7 @@ The pipeline has two sources, and only one of them can supply a summer. A change
 
 NOAA's full file has every reading for these stations from July on, each as it stood when the file was made. It has no history, and for old days that is enough.
 
-A backfill is the work of running a data pipeline over past dates, in one run or several, to fill in dates it never processed or rebuild results that have to change. A scheduled run processes only what has arrived since the last one. Ours takes its dates from two variables, `backfill_from` and `backfill_to`, and both days are included. Each reading in the range is rebuilt: from its change rows when it has any, and from the full file when it has none.
+A backfill is the work of running a data pipeline over past dates, in one run or several, to fill in dates it never processed or rebuild results that have to change. Ordinary scheduled runs usually handle only new or recent data. Ours takes its dates from two variables, `backfill_from` and `backfill_to`, and both days are included. Each reading in the range is rebuilt: from its change rows when it has any, and from the full file when it has none.
 
 Without a backfill, nothing complains. The pipeline has no wrong row and no failed run. Its counts start on 1 October as if the weather did, and the dealer's question goes unasked.
 
@@ -61,7 +61,7 @@ A key that neither source holds comes out marked deleted. With no range, the add
 
 The first backfill runs on 30 December, the newest night, and adds the whole summer in one run. Watch two things in its output: whether the later months moved, and how the dealer's stations did after the summer.
 
-Example `add-july-to-september` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `add-july-to-september` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Add July to September to a pipeline that began on 1 October, with one nightly run that is given a range, and check that
@@ -145,7 +145,7 @@ The first row covers a change to any column of those rows. The second compares w
 
 A range can repair as well as add. This time we damage November in three ways, as a bad load might: five degrees added to every reading of one station, a withdrawn reading marked live again, and a reading that NOAA never sent. Then we rebuild November alone.
 
-Example `rebuild-november` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `rebuild-november` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Damage November in three ways, rebuild it alone with the backfill's range, and compare with the clean build. The point
@@ -217,7 +217,7 @@ One kind of damage outlasts a range: a row whose key is itself bad, such as one 
 
 The last comparison returns to the summer. It checks every live reading in the table against NOAA's full file, month by month, and counts where each came from. At the end it deletes one July reading from the table, which the chapter's [last section](#what-a-backfill-brings-back) takes up.
 
-Example `check-the-backfill` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `check-the-backfill` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Backfill July to September, then compare every live reading with NOAA's full file, month by month, and say where each
@@ -287,7 +287,7 @@ That agreement is also our reason to trust the file for the summer. Where we can
 
 ## Choose the size of a batch {#choose-a-batch-size}
 
-One run over 92 days worked. On a larger table it might stop on day 80, and then all of it would have to run again. A batch is a slice of a larger data job, such as one week of a long date range, that is processed as a unit and succeeds or fails as a whole. When one batch fails, only that slice has to run again. We cut the summer into weeks, which gives 14 batches, and the last one covers 1 day.
+One run over 92 days worked. On a larger table it might stop on day 80, and then all of it would have to run again. A batch is a slice of a larger data job, such as one week of a long date range, that is processed as a unit. If each is saved whole or not at all, and doesn't depend on the others, one that fails can run again alone. We cut the summer into weeks, which gives 14 batches, and the last one covers 1 day.
 
 A smaller batch loses less when it fails, and costs more runs. Each batch here is a full nightly run: every model, every test and the dealer's dbt snapshot. `station_days` is a table that every run writes whole, so fourteen batches write it fourteen times. Our full file is loaded once, so a batch doesn't read it from the source again. Yours may: if each run calls a paid service, or scans a table that is billed by the scan, fourteen batches pay fourteen times.
 
@@ -305,7 +305,7 @@ When the row is written matters more than what is in it. dbt runs a model's test
 
 To see it, we planted a fault. In the loaded copy of NOAA's file, one high on 6 August becomes 99.9 °C, and the run's copy of the project gains a test that no reading is above 60 °C. The sixth of the weekly batches, 5 to 11 August, holds that day.
 
-Example `resume-a-backfill` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · matplotlib 3.11.2 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `resume-a-backfill` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · matplotlib 3.11.2 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Cut July to September into fourteen weekly batches. The sixth fails a data test, because we planted a wrong value in the
@@ -375,13 +375,13 @@ Figure 8.1 draws the record at the moment the run stopped, with one row for each
 
 *Figure 8.1. The batches of July to September when the run stopped.*
 
-![Five finished batches run from 1 July into early August, and nine hatched batches, still to run, reach 30 September](https://rollingedition.ai/books/data-pipelines/2027.01.1/figures/batches-of-the-backfill.svg)
+![Five finished batches run from 1 July into early August, and nine hatched batches, still to run, reach 30 September](https://rollingedition.ai/books/data-pipelines/2027.01.2/figures/batches-of-the-backfill.svg)
 
 Because both dates have to match, changing the cut halfway is safe: the new batches run, and repeat some work. To rebuild days that the record already lists, call `backfill` with their range, since `run_batches` would skip them.
 
 The record has a blind spot. It lists the batches that finished, and it can't show that their rows are still in the table. A full refresh drops them. It builds the readings again from their input, and without a range that input is the change files alone. We backfill the summer again, in three batches this time, and then run the full refresh that [chapter 5](#repair-after-an-edit) uses to repair an edited file.
 
-Example `refresh-after-a-backfill` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `refresh-after-a-backfill` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Backfill July to September in three batches, then run a full refresh with no range. It succeeds and drops the summer,

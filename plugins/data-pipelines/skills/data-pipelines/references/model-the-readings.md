@@ -3,13 +3,13 @@ title: "Data Pipelines"
 chapter: "Model readings into station-days and a refill list"
 chapter_id: model-the-readings
 book: data-pipelines
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: QP46-NCR4
+edition_code: MFVH-ZXVN
 canonical: https://rollingedition.com/data-pipelines/model-the-readings
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Model readings into station-days and a refill list,” chapter 3 of Data Pipelines, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/model-the-readings. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Model readings into station-days and a refill list,” chapter 3 of Data Pipelines, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/data-pipelines/model-the-readings. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Model readings into station-days and a refill list
 
@@ -21,7 +21,7 @@ So the question is which of a table's rows count. This chapter answers it for ea
 
 ## Give each model one job {#give-each-model-one-job}
 
-A **model**, in dbt, is a transformation, usually one SQL query, kept in its own file, whose result dbt usually stores as a table or a view. Other models can read that result by name, so one long calculation becomes a chain of short queries. dbt reads every model in the project, works out which ones read which, and builds them in that order, so a model never runs before the tables it reads.
+A **model**, in dbt, is a transformation, usually one SQL query, kept in its own file and usually built as a table or a view in the database. Other models can read it by name, so one long calculation becomes a chain of short queries. dbt reads every model in the project, works out which ones read which, and builds them in that order, so a model never runs before the tables it reads.
 
 The load fills the raw tables before dbt runs. A **source table** is a table that a data transformation project reads but doesn't build, because a load or another system fills it. dbt calls such a table a source; this book always says source table, because the source is still NOAA.
 
@@ -46,11 +46,11 @@ A **dependency graph** is a map of which parts of a project read the results of 
 
 *Figure 3.1. The project's dependency graph, read from dbt's manifest.*
 
-![One chain runs from the change rows through staging, readings and station-days to the refill list, which also reads the dealer's tanks](https://rollingedition.ai/books/data-pipelines/2027.01.1/figures/dependency-graph.svg)
+![One chain runs from the change rows through staging, readings and station-days to the refill list, which also reads the dealer's tanks](https://rollingedition.ai/books/data-pipelines/2027.01.2/figures/dependency-graph.svg)
 
 Follow the top row from left to right: the change rows become staged rows, readings, station-days and the refill list. The dealer's tanks join only at the end. So a fault in `station_days` can reach the list but not `readings`, and that tells you where to look. The two dashed boxes, `raw.full_file` and `raw.load_manifest`, are source tables that no model in this chapter reads.
 
-Example `draw-the-dependency-graph` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · matplotlib 3.11.2 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `draw-the-dependency-graph` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · matplotlib 3.11.2 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Draw the chapter's dependency graph from dbt's manifest, the file dbt writes when it reads the project: each box is a
@@ -116,7 +116,7 @@ The rough list joined every inserted high to every inserted low, so its table he
 
 Here the same rows become 2 readings, then 1 station-day. T179 goes from 733.9 gallons, which its 275-gallon tank can't hold, to 106.7, and is no longer called. Every step down is a change of grain, and each one happens in a model whose first line says so.
 
-Example `follow-one-day` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `follow-one-day` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Follow one day of tank T179's station, 4 October 2026, from its change rows to the refill list built for 29 November.
@@ -200,7 +200,7 @@ The key stays, marked `is_deleted`, because a missing row could mean that NOAA n
 
 That is the rule chapter 1's list left out. It read inserts and ignored updates and deletes, so an update's new value never reached the list. Chapter 1 counted those updates as its own fault, and this table applies them. Chapter 6 checks the rule against NOAA's full file.
 
-Example `run-the-models` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `run-the-models` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Build the chapter's four models for the night of 29 November 2026 and print the rows of the three after staging. Each
@@ -294,7 +294,7 @@ Why do the conversion in one place? Suppose that a second model converted for it
 
 NOAA also sets a quality flag on some values. A flag means that a value failed one of NOAA's checks, which doesn't prove the value wrong. We leave a flagged value out of the degree days, as our judgement, because a wrong temperature would enter the burn looking like any other, while a missing one can be counted. The price is that some good values go unused. `readings` keeps each value and its flag, so changing this decision means changing one line of `station_days`. What the formula does when one of the two values is missing is the subject of [the last section](#write-one-step-in-polars), and of chapter 4.
 
-Example `degree-days-by-station` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `degree-days-by-station` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Work out the degree days of one station for 1 to 7 October 2026 twice: from the change files by hand, and from
@@ -377,7 +377,7 @@ To get the degree days, the list joins each tank to the station-days for its sta
 
 The left join rests on one rule, which the list states in its file. A day with no station-day adds no burn, so a gap can make a tank late and never early. A gap means less burn gets counted, and the tank reaches 175 gallons on a later day. The pipeline doesn't guess the missing day's degree days, because the guess would be a number nobody measured. A day with only a high or only a low does have a station-day, but this chapter's formula gives it 0 degree days, so it adds no burn either. That errs late too, and it is harder to see: `days_without_reading` counts a day with no station-day, and doesn't count this one. [The last section](#write-one-step-in-polars) shows why, and chapter 4 fixes it.
 
-Example `keep-every-tank` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `keep-every-tank` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Count the tanks on the night of 29 November 2026 two ways: with an inner join to station_days, which keeps only the
@@ -459,7 +459,7 @@ Every call rests on `station_days`, so it is worth computing a second way. Polar
 
 The Polars version groups the readings by station and day, converts the two temperatures, and then takes `pl.max_horizontal(0, ...)` in place of `greatest(0, ...)`. It is the same formula, with no guard for a missing value.
 
-Example `same-step-in-polars` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.1:
+Example `same-step-in-polars` (Python 3.13.16 · dbt-oss 2.0.15 · duckdb 2.0.1 · numpy 2.6.0 · polars 2.2.0), passing in Edition 2027.01.2:
 
 ```python
 """Compute the degree days of every station-day a second way, in Polars, from the readings table, and compare them with

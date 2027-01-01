@@ -1,7 +1,7 @@
 {
   "name": "data-pipelines",
   "displayName": "Data Pipelines",
-  "version": "2027.01.1",
+  "version": "2027.01.2",
   "description": "How to build a nightly data pipeline whose tables stay right when a run repeats, fails or gets its data late: loads that can repeat, tested dbt models, incremental builds, history, backfills, scheduling and safe changes, with DuckDB and Dagster on NOAA's daily weather files.",
   "author": {
     "name": "Rolling Edition",
