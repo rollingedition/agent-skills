@@ -28,7 +28,7 @@ This repository is generated from the books, so changes made here are overwritte
 | [Securing LLM Applications and Agents](https://rollingedition.com/securing-llm-applications-and-agents) | `securing-llm-applications-and-agents` | 2026.12.19 | 60 of 60 examples pass |
 | [Small Open Models](https://rollingedition.com/small-open-models) | `small-open-models` | 2026.12.22 | 42 of 42 examples pass |
 | [Time Series Forecasting](https://rollingedition.com/time-series-forecasting) | `time-series-forecasting` | 2026.12.17 | 57 of 57 examples pass |
-| [Upgrading Python Dependencies](https://rollingedition.com/upgrading-python-dependencies) | `upgrading-python-dependencies` | 2027.01.1 | 63 of 63 examples pass |
+| [Upgrading Python Dependencies](https://rollingedition.com/upgrading-python-dependencies) | `upgrading-python-dependencies` | 2027.01.2 | 63 of 63 examples pass |
 
 ## Install
 

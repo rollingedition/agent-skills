@@ -1,7 +1,7 @@
 {
   "name": "upgrading-python-dependencies",
   "displayName": "Upgrading Python Dependencies",
-  "version": "2027.01.1",
+  "version": "2027.01.2",
   "description": "Teaches how to upgrade Python dependencies on a written rule: pins and locks, tracing each changed output to its package, snapshot tests, model changes, security updates, staged rollout and checking a coding agent's patch, on one small visit planner.",
   "author": {
     "name": "Rolling Edition",

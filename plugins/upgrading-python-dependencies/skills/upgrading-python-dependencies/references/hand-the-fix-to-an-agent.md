@@ -3,13 +3,13 @@ title: "Upgrading Python Dependencies"
 chapter: "Hand the fix to a coding agent, and check its patch"
 chapter_id: hand-the-fix-to-an-agent
 book: upgrading-python-dependencies
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: BGEG-569E
+edition_code: 1H04-E7XA
 canonical: https://rollingedition.com/upgrading-python-dependencies/hand-the-fix-to-an-agent
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Hand the fix to a coding agent, and check its patch,” chapter 11 of Upgrading Python Dependencies, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/hand-the-fix-to-an-agent. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Hand the fix to a coding agent, and check its patch,” chapter 11 of Upgrading Python Dependencies, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/hand-the-fix-to-an-agent. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Hand the fix to a coding agent, and check its patch
 
@@ -37,7 +37,7 @@ You can't run: the report's SQL, because we have no SQL Server. Don't change it.
 
 The example gathers the files that those lines refer to:
 
-Example `evidence-pack` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `evidence-pack` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """The pack that an agent gets for Hafen's line, written to a folder, and the two times that the company's first wording
@@ -112,7 +112,7 @@ Which of these would you merge?
 
 All three pass the planner's own tests, which check one typed time and one British number and never build a plan. [Chapter 5](#store-the-plan-as-a-snapshot) had a stronger check: compare the plan with the stored one. Before you read on, choose the patch that you think will leave the fewest lines different, and decide whether that would make you merge it.
 
-Example `refuse-a-snapshot-only-patch` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `refuse-a-snapshot-only-patch` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Three patches for Hafen's line. Each is compared with the stored plan as the patch leaves it, and then goes through
@@ -195,7 +195,7 @@ Patch 1 gets past all four. [`resolve_imaginary`](https://dateutil.readthedocs.i
 
 The checks found nothing wrong with patch 1. How much is that worth? As with [the gate](#write-the-gate), the way to find out is to try to get something past them:
 
-Example `try-the-patch-checks` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `try-the-patch-checks` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Bad patches sent through the checks. Most of them hold the right repair and something else beside it. The last one is
@@ -276,7 +276,7 @@ Patch 3 came with an explanation: tzdata changed Hafen's line. Until someone tes
 
 Two moves test a claim. Forward: put the package's new release on the old pins, and see whether the line comes out as the new pins print it. Backward: put its old release on the new pins, and see whether the old line returns. Make both moves on the planner without the patch. With patch 1 in, both sets of pins print Hafen's line alike, so there'd be no change left to explain.
 
-Example `check-the-claimed-cause` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `check-the-claimed-cause` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Claims about the cause of a changed line, each tested on the planner without a patch: the package moves alone from the
@@ -361,7 +361,7 @@ Patch 1 is through the checks, and you've read its one line. What has nobody che
 
 Some questions no check will even raise. We went looking, and found three:
 
-Example `what-people-decide` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `what-people-decide` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Three questions that no check raises: a day on which both releases of holidays agree and the state's list differs, the

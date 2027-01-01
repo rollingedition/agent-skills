@@ -3,13 +3,13 @@ title: "Upgrading Python Dependencies"
 chapter: "Upgrade one project and see what changed"
 chapter_id: upgrade-one-project
 book: upgrading-python-dependencies
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: BGEG-569E
+edition_code: 1H04-E7XA
 canonical: https://rollingedition.com/upgrading-python-dependencies/upgrade-one-project
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Upgrade one project and see what changed,” chapter 1 of Upgrading Python Dependencies, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/upgrade-one-project. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Upgrade one project and see what changed,” chapter 1 of Upgrading Python Dependencies, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/upgrade-one-project. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Upgrade one project and see what changed
 
@@ -25,7 +25,7 @@ The planner reads its six sites from one file. A row gives a site's country and 
 
 Here is the whole plan, on the releases that the planner already uses. Read it once with some care, because every comparison in this book is made against these lines.
 
-Example `plan-the-visits` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `plan-the-visits` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Build the old environment, run the planner in it, and print the plan it makes for the quarter: the visit lines and
@@ -102,7 +102,7 @@ This book's examples do it with uv 0.14.0 and Python 3.13.16, from package files
 
 Before the next example runs, make a prediction. How many of the plan's lines will differ between the old pins and the new, and in which fields? Write the number down, then check it against the printed count.
 
-Example `upgrade-and-compare` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `upgrade-and-compare` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Build the old and the new environments side by side, run the planner in each, and compare the two plans line by line.
@@ -171,7 +171,7 @@ A difference isn't yet a judgement. Whether a move is right depends on the compa
 
 Before the lines one by one, look at the shape of the whole change. The next example lays the visits out as a grid, one row per visit and one column per field, and marks each cell that differs.
 
-Example `first-upgrade-note` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `first-upgrade-note` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Run the planner in both environments, draw the visits field by field with the cells that differ marked, and print
@@ -236,7 +236,7 @@ In Figure 1.1 a square is a cell that changed and a dot is one that didn't. Most
 
 *Figure 1.1. The visits by field, with the cells that differ between the old and new plans marked.*
 
-![Six cells differ between the two plans, in four fields and four visits; the rest of the grid matches](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.1/figures/plan-by-field.svg)
+![Six cells differ between the two plans, in four fields and four visits; the rest of the grid matches](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.2/figures/plan-by-field.svg)
 
 Hafen's second visit, on Mar 28, 2027, is booked for 02:30 local time. That night the clocks in Berlin jump from 02:00 to 03:00, so 02:30 local doesn't occur. The EU's [summer-time directive, 2000/84/EC](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32000L0084), sets the jump at 01:00 UTC on the last Sunday in March. The old pins give the visit 00:30 UTC, which is 01:30 on the clock before the jump. The new pins give 01:30 UTC, which is 03:30 on the clock after it. Both are real times, and neither is the booked 02:30. The engineers' app takes the UTC time, so the engineer who was due at 01:30 by the clock in Berlin is now due at 03:30. Which one the company wants is for the company to say.
 
@@ -265,7 +265,7 @@ Put the five lines together, and the upgrade is neither good nor bad. Two lines 
 
 [The comparison](#same-sites-two-plans) covered the six rows in the sites file, and every date in them is typed correctly. The next row that someone adds may not be. The planner takes each visit's date and time from the row's first-visit column, where `2027-03-15T12:15` means 12:15 on Mar 15, 2027. Suppose someone types the same moment as `20270315121500`, fourteen digits with no `T` between the date and the time. A person can still read it. What does each set of pins do with it?
 
-Example `one-bad-row` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `one-bad-row` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Plan one more visit, typed 20270315121500 for 12:15 on Mar 15, 2027, on the old pins and on the new. The old pins plan

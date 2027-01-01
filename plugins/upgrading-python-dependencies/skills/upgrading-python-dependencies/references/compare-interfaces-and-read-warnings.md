@@ -3,13 +3,13 @@ title: "Upgrading Python Dependencies"
 chapter: "Compare the interfaces, and turn the warnings into errors"
 chapter_id: compare-interfaces-and-read-warnings
 book: upgrading-python-dependencies
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: BGEG-569E
+edition_code: 1H04-E7XA
 canonical: https://rollingedition.com/upgrading-python-dependencies/compare-interfaces-and-read-warnings
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Compare the interfaces, and turn the warnings into errors,” chapter 6 of Upgrading Python Dependencies, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/compare-interfaces-and-read-warnings. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Compare the interfaces, and turn the warnings into errors,” chapter 6 of Upgrading Python Dependencies, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/compare-interfaces-and-read-warnings. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Compare the interfaces, and turn the warnings into errors
 
@@ -23,7 +23,7 @@ What did cachetools 8.0.0 take away? The answer is in the release's files, and n
 
 Python's `ast` module turns source text into a tree of statements, which is enough to build a small one by hand. This one reads the functions and classes at the top level of each file, the methods of each class, the parameters that can be passed by position, and each class's bases. It also keeps three special methods that callers reach without typing their names, such as `__copy__`, which `copy.copy` looks for.
 
-Example `signatures-by-hand` (Python 3.13.16 · griffelib 2.5.0 · numpy 2.5.5 · packaging 26.4), passing in Edition 2027.01.1:
+Example `signatures-by-hand` (Python 3.13.16 · griffelib 2.5.0 · numpy 2.5.5 · packaging 26.4), passing in Edition 2027.01.2:
 
 ```python
 """Read each release's public names with ast, without importing it, and diff the two lists by hand: which names were
@@ -106,7 +106,7 @@ cachetools 8.0.0 lacks 8 of the 58 public names that 7.3.3 has, and adds 1. All 
 
 It's tempting to read that list as calls that no longer work, and to search your code for them. The search would find nothing, because nobody types `cache.__copy__()`. The code to look for is `copy.copy` on a cache, or `pickle` and `copy.deepcopy` on an `LFUCache`. And `copy.copy` still works, in its way:
 
-Example `copy-a-cache` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `copy-a-cache` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Copy a cache with copy.copy, add an item to the copy, and look at the original, on cachetools 7.3.3 and 8.0.0. The
@@ -183,7 +183,7 @@ for breakage in griffe.find_breaking_changes(old, new):
 
 That prints the names that our own diff found missing. The book's example makes the same comparison for eight pairs of releases, and counts the plan's changed lines wherever the planner can run with that package moved alone.
 
-Example `griffe-on-every-pair` (Python 3.13.16 · griffelib 2.5.0 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `griffe-on-every-pair` (Python 3.13.16 · griffelib 2.5.0 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """griffe's breaking changes for each of the eight pairs of releases the book ships, read from their wheels without
@@ -275,7 +275,7 @@ figure: figures/griffe-count-against-changed-lines.svg
 
 The holidays pair has 893 breakages, far more than any other, and nearly all of them say that a public object was removed. The first is `holidays.ABW`. Before you believe a list like that, try its names in the new release:
 
-Example `removed-names-tried` (Python 3.13.16 · griffelib 2.5.0 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `removed-names-tried` (Python 3.13.16 · griffelib 2.5.0 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Try every name that griffe reports as removed from holidays 0.111 in a running 0.111, then run griffe once more on
@@ -343,7 +343,7 @@ Figure 6.1 shows how little the length of the list says about the plan. It has t
 
 *Figure 6.1. Breakages that griffe reports for four pairs of releases, against the plan's changed lines.*
 
-![The pair with by far the most breakages changed one line of the plan, and the pair with the fewest changed two](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.1/figures/griffe-count-against-changed-lines.svg)
+![The pair with by far the most breakages changed one line of the plan, and the pair with the fewest changed two](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.2/figures/griffe-count-against-changed-lines.svg)
 
 phonenumbers has the shortest list, 2 breakages, and the most changed lines, 2. sqlglot and cachetools have 8 breakages each, and only sqlglot changes a line. The other pairs aren't drawn: holidays 0.109 doesn't accept the newer python-dateutil releases, and the planner doesn't use XGBoost.
 
@@ -353,7 +353,7 @@ phonenumbers has the shortest list, 2 breakages, and the most changed lines, 2. 
 
 The diff has nothing to say about `cache=None`, but cachetools itself did. cachetools 7.3.3, the release that the old pins hold, warns that the form is deprecated each time the helper loads, and 8.0.0 stops accepting it. A **deprecation warning** is a message, raised when code uses a feature that still works, to say that the feature is discouraged and likely to be removed in a later release. So why did nobody at the company see one?
 
-Example `warnings-as-errors` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `warnings-as-errors` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """The helper holiday_check.py on cachetools 7.3.3 and 8.0.0: run as a script, imported by another module, with and
@@ -438,7 +438,7 @@ filterwarnings = ["error::DeprecationWarning:holiday_check"]
 
 The last part is the module that the warning is attributed to. Here we try that setting and two other places for the same filter, with one test that imports the helper.
 
-Example `filter-by-module` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `filter-by-module` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Make the helper's deprecation warning fail a pytest run and leave other modules' warnings alone: three places for the
@@ -508,7 +508,7 @@ The import hid a warning, and the diff had no word for a date. Would the other c
 
 Two of the five are rules about version numbers, the kind that [chapter 2](#check-the-usual-advice) tested. A major-release rule holds the next major release, and a patch-merge rule lets only patches through. They never look at what changed, so their cells say *held* or *let through*. The other three look: the interface diff, warnings as errors, and an output check, such as the plan's snapshot. For those, *caught* means that the check saw the change, and *missed* that it ran and didn't. No cell says whether the new result is right.
 
-Example `checks-against-changes` (Python 3.13.16 · griffelib 2.5.0 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `checks-against-changes` (Python 3.13.16 · griffelib 2.5.0 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Five checks against four changes, a cell for each pair. The two version rules compare numbers alone, so their cells say

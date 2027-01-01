@@ -3,13 +3,13 @@ title: "Upgrading Python Dependencies"
 chapter: "Pin, lock and choose the day you resolve"
 chapter_id: pin-lock-and-choose-the-day
 book: upgrading-python-dependencies
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: BGEG-569E
+edition_code: 1H04-E7XA
 canonical: https://rollingedition.com/upgrading-python-dependencies/pin-lock-and-choose-the-day
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Pin, lock and choose the day you resolve,” chapter 3 of Upgrading Python Dependencies, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/pin-lock-and-choose-the-day. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Pin, lock and choose the day you resolve,” chapter 3 of Upgrading Python Dependencies, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/pin-lock-and-choose-the-day. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Pin, lock and choose the day you resolve
 
@@ -39,7 +39,7 @@ To see each step, we use a small resolver of our own, one short function in `exa
 
 Every lock in this chapter is made against a local stand-in for PyPI. It's a small server that holds the releases this book uses, one [wheel](#lock-the-same-set-twice) for each, with PyPI's upload times and the rules that each release publishes. The small resolver reads the same record directly, from `releases.csv`. Here it gets the pair, python-dateutil first, and only the releases uploaded before Nov 20, 2026. The record has no holidays release older than 0.109. With one of those in it, this search could end elsewhere, as [chapter 8](#move-one-thing-per-step) shows with uv.
 
-Example `resolve-by-hand` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `resolve-by-hand` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Resolve the pair with lib.lock.resolve at the cutoff of Nov 20, 2026, and print every step. python-dateutil is listed
@@ -112,7 +112,7 @@ uv writes `uv.lock` beside `pyproject.toml`. Commit both. For a single trial, `u
 
 Does the answer repeat? The next example locks the pair twice, in two new folders with separate caches, and compares the files.
 
-Example `lock-twice` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `lock-twice` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Lock the pair twice, each time in a new folder with its own cache, at the same cutoff of Nov 20, 2026. Both lock
@@ -174,7 +174,7 @@ It makes the project's environment, in `.venv`, and installs the versions that t
 
 pip can answer the same question, and on this pair it agrees with uv. pip 26.3.1 has a `pip lock` command, which its help labels experimental. It writes the format that [PEP 751](https://peps.python.org/pep-0751/) defines, not a `uv.lock`. The next example runs it at two cutoffs beside `pip install --dry-run --report`, which reports what pip would install, and `uv pip compile`, which writes pins to a requirements file.
 
-Example `pip-and-uv-agree` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `pip-and-uv-agree` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Resolve the pair at the Nov 20 and Dec 31, 2026 cutoffs with three tools: pip lock (experimental), pip install
@@ -239,7 +239,7 @@ The three commands that end the [previous section](#lock-the-same-set-twice) gav
 
 Write the moment out in full, with its time zone. In this book, "the Nov 20 cutoff" is `2026-11-20T00:00:00Z`, the first moment of that day in UTC, so a file uploaded during Nov 20 is already too late. To use a local time, give its offset: `2026-11-20T00:00:00-05:00` is midnight in New York, and uv records it in the lock as 05:00 UTC. Never write the date alone. uv reads `2026-11-20` as the end of that day in the machine's own time zone, so colleagues in New York and Tokyo would lock at moments 14 hours apart. pip reads the same date as the start of the day.
 
-Example `upload-timeline` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `upload-timeline` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Draw the pair's releases uploaded between Oct 1 and Jan 1 by their upload time, with the two cutoffs as vertical lines,
@@ -307,11 +307,11 @@ figure: figures/pair-uploads-and-cutoffs.svg
 
 *Figure 3.1. Upload times of the releases that this book uses, with the two cutoffs; other releases aren't drawn.*
 
-![Upload times of holidays, python-dateutil and tzdata releases from October to December 2026, with the Nov 20 and Dec 31 cutoffs as vertical lines; only holidays 0.110 and 0.111 fall between the two lines.](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.1/figures/pair-uploads-and-cutoffs.svg)
+![Upload times of holidays, python-dateutil and tzdata releases from October to December 2026, with the Nov 20 and Dec 31 cutoffs as vertical lines; only holidays 0.110 and 0.111 fall between the two lines.](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.2/figures/pair-uploads-and-cutoffs.svg)
 
 In Figure 3.1, look at what falls between the two lines. Only holidays does: 2 releases, which take the newest one from 0.109 to 0.111. python-dateutil 4.0.0 and tzdata 2026.6 stand to the left of both lines, so both could be seen on Nov 20. You might expect the two locks to differ by one pin.
 
-Example `lock-on-two-days` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `lock-on-two-days` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Lock the pair at two cutoffs with uv: Nov 20 and Dec 31, 2026. Each lock file is read from the frozen index, and only
@@ -386,7 +386,7 @@ A cutoff has a second use: set a few days back, it keeps you off releases that n
 
 December comes, and you want December's pins. You change the date in `pyproject.toml`, run `uv lock`, and it finishes with exit code 0. Has anything moved?
 
-Example `renew-a-lock` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `renew-a-lock` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Install from a lock, then move it on purpose. The project's own file holds the cutoff. Editing it from Nov 20 to Dec 31,
@@ -470,7 +470,7 @@ uv pip compile requirements.in -o requirements.txt --exclude-newer 2026-12-31T00
 
 The first command writes November's pins, the second keeps them, and the third moves them. The next example runs all three, then compiles once more into a new file as a control.
 
-Example `compile-over-an-old-file` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `compile-over-an-old-file` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Compile the pair at the Nov 20, 2026 cutoff into a requirements file, then compile again at Dec 31 over that same
@@ -564,7 +564,7 @@ uv pip install --require-hashes -r requirements.txt
 
 Give `--generate-hashes` on every compile, because one without it writes the file without its hashes. The install then rejects any requirement that has no hash, as [pip does](https://pip.pypa.io/en/stable/topics/secure-installs/) in the same mode. How exact is the check? The next example changes one digit of one hash.
 
-Example `one-wrong-digit` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `one-wrong-digit` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Install the Nov 20 pins with uv pip install --require-hashes, using the hashes of the shipped wheels, then again with one digit of

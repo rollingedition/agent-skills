@@ -3,13 +3,13 @@ title: "Upgrading Python Dependencies"
 chapter: "Decide what merges by itself, and roll out in stages"
 chapter_id: decide-what-merges-and-roll-out
 book: upgrading-python-dependencies
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: BGEG-569E
+edition_code: 1H04-E7XA
 canonical: https://rollingedition.com/upgrading-python-dependencies/decide-what-merges-and-roll-out
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Decide what merges by itself, and roll out in stages,” chapter 10 of Upgrading Python Dependencies, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/decide-what-merges-and-roll-out. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Decide what merges by itself, and roll out in stages,” chapter 10 of Upgrading Python Dependencies, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/decide-what-merges-and-roll-out. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Decide what merges by itself, and roll out in stages
 
@@ -19,7 +19,7 @@ It's Monday, and eight updates are waiting. Five are for the libraries that the 
 
 Which of the eight can go through with nobody watching? An **upgrade gate** is a written rule that says, on set evidence, whether a dependency update may merge by itself or has to wait. Ours gives each update one of three verdicts: merge, look or hold. A *merge* goes through by itself. A *look* waits until a named person has answered a question about it. A *hold* waits until its evidence changes. Here are the eight verdicts, before the rule that gives them:
 
-Example `gate-an-update` (Python 3.13.16 · griffelib 2.5.0 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `gate-an-update` (Python 3.13.16 · griffelib 2.5.0 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """The gate applied to the eight updates waiting for the company, and to python-dateutil asked for alone.
@@ -152,7 +152,7 @@ Each verdict is about the pins that the update started from. After a merge, run 
 
 Before you let a gate merge anything, try to get something past it. This example takes the update that merges and breaks it in 7 ways:
 
-Example `try-the-gate` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `try-the-gate` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """An update that merges, broken in one way at a time: each row but the first should stop at the gate.
@@ -243,7 +243,7 @@ def is_day_off(day, country, subdiv, company_days):
 
 With the new pins installed, `python case/planner.py case/sites.csv case/company_days.csv` prints the plan with the company's dates. Without the last argument, the planner prints what it always did.
 
-Example `set-the-state-holiday` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `set-the-state-holiday` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Bazaar's second visit on the new pins with no company days, with one of them, and with the whole file; then the old
@@ -333,7 +333,7 @@ The gate compares plans for six stored rows. What about the row that someone typ
 
 First decide which pins to try. The rollout can't take sqlglot 30.36.0, whose question is still open, so its pins are the new ones with sqlglot kept at 30.31.0. It can take python-dateutil 4.0.0, because the open question there is about one line, and Hafen can stay on the old pins until it's answered. The day's sites are the stored six and one more row, of the kind that a person types in a hurry: Wharf, on Mar 15 at 12:15, as `20270315121500`. The example runs both sets of pins on it, and then again with the time typed as the rest of the file has it.
 
-Example `run-beside` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `run-beside` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """A shadow run: the day's sites on the old pins and on the rollout's pins, before any site switches.
@@ -398,7 +398,7 @@ Should all six sites switch on the same day? A **staged rollout** is a way to re
 
 The planner is a script that prints one plan, so a group needs a way to switch alone. Split the sites file by country. Run the switched countries in an environment with the rollout's pins and the rest in the old one, and join the two outputs in the order of the sites file. Each run also prints the report's SQL, and the joined plan needs it once. That works because both environments hold the same sqlglot; with 30.36.0 in one of them, there would be two different reports. The code stops if the two ever differ.
 
-Example `one-country-first` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `one-country-first` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """The rollout by country, each step run as the company would run it: the switched countries' sites on the rollout's
@@ -476,7 +476,7 @@ Germany's step was only tried. Its lines are Marktplatz's two, which dispatch ha
 
 *Figure 10.1. Sites by rollout step: only Germany's would change a line, and Germany waits.*
 
-![Six sites in rows and the steps in columns. Bazaar moves to the new pins at India's step, Wharf and Quay at Britain's, and Lockhart at New York's. Hafen and Marktplatz stay on the old pins, marked with hollow squares because switching would change their lines.](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.1/figures/one-country-first.svg)
+![Six sites in rows and the steps in columns. Bazaar moves to the new pins at India's step, Wharf and Quay at Britain's, and Lockhart at New York's. Hafen and Marktplatz stay on the old pins, marked with hollow squares because switching would change their lines.](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.2/figures/one-country-first.svg)
 
 What do you check between steps? The planner prints the whole quarter at once, so comparing plans tells you all that it can before the switch. Only the live step shows whether the people and programs downstream can use the lines. Leave a step in place until dispatch has rung from it and the engineers' app has loaded it. Until then, keep the old environment, because going back is only a matter of running those sites there again.
 
@@ -486,7 +486,7 @@ What do you check between steps? The planner prints the whole quarter at once, s
 
 What if a step was wrong? A **rollback** is a return to the version that was in use before a change, made when the new one turns out to be wrong. Here that means going back to the previous lock file and rebuilding its environment. Rehearse it before the step that changes lines, which here is Germany's. The rehearsal builds one folder three times: with the old pins, with the rollout's pins for all six sites, and with the old pins again. In the middle, dispatch would ring every contact that has a valid number, to confirm the visit.
 
-Example `roll-back` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `roll-back` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """A rollback rehearsed in one folder: the old pins, then the rollout's pins for every site, then the old pins again.

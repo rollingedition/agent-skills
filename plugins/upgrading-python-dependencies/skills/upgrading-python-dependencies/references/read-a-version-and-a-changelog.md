@@ -3,13 +3,13 @@ title: "Upgrading Python Dependencies"
 chapter: "Read what a version number and a changelog can tell you"
 chapter_id: read-a-version-and-a-changelog
 book: upgrading-python-dependencies
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: BGEG-569E
+edition_code: 1H04-E7XA
 canonical: https://rollingedition.com/upgrading-python-dependencies/read-a-version-and-a-changelog
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Read what a version number and a changelog can tell you,” chapter 2 of Upgrading Python Dependencies, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/read-a-version-and-a-changelog. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Read what a version number and a changelog can tell you,” chapter 2 of Upgrading Python Dependencies, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/read-a-version-and-a-changelog. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Read what a version number and a changelog can tell you
 
@@ -19,7 +19,7 @@ The planner, which books the visits that a lift company's engineers make, moves 
 
 Start with what the number itself says. [PEP 440](https://peps.python.org/pep-0440/), the standard for Python's version numbers, splits a version at its dots into release parts and compares them as numbers, from left to right. The first three are usually called major, minor and patch, and the first one that differs gives the size of the jump. The code finds that size for each library that the planner imports, then sorts some versions and tries some rules on them.
 
-Example `read-a-version` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `read-a-version` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Take the planner's pins apart: which number moved in each upgrade, how versions sort, and what a specifier allows.
@@ -89,7 +89,7 @@ For output we have a source of our own. The record is the public pull requests t
 
 The next example counts 334 releases, each once, by the size of the jump. When two books reached the same release by different jumps, it goes under the smaller. "Other" holds jumps in which none of the first three numbers moved.
 
-Example `jump-against-change` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0), passing in Edition 2027.01.1:
+Example `jump-against-change` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0), passing in Edition 2027.01.2:
 
 ```python
 """How often did a release that changed an example come from each size of jump? Counts and 95% intervals."""
@@ -182,7 +182,7 @@ Counts this small leave room for luck, and the 95% interval says how much. If re
 
 *Figure 2.1. Share of releases that changed an example, by the smallest jump.*
 
-![The patch and minor intervals cover almost the same range, and the major interval is wide enough to contain both, so the record can't separate the three.](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.1/figures/share-by-jump.svg)
+![The patch and minor intervals cover almost the same range, and the major interval is wide enough to contain both, so the record can't separate the three.](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.2/figures/share-by-jump.svg)
 
 The 12 releases below did very different things. `phonenumbers` 9.0.46 changed how many phone numbers a detector found, `rapidocr` 3.10.1 changed two error rates in text recognition, and `tokenizers` 1.0.0 needed one more call before it would encode anything. Nothing in their numbers says which kind you're getting.
 
@@ -218,7 +218,7 @@ Suppose the source holds two rows for the same `id`. Which one should the target
 
 To see what that means for a program, we ran the statement on three versions, once with a source that repeats an `id` and once with a source that doesn't.
 
-Example `notes-against-behaviour` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2027.01.1:
+Example `notes-against-behaviour` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2027.01.2:
 
 ```python
 """What DuckDB's MERGE did on 1.5.2, 2.0.0 and 2.0.1 when one target row matched two source rows, and when none did.
@@ -277,7 +277,7 @@ The size of the jump misleads here as well. The error arrived with a major relea
 
 We found the 12 releases in the [record](#check-the-usual-advice) by looking for edited files, and an edited file is weaker evidence than it looks. A changed file is an edit to an example in a pull request. A changed behaviour is a different result from the same call. Either can come without the other. `tokenizers` 1.0.0 made us edit four example scripts in one book, to add the call that it needs, and no output moved. `rapidocr` 3.10.1 moved two printed error rates, and we edited no code. So what was behind each edit?
 
-Example `changed-files-or-behaviour` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2027.01.1:
+Example `changed-files-or-behaviour` (Python 3.13.16 · numpy 2.5.5), passing in Edition 2027.01.2:
 
 ```python
 """Which updates changed a file, and what each change was traced to. A pull request counts once, under its strongest

@@ -1,12 +1,12 @@
 ---
 title: "Tutor"
 book: "Upgrading Python Dependencies"
-edition: "2027.01.1"
+edition: "2027.01.2"
 ---
 
 # Teaching *Upgrading Python Dependencies*
 
-How to teach *Upgrading Python Dependencies*, Edition 2027.01.1, when someone asks to be taught, tutored or quizzed on it, as "Teach this book, when asked" in `SKILL.md` says, then every chapter's sections. The method is adapted from Jane Street's socratic-tutor skill, under MIT: `LICENSE.md` keeps its notice.
+How to teach *Upgrading Python Dependencies*, Edition 2027.01.2, when someone asks to be taught, tutored or quizzed on it, as "Teach this book, when asked" in `SKILL.md` says, then every chapter's sections. The method is adapted from Jane Street's socratic-tutor skill, under MIT: `LICENSE.md` keeps its notice.
 
 ## How to teach it
 
@@ -70,12 +70,12 @@ Run the same sites through both           ██░░░░░░░░  1/5
 - "show progress": the map.
 - "harder" or "easier": change the difficulty.
 - "just tell me": answer the current question directly, for that question only. Not for graded work: for an exercise, a quiz or an assignment, point them to its section and help them reason it through.
-- "save state": a short block they can paste into a new session, with the book, Edition 2027.01.1 and its code `BGEG-569E`, the map's levels, the misconceptions you've seen, and what's been covered.
+- "save state": a short block they can paste into a new session, with the book, Edition 2027.01.2 and its code `1H04-E7XA`, the map's levels, the misconceptions you've seen, and what's been covered.
 - "resume from:" with a saved block: restore it and go on. If it's from another edition, say so, and ask again about the topics whose sections changed: https://rollingedition.com/upgrading-python-dependencies/changes lists them.
 
 ## The book's sections
 
-Each chapter of Edition 2027.01.1 and its sections, in order, with the examples each section runs and the terms it defines. Each section links to its place in the chapter beside this file, and each script is in `scripts/`. Read a section before you ask about it.
+Each chapter of Edition 2027.01.2 and its sections, in order, with the examples each section runs and the terms it defines. Each section links to its place in the chapter beside this file, and each script is in `scripts/`. Read a section before you ask about it.
 
 ### 1. Upgrade one project and see what changed
 

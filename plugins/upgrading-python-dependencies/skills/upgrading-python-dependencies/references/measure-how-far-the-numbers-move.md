@@ -3,13 +3,13 @@ title: "Upgrading Python Dependencies"
 chapter: "Measure how far the numbers move, and whether it matters"
 chapter_id: measure-how-far-the-numbers-move
 book: upgrading-python-dependencies
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: BGEG-569E
+edition_code: 1H04-E7XA
 canonical: https://rollingedition.com/upgrading-python-dependencies/measure-how-far-the-numbers-move
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Measure how far the numbers move, and whether it matters,” chapter 7 of Upgrading Python Dependencies, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/measure-how-far-the-numbers-move. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Measure how far the numbers move, and whether it matters,” chapter 7 of Upgrading Python Dependencies, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/upgrading-python-dependencies/measure-how-far-the-numbers-move. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Measure how far the numbers move, and whether it matters
 
@@ -23,7 +23,7 @@ Nothing else had changed. The visits, the settings and the code were the same, a
 
 How do you compare two models that score every visit and agree exactly on none? We'll try the obvious ways on one fit from each release, with the same settings. The visits are generated: 4,000 of them, each with one of 12 types of lift, four measurements, and whether it overran. The model trains on the first 3,200 and scores the other 800, and the list of 100 is drawn from those. In the output, data seed 11 names the set of visits that we treat as the company's. The training seed [comes in later](#compare-with-a-new-seed).
 
-Example `same-model-two-releases` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `same-model-two-releases` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """The company's model on two XGBoost releases: the same visits, the same settings, only the release differs.
@@ -98,7 +98,7 @@ The default concerns columns that hold categories, such as the type of lift. A t
 
 If this is the whole cause, the old release with the new value forced on it should give the new release's scores. It's the test that [chapter 4](#put-one-file-back) made with a file, made here with a setting. We run it on the company's visits and on two more generated sets, with ten fits on each, and keep one comparison with nothing forced as the control.
 
-Example `force-the-new-default` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `force-the-new-default` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Force the new default on 3.4.1 and compare it with 3.5.0, over three data seeds and ten training seeds.
@@ -190,7 +190,7 @@ Then compare the two files as you would any two versions of a text. For the comp
 
 [One setting changed the list](#prove-the-default-did-it), so one setting should change it back. The [release notes](https://xgboost.readthedocs.io/en/stable/changes/v3.5.0.html) name it: `max_cat_to_onehot=4` restores the previous behaviour. We add it to the company's settings on 3.5.0, and compare the result with the old release.
 
-Example `restore-the-old-way` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `restore-the-old-way` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Try the way back: 3.5.0 with max_cat_to_onehot=4, beside 3.5.0's own default, each against 3.4.1.
@@ -282,7 +282,7 @@ Something can move it. The company's settings train each tree on a random 80% of
 
 Now stay on the old release, with the same visits and the same settings, and change the training seed from 0 to any other number. How many of the 100 visits change? Write down your guess, and then look.
 
-Example `seed-noise` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `seed-noise` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.5.5 · packaging 26.4 · python-dateutil 4.0.0 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Visits changed when only the training seed changes, on each release, beside the visits that the upgrade changes.
@@ -378,7 +378,7 @@ Figure 7.1 draws the company's set. Each dot compares one new seed's list with s
 
 *Figure 7.1. Visits changed on the company's set: a new training seed on each release, and the upgrade.*
 
-![The upgrade's square lies within the range of the dots that new training seeds give on each release](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.1/figures/seed-noise.svg)
+![The upgrade's square lies within the range of the dots that new training seeds give on each release](https://rollingedition.ai/books/upgrading-python-dependencies/2027.01.2/figures/seed-noise.svg)
 
 That changes what the alarm was about. On the old release, only 27 visits are on the lists of all ten seeds, and 203 are on at least one. The company never had the 100 riskiest visits. It had one draw out of many, and there was nothing exact to go back to.
 
@@ -388,7 +388,7 @@ None of this says that the upgrade did nothing. It changed how the model splits 
 
 The company sends 100 second engineers either way. What it has to decide is which release makes the list, and how. For both, the measure that counts is how many visits on the list really overrun. Our visits are generated with that answer, so we can count it for every list. For your own, count it once the visits have happened.
 
-Example `decisions-that-change` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `decisions-that-change` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """True overruns among each list's 100 visits, on each release, over ten training seeds and three data seeds.
@@ -458,7 +458,7 @@ training seeds where 3.5.0 has the lower loss, data seed 37: 9
 
 *Stop making the list from one fit.* Fixing the seed doesn't help. It makes the list repeat itself, and it's still one draw. Fit the model with several training seeds instead, average each visit's scores, and rank the visits by the average. To see what that buys, the next example makes two such lists on each release, from ten seeds each and with no seed in common.
 
-Example `average-the-scores` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.1:
+Example `average-the-scores` (Python 3.13.16 · numpy 2.5.5 · packaging 26.4 · uv 0.14.0), passing in Edition 2027.01.2:
 
 ```python
 """Rank the visits by the average score of ten fits, and see how far that list moves with the seeds and the upgrade.
