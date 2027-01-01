@@ -3,13 +3,13 @@ title: "Language Models from the Ground Up"
 chapter: "From predicting to following instructions"
 chapter_id: from-predicting-to-following
 book: language-models-from-the-ground-up
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 2DC7-1M05
+edition_code: JSJ0-5FNK
 canonical: https://rollingedition.com/language-models-from-the-ground-up/from-predicting-to-following
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“From predicting to following instructions,” chapter 11 of Language Models from the Ground Up, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/from-predicting-to-following. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“From predicting to following instructions,” chapter 11 of Language Models from the Ground Up, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/from-predicting-to-following. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # From predicting to following instructions
 
@@ -17,7 +17,11 @@ By the end of this chapter you can explain how a model that predicts the next to
 
 The furniture and home-goods store's product names and descriptions are the text this book models, and every model in the book so far has done one thing: predict the next token of text like its training text. [Chapter 10](#inside-an-open-model) read [SmolLM2-360M](#inside-an-open-model), an open model trained that way on general text, and found it scored the store's names far worse, per word, than the store's own small model, and its descriptions worse. People don't want a continuation of their text; they want an answer to their request. Models are taught that in two further steps of training.
 
-**Instruction tuning**, or supervised fine-tuning, continues training a model on examples of requests paired with good responses, so that predicting the next token of such a pair means answering the request. Wei and colleagues found that tuning on many tasks phrased as instructions made a model better at tasks it had never seen ([Wei et al., 2022](https://arxiv.org/abs/2109.01652)). **Preference tuning** then trains a model to prefer the better of two responses to the same request. Ouyang and colleagues had people rank the responses, and trained with reinforcement learning from a reward model learned from those rankings ([Ouyang et al., 2022](https://arxiv.org/abs/2203.02155)); **Direct Preference Optimization**, DPO, does preference tuning without a reward model, with a simple loss on the preference pairs themselves ([Rafailov et al., 2023](https://arxiv.org/abs/2305.18290)).
+**Instruction tuning**, a form of supervised fine-tuning, is further training of a language model on requests paired with good responses. It teaches the model to answer a request instead of only continuing the text. The model still predicts the next token, but for such a pair that means answering the request. Wei and colleagues found that tuning on many tasks phrased as instructions made a model better at tasks it had never seen ([Wei et al., 2022](https://arxiv.org/abs/2109.01652)).
+
+**Preference tuning** is further training that teaches a language model to favour the better of two responses to the same request, as judged by people or by another model. It usually comes after instruction tuning, which teaches the model to answer requests at all. Ouyang and colleagues had people rank the responses, and trained with reinforcement learning from a reward model learned from those rankings ([Ouyang et al., 2022](https://arxiv.org/abs/2203.02155)).
+
+The reward model can be left out. **Direct Preference Optimization**, or DPO, is a method of preference tuning, which trains a language model to favour the better of two responses. It learns from the pairs of responses directly, with no separate reward model trained to score them. Its loss is a simple one, on the pairs themselves ([Rafailov et al., 2023](https://arxiv.org/abs/2305.18290)).
 
 **SmolLM2-360M-Instruct** is a small open language model from Hugging Face, with about 360 million parameters, trained to follow instructions. It is small enough to run on an ordinary laptop. It's the base model of [chapter 10](#inside-an-open-model) after both steps: supervised fine-tuning on public and curated datasets, then DPO on UltraFeedback ([model card](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct/blob/a10cc1512eabd3dde888204e902eca88bddb4951/README.md)). UltraFeedback's preference pairs were scored by a large language model, not by people ([Cui et al., 2023](https://arxiv.org/abs/2310.01377)). This chapter calls SmolLM2-360M the base model and SmolLM2-360M-Instruct the tuned model. The script `recordings/instruction_tuning.py` ran both once, at pinned revisions, decoding greedily, so each answer is the model's likeliest and the run can be repeated exactly, and saved what they wrote and how likely they found each token it wrote. Every measure of the two models comes from those files.
 
@@ -27,7 +31,7 @@ Both steps of tuning are training, with the loop of [chapter 8](#update-with-ada
 
 Lay one product out as a request and a response, its name as the request and its description as the response, the way the store's model already reads it. Then compute that model's loss over every token, and over the response's tokens only:
 
-Example `instruction-loss-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `instruction-loss-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Computes the store's model's loss on one product laid out as a request and a response, over every token and over
@@ -79,7 +83,7 @@ loss = −log σ(margin)
 
 with σ the logistic function from [chapter 4](#learn-by-predicting-neighbours) ([Rafailov et al., 2023](https://arxiv.org/abs/2305.18290), equation 7). Made-up log-probabilities keep the arithmetic in plain view, so this example uses them, with β = 0.1:
 
-Example `dpo-loss-by-hand` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `dpo-loss-by-hand` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """Computes the DPO margin and loss by hand for two made-up cases, with a fixed beta. The prose's point rests on the
@@ -116,9 +120,9 @@ Figure 11.1 draws the loss against the margin from −4 to 4, with the two cases
 
 *Figure 11.1. The DPO loss against the margin, with the two cases of the example marked at their margins.*
 
-![The loss falls steadily as the margin grows, and the two marked cases sit either side of zero](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/dpo-loss-curve.svg)
+![The loss falls steadily as the margin grows, and the two marked cases sit either side of zero](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.3/figures/dpo-loss-curve.svg)
 
-Example `figure-dpo-loss-curve` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `figure-dpo-loss-curve` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """Draws the DPO loss against the margin, with the two cases of dpo-loss-by-hand marked at their margins.
@@ -178,7 +182,7 @@ The store needs descriptions for products that have none, the job [chapter 9](#c
 
 Both models start from [chapter 9](#choosing-the-next-token)'s product, `front porch welcome sign wall décor`. Read what each wrote, then measure all 8 products the recording described, each without a description to draw on:
 
-Example `base-and-tuned` (Python 3.12.15), passing in Edition 2027.01.2:
+Example `base-and-tuned` (Python 3.12.15), passing in Edition 2027.01.3:
 
 ```python
 """Prints what the base and the tuned model wrote for one product with no description, then measures every such product's
@@ -236,11 +240,13 @@ Neither model knows anything about the products beyond their names. The base mod
 
 ## Format the request as the model was tuned {#format-the-request}
 
-The tuned model answered in the [previous section](#ask-base-and-tuned) because its request came in the layout it was tuned on. A tuned model's **chat template** is the layout it learned: special tokens that mark where a **system message**, instructions placed before the user's request, the request itself and the model's reply begin and end. The model learned to answer requests only in that layout, so a request in any other form is only text to continue. Libraries that load the model apply the template from the model's tokenizer files ([tokenizer configuration](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct/blob/a10cc1512eabd3dde888204e902eca88bddb4951/tokenizer_config.json)).
+The tuned model answered in the [previous section](#ask-base-and-tuned) because its request came in the layout it was tuned on. A **chat template** is the text layout that a chat model was trained on: special tokens that mark where each system, user and assistant message begins and ends. Prompts that don't follow it tend to get worse replies. The user message is the request, and the assistant message is the model's reply. This model learned to answer requests only in that layout, so a request in any other form is only text to continue. Libraries that load the model apply the template from the model's tokenizer files ([tokenizer configuration](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct/blob/a10cc1512eabd3dde888204e902eca88bddb4951/tokenizer_config.json)).
+
+The template's first message isn't the user's. A **system message** is a set of instructions placed before the user's request in a chat model's prompt, such as the role to play or the tone to take. The model reads it with every request, so it can change any reply.
 
 The tuned model's full prompt, and its reply beside the one it gives to the same request as plain text, show what it actually read:
 
-Example `chat-template` (Python 3.12.15), passing in Edition 2027.01.2:
+Example `chat-template` (Python 3.12.15), passing in Edition 2027.01.3:
 
 ```python
 """Prints the full prompt the tuned model read, with its chat template, and its reply with and without the template. The
@@ -274,7 +280,7 @@ tuned model, without it: .
 
 Tuning taught the model to follow requests in one layout, not requests in general. With the template, the request sits between `<|im_start|>user` and `<|im_end|>`, after a system message the template adds by default, `You are a helpful AI assistant named SmolLM, trained by Hugging Face`, and before `<|im_start|>assistant`, where the model's reply begins. The model replies with the description of the previous section. Without the template, given the same words as plain text, the tuned model writes `.` and stops.
 
-The system message matters too: it's part of every request the model reads, so a different one, such as a description of the store and its tone, can change any reply. That makes it a setting to choose and record, like a decoding setting in [chapter 9](#choosing-the-next-token).
+The system message matters too. The default says nothing about the store, and one that described the store and its tone could change every reply, so it's a setting to choose and record, like a decoding setting in [chapter 9](#choosing-the-next-token).
 
 **Working rule:** Always format requests to a tuned model with its own chat template, applied by the library from the model's tokenizer files, never assembled by hand. Check the template's default system message, since the model reads it on every request, and record the full formatted prompt with every answer you keep.
 
@@ -295,7 +301,7 @@ Made-up details belong to a wider problem. A **hallucination** is output from a 
 
 Class each model's answers for 40 products drawn at random, split by whether the product's data names a material. Where the data names none, will the tuned model make up fewer materials than the base model? Decide before you look.
 
-Example `made-up-materials` (Python 3.12.15), passing in Edition 2027.01.2:
+Example `made-up-materials` (Python 3.12.15), passing in Edition 2027.01.3:
 
 ```python
 """Classes both models' answers to the material question, split by whether the product's name or description names a
@@ -359,7 +365,7 @@ Instruction tuning didn't fix this, and on these products the base model, given 
 
 ## Check whether confidence warns you {#check-confidence}
 
-The [previous section](#measure-made-up-details) classed the tuned model's answers to the material question as supported or made up. If its made-up answers came with low confidence, low confidence could flag them. A model whose confidence matches how often it's right is **calibrated**, and Guo and colleagues found that the deep neural networks they studied often aren't: they were more confident than their accuracy warranted ([Guo et al., 2017](https://arxiv.org/abs/1706.04599)).
+The [previous section](#measure-made-up-details) classed the tuned model's answers to the material question as supported or made up. If its made-up answers came with low confidence, low confidence could flag them. Confidence says most when it matches how often a model is right. A **calibrated** model is one whose stated probabilities match what happens: of the cases it gives a 70% chance, about 70% turn out true. A model can rank cases well and still be badly calibrated. Guo and colleagues found that the deep neural networks they studied often aren't calibrated: they were more confident than their accuracy warranted ([Guo et al., 2017](https://arxiv.org/abs/1706.04599)).
 
 Confidence per token is a measure of how sure a language model was of its own text: the geometric mean of the probabilities it gave each token. Averaging this way lets short and long answers be compared fairly. The recording saved the probability the tuned model gave each token it wrote, its end token included, so this confidence can be computed for each answer:
 
@@ -369,7 +375,7 @@ the exponential of the average log-probability, the same average that perplexity
 
 Does confidence tell the two kinds apart? Compare the tuned model's confidence in its supported and made-up answers, and count how many of each a threshold of 0.5 per token would keep:
 
-Example `answer-confidence` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `answer-confidence` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """Compares the tuned model's confidence in its supported and made-up answers to the material question, and counts what a
@@ -413,9 +419,9 @@ Figure 11.2 draws each answer as a dot in its group's row, with the threshold da
 
 *Figure 11.2. Each answer's average probability per token, supported and made up, with the 0.5 threshold dashed.*
 
-![The made-up answers sit lower on average, but the two groups overlap in confidence](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/confidence-overlap.svg)
+![The made-up answers sit lower on average, but the two groups overlap in confidence](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.3/figures/confidence-overlap.svg)
 
-Example `figure-confidence-overlap` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `figure-confidence-overlap` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """Draws each supported and made-up answer's average probability per token as a dot, with the 0.5 threshold, so the two
@@ -473,7 +479,7 @@ The [material question](#measure-made-up-details) gave the model one product at 
 
 Place the asked product among 10 product listings: first, in the middle, or last. Then ask the tuned model, SmolLM2-360M-Instruct, what that product is made of. Count the answers that name only its own materials, as `lib.claims` checks them, for the 14 products whose data names one:
 
-Example `answer-position` (Python 3.12.15), passing in Edition 2027.01.2:
+Example `answer-position` (Python 3.12.15), passing in Edition 2027.01.3:
 
 ```python
 """Counts the tuned model's answers that name only the asked product's own materials, with the product first, in the middle
@@ -516,11 +522,11 @@ A product in the middle is found least often, the pattern Liu and colleagues fou
 
 [Chapter 10](#inside-an-open-model) found the general model far worse than the store's small model on the store's names, per word. Instruction tuning changes how a model answers, not what it knows about one store. Teaching the general model the store's text takes more training. **Fine-tuning** is continuing to train an already trained model on a smaller set of examples from a particular task or domain. It starts from the model's existing weights instead of random ones, so it needs far less data and computing than training from scratch. Here the examples are the store's names and descriptions, and the training loop is the same as [chapter 8](#update-with-adamw)'s.
 
-Full fine-tuning updates every weight, which for a model of hundreds of millions of parameters takes time and memory. **LoRA**, low-rank adaptation, is a way to fine-tune a large model cheaply: the original weights stay frozen, and training changes only small added matrices beside some of them. The result is a small file that can be stored and swapped separately from the model. For a weight matrix that maps k numbers to d numbers, it trains a matrix B of d by r and a matrix A of r by k, and adds their product to the weights: W + BA ([Hu et al., 2022](https://arxiv.org/abs/2106.09685)). With a small rank r, there's far less to train and store, and Hu and colleagues found it matched full fine-tuning on the tasks they tested.
+Full fine-tuning is further training of an already trained model in which every weight may change. It needs far more memory than methods such as LoRA, which train a small add-on and leave the original weights alone. For a model of hundreds of millions of parameters, it takes time as well. **LoRA**, low-rank adaptation, is a way to fine-tune a large model cheaply: the original weights stay frozen, and training changes only small added matrices beside some of them. The result is a small file that can be stored and swapped separately from the model. For a weight matrix that maps k numbers to d numbers, it trains a matrix B of d by r and a matrix A of r by k, and adds their product to the weights: W + BA ([Hu et al., 2022](https://arxiv.org/abs/2106.09685)). With a small rank r, there's far less to train and store, and Hu and colleagues found it matched full fine-tuning on the tasks they tested.
 
 A LoRA correction would train far fewer weights; count them on SmolLM2-360M, adapting the query and value weights of every layer, at two ranks, against full fine-tuning. The query weights map 960 numbers to 960; the value weights, because keys and values are grouped, map 960 to 320:
 
-Example `lora-parameters` (Python 3.12.15), passing in Edition 2027.01.2:
+Example `lora-parameters` (Python 3.12.15), passing in Edition 2027.01.3:
 
 ```python
 """Counts what LoRA would train on SmolLM2-360M, adapting the query and value weights of every layer at two ranks, and
@@ -562,7 +568,7 @@ This book doesn't run the fine-tuning: our judgement is that even LoRA, over the
 
 This book has scored every model the same way on names, from [chapter 3](#counting-further-back) on: perplexity per token of the store's tokenizer, on the store's validation names. The test names were kept aside so that choices made by looking at the validation names, such as the kept epochs and the mixing shares, couldn't flatter the results. This final comparison scores the five models that were chosen between on the 4,281 test names, with the mixing shares chosen on validation:
 
-Example `test-names` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `test-names` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Scores the five models the book chose between on the test names, each name's tokens and its end, and prints each

@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Explain what the model learned"
 chapter_id: explain-what-the-model-learned
 book: machine-learning-with-tabular-data
-edition: 2026.12.10
-verified: 2026-12-31
-edition_code: AC01-9J72
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: QJTE-BQA5
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/explain-what-the-model-learned
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Explain what the model learned,” chapter 9 of Machine Learning with Tabular Data, Edition 2026.12.10, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/explain-what-the-model-learned. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Explain what the model learned,” chapter 9 of Machine Learning with Tabular Data, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/explain-what-the-model-learned. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Explain what the model learned
 
@@ -23,11 +23,11 @@ We explain two models. The first is the carried logistic regression, the model t
 
 The ranking scores in the earlier chapters say how well a model orders the calls. They say nothing about which columns the order depends on, and the simplest way to ask is to break one column and see what the ranking loses.
 
-Take a fitted model and a set of calls it has not learned from. Shuffle one column's values among those calls, so that each call receives another call's value for that column while every other column stays where it was. Score the model again. If the score falls, the model was using that column to rank. If it barely moves, the fitted model's ranking of these calls does not depend on the column. The fall is the column's importance, and the same steps work for any model that scores calls.
+**Permutation importance is a measure of how much a model relies on one column: shuffle that column's values across the rows and see how far the model's score drops.** A bigger drop means that the score depends more on that column. Here the rows are calls that the fitted model has not learned from. In the shuffle each call receives another call's value for that column, while every other column stays where it was. If the score falls, the model was using that column to rank. If it barely moves, the fitted model's ranking of these calls does not depend on the column. The same steps work for any model that scores calls.
 
-**Permutation importance is the drop in a score when one column's values are shuffled across the scored calls.** Here the drop is averaged over five shuffles. [Breiman's 2001 paper on random forests](https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf) describes the idea for the held-out rows of each tree. This chapter uses it on a model that is already fitted, and the held-out calls must be ones the fit never saw. [scikit-learn's guide to permutation importance](https://scikit-learn.org/1.10/modules/permutation_importance.html) makes the same point: a column that matters on the training rows and not on held-out rows may mean the model has overfitted. The same guide explains why the importance that tree libraries compute from their own splits on the training rows can mislead, and this book does not use it.
+In this chapter the drop is averaged over five shuffles. [Breiman's 2001 paper on random forests](https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf) describes the idea for the held-out rows of each tree. This chapter uses it on a model that is already fitted, and the held-out calls must be ones the fit never saw. [scikit-learn's guide to permutation importance](https://scikit-learn.org/1.10/modules/permutation_importance.html) makes the same point: a column that matters on the training rows and not on held-out rows may mean the model has overfitted. The same guide explains why the importance that tree libraries compute from their own splits on the training rows can mislead, and this book does not use it.
 
-Example `permutation-by-hand` (Python 3.13.16 · interpret-core 0.7.8 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `permutation-by-hand` (Python 3.13.16 · interpret-core 0.7.8 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Shuffle each column of two fitted models and measure the drop in ROC AUC on June 2009, and check the drops against scikit-learn.
@@ -112,7 +112,7 @@ The hand-written drops match the library's. The code also runs scikit-learn's `p
 
 On June 2009 every shuffle stayed inside one month because the calls were one month. The later calls span many months, so the code keeps each shuffle inside its month. A shuffle across months would hand a call another month's economic values, a combination that no single month of the team's calls contains. Each model is fitted on all the development calls, and the score is within month because the team ranks calls inside a month. scikit-learn's permutation importance shuffles across all rows, so this chapter writes the within-month variant of the definition by hand.
 
-Example `importance-later-months` (Python 3.13.16 · interpret-core 0.7.8 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `importance-later-months` (Python 3.13.16 · interpret-core 0.7.8 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Compare the permutation ranking on June 2009 with the ranking on the later calls, for both models.
@@ -240,13 +240,13 @@ On the later calls `pdays` and `contact` lead both lists, as the table below sho
 
 ## Partial dependence curves {#partial-dependence-curves}
 
-A drop says how much a ranking leans on a column, but not in which direction, and not whether the lean holds across the column's whole range. A partial dependence curve answers both. For `age`, we set every development call's age to one value, average the model's predictions over the calls, and repeat for the next value in a grid.
+A drop says how much a ranking leans on a column, but not in which direction, and not whether the lean holds across the column's whole range. A partial dependence curve answers both.
 
-**Partial dependence is the model's average prediction as one column is set to each value in turn for every call.** The curve assumes that the column is independent of the others. [scikit-learn's guide to partial dependence](https://scikit-learn.org/1.10/modules/partial_dependence.html) says that assumption is often violated in practice, and [the last section](#explain-what-goes-wrong) comes back to it.
+**Partial dependence is a model's average prediction when one input is set to a given value in every row and the other inputs are left as they are.** Plotted over many values, it shows how the model responds to that input on average. For `age`, we set every development call's age to one value, average the model's predictions over the calls, and repeat for the next value in a grid. The curve assumes that the column is independent of the others. [scikit-learn's guide to partial dependence](https://scikit-learn.org/1.10/modules/partial_dependence.html) says that assumption is often violated in practice, and [the last section](#explain-what-goes-wrong) comes back to it.
 
 Both models use scikit-learn's `brute` method here, which averages the model's predictions directly. The default, `auto`, picks a faster method, `recursion`, for the boosting model, and this chapter prints no curve from that run; the `brute` averages below are not flat.
 
-Example `partial-dependence` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `partial-dependence` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Average and individual partial dependence of age and campaign for both models, fitted on all development calls.
@@ -328,13 +328,13 @@ The logistic regression's curves run parallel, and the boosting model's cross. F
 
 The team's question concerns one call, and the lists and curves so far average over calls. Here the question is what makes up one call's score.
 
-**A call's SHAP values split its score, on the log-odds scale, into one contribution per column that add up, with a base value, to the score; each contribution is the column's average change to the score as it joins the other columns, over every order in which they could join.** The base value is the model's average log-odds over a reference set of calls, and each contribution says how far one column moves this call's score from that base. A positive contribution raises the log-odds and a negative one lowers them.
+**SHAP values explain one prediction by splitting it into contributions, one from each input.** Added to a base value, the model's average output, they give the model's output for that case. Each contribution is that input's average effect on the output, over every order in which the inputs could be added. Here the output is a call's score on the log-odds scale, and the inputs are its columns. The base value is the model's average log-odds over a reference set of calls, and each contribution says how far one column moves this call's score from that base. A positive contribution raises the log-odds and a negative one lowers them.
 
 For the logistic regression the split needs no search. With the columns treated as independent, each column's contribution is the sum of its weights times how far the call's encoded values sit from their averages, and the base is the log-odds of an average call. [Chapter 5](#read-odds-ratios) read those weights as odds ratios. A boosting model has no such weight per column. Its score is a sum of 100 trees, and each tree splits the calls on several columns. [Lundberg and colleagues' 2020 paper in *Nature Machine Intelligence*](https://arxiv.org/abs/1905.04610) (the link is its open copy) describes an algorithm that computes SHAP values for tree ensembles exactly and in polynomial time, and the [shap library's TreeExplainer](https://shap.readthedocs.io/en/latest/generated/shap.TreeExplainer.html) implements it. This book uses shap 0.54.1. SHAP itself is not built from scratch in this chapter; the code calls the library.
 
 The boosting model from [chapter 6](#four-libraries-same-folds) is not explained as it stands. That model splits on categories. The tree explainer cannot read its category columns, and the same model fitted with category splits on ordinal codes failed the additivity check in our tests. So the code fits a numeric-only version: the same settings, the 19 columns as ordinal codes, and no category splits, all on the 2008 calls. The additive check runs on this version, and the statement that the sum adds up applies to this model alone.
 
-Example `shap-one-call` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · shap 0.54.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.5.0), passing in Edition 2026.12.10:
+Example `shap-one-call` (Python 3.13.16 · catboost 1.2.10 · lightgbm 4.7.0 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · shap 0.54.1 · threadpoolctl 3.8.0 · xgboost-cpu 3.5.0), passing in Edition 2027.01.1:
 
 ```python
 """Explain one call's log-odds with SHAP values from TreeExplainer, on a boosting model that uses only numeric codes.
@@ -416,9 +416,9 @@ The printed sum adds the base value to all 19 contributions, not only the five s
 
 A logistic regression reads as a sum of weights, so its explanation is the model itself. The other readable model in this chapter is the Explainable Boosting Machine, or EBM, from the `interpret-core` library, version 0.7.8. Its prediction is a sum of one curve per column, plus a few pairwise terms, a form that [Lou and colleagues (2013)](https://www.cs.cornell.edu/~yinlou/papers/lou-kdd13.pdf) call GA2M. The library's [documentation for the EBM](https://interpret.ml/docs/ebm.html) describes it as a glass-box model designed to be about as accurate as random forests and boosted trees.
 
-**A glass-box model is one that a person can read directly, from the model itself.** The two in this chapter are additive: each prediction is a sum of parts, one per column or pair of columns. The logistic regression is one. The EBM is another, and it differs in a way that matters here: each of its curves is fitted to its own column, so it can bend where the data bends. The logistic regression's numeric columns enter as straight lines on the log-odds scale, apart from the spline on `age`, and its categories as one step per level.
+**A glass-box model is one whose workings a person can read directly, such as a sum with one weight for each input.** No second method is then needed to estimate how it reached a prediction. The two in this chapter are additive: each prediction is a sum of parts, one per column or pair of columns. The logistic regression is one. The EBM is another, and it differs in a way that matters here: each of its curves is fitted to its own column, so it can bend where the data bends. The logistic regression's numeric columns enter as straight lines on the log-odds scale, apart from the spline on `age`, and its categories as one step per level.
 
-Example `ebm-against-boosting` (Python 3.13.16 · interpret-core 0.7.8 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `ebm-against-boosting` (Python 3.13.16 · interpret-core 0.7.8 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Compare a glass-box model (an explainable boosting machine) with the logistic regression and HistGradientBoosting on the

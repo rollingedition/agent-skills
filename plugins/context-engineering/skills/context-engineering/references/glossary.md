@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Context Engineering"
-edition: "2027.01.1"
+edition: "2027.01.2"
 canonical: "https://rollingedition.com/context-engineering/glossary"
 ---
 
 # Glossary of *Context Engineering*
 
-The 47 terms this book defines, as Edition 2027.01.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/context-engineering/glossary
+The 47 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/context-engineering/glossary
 
 ## adapter
 
@@ -57,7 +57,7 @@ A bootstrap interval is a confidence interval found by resampling: draw many sam
 
 ## cache breaker
 
-A cache breaker is an edit that changes a prompt at a point before the parts that should be reused, so the reuse stops at that point.
+In this book, a cache breaker is an edit, such as a timestamp added at the top of a prompt, that stops a cache from reusing the model's work on the text after it. That text is processed again even though it hasn't changed.
 
 - Contrasts with: reusable prefix
 - Defined in: [What breaks a prefix](order-context-for-the-cache.md#what-breaks-a-prefix)
@@ -84,7 +84,7 @@ Compaction, in a language model application, is replacing the older part of a co
 
 ## context
 
-A context is everything that the model reads on one call, from the system message to the question, rendered through its chat template.
+A context, for a language model, is everything that the model reads on one call: the instructions, the descriptions of its tools, the conversation so far, any documents added and the question. Beyond its training, that's all it has to answer from.
 
 - Close to: https://rollingedition.com/concepts/natural-language-processing/context
 - Contrasts with: https://rollingedition.com/concepts/retrieval-augmented-generation/context
@@ -95,21 +95,21 @@ A context is everything that the model reads on one call, from the system messag
 
 ## context rot
 
-Context rot is the fall in a model's accuracy as its input grows, on a task it otherwise does.
+Context rot is the drop in a language model's accuracy as its input gets longer, even when the task stays the same and the input fits the context window. A long prompt can get a worse answer than a short one with the same facts.
 
 - Defined in: [Recall at two history lengths](keep-conversations-and-memory-useful.md#recall-against-history-length)
 - Address: https://rollingedition.com/concepts/prompt-engineering/context-rot
 
 ## context spec
 
-A context spec is one versioned file that says which parts go into a prompt, at what budget and in what order.
+In this book, a context spec is one versioned file that says which parts go into a language model's prompt, in what order and within what token limit.
 
 - Defined in: [The final context spec](optimise-the-prompt-with-dspy.md#the-final-context-spec)
 - Address: https://rollingedition.com/concepts/prompt-engineering/context-spec
 
 ## context window
 
-the context window is the most tokens a model can hold at once, prompt and answer together.
+A context window is the most text that a language model can work with at once, counted in tokens, with the prompt and the answer together. Anything that doesn't fit has to be shortened or left out.
 
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/context-window
 - Defined in: [A budget belongs to a model](count-tokens-and-set-a-budget.md#a-budget-belongs-to-a-model)
@@ -147,7 +147,7 @@ A dev split, or validation split, is the part of a dataset used to compare versi
 
 ## DSPy program
 
-DSPy describes a language model pipeline as a program whose calls to a model go through declared modules, and whose parameters a compiler can change to raise a metric
+A DSPy program is Python code, written with the DSPy library, that calls a language model through declared modules instead of prompts assembled by hand. An optimiser can change the instructions and examples in those modules to raise the program's score on a chosen metric.
 
 - Implemented by: dspy 3.5.1
 - Defined in: [The task as a DSPy program](optimise-the-prompt-with-dspy.md#the-task-as-a-dspy-program)
@@ -193,7 +193,7 @@ A gold clause is a clause of a document marked, in a test set, as holding the ev
 
 ## grammar
 
-A grammar is a set of rules that the decoder follows, and it allows only the tokens that keep the reply inside the rules.
+A grammar, for a language model's output, is a set of rules for what a well-formed reply looks like, used to block each token that would break them, so that the reply keeps to a format such as JSON. It controls the form of the answer, not whether the answer is right.
 
 - The same as: https://rollingedition.com/concepts/document-parsing/grammar
 - Comes before: masking
@@ -213,7 +213,7 @@ A held-out set, also called a test split, is the part of a dataset kept out of t
 
 ## history policy
 
-history policies, which are rules for what each prompt sends of the conversation so far
+In this book, a history policy is a rule for how much of a conversation goes into each new prompt, such as all of it, a summary or a few facts. A language model sees only its prompt, so it can't use what the policy leaves out.
 
 - Part of: context spec
 - Defined in: [Keep long conversations and memories useful](keep-conversations-and-memory-useful.md)
@@ -221,7 +221,7 @@ history policies, which are rules for what each prompt sends of the conversation
 
 ## in-context learning
 
-the model using examples in its prompt, with no training on them and no change to its weights.
+In-context learning is a model doing a task from examples placed in its input, with no training on them. Its weights don't change, so it lasts only while the examples are in the input.
 
 - Close to: https://rollingedition.com/concepts/supervised-learning/in-context-learning
 - Defined in: [Shots and what they cost](choose-the-examples.md#shots-and-what-they-cost)
@@ -297,7 +297,7 @@ Prefill is the first phase of generating a reply, in which a language model proc
 
 ## prefix cache
 
-A prefix cache keeps the work that a model did on a prompt's start, so a later call whose prompt begins the same way can skip that work.
+A prefix cache is a store of the work that a language model did on the start of a prompt. A later call that starts with exactly the same tokens can reuse it while it's still stored, which cuts the wait and often the cost.
 
 - Defined in: [What a prefix cache reuses](order-context-for-the-cache.md#what-a-prefix-cache-reuses)
 - Address: https://rollingedition.com/concepts/prompt-engineering/prefix-cache
@@ -363,7 +363,7 @@ In this book, the structured trip state is a short record of a trip's details, s
 
 ## token
 
-A token is the unit a model reads and writes: whatever its tokenizer cuts the text into.
+A token is the unit of text a language model reads and writes: a word, part of a word or a punctuation mark, as cut by the model's tokenizer. Model limits and prices are counted in tokens.
 
 - The same as: https://rollingedition.com/concepts/natural-language-processing/token
 - The same as: https://rollingedition.com/concepts/large-language-models/token
@@ -385,7 +385,7 @@ In this book, the token bill is the number of tokens that each part of a prompt 
 
 ## token budget
 
-A token budget is the most tokens one call's prompt may use for a given model, after a reserve is kept for the reply.
+A token budget is the most tokens that one model call's prompt may use, after leaving room for the reply. It keeps a prompt within the model's context window and its cost in check, and forces a choice about what to include.
 
 - Close to: https://rollingedition.com/concepts/large-language-models/token-budget
 - Close to: https://rollingedition.com/concepts/large-language-models/prompt-budget
@@ -397,7 +397,7 @@ A token budget is the most tokens one call's prompt may use for a given model, a
 
 ## tokenizer
 
-A tokenizer is the fixed procedure that cuts text into a model's tokens, and another model's tokenizer cuts the same text differently.
+A tokenizer is the fixed procedure that cuts text into tokens, the units a language model reads, and turns the model's output back into text. Models use different ones, so the same text can give different token counts.
 
 - The same as: https://rollingedition.com/concepts/large-language-models/tokenizer
 - Close to: https://rollingedition.com/concepts/natural-language-processing/tokenizer
@@ -407,7 +407,7 @@ A tokenizer is the fixed procedure that cuts text into a model's tokens, and ano
 
 ## tool definition
 
-A tool definition is text in the prompt. The model reads its name, its description and its argument schema on every call, whether the request needs the tool or not, so the whole list is billed on every call.
+A tool definition is the text that tells a language model about a tool it can call: its name, what it does and which arguments it takes. It's sent with the prompt, so it uses tokens on every call.
 
 - Close to: https://rollingedition.com/concepts/ai-agents/tool-definition
 - Part of: context
@@ -418,7 +418,7 @@ A tool definition is text in the prompt. The model reads its name, its descripti
 
 ## tool-selection accuracy
 
-Tool-selection accuracy, tool selection for short, is the share of items where the model names the right tool.
+Tool-selection accuracy is the share of test cases in which a model picks the right tool for the request. It doesn't say whether the arguments were right.
 
 - Also: tool selection
 - The same as: https://rollingedition.com/concepts/ai-agents/tool-selection-accuracy

@@ -3,13 +3,13 @@ title: "Small Open Models"
 chapter: "Version the router, watch its hand-offs and fall back to people"
 chapter_id: version-watch-and-fall-back
 book: small-open-models
-edition: 2026.12.22
-verified: 2026-12-29
-edition_code: GPSR-HBYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: YY4R-EXV1
 canonical: https://rollingedition.com/small-open-models/version-watch-and-fall-back
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Version the router, watch its hand-offs and fall back to people,” chapter 9 of Small Open Models, Edition 2026.12.22, examples passed Dec 29, 2026. By Rolling Edition, https://rollingedition.com/small-open-models/version-watch-and-fall-back. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Version the router, watch its hand-offs and fall back to people,” chapter 9 of Small Open Models, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/small-open-models/version-watch-and-fall-back. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Version the router, watch its hand-offs and fall back to people
 
@@ -23,13 +23,13 @@ This chapter covers what running your own model adds: versions, a fallback to pe
 
 A router is more than its model. It is the base model, the adapter trained on that base, the threshold that sends a message to a person, and the data and recipe that produced the adapter. Two routers that differ in any one of these can answer the same message differently. A log line that says only "the router" cannot tell them apart.
 
-The adapter's files do not include the base model. The [PEFT checkpoint guide](https://raw.githubusercontent.com/huggingface/peft/v0.21.2/docs/source/developer_guides/checkpoint.md) says the saved weights hold only the adapter module's parameters, nothing from the base. The adapter therefore has to name the base it was trained on, and the name has to be exact. This book names the base by its commit, the pin in `examples/models.toml`, because a short commit hash will not do. The [Hugging Face download guide, at v2.4.0](https://huggingface.co/docs/huggingface_hub/v2.4.0/en/guides/download) requires the full-length hash whenever a commit is given. With no revision named, the download takes whatever the `main` branch holds. A branch name therefore moves with the branch, and it is not a pin. Chapter 5 recorded the base revision in the adapter's manifest, next to the threshold, the data commit and the recipe hash.
+The adapter's files do not include the base model. The [PEFT checkpoint guide](https://raw.githubusercontent.com/huggingface/peft/v0.22.0/docs/source/developer_guides/checkpoint.md) says the saved weights hold only the adapter module's parameters, nothing from the base. The adapter therefore has to name the base it was trained on, and the name has to be exact. This book names the base by its commit, the pin in `examples/models.toml`, because a short commit hash will not do. The [Hugging Face download guide, at v2.8.0](https://huggingface.co/docs/huggingface_hub/v2.8.0/en/guides/download) requires the full-length hash whenever a commit is given. With no revision named, the download takes whatever the `main` branch holds. A branch name therefore moves with the branch, and it is not a pin. Chapter 5 recorded the base revision in the adapter's manifest, next to the threshold, the data commit and the recipe hash.
 
 A version is written into the name. `banking77-lora-v1` is the recorded LoRA adapter, trained for one epoch on the training rows outside the dev split, version one. A new recording of the same recipe is `v2`, and it gets its own name and its own manifest. The manifest has no separate version field. The name is the version, and [chapter 8](serve-the-router-on-a-cpu#one-route-that-returns-the-hand-off)'s route reports the version as the suffix of the adapter's name. For `banking77-lora-v1` that suffix is `v1`. The int8 copy from [chapter 7](quantize-and-measure) is a different model, `banking77-lora-v1-int8`, and this route does not serve it. Its suffix would read `int8`, so a copy served by name needs a version field of its own.
 
 The first check reads the manifest and compares its base revision with the pin. It prints the adapter's name first, followed by the comparison:
 
-Example `adapter-manifest-check` (Python 3.12.15 · fastapi 0.170.1 · peft 0.22.0 · pydantic 2.14.4 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+Example `adapter-manifest-check` (Python 3.12.15 · fastapi 0.170.1 · peft 0.22.0 · pydantic 2.14.4 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Show what the adapter check does before a route loads an adapter, and what it does to two edited copies.
@@ -101,7 +101,7 @@ The name carries the version, banking77-lora-v1, and the base revision matches t
 
 ## Check the adapter's files against its manifest {#check-the-adapters-files-against-its-manifest}
 
-A load is not a version check. The [PEFT checkpoint guide](https://raw.githubusercontent.com/huggingface/peft/v0.21.2/docs/source/developer_guides/checkpoint.md) notes that most entries in a LoRA config are not needed to load the model, so a load can succeed with a config that someone has changed by hand. A successful load does not show that the adapter is the pinned one. The extra-key copy below still loads, and that load raises a warning naming the extra key. A mismatched base does fail at load, with a state-dict error, in the research probe; this example does not print that case.
+A load is not a version check. The [PEFT checkpoint guide](https://raw.githubusercontent.com/huggingface/peft/v0.22.0/docs/source/developer_guides/checkpoint.md) notes that most entries in a LoRA config are not needed to load the model, so a load can succeed with a config that someone has changed by hand. A successful load does not show that the adapter is the pinned one. The extra-key copy below still loads, and that load raises a warning naming the extra key. A mismatched base does fail at load, with a state-dict error, in the research probe; this example does not print that case.
 
 So the check compares the adapter with its manifest, in three parts. It computes the SHA-256 of `manifest.json` itself, and compares it with the digest pinned for the adapter's name in `examples/adapter-pins.json`. The pin covers every field the manifest holds, including the threshold, the base revision and the output digests. It computes the SHA-256 of each output file the manifest lists, and compares it with the digest the manifest records. It also reads the three LoRA settings in the config, the rank, the alpha that sets the scaling and the target layers, and compares them with the manifest. The printed lines give how many of each agree, and whether the route may load the folder.
 
@@ -115,17 +115,17 @@ The route in [chapter 8](serve-the-router-on-a-cpu#load-the-model-once-at-startu
 
 ## Watch the hand-off rate {#watch-the-hand-off-rate}
 
-The hand-off rate is the number of messages below the threshold divided by all the messages in a window. [Chapter 2](measure-the-routing-task#three-measures-each-with-its-denominator) defined it, and this chapter watches it over time. A watch needs three things, a window, a baseline and a rule for when a window has moved too far from the baseline.
+The hand-off rate is the number of messages below the threshold divided by all the messages in a window. [Chapter 2](measure-the-routing-task#three-measures-each-with-its-denominator) defined it, and this chapter watches it over time. In this book, the hand-off watch is a monitor that compares the share of messages passed to a person in each period with a baseline, and flags a period that has moved too far from it. So a watch needs three things: a window, which is the period, a baseline, and a rule for how far is too far.
 
-The baseline is the hand-off rate on the dev split at the adapter's threshold. `dev_handed_off` computes it by routing all the dev messages once and counting the hand-offs, which comes to 148/1003 (14.8%). The threshold example in [chapter 5](fine-tune-with-lora#choose-the-threshold-on-dev) prints the same count, 148/1003 (14.8%). The two agree, so the baseline is the one that chapter chose the threshold on.
+The baseline comes from the dev split. In this book, the dev baseline is the share of messages that the model passes to a person, measured on the development data, which later shares are compared with. It is taken at the adapter's threshold. `dev_handed_off` computes it by routing all the dev messages once and counting the hand-offs, which comes to 148/1003 (14.8%). The threshold example in [chapter 5](fine-tune-with-lora#choose-the-threshold-on-dev) prints the same count, 148/1003 (14.8%). The two agree, so the baseline is the one that chapter chose the threshold on.
 
 A baseline from dev is not a forecast for the inbox. The dev split is drawn from training rows, team by team. The test sample is drawn from the test split. Neither is a sample of the inbox's traffic, and the mix of teams in live messages is not known. A gap between a window and the baseline is therefore a question to ask, and it does not answer the question itself.
 
-The drift rule is this book's choice, not a figure from a source. A window's hand-off rate drifts when it is more than a stated number of points from the baseline, in either direction. The rule as printed reads more than 10 points from the baseline. Whoever runs the watch should choose a number of their own and write it down before reading the windows.
+Drift is a change over time in a model's inputs or behaviour, away from the conditions it was tested in. It's often caught by comparing a measure, such as the share of low-confidence answers, with an earlier level of the same measure. Here the measure is the hand-off rate and the earlier level is the dev baseline. The drift rule is this book's choice, not a figure from a source. A window's hand-off rate drifts when it is more than a stated number of points from the baseline, in either direction. The rule as printed reads more than 10 points from the baseline. Whoever runs the watch should choose a number of their own and write it down before reading the windows.
 
 The committed test sample, `test_1001`, has no dates, so the windows are cut from its first 100 messages. The first two windows, of 25 messages each, are the first messages of the sample, in sample order. Weeks 3 and 4 are a replay, not new traffic. For those two weeks, the example takes the sample's next messages, sorts them by the router's confidence from lowest to highest, and splits the sorted list in two. The example marks the replay as simulated in its printed line, simulated replay of sample messages 51 to 100. The replay is built to produce a spread of confidences, so it shows what the rule does with a skewed window, and like the baseline it says nothing about the inbox.
 
-Example `handoff-windows` (Python 3.12.15 · peft 0.22.0 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+Example `handoff-windows` (Python 3.12.15 · peft 0.22.0 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Watch the router's hand-off rate week by week on a fixed, ordered sample of test_1001, against the dev baseline.
@@ -220,21 +220,23 @@ Week 3 is the other kind of window. Its lowest confidence is 0.246, its hand-off
 
 The [hand-off watch](#watch-the-hand-off-rate) counts how many messages go to a person. It leaves two questions open, whether the router was right on the messages it handed off and whether it was right on the messages it kept. This section describes how the first would be answered. It is a next step. This chapter draws no sample, reports no labels and gives no number for it.
 
-A person would label a sample of the handed-off messages, drawn with a fixed seed, and the labels would say which team the person chooses for each. Set against the team the router's model would have chosen, they would show how often the two differ on the messages the router was unsure of. A router that is unsure about a message is the one whose choices people should check most, so this sample is the one to draw first. A reader who builds it can use the gold labels of a public dataset as a stand-in for a person's labels, and should say so in the report.
+In this book, the sample of handed-off messages is a random selection of the messages that the system passed to people, each with the right answer added by a person, to see how often the model would have been right on them. Here the answer is a team, and the sample would be drawn with a fixed seed. Set against the team the router's model would have chosen, the labels would show how often the two differ on the messages the router was unsure of. A router that is unsure about a message is the one whose choices people should check most, so this sample is the one to draw first. A reader who builds it can use the gold labels of a public dataset as a stand-in for a person's labels, and should say so in the report.
 
-A sample of handed-off messages does not say how the router does on the messages it keeps. The keeps are the messages whose teams the route returned, and the hand-off never sends them to a person. Their accuracy can be estimated only when people check some of them too, after the route has already answered them. The check on kept messages is a second sample, drawn in the same way, and it is not a by-product of the sample of handed-off messages. The measure is accuracy on the messages not handed off, with its count and its denominator, as [chapter 5](fine-tune-with-lora#choose-the-threshold-on-dev) set it.
+A sample of handed-off messages does not say how the router does on the messages it keeps. In this book, a kept message is one that the small model routes by itself, because its confidence is high enough, instead of passing it to a person. The route returns its team. So the accuracy on kept messages can be estimated only when people check some of them too, after the route has already answered them.
+
+That check needs a second sample. In this book, the kept-message sample is a random sample of the messages that the small model routed by itself, checked by a person to see how often it was right. It would be drawn in the same way as the first, and it is not a by-product of the sample of handed-off messages. The measure is accuracy on the messages not handed off, with its count and its denominator, as [chapter 5](fine-tune-with-lora#choose-the-threshold-on-dev) set it.
 
 **Working rule:** When you build the sample, draw it with a fixed seed, print how many messages were labelled, and report how often the router's team and the person's team agree, with its count. Label a sample of kept messages on the same schedule, and read the router's accuracy on kept messages only from that sample. Never read the kept rate off the handed-off sample.
 
 ## Fall back to a person {#fall-back-to-a-person}
 
-The route returns a flag and no team for a handed-off message, as [chapter 8](serve-the-router-on-a-cpu#one-route-that-returns-the-hand-off) built it. Something must still happen to that message. The rule in this chapter is that a handed-off message always goes to a person. The recorded answer of the stand-in, Qwen3-4B-Instruct-2507, may travel with a handed-off message as a suggestion, labelled as the stand-in's, and the person decides whether to use it. The stand-in's answers on `test_1001` are recorded in `standin-baseline` ([chapter 2](measure-the-routing-task#the-baseline-from-recorded-answers)). The router's team is never returned for a handed-off message.
+The route returns a flag and no team for a handed-off message, as [chapter 8](serve-the-router-on-a-cpu#one-route-that-returns-the-hand-off) built it. Something must still happen to that message. The rule in this chapter is that a handed-off message always goes to a person. Another model's answer may travel with the message as a suggestion. A suggestion is a model's answer shown to a person who makes the final decision, labelled as coming from the model. The person may use it or set it aside. Here it is the recorded answer of the stand-in, Qwen3-4B-Instruct-2507, labelled as the stand-in's. The stand-in's answers on `test_1001` are recorded in `standin-baseline` ([chapter 2](measure-the-routing-task#the-baseline-from-recorded-answers)). The router's team is never returned for a handed-off message.
 
 The route's JSON has `team`, `confidence`, `handed_off`, `adapter` and `version`, and it has no field that says who answered. A fallback answer must therefore never go out in that shape. A reader who wants a suggestion in the response adds a field of their own, on purpose, and says in the response what the field is.
 
 The book does not teach a call to a hosted model as the fallback, and it sets no threshold for the stand-in. Its answers come from a recording, which the fallback script reads. That script measures how often the suggestion is right, and it does not decide anything from that measure.
 
-Example `fallback-to-larger-model` (Python 3.12.15 · peft 0.22.0 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+Example `fallback-to-larger-model` (Python 3.12.15 · peft 0.22.0 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Hand each handed-off message to a person, with the stand-in's recorded answer as a labelled suggestion.
@@ -301,7 +303,7 @@ The suggestions are right on 4/10 of the handed-off messages that carry one. Tha
 
 A drifting window is a signal to look, and it does not on its own start a retraining. The book sets three triggers, and this section states each one. The first is drift, the rule in this chapter's watch applied to consecutive windows. The book retrains when two consecutive windows drift, a number no source gives, and you may choose another, provided you state it in advance. The second trigger is a team added to the 77 the router returns. The router has no training rows for it, and people's labels would show it as a team outside the 77. The third is a rise in wrong teams on messages the router keeps, confirmed in the kept-message sample from the previous section. It is not the sample of handed-off messages, whose teams are never returned, so wrong teams there are expected and do no harm. The retrain script below exercises only the first. The recorded data holds no added team and no person's labels, so the second and third are rules without a test here.
 
-Example `retrain-trigger` (Python 3.12.15 · peft 0.22.0 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+Example `retrain-trigger` (Python 3.12.15 · peft 0.22.0 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Decide whether to retrain, as a rule over the weekly drift flags from handoff-windows. The rule is the book's choice,
@@ -379,7 +381,7 @@ You notice the first kind of failure when the app is built. A refused folder rai
 ## The decisions this chapter made {#the-decisions-this-chapter-made}
 
 - A handed-off message always goes to a person. The stand-in's answer, when there is one, is a labelled suggestion, and the chapter counts how often it is right.
-- The version check pins the SHA-256 of each adapter's `manifest.json` in `examples/adapter-pins.json`, checks the output files and LoRA settings against the manifest, and `make_app` refuses to build on any mismatch or a moved base pin.
+- In this book, the version check compares a fine-tuned model's files and settings with the record made when it was trained, and stops the application from starting if any of them differ. It pins the SHA-256 of each adapter's `manifest.json` in `examples/adapter-pins.json`, checks the output files and LoRA settings against the manifest, and `make_app` refuses to build on any mismatch or a moved base pin.
 - The drift rule is 10 points from the dev baseline, in either direction, on windows of 25 messages.
 - A retrain is due when two consecutive windows drift. The second and third triggers are stated rules, not tested here.
 

@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Turn probabilities into decisions"
 chapter_id: probabilities-into-decisions
 book: machine-learning-with-tabular-data
-edition: 2026.12.10
-verified: 2026-12-31
-edition_code: AC01-9J72
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: QJTE-BQA5
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/probabilities-into-decisions
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Turn probabilities into decisions,” chapter 8 of Machine Learning with Tabular Data, Edition 2026.12.10, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/probabilities-into-decisions. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Turn probabilities into decisions,” chapter 8 of Machine Learning with Tabular Data, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/probabilities-into-decisions. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Turn probabilities into decisions
 
@@ -23,13 +23,13 @@ So this chapter builds one check: whether the carried model's probabilities matc
 
 Do the carried model's probabilities match the outcomes they predict, month by month?
 
-A model is **calibrated** when, among the calls it gives a probability p, the share that subscribe is close to p. Calibration is about the level of the probabilities, not their order. A model can rank the calls well and still give each of them a probability that is too high or too low. The [log loss and the Brier score](#precision-log-loss-brier) score the probabilities themselves, level included, which the ranking measures do not.
+A **calibrated** model is one whose stated probabilities match what happens: of the cases it gives a 70% chance, about 70% turn out true. A model can rank cases well and still be badly calibrated. Calibration is about the level of the probabilities, not their order: each one can be too high or too low while the order is right. Here the carried model is calibrated when, among the calls that it gives a probability p, the share that subscribe is close to p. The [log loss and the Brier score](#precision-log-loss-brier) score the probabilities themselves, level included, which the ranking measures do not.
 
 The model this chapter checks is the one that [chapter 7's rule](#tune-what-goes-wrong) carried forward: chapter 5's final logistic regression. The rule kept it because the tuned boosting model did not beat it on the unused months, March and April 2009. A logistic regression is not calibrated by construction. It is fitted to the months it sees, and its penalty, set by the `alpha` value of [chapter 5](#regularisation-and-scaling), pulls its weights toward zero. Whether its probabilities hold on a later month is a question for the examples.
 
 The check uses the [forward folds](#forward-folds-by-month): each month from March to June 2009 is predicted by a model fitted only on the months before it. Pooled, those predictions cover the forward calls, and the check compares them with what happened.
 
-Example `calibration-by-hand` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `calibration-by-hand` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Bin the carried model's forward probabilities and compare each bin's mean prediction with the rate that subscribed.
@@ -106,7 +106,13 @@ The middle bin looks calibrated and the lowest bin does not, and a pooled score 
 
 Which way of correcting the carried model's probabilities does best on a month that the correction did not see?
 
-A **calibrator** is a small second step that takes a model's probability and returns a corrected one, and it is fitted on calls that the model did not train on, so that its corrections reflect how the model errs on calls it has not seen. scikit-learn's `CalibratedClassifierCV` offers three methods. The sigmoid method fits a logistic curve to the scores, which [scikit-learn's calibration guide](https://scikit-learn.org/1.10/modules/calibration.html) calls Platt's method. The isotonic method fits a step function that never falls. It is the more flexible of the two, and the guide says it does as well as or better than the sigmoid once there are about 1,000 samples or more. [Niculescu-Mizil and Caruana (2005)](https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf) found isotonic regression more prone to overfitting than Platt scaling when data is scarce. The third method, temperature scaling, divides the model's logit, its log-odds, by one fitted number. It has no shift term: it only stretches or squeezes the log-odds around even odds, so it moves the average only as a side effect of changing the spread. The sigmoid method also fits a shift. [Guo and colleagues (2017)](https://arxiv.org/abs/1706.04599) call it a single-parameter variant of Platt scaling.
+A **calibrator** is a small second model that takes another model's score or probability and returns a corrected probability, with the aim that events given a 70% chance happen about 70% of the time. It is fitted on data that the first model was not trained on. That way its corrections reflect how the first model errs on calls it has not seen. scikit-learn's `CalibratedClassifierCV` offers three methods, and they differ in the shape of the correction.
+
+The sigmoid method, or Platt scaling, is a way to correct a classifier's probabilities: it fits a logistic curve from the model's scores to how often the outcome happened. With only two parameters, it needs little data. One parameter stretches or squeezes the scores, and the other shifts them. [scikit-learn's calibration guide](https://scikit-learn.org/1.10/modules/calibration.html), which traces the method to Platt, counts small samples among the cases where it is most effective.
+
+The isotonic method, or isotonic regression, is a way to correct a model's probabilities: it fits a step function that never falls, from the model's scores to how often the outcome happened. It assumes no other shape, so it needs more data than a simple curve. It is the more flexible of the two, and the guide says it does as well as or better than the sigmoid once there are about 1,000 samples or more. [Niculescu-Mizil and Caruana (2005)](https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf) found isotonic regression more prone to overfitting than Platt scaling when data is scarce.
+
+The third method has a single parameter. Temperature scaling is a way to correct a classifier's overconfident or underconfident probabilities: divide its raw scores by one number, fitted on data kept out of training, before turning them into probabilities. The class it finds likeliest does not change. Here the raw score is the model's logit, its log-odds. The method has no shift term: it only stretches or squeezes the log-odds around even odds, so it moves the average only as a side effect of changing the spread. [Guo and colleagues (2017)](https://arxiv.org/abs/1706.04599) call it a single-parameter variant of Platt scaling.
 
 The carried model has to stay fixed while the calibrator learns. Wrapping it in `FrozenEstimator` makes the calibrator's fit leave the model alone, so the calibrator learns only from the calls it is given. The calibration guide requires the calibration calls to be kept apart from the calls that the model was fitted on, and the example keeps them apart.
 
@@ -116,7 +122,7 @@ The choice rule is fixed before the numbers. The candidate with the lowest Brier
 
 The output gives each candidate's scores on May, where the choice is made, and on June, where it is reported, with each calibrator's paired difference from the uncalibrated model.
 
-Example `calibrators-compared` (Python 3.13.16 · imbalanced-learn 0.14.2 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `calibrators-compared` (Python 3.13.16 · imbalanced-learn 0.14.2 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Choose a calibrator on May 2009 and report it on June 2009, a month the choice never saw.
@@ -200,7 +206,7 @@ On June all three calibrators beat the uncalibrated model, each by an establishe
 
 *Figure 8.1. Reliability on June 2009's calls: uncalibrated on the left, and three calibrators, each fitted on March to May 2009, on the right.*
 
-![Two reliability panels on June 2009's calls: on the left the uncalibrated model's bins, and on the right the bins of three calibrators, sigmoid, isotonic and temperature, each fitted on March to May 2009, each bin's mean prediction set against its observed rate.](https://rollingedition.ai/books/machine-learning-with-tabular-data/2026.12.10/figures/reliability-before-after.svg)
+![Two reliability panels on June 2009's calls: on the left the uncalibrated model's bins, and on the right the bins of three calibrators, sigmoid, isotonic and temperature, each fitted on March to May 2009, each bin's mean prediction set against its observed rate.](https://rollingedition.ai/books/machine-learning-with-tabular-data/2027.01.1/figures/reliability-before-after.svg)
 
 Figure 8.1 sets the uncalibrated model's bins beside its bins after each of three calibrations fitted on March to May. Each bin is a range of predicted probability. Look at how far each bin sits from the diagonal, where the mean prediction equals the observed rate; the mean predictions in the next paragraph give the size of that gap on June's calls.
 
@@ -216,7 +222,7 @@ Here the model is fitted on the 2008 calls, 27,690 of them. It fits isotonic reg
 
 The output follows the later calls through the calibrator: the rate, the mean prediction and the ranking before and after, then where those calls fall against the range that the calibrator was fitted on.
 
-Example `base-rate-shift` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `base-rate-shift` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Fit the model on the 2008 calls, calibrate it on March to June 2009, and score the later calls, before and after.
@@ -309,11 +315,11 @@ Three things follow for a team, and the output tests none of them outright. The 
 
 At what probability does a call pay, and what cut-off does the value of a call support?
 
-The **expected value** of a call is the value of a subscription times its probability, minus the cost of the call. This book values a subscription at 8 illustrative units and a call at 1 unit, whether or not the client subscribes. The expected value of a call is then eight times p, minus 1, where p is the probability that the client subscribes. The call pays when that is above zero, which is when p is above 1/8. That gives a threshold of 0.125, and this is the only place the book states it. [Elkan (2001)](https://cseweb.ucsd.edu/~elkan/rescale.pdf) gives the general form of such a cut-off for any pair of costs. The rule also assumes that p is a calibrated probability, because a threshold is only as good as the probabilities it is applied to.
+**Expected value** is the average result of a decision over many repeats: the value of each possible outcome times its probability, added up. For a sales offer, it is the chance of a sale times the profit, minus the cost of the offer. A call is such an offer. This book values a subscription at 8 illustrative units and a call at 1 unit, whether or not the client subscribes. The expected value of a call is then eight times p, minus 1, where p is the probability that the client subscribes. The call pays when that is above zero, which is when p is above 1/8. That gives a threshold of 0.125, and this is the only place the book states it. [Elkan (2001)](https://cseweb.ucsd.edu/~elkan/rescale.pdf) gives the general form of such a cut-off for any pair of costs. The rule also assumes that p is a calibrated probability, because a threshold is only as good as the probabilities it is applied to.
 
 A threshold has to be set before the month it is used on, so May's probabilities come from the forward fold for May: the carried model fitted on the 30,430 calls before May and scored on May's 5,794 calls. The example sets the value rule's cut-off against three others: the best on a grid from 0.05 to 0.50 in steps of 0.01, found on May with May's outcomes in hand; the threshold that scikit-learn's `TunedThresholdClassifierCV` picks when it is fitted on the calls before May, as a team could fit it; and, for comparison only, the same tuner fitted on May's own calls by shuffled folds.
 
-Example `threshold-for-value` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `threshold-for-value` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Compare the threshold the value rule implies with the thresholds the calibration month's value supports.
@@ -397,11 +403,15 @@ What the budget keeps is the order. Its calls are the top of the list whatever t
 
 Does reweighting or resampling the rare label change the probabilities, the ranking, or both?
 
-**Class imbalance** is a label whose classes are far from equal in number. Here the forward calls subscribe at a rate of 0.147. Two remedies are common. Class weights tell the fit to count each subscriber more heavily in the loss. SMOTENC, from imbalanced-learn, creates synthetic subscribers, the idea that [Chawla and colleagues (2002)](https://www.jair.org/index.php/jair/article/view/10302) introduced for SMOTE, and it handles numeric and categorical columns together. Resampling happens only inside each training fold, and the pipeline resamples only when it is fitted, so a month that is scored keeps its own calls.
+**Class imbalance** is when the classes that a model has to tell apart are far from equal in number, such as a few fraudulent payments among thousands of honest ones. A model that never predicts the rare class is then right most of the time. Here the forward calls subscribe at a rate of 0.147. Two remedies are common, one that reweights the rows and one that adds to them.
+
+Class weights are numbers that make some classes count more than others in the loss that a model is trained on. They are used when one class is rare, so that the model does not learn to ignore it. Here they count each subscriber more heavily.
+
+SMOTENC is a method for training data where one class is rare: it creates artificial examples of that class from similar real ones. It extends SMOTE, which handles only numeric columns, to tables that also have categorical ones. The idea is the one that [Chawla and colleagues (2002)](https://www.jair.org/index.php/jair/article/view/10302) introduced for SMOTE. Here the method comes from imbalanced-learn, and the artificial examples are synthetic subscribers. Resampling happens only inside each training fold, and the pipeline resamples only when it is fitted, so a month that is scored keeps its own calls.
 
 Run it to compare the plain logistic regression with class weights and with SMOTENC, on the same forward folds.
 
-Example `resampling-and-probabilities` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `resampling-and-probabilities` (Python 3.13.16 · imbalanced-learn 0.14.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Compare three ways of meeting a rare label on the forward folds: plain, class weights, and synthetic subscribers.

@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Validate the way the model will be used"
 chapter_id: validate-the-way-it-is-used
 book: machine-learning-with-tabular-data
-edition: 2026.12.10
-verified: 2026-12-31
-edition_code: AC01-9J72
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: QJTE-BQA5
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/validate-the-way-it-is-used
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Validate the way the model will be used,” chapter 3 of Machine Learning with Tabular Data, Edition 2026.12.10, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/validate-the-way-it-is-used. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Validate the way the model will be used,” chapter 3 of Machine Learning with Tabular Data, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/validate-the-way-it-is-used. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Validate the way the model will be used
 
@@ -23,9 +23,13 @@ So this chapter builds that split, the forward folds, with the shared code in `l
 
 Shuffled folds score chapter 1's model far higher than its [next-months test](#score-the-next-months) did. This section says why that should worry the team.
 
-**Cross-validation** scores a model on several splits of the same calls, scoring each validated call in exactly one split, and reads the scores together. k-fold splits like these validate every call, and [forward folds](#forward-folds-by-month) validate only the later months. The splits here are five stratified random folds, written `StratifiedKFold(n_splits=5, shuffle=True, random_state=0)`. Stratified means each fold keeps the share of subscribers close to the whole's: scikit-learn's [StratifiedKFold page](https://scikit-learn.org/1.10/modules/generated/sklearn.model_selection.StratifiedKFold.html) says the folds preserve the percentage of samples for each class. Shuffling mixes the rows before they are cut, so every fold's validation calls come from every month. The `random_state` fixes the shuffle, so the same folds come back on every run.
+**Cross-validation** is a way to estimate how well a model will do on new data. In its usual form, it splits the data into parts, trains on all but one, scores the part left out, repeats for each part and averages the scores. Each part is called a fold, and in this form, k-fold cross-validation, every call is scored in exactly one fold. [Forward folds](#forward-folds-by-month) are another form: they train only on earlier months, and they validate only the months from March to June 2009.
 
-Each fold has a training set and a validation set. A **training set** is the rows a model learns from. A **validation set** is the rows that a model is scored on to check it. In these folds the training set is four fifths of the development calls, and the validation set is the other fifth. The trouble is what the training set holds. Because the rows were shuffled, a fold's training calls come from the same months as its validation calls. The model can learn those months' economic readings and their subscription rates, and then it is scored on calls from those same months. The team's model never has that. Its training stops before the month it ranks.
+The splits here are five stratified random folds, written `StratifiedKFold(n_splits=5, shuffle=True, random_state=0)`. Stratified folds are the parts of a dataset used in cross-validation, split so that each has about the same share of every class as the whole. This matters when one class is rare and a random split could leave a fold with almost none. Here the rare class is the subscribers. scikit-learn's [StratifiedKFold page](https://scikit-learn.org/1.10/modules/generated/sklearn.model_selection.StratifiedKFold.html) says the folds preserve the percentage of samples for each class. Shuffling mixes the rows before they are cut, so every fold's validation calls come from every month. The `random_state` fixes the shuffle, so the same folds come back on every run.
+
+Each fold has a training set and a validation set. A **training set** is the part of a dataset that a model learns from. The rows used to tune and test the model are kept out of it, because a model can do well on rows it has already seen and badly on new ones. A **validation set** is the part of a dataset kept out of training and used to compare models and choose settings. Because choices are made on it, its score tends to be optimistic, so a separate test set gives the final result. In cross-validation each fold is the validation set in turn. Here the training set is four fifths of the development calls, and the validation set is the other fifth. The book's final results come from [the later calls](#choose-on-folds-score-once), and [chapter 7](#the-best-score-is-optimistic) takes up the optimism.
+
+The trouble is what the training set holds. Because the rows were shuffled, a fold's training calls come from the same months as its validation calls. The model can learn those months' economic readings and their subscription rates, and then it is scored on calls from those same months. The team's model never has that. Its training stops before the month it ranks.
 
 For the random folds, the five fold [ROC AUC](#rank-with-roc-auc) scores average 0.706, each weighted by its calls, and run from 0.692 to 0.716. Chapter 1's next-months test scored its model at 0.584 on 9,249 calls, from one model trained on the 2008 calls alone.
 
@@ -35,9 +39,9 @@ Those numbers do not measure the same thing, so the gap between them does not me
 
 Four of the economic columns take one value for every call in a month, so their combination identifies the month. The file has no year, and chapter 1 [rebuilt the months from row order](#rebuild-months-from-row-order). The columns are national indicators: the employment variation rate, the consumer price index, the consumer confidence index and the number of employed. Within a month they hold still, and from one month to the next their combination differs.
 
-A model reads that fingerprint like any other column. **Distribution shift** is a change between the rows a model learns from and the rows it is used on, in how the columns or the outcome are spread, or how the outcome depends on the columns. A shuffled fold removes the shift: its training and validation calls come from the same months, so its score never meets the change from one month to the next that the team's model meets. A month's fingerprint and its subscription rate sit in the training rows and in the validation rows at once, so the model can learn the month instead of the pattern that holds across months.
+A model reads that fingerprint like any other column. **Distribution shift** is a change between the data that a model learned from and the data it is used on: in the inputs, in how common an outcome is, or in how the outcome depends on the inputs. Scores from the old data may then no longer hold. Here the shift is between months, and a shuffled fold removes it: its training and validation calls come from the same months, so its score never meets the change from one month to the next that the team's model meets. A month's fingerprint and its subscription rate sit in the training rows and in the validation rows at once, so the model can learn the month instead of the pattern that holds across months.
 
-Example `month-fingerprint` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `month-fingerprint` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Show that the economic columns identify the month: each combination of four economic columns that hold one value
@@ -137,7 +141,7 @@ This matters for the March and April folds, whose validation calls carry a level
 
 ## Validate each month on the months before it {#forward-folds-by-month}
 
-The fix is to change which rows each model trains on, so that the model knows only what the team's model would know. **Forward folds** validate each month on a model trained only on the months before it.
+The fix is to change which rows each model trains on, so that the model knows only what the team's model would know. In this book, **forward folds** are a form of cross-validation for data with a time order: each fold trains only on earlier rows and validates on the period that follows. This keeps the future out of training, as it will be in real use. Here the period is a month, so each month is validated on a model trained only on the months before it.
 
 There are four validation months, March to June 2009. Fold 1 validates on March and trains on every development call before March, which is the 2008 calls. Fold 2 validates on April and trains on the 2008 calls and March. Fold 3 validates on May and trains on everything before May, and fold 4 validates on June and trains on everything before June. Fold 1's training set holds 27,690 calls from 7 months. The training sets grow, and no training set ever contains the month it validates or any month after it.
 
@@ -153,13 +157,15 @@ Consider a score that gives every call in a month the same prediction, the month
 
 Pooling lifts the score above every month's own. The pooled ROC AUC of the forward calls is 0.600, and the four folds' own scores run from 0.534 to 0.573. A score built from the month alone shows where the lift comes from: give every call its month's average prediction, and it ranks nobody inside a month, yet its pooled ROC AUC is 0.647, against 0.500 within a month.
 
-So this book scores a ranking inside each month. The **within-month ROC AUC** scores each month's calls on their own and averages the months' ROC AUCs, each weighted by its number of calls. Written as a formula, it is the sum over months of each month's calls times its ROC AUC, divided by all the calls. `within_month` in `lib.metrics` computes it. The within-month ROC AUC on the forward folds (9,249 calls) is 0.546, with a 95% interval of 0.528 to 0.563 from a bootstrap that resamples calls inside each month, as [chapter 2](#a-score-with-an-interval) explained. The book's **forward score** is the within-month ROC AUC on the forward folds, and the rest of the book calls it that.
+So the ranking has to be scored inside each month. In this book, **within-month ROC AUC** is how well a model ranks cases against others from the same month, averaged over the months with each weighted by its number of cases. It leaves out the credit that ordinary ROC AUC gives a model for telling good months from bad ones. Written as a formula, it is the sum over months of each month's calls times its ROC AUC, divided by all the calls. `within_month` in `lib.metrics` computes it. The within-month ROC AUC on the forward folds (9,249 calls) is 0.546, with a 95% interval of 0.528 to 0.563 from a bootstrap that resamples calls inside each month, as [chapter 2](#a-score-with-an-interval) explained.
+
+That score has a short name from here on. The **forward score** is this book's name for how well a model ranks cases within a month (ROC AUC), when each month is scored by a model trained only on the months before it and the months' scores are averaged, each weighted by its number of cases. In this chapter's terms, it is the within-month ROC AUC on the forward folds.
 
 ## Write the folds out by hand {#write-the-splits-by-hand}
 
 A forward fold needs no library. It needs the month of each call and one rule: a fold's training rows are the rows in earlier months. `forward_folds` in `lib.splits` is that rule, written once.
 
-Example `splits-by-hand` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `splits-by-hand` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Print the four forward folds, then write the grouped folds by hand and check them against GroupKFold(5).
@@ -253,7 +259,7 @@ The zero is what makes the rule trustworthy. A reader who wants to know which mo
 
 ## Score four ways of splitting the same calls {#four-schemes-on-development}
 
-The same model, `make_hgb()` on the 19 features without `duration`, scores differently under four ways of splitting the development calls. [Chapter 1](#drop-duration) left `duration` out because it is known only after a call, and the same reason keeps it out here. The table gives each scheme's folds, the calls it validates, and two readings of its fold scores: their range and their within-fold ROC AUC. The **within-fold ROC AUC** is the ROC AUC inside each fold, averaged over the folds with weights equal to each fold's calls. A forward fold is one month, so the forward folds' within-fold ROC AUC is the forward score.
+The same model, `make_hgb()` on the 19 features without `duration`, scores differently under four ways of splitting the development calls. [Chapter 1](#drop-duration) left `duration` out because it is known only after a call, and the same reason keeps it out here. The table gives each scheme's folds, the calls it validates, and two readings of its fold scores: their range and their within-fold ROC AUC. **Within-fold ROC AUC** is how well a model ranks positives above negatives, measured inside each cross-validation fold and then averaged. Unlike one score over pooled predictions, it never compares a score from one fold's model with a score from another's. The average here weights each fold by its calls. A forward fold is one month, so the forward folds' within-fold ROC AUC is the forward score.
 
 | Scheme | Folds | Calls validated | Within-fold ROC AUC | Range of fold ROC AUCs |
 | --- | --- | --- | --- | --- |
@@ -262,7 +268,7 @@ The same model, `make_hgb()` on the 19 features without `duration`, scores diffe
 | Row-order, cut by position | 4 | 29,548 | 0.513 | 0.442 to 0.599 |
 | Forward by month | 4 | 9,249 | 0.546 | 0.534 to 0.573 |
 
-Example `four-ways-to-split` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `four-ways-to-split` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Score the same model under four ways of splitting the development calls, with one summary for all four.
@@ -357,7 +363,7 @@ Each forward fold is a different month with a different number of calls, so each
 | May 2009 | 5,794 | 0.090 | 0.534 | 0.510 to 0.558 |
 | June 2009 | 715 | 0.369 | 0.573 | 0.528 to 0.614 |
 
-Example `fold-spread` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `fold-spread` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Print each forward fold's ROC AUC with its count and interval, then the pooled and within-month scores of all four.
@@ -471,7 +477,7 @@ They also differ from the development calls. The later calls subscribe at 0.458,
 
 One model gives the later score for all four schemes: `make_hgb()` trained on all the development calls, which is the fit that any of them would hand over.
 
-Example `schemes-against-later-months` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `schemes-against-later-months` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Compare each validation scheme's within-fold ROC AUC with the later calls' score, which is scored once.
@@ -560,7 +566,7 @@ The later calls are scored as the forward folds are, inside each month: their wi
 
 *Figure 3.1. Each scheme's within-fold ROC AUC as a point, and the later calls' within-month ROC AUC as a dashed line.*
 
-![Four points for the validation schemes' within-fold ROC AUCs and a dashed line for the later calls' within-month ROC AUC; one point lies above the line and three below it](https://rollingedition.ai/books/machine-learning-with-tabular-data/2026.12.10/figures/four-schemes.svg)
+![Four points for the validation schemes' within-fold ROC AUCs and a dashed line for the later calls' within-month ROC AUC; one point lies above the line and three below it](https://rollingedition.ai/books/machine-learning-with-tabular-data/2027.01.1/figures/four-schemes.svg)
 
 Figure 3.1 draws each scheme's within-fold ROC AUC as a point and the later calls' within-month ROC AUC as the dashed line. Only the random folds' point, 0.706, lies above the line. The grouped, forward and row-order points lie below it, the grouped one nearest.
 

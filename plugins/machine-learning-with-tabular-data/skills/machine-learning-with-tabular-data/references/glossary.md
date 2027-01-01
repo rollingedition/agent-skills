@@ -1,24 +1,24 @@
 ---
 title: "Glossary"
 book: "Machine Learning with Tabular Data"
-edition: "2026.12.10"
+edition: "2027.01.1"
 canonical: "https://rollingedition.com/machine-learning-with-tabular-data/glossary"
 ---
 
 # Glossary of *Machine Learning with Tabular Data*
 
-The 72 terms this book defines, as Edition 2026.12.10 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/machine-learning-with-tabular-data/glossary
+The 72 terms this book defines, as Edition 2027.01.1 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/machine-learning-with-tabular-data/glossary
 
 ## adversarial validation
 
-Adversarial validation trains a classifier to tell training rows from later rows; if it can, the two differ, and its strongest columns say where.
+Adversarial validation is a way to check whether two sets of rows differ, such as training data and the data that a model will be used on. A classifier is trained to tell them apart. If it beats guessing on rows it wasn't trained on, they differ, and the columns that it relies on show where.
 
 - Defined in: [Train a classifier to tell the later calls apart](find-leaks-before-ship.md#train-rows-against-later-rows)
 - Address: https://rollingedition.com/concepts/model-evaluation/adversarial-validation
 
 ## average precision
 
-Average precision goes down the list and, at each subscriber it reaches, takes the share of subscribers among the calls so far, then averages those shares over the subscribers; calls that share a score are reached together.
+Average precision is a score for a ranked list. At each positive case, take the share of positive cases among all the cases down to that point, then average those shares over the positive cases. It is high when the positive cases come first.
 
 - True for: scikit-learn 1.10.0
 - Contrasts with: ROC AUC
@@ -29,7 +29,7 @@ Average precision goes down the list and, at each subscriber it reaches, takes t
 
 ## base rate
 
-The base rate is the share of calls in a named set whose client subscribed.
+The base rate is the share of all cases in which an outcome happens, before any model is used. It is the mark for a model's picks to beat: if 5% of customers buy, a list picked at random is about 5% buyers.
 
 - Measured from: label
 - Defined in: [Look at the calls](rank-next-months-calls.md#look-at-the-calls)
@@ -37,7 +37,7 @@ The base rate is the share of calls in a named set whose client subscribed.
 
 ## baseline
 
-A baseline is a rule or a simple model, scored on the same calls, that a model must beat to be worth its cost.
+A baseline is a simple method, or the system already in use, scored on the same data with the same measure as anything new. The comparison shows whether the new one is worth its cost.
 
 - Close to: https://rollingedition.com/concepts/time-series-forecasting/baseline
 - Defined in: [Start from baselines](set-baselines-and-measure.md#start-from-baselines)
@@ -45,7 +45,7 @@ A baseline is a rule or a simple model, scored on the same calls, that a model m
 
 ## bootstrap interval
 
-A bootstrap interval resamples the scored calls with replacement 2,000 times, recomputes the score each time, and keeps the middle 95% of the results.
+A bootstrap interval is a confidence interval found by resampling: draw many samples from your own data with replacement, each as large as the original, recompute the score on each, and keep the middle 95%. It shows how much a score could move by chance.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/bootstrap
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/percentile-bootstrap
@@ -56,7 +56,7 @@ A bootstrap interval resamples the scored calls with replacement 2,000 times, re
 
 ## Brier score
 
-The Brier score is the mean squared difference between the predicted probability and the outcome, 0 or 1.
+The Brier score is a score for predicted probabilities: the average squared difference between each probability and what happened, counted as 1 if the event occurred and 0 if not. It runs from 0 for a perfect forecast to 1 for the worst possible one.
 
 - Measured from: label
 - Contrasts with: ROC AUC
@@ -66,7 +66,7 @@ The Brier score is the mean squared difference between the predicted probability
 
 ## calibrated
 
-A model is calibrated when, among the calls it gives a probability p, the share that subscribe is close to p.
+A calibrated model is one whose stated probabilities match what happens: of the cases it gives a 70% chance, about 70% turn out true. A model can rank cases well and still be badly calibrated.
 
 - Also: calibration
 - The same as: https://rollingedition.com/concepts/artificial-intelligence/calibrated
@@ -78,7 +78,7 @@ A model is calibrated when, among the calls it gives a probability p, the share 
 
 ## calibrator
 
-A calibrator is a small second step that takes a model's probability and returns a corrected one, and it is fitted on calls that the model did not train on, so that its corrections reflect how the model errs on calls it has not seen.
+A calibrator is a small second model that takes another model's score or probability and returns a corrected probability, with the aim that events given a 70% chance happen about 70% of the time. It is fitted on data that the first model was not trained on.
 
 - Implemented by: scikit-learn 1.10.0
 - Defined in: [Calibrators on the development months](probabilities-into-decisions.md#calibrators-on-development)
@@ -86,7 +86,7 @@ A calibrator is a small second step that takes a model's probability and returns
 
 ## call budget
 
-A call budget is the share of calls the team will make, taken from the top of the ranking.
+In this book, a call budget is the number or share of people on a list that a team can phone. When a model ranks the list, the team calls from the top until the budget runs out, so the budget sets the cut-off.
 
 - Comes before: lift
 - Defined in: [Subscriptions per budget](set-baselines-and-measure.md#subscriptions-per-budget)
@@ -94,7 +94,7 @@ A call budget is the share of calls the team will make, taken from the top of th
 
 ## categorical column
 
-A categorical column holds labels from a fixed set, such as a job title, rather than quantities.
+A categorical column holds names from a fixed set, such as a job title, rather than quantities.
 
 - A kind of: feature
 - Defined in: [Look at the calls](rank-next-months-calls.md#look-at-the-calls)
@@ -102,7 +102,7 @@ A categorical column holds labels from a fixed set, such as a job title, rather 
 
 ## class imbalance
 
-Class imbalance is a label whose classes are far from equal in number.
+Class imbalance is when the classes that a model has to tell apart are far from equal in number, such as a few fraudulent payments among thousands of honest ones. A model that never predicts the rare class is then right most of the time.
 
 - Measured from: label
 - Comes before: class weights
@@ -112,14 +112,14 @@ Class imbalance is a label whose classes are far from equal in number.
 
 ## class weights
 
-Class weights tell the fit to count each subscriber more heavily in the loss.
+Class weights are numbers that make some classes count more than others in the loss that a model is trained on. They are used when one class is rare, so that the model does not learn to ignore it.
 
 - Defined in: [Resampling and the probabilities](probabilities-into-decisions.md#imbalance-and-resampling)
 - Address: https://rollingedition.com/concepts/supervised-learning/class-weights
 
 ## classification
 
-a kind of supervised learning whose label is one of a fixed set of classes
+Classification, in machine learning, is predicting which of a fixed set of classes a case belongs to, such as whether an email is spam. It is a kind of supervised learning, because the model learns from cases whose class is known.
 
 - A kind of: supervised learning
 - Defined in: [Look at the calls](rank-next-months-calls.md#look-at-the-calls)
@@ -127,7 +127,7 @@ a kind of supervised learning whose label is one of a fixed set of classes
 
 ## confusion matrix
 
-A confusion matrix counts the calls in each pairing of what the model decided and what happened.
+A confusion matrix is a table of counts that compares two sets of labels for the same items, usually the true class against the predicted one. The diagonal counts agreements, and every other cell counts one kind of disagreement.
 
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/confusion-matrix
 - Measured from: label
@@ -136,14 +136,14 @@ A confusion matrix counts the calls in each pairing of what the model decided an
 
 ## context size
 
-The context size is the number of labelled rows that the model reads with each prediction
+Context size, for a tabular foundation model, is the number of labelled rows given to the model with the rows it predicts. The model reads them at prediction time instead of being trained on them.
 
 - Defined in: [Learning from a context](decide-foundation-model.md#learning-from-a-context)
 - Address: https://rollingedition.com/concepts/supervised-learning/context-size
 
 ## cross-validation
 
-Cross-validation scores a model on several splits of the same calls, scoring each validated call in exactly one split, and reads the scores together.
+Cross-validation is a way to estimate how well a model will do on new data. In its usual form, it splits the data into parts, trains on all but one, scores the part left out, repeats for each part and averages the scores.
 
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/cross-validation
 - Defined in: [Random folds score higher](validate-the-way-it-is-used.md#random-folds)
@@ -151,7 +151,7 @@ Cross-validation scores a model on several splits of the same calls, scoring eac
 
 ## decision tree
 
-A decision tree predicts by asking a sequence of questions, each about one column, and each a split of the rows at one cut.
+A decision tree is a model that predicts by asking a sequence of yes-or-no questions, each about one column of the data, such as whether a customer's age is over 30. Rows that give the same answers get the same prediction.
 
 - Part of: random forest
 - Part of: gradient boosting
@@ -162,7 +162,7 @@ A decision tree predicts by asking a sequence of questions, each about one colum
 
 ## distribution shift
 
-Distribution shift is a change between the rows a model learns from and the rows it is used on, in how the columns or the outcome are spread, or how the outcome depends on the columns.
+Distribution shift is a change between the data that a model learned from and the data it is used on: in the inputs, in how common an outcome is, or in how the outcome depends on the inputs. Scores from the old data may then no longer hold.
 
 - Measured from: adversarial validation
 - Defined in: [Each month leaves its own fingerprint](validate-the-way-it-is-used.md#why-months-leak)
@@ -170,7 +170,7 @@ Distribution shift is a change between the rows a model learns from and the rows
 
 ## early stopping
 
-Early stopping ends boosting at the round where the score on a set aside for it stopped improving.
+Early stopping is a way to limit overfitting in a model trained in rounds: after each round, score it on data kept out of training, stop once the score no longer improves, and keep the model from the best round.
 
 - Close to: https://rollingedition.com/concepts/deep-learning/early-stopping
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/early-stopping
@@ -179,14 +179,14 @@ Early stopping ends boosting at the round where the score on a set aside for it 
 
 ## expected value
 
-The expected value of a call is the value of a subscription times its probability, minus the cost of the call.
+Expected value is the average result of a decision over many repeats: the value of each possible outcome times its probability, added up. For a sales offer, it is the chance of a sale times the profit, minus the cost of the offer.
 
 - Defined in: [Expected value per call](probabilities-into-decisions.md#expected-value-per-call)
 - Address: https://rollingedition.com/concepts/model-evaluation/expected-value
 
 ## feature
 
-A feature is a column the model may read when it makes a prediction.
+A feature is an input value a model reads to make a prediction, such as a customer's age, the hour of the day or a product's price. In a table, each feature is usually one column.
 
 - Also: features
 - Close to: https://rollingedition.com/concepts/search-and-recommendation/feature
@@ -197,7 +197,7 @@ A feature is a column the model may read when it makes a prediction.
 
 ## forward folds
 
-Forward folds validate each month on a model trained only on the months before it.
+In this book, forward folds are a form of cross-validation for data with a time order: each fold trains only on earlier rows and validates on the period that follows. This keeps the future out of training, as it will be in real use.
 
 - A kind of: cross-validation
 - Defined in: [Validate each month on the months before it](validate-the-way-it-is-used.md#forward-folds-by-month)
@@ -205,7 +205,7 @@ Forward folds validate each month on a model trained only on the months before i
 
 ## forward score
 
-The book's forward score is the within-month ROC AUC on the forward folds, and the rest of the book calls it that.
+The forward score is this book's name for how well a model ranks cases within a month (ROC AUC), when each month is scored by a model trained only on the months before it and the months' scores are averaged, each weighted by its number of cases.
 
 - Computed from: within-month ROC AUC
 - Computed from: forward folds
@@ -214,7 +214,7 @@ The book's forward score is the within-month ROC AUC on the forward folds, and t
 
 ## gains curve
 
-A gains curve plots, against the share of the list called from the top, the share of all subscriptions found by that point
+A gains curve shows how well a model ranks cases: working down the list from the highest score, it plots the share of all positive cases found against the share of the list covered. On average, a random order gives a straight diagonal line.
 
 - Computed from: recall
 - Computed from: call budget
@@ -223,7 +223,7 @@ A gains curve plots, against the share of the list called from the top, the shar
 
 ## glass-box model
 
-A glass-box model is one that a person can read directly, from the model itself.
+A glass-box model is one whose workings a person can read directly, such as a sum with one weight for each input. No second method is then needed to estimate how it reached a prediction.
 
 - Kinds: logistic regression
 - Contrasts with: gradient boosting
@@ -233,7 +233,7 @@ A glass-box model is one that a person can read directly, from the model itself.
 
 ## gradient boosting
 
-Gradient boosting corrects a flat prediction by adding small trees one after another, each fitted to the gradient of the loss of the model so far.
+Gradient boosting builds a model from many small decision trees, added one after another so that each corrects what the ones before it got wrong. What is wrong is read from the gradient of the loss, the slope that shows which way each prediction should move.
 
 - The same as: https://rollingedition.com/concepts/search-and-recommendation/gradient-boosted-trees
 - Implemented by: scikit-learn 1.10.0
@@ -247,7 +247,7 @@ Gradient boosting corrects a flat prediction by adding small trees one after ano
 
 ## gradient descent
 
-Gradient descent improves the weights in small steps against the slope of the loss.
+Gradient descent is a way to train a model: work out how the error changes as each weight changes, move every weight a small step in the direction that lowers the error, and repeat until the error stops falling.
 
 - The same as: https://rollingedition.com/concepts/deep-learning/gradient-descent
 - Defined in: [A linear model you can read](prepare-mixed-columns.md#a-linear-model-you-can-read)
@@ -255,7 +255,7 @@ Gradient descent improves the weights in small steps against the slope of the lo
 
 ## held-out set
 
-A held-out set is kept out of every choice and scored only to report a result
+A held-out set, also called a test split, is the part of a dataset kept out of training and every tuning decision, then scored once at the end. Because nothing was chosen on it, its score fairly estimates performance on new data like it.
 
 - The same as: https://rollingedition.com/concepts/llm-evaluation/held-out
 - The same as: https://rollingedition.com/concepts/document-parsing/held-out-set
@@ -266,7 +266,7 @@ A held-out set is kept out of every choice and scored only to report a result
 
 ## histogram binning
 
-Histogram binning sorts a column's values into at most 255 bins before the trees search for cuts
+Histogram binning, in training decision trees, is a way to save time: it groups each column's values into a limited number of ranges, often no more than 255. The trees then look for cuts only between ranges, not between every two neighbouring values.
 
 - True for: scikit-learn 1.10.0
 - Part of: gradient boosting
@@ -275,7 +275,7 @@ Histogram binning sorts a column's values into at most 255 bins before the trees
 
 ## hyperparameter
 
-A hyperparameter is a setting chosen before fitting, such as the learning rate, that the fit itself does not learn.
+A hyperparameter is a setting of a model that is chosen before training, such as the learning rate or the depth of a decision tree, and not learned from the data. Trying different values to find good ones is called tuning.
 
 - Comes before: search space
 - Defined in: [Settings that matter](tune-without-fooling-yourself.md#settings-that-matter)
@@ -283,7 +283,7 @@ A hyperparameter is a setting chosen before fitting, such as the learning rate, 
 
 ## in-context learning
 
-In-context learning predicts a row from a context of labelled rows given at prediction time, with no training on them.
+In-context learning is a model doing a task from examples placed in its input, with no training on them. Its weights don't change, so it lasts only while the examples are in the input.
 
 - Comes before: tabular foundation model
 - Comes before: context size
@@ -293,7 +293,7 @@ In-context learning predicts a row from a context of labelled rows given at pred
 
 ## isotonic method
 
-The isotonic method fits a step function that never falls.
+The isotonic method, or isotonic regression, is a way to correct a model's probabilities: it fits a step function that never falls, from the model's scores to how often the outcome happened. It assumes no other shape, so it needs more data than a simple curve.
 
 - Also: isotonic regression
 - True for: scikit-learn 1.10.0
@@ -304,7 +304,7 @@ The isotonic method fits a step function that never falls.
 
 ## label
 
-The label is the outcome the model learns to predict; here, whether the client subscribed.
+A label, or target, is the value that a model learns to predict, known for each row of its training data. The model predicts it from other columns, the features.
 
 - The same as: https://rollingedition.com/concepts/feature-engineering/target
 - Comes before: supervised learning
@@ -313,7 +313,7 @@ The label is the outcome the model learns to predict; here, whether the client s
 
 ## leakage
 
-Leakage is information in the training rows that would not be there at the moment of prediction, so the score promises more than use will give.
+Leakage is the use, in training or testing a model, of information that would not be available at the moment of prediction, such as readings from after a forecast was made. It can make a test score look better than the model will do in use.
 
 - Also: leak
 - Defined in: [Ask when each column is known](find-leaks-before-ship.md#ask-when-each-column-is-known)
@@ -321,7 +321,7 @@ Leakage is information in the training rows that would not be there at the momen
 
 ## learning rate
 
-The learning rate scales each new tree's contribution to the model, so a small rate takes small steps and needs more trees to reach the same fit.
+The learning rate is the number that sets how far each step of training moves a model. In gradient boosting, it scales what each new tree adds, so a small rate needs more trees to reach the same fit.
 
 - Close to: https://rollingedition.com/concepts/deep-learning/step-size
 - A kind of: hyperparameter
@@ -331,7 +331,7 @@ The learning rate scales each new tree's contribution to the model, so a small r
 
 ## lift
 
-Lift at a budget is the precision of the calls made divided by the base rate of the same set
+Lift measures how much richer in positive cases a model's top picks are than cases chosen at random: the share of positives among the picks divided by the share overall. A lift of 3 means that the picks hold about three times as many positive cases as a random pick of the same size.
 
 - Computed from: precision
 - Computed from: base rate
@@ -340,7 +340,7 @@ Lift at a budget is the precision of the calls made divided by the base rate of 
 
 ## log loss
 
-Log loss is the mean, over calls, of the negative log of the probability the model gave to what happened.
+Log loss is a score for predicted probabilities: the average of the negative logarithm of the probability that the model gave to what happened. Lower is better, and a confident wrong prediction costs far more than a hesitant one.
 
 - Measured from: label
 - Contrasts with: ROC AUC
@@ -351,7 +351,7 @@ Log loss is the mean, over calls, of the negative log of the probability the mod
 
 ## logistic regression
 
-Logistic regression scores a call by a weighted sum of its columns and turns the sum into a probability with the logistic function.
+Logistic regression is a model for yes-or-no outcomes: it multiplies each input by a learned weight, adds them up and turns the sum into a probability between 0 and 1. Each weight shows which way its input pushes the prediction.
 
 - Computed from: https://rollingedition.com/concepts/artificial-intelligence/logistic-function
 - Implemented by: scikit-learn 1.10.0
@@ -360,14 +360,14 @@ Logistic regression scores a call by a weighted sum of its columns and turns the
 
 ## missing value
 
-A missing value is a cell in which nothing was recorded.
+A missing value, in a table of data, is a cell in which nothing was recorded, such as an age that a customer did not give. Before a model reads the column, the gap can be filled with a typical value or kept as a value of its own.
 
 - Defined in: [Unknown and the sentinel](prepare-mixed-columns.md#unknown-and-the-sentinel)
 - Address: https://rollingedition.com/concepts/feature-engineering/missing-value
 
 ## odds ratio
 
-An odds ratio is the factor by which the odds of subscribing change when one column rises by one unit and the others stay fixed.
+An odds ratio is the odds of an outcome in one case divided by its odds in another, where the odds are the chance that it happens divided by the chance that it doesn't. For a logistic regression, it is the factor by which the odds change when one input rises by one unit and the others stay fixed. Above 1 the outcome becomes more likely, below 1 less likely.
 
 - Also: odds ratios
 - Computed from: logistic regression
@@ -376,7 +376,7 @@ An odds ratio is the factor by which the odds of subscribing change when one col
 
 ## one-hot encoding
 
-One-hot encoding turns a categorical column into one 0-or-1 column per level.
+One-hot encoding turns a category into numbers: each possible value gets its own position, which holds 1 for the value present and 0 for all the others. A model can then use the category without treating it as an amount.
 
 - Also: one-hot
 - The same as: https://rollingedition.com/concepts/natural-language-processing/one-hot-encoding
@@ -386,7 +386,7 @@ One-hot encoding turns a categorical column into one 0-or-1 column per level.
 
 ## ordinal encoding
 
-Ordinal encoding replaces each level by an integer code.
+Ordinal encoding turns a column of categories into numbers by giving each category an integer, such as low 0, medium 1, high 2. The integers carry an order, so a linear model reads an order into the categories even when they have none.
 
 - Computed from: categorical column
 - Contrasts with: one-hot encoding
@@ -395,7 +395,7 @@ Ordinal encoding replaces each level by an integer code.
 
 ## overfitting
 
-Overfitting is fitting the training rows so closely, noise included, that the score on new rows falls.
+Overfitting is when a model fits its training data so closely, noise included, that it does worse on new data. The usual sign is a score that keeps improving on the training data while it gets worse on data held back.
 
 - The same as: https://rollingedition.com/concepts/artificial-intelligence/overfitting
 - Defined in: [Grow a tree and watch it overfit](trees-boosting-and-libraries.md#grow-a-tree-and-overfit)
@@ -403,7 +403,7 @@ Overfitting is fitting the training rows so closely, noise included, that the sc
 
 ## paired comparison
 
-A paired comparison scores two models on the same resampled calls and takes their difference within each resample, so the interval is for the difference itself.
+A paired comparison scores two systems on the same items and works on the difference for each item, or for each random sample of the items, not on two separate scores. Both face the same items, the hard ones included, so a real difference between them is easier to see.
 
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/paired-comparison
 - Close to: https://rollingedition.com/concepts/llm-observability/paired-comparison
@@ -413,7 +413,7 @@ A paired comparison scores two models on the same resampled calls and takes thei
 
 ## partial dependence
 
-Partial dependence is the model's average prediction as one column is set to each value in turn for every call.
+Partial dependence is a model's average prediction when one input is set to a given value in every row and the other inputs are left as they are. Plotted over many values, it shows how the model responds to that input on average.
 
 - Contrasts with: permutation importance
 - Implemented by: scikit-learn 1.10.0
@@ -422,7 +422,7 @@ Partial dependence is the model's average prediction as one column is set to eac
 
 ## permutation importance
 
-Permutation importance is the drop in a score when one column's values are shuffled across the scored calls.
+Permutation importance is a measure of how much a model relies on one column: shuffle that column's values across the rows and see how far the model's score drops. A bigger drop means that the score depends more on that column.
 
 - Contrasts with: https://rollingedition.com/concepts/search-and-recommendation/feature-importance
 - Implemented by: scikit-learn 1.10.0
@@ -431,7 +431,7 @@ Permutation importance is the drop in a score when one column's values are shuff
 
 ## pipeline
 
-A pipeline chains preparation steps and a model, so that every step is fitted on each split's training rows only.
+A pipeline, in machine learning, is a chain of data preparation steps and a model, fitted together as one. When it's fitted on the training rows alone, nothing about the rows held back for testing reaches the model through its preparation.
 
 - True for: scikit-learn 1.10.0
 - Implemented by: scikit-learn 1.10.0
@@ -440,7 +440,7 @@ A pipeline chains preparation steps and a model, so that every step is fitted on
 
 ## precision
 
-precision is the share of the calls made whose client subscribed.
+Precision is the share of a model's positive predictions that are correct: of everything it flagged, how much was what it said. High precision means few false alarms; it says nothing about the cases the model missed, which recall measures.
 
 - Close to: https://rollingedition.com/concepts/data-governance/precision
 - Computed from: confusion matrix
@@ -449,7 +449,7 @@ precision is the share of the calls made whose client subscribed.
 
 ## prediction time
 
-the moment of prediction is when the team picks whom to call, before the call is placed, and only what is known then may be a feature.
+Prediction time is the moment when a model is used to make a real prediction. Only information available by then may be a feature, because anything recorded later will be missing when the model is used.
 
 - Comes before: leakage
 - Close to: https://rollingedition.com/concepts/time-series-forecasting/cutoff
@@ -458,7 +458,7 @@ the moment of prediction is when the team picks whom to call, before the call is
 
 ## random forest
 
-A random forest averages many trees, each grown on a bootstrap sample of the rows with a random subset of columns tried at each split.
+A random forest is a model that averages the predictions of many decision trees, each grown on a random sample of the rows, with a random subset of the columns tried at each split. The trees make different errors, and averaging cancels much of them.
 
 - Implemented by: scikit-learn 1.10.0
 - Defined in: [Forests and native categories](trees-boosting-and-libraries.md#forests-and-native-categories)
@@ -466,14 +466,14 @@ A random forest averages many trees, each grown on a bootstrap sample of the row
 
 ## random search
 
-A random search draws each setting at random from the search space, so each trial tests a new value of every setting.
+Random search is a way to choose a model's settings: try combinations drawn at random from the allowed ranges and keep the one that scores best. With several numeric settings, it tests more different values of each than a grid with the same number of trials.
 
 - Defined in: [Random search with the same budget](tune-without-fooling-yourself.md#random-search-same-budget)
 - Address: https://rollingedition.com/concepts/model-evaluation/random-search
 
 ## recall
 
-Recall is the share of all subscriptions in the scored set that the calls made found.
+Recall is the share of all the true cases in a dataset that a model or detector finds. A fraud detector that catches 80 of 100 real frauds has a recall of 80%, however many false alarms it raises.
 
 - Close to: https://rollingedition.com/concepts/data-governance/recall
 - Computed from: confusion matrix
@@ -482,7 +482,7 @@ Recall is the share of all subscriptions in the scored set that the calls made f
 
 ## regularisation
 
-Regularisation adds a penalty on the size of the weights, set by alpha, so the model keeps a weight large only when the data pays for it.
+Regularisation is a limit on a model's complexity during training, most often a penalty that grows with the size of its weights. A weight stays large only if the data supports it well, which can reduce overfitting.
 
 - Also: regularization
 - True for: scikit-learn 1.10.0
@@ -492,7 +492,7 @@ Regularisation adds a penalty on the size of the weights, set by alpha, so the m
 
 ## ROC AUC
 
-ROC AUC is the chance that a randomly chosen subscriber scores above a randomly chosen non-subscriber, with a tie counting half.
+ROC AUC is a score for how well a model ranks cases: the chance that a randomly chosen positive case gets a higher score than a randomly chosen negative one, with a tie counting half. At 0.5 the ranking is no better than guessing, and at 1.0 it is perfect.
 
 - Measured from: label
 - Implemented by: scikit-learn 1.10.0
@@ -501,7 +501,7 @@ ROC AUC is the chance that a randomly chosen subscriber scores above a randomly 
 
 ## search space
 
-The set of ranges that a search draws from is its search space.
+A search space is everything that a tuning run may try for a model: which settings it may change, and the range or list of values allowed for each, such as a learning rate between 0.02 and 0.3.
 
 - Comes before: random search
 - Comes before: TPE
@@ -510,7 +510,7 @@ The set of ranges that a search draws from is its search space.
 
 ## sentinel value
 
-A sentinel value is an ordinary-looking value that stands for something else, such as 999 for never contacted.
+A sentinel value is an ordinary-looking value that stands for something else, such as 999 in a column of days since the last contact, for a customer who was never contacted. A model that takes it for a real number learns from a quantity that was never measured.
 
 - Contrasts with: missing value
 - Defined in: [Unknown and the sentinel](prepare-mixed-columns.md#unknown-and-the-sentinel)
@@ -518,7 +518,7 @@ A sentinel value is an ordinary-looking value that stands for something else, su
 
 ## SHAP value
 
-A call's SHAP values split its score, on the log-odds scale, into one contribution per column that add up, with a base value, to the score; each contribution is the column's average change to the score as it joins the other columns, over every order in which they could join.
+SHAP values explain one prediction by splitting it into contributions, one from each input. Added to a base value, the model's average output, they give the model's output for that case. Each contribution is that input's average effect on the output, over every order in which the inputs could be added.
 
 - Also: SHAP values
 - True for: shap 0.54.1
@@ -530,7 +530,7 @@ A call's SHAP values split its score, on the log-odds scale, into one contributi
 
 ## sigmoid method
 
-The sigmoid method fits a logistic curve to the scores
+The sigmoid method, or Platt scaling, is a way to correct a classifier's probabilities: it fits a logistic curve from the model's scores to how often the outcome happened. With only two parameters, it needs little data.
 
 - Also: Platt's method, Platt scaling
 - True for: scikit-learn 1.10.0
@@ -540,7 +540,7 @@ The sigmoid method fits a logistic curve to the scores
 
 ## SMOTENC
 
-SMOTENC, from imbalanced-learn, creates synthetic subscribers, the idea that Chawla and colleagues (2002) introduced for SMOTE, and it handles numeric and categorical columns together.
+SMOTENC is a method for training data where one class is rare: it creates artificial examples of that class from similar real ones. It extends SMOTE, which handles only numeric columns, to tables that also have categorical ones.
 
 - True for: imbalanced-learn 0.14.2
 - Implemented by: imbalanced-learn 0.14.2
@@ -549,7 +549,7 @@ SMOTENC, from imbalanced-learn, creates synthetic subscribers, the idea that Cha
 
 ## spline
 
-A spline lets one column bend: it cuts the column's range at knots and joins smooth pieces between them.
+A spline is a smooth curve made of simple pieces joined at points called knots. It lets a linear model follow an input whose effect bends, instead of adding the same amount for every extra unit.
 
 - Implemented by: scikit-learn 1.10.0
 - Defined in: [Age without a straight line](prepare-mixed-columns.md#age-without-a-straight-line)
@@ -557,7 +557,7 @@ A spline lets one column bend: it cuts the column's range at knots and joins smo
 
 ## stratified folds
 
-Stratified means each fold keeps the share of subscribers close to the whole's
+Stratified folds are the parts of a dataset used in cross-validation, split so that each has about the same share of every class as the whole. This matters when one class is rare and a random split could leave a fold with almost none.
 
 - Also: stratified
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/stratified-split
@@ -575,7 +575,7 @@ Supervised learning fits a model to rows whose outcome is known, so that it can 
 
 ## tabular foundation model
 
-A tabular foundation model is pretrained on many tables, often synthetic, and predicts on a new table by in-context learning.
+A tabular foundation model is a model pretrained on many tables, often synthetic ones, so that it can predict on a new table without being trained on it. It reads the new table's labelled rows as examples and predicts the others from them.
 
 - Implemented by: tabicl 2.2.1
 - Close to: https://rollingedition.com/concepts/time-series-forecasting/foundation-model
@@ -585,7 +585,7 @@ A tabular foundation model is pretrained on many tables, often synthetic, and pr
 
 ## target encoding
 
-Target encoding replaces each level by the label's mean among training rows with that level, cross-fitted so that a row's own label never enters its code.
+Target encoding turns a column of categories into numbers by replacing each category with the average outcome of the training rows that have it. For a training row, that average should come from other rows only (cross-fitting), so that the row's own outcome never enters its number.
 
 - True for: scikit-learn 1.10.0
 - Computed from: categorical column
@@ -596,7 +596,7 @@ Target encoding replaces each level by the label's mean among training rows with
 
 ## target leakage
 
-Target leakage is leakage through a column recorded after, or because of, the outcome.
+Target leakage is a kind of leakage: a model learns from a column recorded after the outcome or because of it, such as a cancellation date in a model that predicts cancellations. The column gives the answer away in training and is missing when the prediction is made.
 
 - A kind of: leakage
 - Defined in: [Ask when each column is known](find-leaks-before-ship.md#ask-when-each-column-is-known)
@@ -604,7 +604,7 @@ Target leakage is leakage through a column recorded after, or because of, the ou
 
 ## temperature scaling
 
-The third method, temperature scaling, divides the model's logit, its log-odds, by one fitted number.
+Temperature scaling is a way to correct a classifier's overconfident or underconfident probabilities: divide its raw scores by one number, fitted on data kept out of training, before turning them into probabilities. The class it finds likeliest does not change.
 
 - True for: scikit-learn 1.10.0
 - A kind of: calibrator
@@ -614,7 +614,7 @@ The third method, temperature scaling, divides the model's logit, its log-odds, 
 
 ## TPE
 
-TPE, a kind of Bayesian optimisation, proposes each next setting from a model of which settings have scored well so far.
+TPE, short for tree-structured Parzen estimator, is a way to choose a model's settings by learning from the ones already tried. It works out how the settings that scored well differ from the rest, and next tries some that resemble them. It is a kind of Bayesian optimisation.
 
 - Also: Bayesian optimisation (TPE)
 - Contrasts with: random search
@@ -624,7 +624,7 @@ TPE, a kind of Bayesian optimisation, proposes each next setting from a model of
 
 ## training set
 
-A training set is the rows a model learns from.
+A training set is the part of a dataset that a model learns from. The rows used to tune and test the model are kept out of it, because a model can do well on rows it has already seen and badly on new ones.
 
 - Part of: cross-validation
 - Comes before: overfitting
@@ -635,7 +635,7 @@ A training set is the rows a model learns from.
 
 ## validation set
 
-A validation set is the rows that a model is scored on to check it.
+A validation set is the part of a dataset kept out of training and used to compare models and choose settings. Because choices are made on it, its score tends to be optimistic, so a separate test set gives the final result.
 
 - Part of: cross-validation
 - Close to: https://rollingedition.com/concepts/artificial-intelligence/validation-split
@@ -644,7 +644,7 @@ A validation set is the rows that a model is scored on to check it.
 
 ## winner's curse
 
-The winner's curse is the amount by which the best score in a search overstates the chosen setting's score on new calls.
+The winner's curse is the tendency of the best of many measured results to look better than it is, because the one that came out on top was probably also helped by luck. Measured again on new data, it tends to do worse.
 
 - Close to: https://rollingedition.com/concepts/experimentation/winners-curse
 - Defined in: [The best score is optimistic](tune-without-fooling-yourself.md#the-best-score-is-optimistic)
@@ -652,7 +652,7 @@ The winner's curse is the amount by which the best score in a search overstates 
 
 ## within-fold ROC AUC
 
-The within-fold ROC AUC is the ROC AUC inside each fold, averaged over the folds with weights equal to each fold's calls.
+Within-fold ROC AUC is how well a model ranks positives above negatives, measured inside each cross-validation fold and then averaged. Unlike one score over pooled predictions, it never compares a score from one fold's model with a score from another's.
 
 - Computed from: ROC AUC
 - Defined in: [Score four ways of splitting the same calls](validate-the-way-it-is-used.md#four-schemes-on-development)
@@ -660,7 +660,7 @@ The within-fold ROC AUC is the ROC AUC inside each fold, averaged over the folds
 
 ## within-month ROC AUC
 
-The within-month ROC AUC scores each month's calls on their own and averages the months' ROC AUCs, each weighted by its number of calls.
+In this book, within-month ROC AUC is how well a model ranks cases against others from the same month, averaged over the months with each weighted by its number of cases. It leaves out the credit that ordinary ROC AUC gives a model for telling good months from bad ones.
 
 - Computed from: ROC AUC
 - Defined in: [Validate each month on the months before it](validate-the-way-it-is-used.md#forward-folds-by-month)

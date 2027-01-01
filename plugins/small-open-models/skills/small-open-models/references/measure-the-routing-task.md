@@ -3,13 +3,13 @@ title: "Small Open Models"
 chapter: "Measure the routing task before you choose a model"
 chapter_id: measure-the-routing-task
 book: small-open-models
-edition: 2026.12.22
-verified: 2026-12-29
-edition_code: GPSR-HBYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: YY4R-EXV1
 canonical: https://rollingedition.com/small-open-models/measure-the-routing-task
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Measure the routing task before you choose a model,” chapter 2 of Small Open Models, Edition 2026.12.22, examples passed Dec 29, 2026. By Rolling Edition, https://rollingedition.com/small-open-models/measure-the-routing-task. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Measure the routing task before you choose a model,” chapter 2 of Small Open Models, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/small-open-models/measure-the-routing-task. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Measure the routing task before you choose a model
 
@@ -17,7 +17,7 @@ By the end of this chapter, you can say what each of the book's samples is for, 
 
 Today a hosted model routes the messages that reach the bank's support inbox. The book's router is a small open model that the bank would run itself, and the question is whether it can match that hosted model on the messages it keeps, and say so when it is not sure of a message. Before any model is compared, the comparison needs fixed data, fixed samples and fixed measures. Otherwise two numbers that look alike may come from different messages, or be divided by different counts.
 
-This book doesn't call a hosted model, so it uses a stand-in, a larger open model: Qwen3-4B-Instruct-2507. Its answers come from the 4-bit Q4_K_M GGUF conversion that a third party published, at its pinned revision, with its answers limited to the 77 team names. It answers every test message once, in a recording, and the examples read those answers offline, so anyone can reproduce them. A reader with a model of their own can record its answers the same way, as [chapter 1](route-a-message#ask-a-model-for-one-team) shows.
+No example calls that hosted model, so another one takes its part. In this book, the stand-in is an open model, larger than the ones the book trains, that takes the place of a commercial hosted model. It is Qwen3-4B-Instruct-2507. Its answers come from the 4-bit Q4_K_M GGUF conversion that a third party published, at its pinned revision, with its answers limited to the 77 team names. It answers every test message once, in a recording, and the examples read those answers offline, so anyone can reproduce them. A reader with a model of their own can record its answers the same way, as [chapter 1](route-a-message#ask-a-model-for-one-team) shows.
 
 ## The data and its licence {#the-data-and-its-licence}
 
@@ -39,13 +39,13 @@ The [two files of the source split](#the-data-and-its-licence) are not enough by
 
 The dev split is carved from the training file, never from the test file. For each team, in the order of the categories file, the book draws about a tenth of that team's training messages with a fixed seed, and it commits the row numbers to `examples/data/banking77/samples.json`. The training messages that are not in dev are the ones the models train on. Because the draw is made team by team, each team's share of dev follows its share of the training file, and a team with few training messages keeps a small dev share instead of none.
 
-The test split is the source's own held-out file. The book draws one stratified sample from it, 13 messages for each team, which gives 1001 messages in all. The sample is shuffled once, with the same generator as the dev draw, continuing after it, and the shuffled order is committed. Three prefixes of that order are named. The first 40 messages of the shuffled test sample are `test_40`, the first 200 are `test_200`, and the whole sample is `test_1001`. A prefix of a shuffled sample is a random draw, so `test_40` does not read the teams in order.
+A test split is the part of a dataset kept out of training and every tuning decision, then scored once at the end. Because nothing was chosen on it, its score fairly estimates performance on new data. Here it is the source's own held-out file. The book draws one stratified sample from it, 13 messages for each team, which gives 1001 messages in all. The sample is shuffled once, with the same generator as the dev draw, continuing after it, and the shuffled order is committed. Three prefixes of that order are named. The first 40 messages of the shuffled test sample are `test_40`, and the whole sample is `test_1001`. The third sits between them. In this book, `test_200` is a fixed sample of 200 messages drawn at random from the test set. It is the first 200 of the same order. A prefix of a shuffled sample is a random draw, so `test_40` does not read the teams in order.
 
 The counts come from the committed samples, and the book quotes only those. The first of them, count-the-splits, also checks that every dev row number is unique and falls inside the training file, so every dev message is a training row, and that `test_40` and `test_200` are the first 40 and first 200 of `test_1001`.
 
 The first thing to see is how big each split is and how unevenly the teams are spread across them. Counting needs no model, so the reader can run it first. It reads the training file, the test file and the dev sample, and counts each split:
 
-Example `count-the-splits` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+Example `count-the-splits` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Count each BANKING77 split and its messages per team, and check the committed samples; no model runs.
@@ -122,9 +122,9 @@ Figure 2.1 ranks the teams from the most training rows to the fewest, with the t
 
 *Figure 2.1. Training rows per team, ranked, against the test file's count per team.*
 
-![Training rows per team, ranked, stand above the test file's flat dashed count for every team but the smallest.](https://rollingedition.ai/books/small-open-models/2026.12.22/figures/train-rows-per-team.svg)
+![Training rows per team, ranked, stand above the test file's flat dashed count for every team but the smallest.](https://rollingedition.ai/books/small-open-models/2027.01.1/figures/train-rows-per-team.svg)
 
-Example `figure-train-rows-per-team` (Python 3.12.15 · matplotlib 3.11.2 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+Example `figure-train-rows-per-team` (Python 3.12.15 · matplotlib 3.11.2 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Rank the training file's rows per team and draw them against the test file's count per team; no model runs.
@@ -205,7 +205,9 @@ In production the same rule holds for the inbox. Keep a dev set drawn from messa
 
 The [samples](#dev-test-and-fixed-samples) say which messages to score. The measures say what to count. A router that returns a team, a confidence and a hand-off flag can be scored three ways, and each way answers a different question for the bank that runs it.
 
-Accuracy asks how often the router's team is the right one. The hand-off rate asks how often a person has to read a message. Accuracy on the messages not handed off asks how often the router is right on the messages it keeps. Each question has its own denominator, and the book keeps the three apart in every output line. Confidence is the probability the router gives its team, and the threshold is the value below which a message is handed off, as [chapter 1](route-a-message#hand-off-the-unsure-messages) defines them.
+Accuracy asks how often the router's team is the right one. The hand-off rate asks how often a person has to read a message. Accuracy on the messages not handed off asks how often the router is right on the messages it keeps. Each question has its own denominator, and the book keeps the three apart in every output line.
+
+Two of the three move with a threshold. A threshold is the cut-off value that turns a score into a decision, such as sending a message to a person when the model's confidence is below 0.8. Moving it trades one cost against another, such as wrong answers against cases left to a person. Here the score is the confidence, the probability the router gives its team, and the threshold is the value below which a message is handed off, as [chapter 1](route-a-message#hand-off-the-unsure-messages) sets out.
 
 | Measure | Counts | Divided by |
 | --- | --- | --- |
@@ -229,17 +231,19 @@ In production, the hand-off rate is the measure that changes first. The mix of m
 
 ## The baseline from recorded answers {#the-baseline-from-recorded-answers}
 
-A measure means little until something has been scored against it. The baseline is the stand-in's score on `test_1001`, the sample that the final comparison in [chapter 10](when-a-small-model-is-the-wrong-choice) uses. Later chapters score candidates on its prefixes, `test_40` and `test_200`, which are the first 40 and first 200 messages of the same fixed sample. Each prefix is scored from the same recording, so the baseline on it is the same answers for the same messages.
+A measure means little until something has been scored against it. A baseline is a simple method, or the system already in use, scored on the same data with the same measure as anything new. The comparison shows whether the new one is worth its cost. The system in use here is a hosted model, and the stand-in takes its place, so the baseline is the stand-in's score on `test_1001`. The final comparison in [chapter 10](when-a-small-model-is-the-wrong-choice) uses the same sample. Later chapters score candidates on its prefixes, `test_40` and `test_200`, which are the first 40 and first 200 messages of the same fixed sample. Each prefix is scored from the same recording, so the baseline on it is the same answers for the same messages.
 
-The stand-in answered each of the messages in `test_1001` once. The answers are stored in a recording, `examples/data/recorded/standin-baseline/answers.jsonl`, and each answer names a team and gives its log-probability. The recording has a manifest beside it. The manifest names the script that made the recording, the model and its pinned revision, the hash of the prompt, the decoding settings and the seed, and the hash of the answers file. The code checks the answers file against that hash before it reads a line, so a changed file fails the run rather than changing a score.
+The stand-in answered each of the messages in `test_1001` once, and its answers are kept as a recording. A recording is a saved set of a model's real replies, with a record of the model version and prompts that produced them. Code replays it instead of calling the model, so a run gives the same results each time at no cost. This one's answers are in `examples/data/recorded/standin-baseline/answers.jsonl`, and each answer names a team and gives its log-probability.
 
-The recording is read, not run. Every example that uses the baseline reads the same answers, so the baseline cannot change from one run to the next, even if the runtime that made the recording is later updated. The reason for recording, rather than calling a model in each example, is the same reason the pins exist. A recording fixes the answers to one model at one revision, one prompt and one sample, so a reader who runs the same example later sees the same numbers. The book never calls a hosted API, because a hosted model's answers are not fixed in the same way. The stand-in is an open model that anyone can run, and its recording is the only route to its answers that the book takes.
+The record of what produced them is a file of its own. In this book, a recording manifest is the file kept beside saved model outputs that names the model, its revision, the settings and a hash of the prompts, so that anyone can make the recording again and compare. This manifest names the script that made the recording, the model and its pinned revision, the hash of the prompt, the decoding settings and the seed, and the hash of the answers file. The code checks the answers file against that hash before it reads a line, so a changed file fails the run rather than changing a score.
+
+The recording is read, not run. Every example that uses the baseline reads the same answers, so the baseline cannot change from one run to the next, even if the runtime that made the recording is later updated. The reason for recording, rather than calling a model in each example, is the same reason the pins exist: it fixes the answers to one model at one revision, one prompt and one sample. A reader who runs the same example later sees the same numbers. The book never calls a hosted API, because a hosted model's answers are not fixed in the same way. The stand-in is an open model that anyone can run, and its recording is the only route to its answers that the book takes.
 
 The baseline is also not a ceiling. It is the score a candidate has to beat on the same messages, and it says nothing about the hand-off trade-off by itself. A candidate that beats it on accuracy may still hand off more messages than the support staff can read, so the baseline is always read beside the three measures and never as a single number.
 
 What does the placeholder threshold cost? Scored with the three measures on `test_1001`, the stand-in shows how many messages a threshold of 0.5 hands off, and how often it is right on the rest. Its confidence is the probability that llama-cpp-python returns for its constrained answer, which is exp of the recorded log-probability. That threshold is chapter 1's placeholder, so its hand-off rate is not the book's final one, and [chapter 5](fine-tune-with-lora#choose-the-threshold-on-dev) chooses the real threshold on dev. The example also applies a threshold above every confidence, which hands off every message.
 
-Example `baseline-measures` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+Example `baseline-measures` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Score the stand-in's recorded answers on test_1001 with the three measures, at chapter 1's placeholder threshold and at one above every confidence; no model runs. The point rests on the accuracy and hand-off lines, and the answers' hash is checked first.
@@ -312,9 +316,9 @@ Raised from the placeholder 0.5 to 0.9, the threshold hands off 143/1001 (14.3%)
 
 *Figure 2.2. The hand-off threshold swept from 0 to 1, with the share handed off and the accuracy on the messages not handed off.*
 
-![A higher hand-off threshold hands off more messages, and at the printed thresholds the messages kept are more often right; the share handed off climbs steeply at the right edge.](https://rollingedition.ai/books/small-open-models/2026.12.22/figures/baseline-handoff-tradeoff.svg)
+![A higher hand-off threshold hands off more messages, and at the printed thresholds the messages kept are more often right; the share handed off climbs steeply at the right edge.](https://rollingedition.ai/books/small-open-models/2027.01.1/figures/baseline-handoff-tradeoff.svg)
 
-Example `figure-baseline-handoff-tradeoff` (Python 3.12.15 · matplotlib 3.11.2 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+Example `figure-baseline-handoff-tradeoff` (Python 3.12.15 · matplotlib 3.11.2 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Sweep the hand-off threshold over the stand-in's recorded answers on test_1001 and draw both measures; no model runs.
@@ -404,7 +408,7 @@ The [baseline's counts](#the-baseline-from-recorded-answers) say how often the s
 
 Counting the wrong answers needs the recording itself, so the next example reads it, checks it against the manifest, checks that it holds exactly the messages of `test_1001`, and then counts the wrong answers and the three gold-to-answer pairs that occur most often. Ties break on each team's position in the categories file, so the same pairs print in the same order on every run.
 
-Example `confusions-in-the-baseline` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+Example `confusions-in-the-baseline` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Count the stand-in's wrong answers, its three most frequent gold-to-answer pairs and the teams it never answers, on test_1001; no model runs. The point rests on the "pair" and "never answered" lines.
@@ -497,7 +501,7 @@ never answered 4 most often as: get_physical_card
 never answered 4 most often count: 10
 ```
 
-The stand-in is wrong on 44.1% (441 of 1001). Whatever the threshold, the error is one minus accuracy, so that wrong rate and the accuracy in [the baseline section](#the-baseline-from-recorded-answers) add up to 100%.
+The stand-in is wrong on 44.1% (441 of 1001). The error, or error rate, of a [classifier](#measure-what-one-message-costs) is the share of its predictions that are wrong. It equals one minus the accuracy. That holds whatever the threshold, so the stand-in's wrong rate and the accuracy in [the baseline section](#the-baseline-from-recorded-answers) add up to 100%.
 
 Each of the three most frequent pairs takes all or nearly all of its gold team's sample messages. The first pair takes 13/13, the second 13/13, and the third 12/13, so the first two take every message of their gold team and the third all but one. The team names suggest a reason for each pair: the first concerns a refund, the second a transfer, and the third a card's arrival and its delivery estimate. That is a reading of the names. The chapter does not read the messages, and no example prints them, so the pairs are a reason to look, not a finding about what the messages say.
 

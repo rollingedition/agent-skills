@@ -3,13 +3,13 @@ title: "Language Models from the Ground Up"
 chapter: "Counting further back"
 chapter_id: counting-further-back
 book: language-models-from-the-ground-up
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 2DC7-1M05
+edition_code: JSJ0-5FNK
 canonical: https://rollingedition.com/language-models-from-the-ground-up/counting-further-back
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Counting further back,” chapter 3 of Language Models from the Ground Up, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/counting-further-back. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Counting further back,” chapter 3 of Language Models from the Ground Up, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/counting-further-back. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Counting further back
 
@@ -21,11 +21,13 @@ Every method here is tried where the store, an online furniture and home-goods s
 
 ## Longer contexts fit the training text better {#longer-contexts-fit-training}
 
-An **n-gram model** predicts each token from the n − 1 tokens before it: a [bigram](#count-word-pairs) model (n = 2) from one, a trigram model (n = 3) from two, and so on. The tokens before the one being predicted are its **context**. More context should mean better predictions: after `patio bar`, the next token is far more predictable than after `bar` alone. Counting works exactly as in [chapter 1](#predicting-the-next-word), except that the counts are now of a context of n − 1 tokens followed by a token, and each text is padded with n − 1 start markers, so even its first token has a full context.
+An **n-gram model** is a language model that predicts each token, a word or piece of a word, from the n − 1 tokens before it. It does so from counts of how often each run of n tokens, an n-gram, occurred in its training text. A [bigram](#count-word-pairs) model (n = 2) looks back one token, a trigram model (n = 3) two, and so on.
+
+Raising n gives the model more to go on. **Context**, for a language model, is the text before the token being predicted, as far back as the model can see. A longer context can help: after `salt and`, the next word is far easier to guess than after `and` alone. Counting works exactly as in [chapter 1](#predicting-the-next-word), except that the counts are now of a context of n − 1 tokens followed by a token, and each text is padded with n − 1 start markers, so even its first token has a full context.
 
 Scored on the names they were counted from, with no smoothing, the orders show what a model does with text it has already memorized:
 
-Example `ngram-memorizes` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `ngram-memorizes` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Counts the n-grams of orders 1 to 5 in the training names, and scores each order on those same names with no smoothing.
@@ -76,7 +78,7 @@ Memorizing the training names says nothing about new ones. A model can only use 
 
 Settle on a number first: for 4-grams, what share of the validation names' 4-grams never occur in the training names? The share for every order from 1 to 5 follows:
 
-Example `unseen-ngrams` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `unseen-ngrams` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Counts, for each order from 1 to 5, the share of the validation names' n-grams that never occur in the training names.
@@ -124,7 +126,7 @@ where each P is a maximum-likelihood estimate from counts, as in [chapter 1's pr
 
 Hand-set weights make the idea plain. Take an interpolated trigram with 0.6, 0.3 and 0.09 for the three orders, and the last 0.01 spread evenly over every token, so no token gets probability zero. When a context was never seen, its weight passes to the orders below, so the probabilities still sum to one:
 
-Example `interpolate-orders` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `interpolate-orders` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Builds an interpolated trigram model by hand, with fixed weights, and an add-one bigram model on the same tokens.
@@ -206,7 +208,7 @@ When a model backs off to a shorter context, it's asking a specific question: ho
 
 Among the 300 most frequent tokens in the training names, these three come after the fewest different tokens for how often they occur, set beside two ordinary product words:
 
-Example `continuation-counts` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `continuation-counts` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Counts, for each token in the training names, how often it occurs and how many different tokens come right before it.
@@ -260,7 +262,7 @@ The book's shared module `lib.ngrams` implements interpolated Kneser-Ney as Chen
 
 Before trusting the module, work out one probability by hand: `stool` after a name that starts `patio bar`, order by order. Set it beside the module's answer, and beside the module's probabilities after this context, summed over every token:
 
-Example `kneser-ney-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `kneser-ney-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Works out the probability of stool after a name that starts patio bar, order by order, with the chapter's formula.
@@ -310,7 +312,7 @@ Worked by hand, the formula gives 0.8621 for `stool`, the same as the module's 0
 
 Kneser-Ney models of every order from 1 to 5, scored on the validation names, show whether longer contexts now pay off:
 
-Example `kneser-ney-by-order` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `kneser-ney-by-order` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Builds Kneser-Ney models of orders 1 to 5 on the training names, scores each on the validation names, and estimates a
@@ -356,9 +358,9 @@ Figure 3.1 scores one Kneser-Ney model per order on both sets of names. On the n
 
 *Figure 3.1. Perplexity of one Kneser-Ney model per order, orders 1 to 5, on the training names and on the validation names; log scale.*
 
-![One Kneser-Ney model's training perplexity keeps falling with order, while its validation perplexity bottoms out at the 4-gram, so the gap widens](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/perplexity-by-order.svg)
+![One Kneser-Ney model's training perplexity keeps falling with order, while its validation perplexity bottoms out at the 4-gram, so the gap widens](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.3/figures/perplexity-by-order.svg)
 
-Example `figure-perplexity-by-order` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `figure-perplexity-by-order` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Builds one Kneser-Ney model per order from 1 to 5, scores each on the training names and on the validation names, and
@@ -446,7 +448,7 @@ A longer context should fix the search box's worst suggestion from [chapter 1](#
 
 Do the suggestions change from `bar` to `patio bar` to `outdoor bar`? Take the 4-gram model's three likeliest next tokens after each. Each prefix is treated as the start of a name, as a shopper's typing is, and each suggestion shows its token without the end-of-word marker:
 
-Example `ngram-autocomplete` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `ngram-autocomplete` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Asks the 4-gram model for its three likeliest next tokens after bar, patio bar and outdoor bar, each typed as the start
@@ -489,7 +491,7 @@ The `outdoor bar` line is the limit of counting in miniature. The model has seen
 
 ## The baseline every later model is measured against {#the-baseline}
 
-Every chapter from here on builds a model that learns, not one that counts, and each claims to predict the store's text better. A claim like that needs a **baseline**, a fixed yardstick: one model, one text, one tokenizer and one measure that every later model is compared against. A baseline should be the strongest simple model available, so that beating it means something.
+Every chapter from here on builds a model that learns, not one that counts, and each claims to predict the store's text better. A claim like that needs something to beat. A **baseline** is a simple method, or the system already in use, scored on the same data with the same measure as anything new. The comparison shows how much the new one adds. In this book it's a fixed yardstick: one model, one text, one tokenizer and one measure that every later model is compared against. A baseline should be the strongest simple model available, so that beating it means something.
 
 The baseline for this book is the 4-gram Kneser-Ney model of this chapter, scored on the store's validation names with the store's tokenizer. Its validation perplexity is 23.1 per token, from the [Kneser-Ney example](#smooth-with-kneser-ney). The 5-gram model is worse, at 23.5, and holds more counts, so the 4-gram is the baseline: the best of this chapter's counted models on the store's names. A stronger counted baseline exists, modified Kneser-Ney, and the book doesn't use it, for the reason the [Kneser-Ney section](#smooth-with-kneser-ney) gives.
 

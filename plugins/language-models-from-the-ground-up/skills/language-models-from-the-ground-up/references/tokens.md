@@ -3,13 +3,13 @@ title: "Language Models from the Ground Up"
 chapter: "Tokens"
 chapter_id: tokens
 book: language-models-from-the-ground-up
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 2DC7-1M05
+edition_code: JSJ0-5FNK
 canonical: https://rollingedition.com/language-models-from-the-ground-up/tokens
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Tokens,” chapter 2 of Language Models from the Ground Up, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/tokens. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Tokens,” chapter 2 of Language Models from the Ground Up, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/tokens. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Tokens
 
@@ -17,15 +17,15 @@ By the end of this chapter you can build a byte-pair encoding tokenizer from scr
 
 The store sells furniture and home goods online, and its product names and descriptions have to be cut into pieces before any model can read them. [Chapter 1](#predicting-the-next-word) cut the product names into words, because the text already has spaces between words and around punctuation. That choice was quick and it fell short in two ways. The bigram model couldn't give any probability to a word it never saw in training, such as `barstools`, and that broke it. And it treated `chair` and `chairs`, or `48` and `49`, as unrelated words, with nothing learned about one carried over to the other.
 
-A **token** is the unit a language model reads and predicts: whatever the text is cut into before the model sees it. The first problem comes from the choice of tokens, so this chapter fixes the tokens. The second needs more than tokens can give, and [chapter 4](#words-as-vectors) takes it up. The chapter measures three ways to cut the store's text into tokens: words, characters, and the middle ground that most open generative models use, byte-pair encoding. Then it opens one of those models' tokenizers and takes it apart.
+A **token** is the unit of text a language model reads and writes: a word, part of a word or a punctuation mark, as cut by the model's tokenizer. Model limits and prices are counted in tokens. The choice of tokens is also behind the first of the two problems, so this chapter fixes the tokens. The second needs more than tokens can give, and [chapter 4](#words-as-vectors) takes it up. The chapter measures three ways to cut the store's text into tokens: words, characters, and the middle ground that most open generative models use, byte-pair encoding. Then it opens one of those models' tokenizers and takes it apart.
 
 ## Words leave gaps {#words-leave-gaps}
 
-Cutting text into words gives a model tokens that carry meaning, which is why [chapter 1](#predicting-the-next-word) started there. The cost is the vocabulary. A model can only predict tokens in its **vocabulary**, the set of tokens it learned from training text, so any word that first appears after training is out of reach. An **out-of-vocabulary** (OOV) word is one that isn't in the fixed list of words a model was built with, so the model has no entry for it. Systems swap it for a placeholder or split it into smaller known pieces. In text with names, numbers and new products, there are always some. [Chapter 1](#smooth-unseen-pairs) swapped them for `<unk>`; this chapter works towards splitting them.
+Cutting text into words gives a model tokens that carry meaning, which is why [chapter 1](#predicting-the-next-word) started there. The cost is the vocabulary. A **vocabulary**, for a language model, is the fixed set of tokens, words or pieces of words, that it can read and predict. It's built from training text, so a word that first appears later may be missing from it. When every token is a whole word, a missing word is out of reach. An **out-of-vocabulary** (OOV) word is one that isn't in the fixed list of words a model was built with, so the model has no entry for it. Systems swap it for a placeholder or split it into smaller known pieces. In text with names, numbers and new products, there are always some. [Chapter 1](#smooth-unseen-pairs) swapped them for `<unk>`; this chapter works towards splitting them.
 
 The validation names are the 10% of the store's products that no model learns from, kept aside to show how a model handles text it hasn't seen. Those names show how far words fall short. Count the validation words the training names never use, and sort them into rare words and ordinary ones:
 
-Example `unseen-words` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `unseen-words` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Counts the validation words that the training names never use, then sorts them into rare words and ordinary ones.
@@ -73,7 +73,7 @@ Going to the other extreme fixes the gap. If every character is a token, the voc
 
 Test whether characters close the gap for the store's names. Compare the characters in training and validation names, and count the validation names' tokens both ways:
 
-Example `character-tokens` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `character-tokens` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Compares the characters of the training names with those of the validation names, and counts the validation tokens
@@ -118,7 +118,7 @@ Longer sequences cost in two ways. Every step a model takes is computation, so 6
 
 ## Merge the most frequent pair, again and again {#merge-frequent-pairs}
 
-Words are too coarse and characters too fine, so the method most open generative models use, SmolLM2 among them, sits between them. **Byte-pair encoding**, or BPE, starts from characters and builds bigger tokens out of the pairs that occur most often. It began as a data-compression method, which Sennrich, Haddow and Birch adapted to cut words into pieces for translation models ([Sennrich et al., 2016](https://aclanthology.org/P16-1162/)). The algorithm is short:
+Words are too coarse and characters too fine, so the method most open generative models use, SmolLM2 among them, sits between them. **Byte-pair encoding**, or BPE, is a way to cut text into tokens. It starts from single characters or bytes and repeatedly merges the adjacent pair that occurs most often in the training text, so that common words end up as one token while rare ones stay in pieces. It began as a data-compression method, which Sennrich, Haddow and Birch adapted to cut words into pieces for translation models ([Sennrich et al., 2016](https://aclanthology.org/P16-1162/)). This chapter's version starts from characters, and the algorithm is short:
 
 1. Spell every word in the training text as characters, and mark its end with `</w>`, so a merge never joins one word to the next.
 2. Count every adjacent pair of symbols, weighting each word by how often it occurs.
@@ -129,7 +129,7 @@ Once the merges are learned, you have a tokenizer. A tokenizer is the fixed proc
 
 Eight merges, run by hand on the training names, are enough to show every step. Each merge prints as it happens, and the last line shows how `table` is spelled after all eight:
 
-Example `merge-pairs-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `merge-pairs-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Runs the merge algorithm by hand on the training names for eight merges, printing each one and how table is spelled
@@ -191,7 +191,7 @@ The algorithm in the [previous section](#merge-frequent-pairs) recounts every pa
 
 The store's tokenizer learns 4,000 merges from the training names and descriptions together, because the book's models will learn from both. Five short texts, two product names and three pairs of words, show what it does with an unseen word and with similar ones:
 
-Example `store-tokenizer` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `store-tokenizer` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Learns 4,000 merges from the training names and descriptions, then encodes five short texts with the resulting
@@ -240,7 +240,7 @@ A model still has to learn what a new product line is, but it can at least predi
 
 Learning 16,000 merges once and reading the first 0, 1,000, 2,000, 4,000, 8,000 and 16,000 of them gives six tokenizers. The first k merges of a longer run are exactly the merges a k-merge run would learn. Each one gets three measures: the different tokens the training text uses, the tokens each validation word becomes, and the share of those different tokens that the training text shows fewer than 20 times. The first and the last of those are about token types. A **token type** is a distinct token, counted once however often it appears. Cut into words, the sentence "the cat saw the dog" has five tokens but four token types, because "the" appears twice. Before reading the table, decide what each end should show:
 
-Example `vocabulary-size` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `vocabulary-size` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Learns 16,000 merges once, then reads the first 0, 1,000, 2,000, 4,000, 8,000 and 16,000 of them as six tokenizers.
@@ -295,9 +295,9 @@ Figure 2.1 draws both measures for 16 settings, from no merges to 16,000, with t
 
 *Figure 2.1. Tokens per word, and the share of rare token types, for 0 to 16,000 merges.*
 
-![Tokens per word falls steeply and then flattens, while the share of rare token types falls to a low point and then climbs](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/merges-trade-off.svg)
+![Tokens per word falls steeply and then flattens, while the share of rare token types falls to a low point and then climbs](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.3/figures/merges-trade-off.svg)
 
-Example `figure-merges-trade-off` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `figure-merges-trade-off` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Draw tokens per word and the share of rare token types for 16 merge counts, from none to 16,000, on one merge axis.
@@ -379,7 +379,7 @@ Open language models ship their tokenizer as a file beside their weights. Readin
 
 Encode three product names both ways, and count each tokenizer's tokens per validation name:
 
-Example `smollm2-tokens` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · tokenizers 1.0.1), passing in Edition 2027.01.2:
+Example `smollm2-tokens` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2 · tokenizers 1.0.1), passing in Edition 2027.01.3:
 
 ```python
 """Encodes three product names with SmolLM2's tokenizer and with the store's, then counts the tokens per validation name
@@ -445,7 +445,7 @@ SmolLM2's tokenizer file looks like a black box until you see that it holds the 
 
 Check the file's merges: cut three product names into pieces with the pre-tokenizer's two steps, merge the pieces by hand, earliest-learned pair first as the [store's tokenizer](#train-the-store-tokenizer) does, and compare the result with the library's tokens:
 
-Example `merges-by-hand` (Python 3.12.15 · tokenizers 1.0.1), passing in Edition 2027.01.2:
+Example `merges-by-hand` (Python 3.12.15 · tokenizers 1.0.1), passing in Edition 2027.01.3:
 
 ```python
 """Applies SmolLM2's learned merges by hand, earliest first, to the pieces its pre-tokenizer's steps make of three product names.
@@ -511,7 +511,7 @@ Tokens decide what a model can see, and most tokenizer problems show up far from
 - **A mismatched tokenizer fails silently.** A model given another tokenizer's token numbers reads valid numbers that mean the wrong things, and produces confident nonsense. Ship the tokenizer file with the model, and test them together.
 - **Costs are counted in tokens.** Context limits and per-token prices apply to tokens, not words. The store's names take 1.55 tokens per word in SmolLM2's tokenizer; text full of numbers, codes or another language takes more. Measure your own text.
 - **Numbers are hard.** A tokenizer that splits digits apart makes a model reason about `48` as two tokens; one that doesn't gives `48` and `49` unrelated tokens. Either way, expect models to handle sizes and quantities worse than words, and check them separately.
-- **Special tokens can be typed.** Open models mark the start or end of a text, or a turn in a conversation, with special tokens written as strings such as `<|endoftext|>`. If text a user typed contains one of those strings and the tokenizer turns it into the special token, the model reads a control signal the user shouldn't be able to send. Check how your tokenizer handles special-token strings in untrusted text.
+- **Special tokens can be typed.** A special token is an entry in a language model's vocabulary that marks structure instead of standing for text, such as the end of a document or the start of a turn in a conversation. Open models write it as a string, such as `<|endoftext|>`. If text a user typed contains such a string and the tokenizer turns it into the special token, the model reads a control signal the user shouldn't be able to send. Check how your tokenizer handles special-token strings in untrusted text.
 - **New text drifts from the training text.** A tokenizer trained on last year's catalog splits this year's product lines into more pieces. Measure tokens per word on new text from time to time; a steady rise means the tokenizer is falling behind its text.
 
 ## What this chapter decided {#tokens-decisions}

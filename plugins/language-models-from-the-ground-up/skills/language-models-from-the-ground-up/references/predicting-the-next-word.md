@@ -3,13 +3,13 @@ title: "Language Models from the Ground Up"
 chapter: "Predicting the next word"
 chapter_id: predicting-the-next-word
 book: language-models-from-the-ground-up
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 2DC7-1M05
+edition_code: JSJ0-5FNK
 canonical: https://rollingedition.com/language-models-from-the-ground-up/predicting-the-next-word
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Predicting the next word,” chapter 1 of Language Models from the Ground Up, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/predicting-the-next-word. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Predicting the next word,” chapter 1 of Language Models from the Ground Up, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/predicting-the-next-word. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Predicting the next word
 
@@ -17,7 +17,7 @@ By the end of this chapter you can build a complete language model from a store'
 
 Throughout the book, one case study recurs: an online furniture and home-goods store, which we call the store. Its search box needs autocomplete, so that a shopper who types `coffee` sees `table` offered as the next word, and its short product descriptions need writing and checking. Both are problems of predicting the next word, and the store has the text to learn them from: the names and descriptions of every product in its catalog.
 
-A **language model** is a program that assigns a probability to every word that could come next, given the words so far. That one ability covers a lot. Suggesting how to finish a search query means picking a likely next word. Writing a sentence means picking a next word, adding it, and picking again. A model that predicts well has learned something about the text it was trained on, so how well it predicts is how you measure it. The large language models behind chat assistants do the same thing at a vastly larger scale: given the text so far, they assign a probability to each possible next piece of text. This book builds that machinery one part at a time, small enough to run on a laptop, so you can see what each part does.
+A **language model** is a program that assigns a probability to every word, or piece of a word, that could come next, given the words so far. That one ability covers a lot. Suggesting how to finish a search query means picking a likely next word. Writing a sentence means picking a next word, adding it, and picking again. A model that predicts well has learned something about the text it was trained on, so how well it predicts is how you measure it. The large language models behind chat assistants do the same thing at a vastly larger scale: given the text so far, they assign a probability to each possible next piece of text. This book builds that machinery one part at a time, small enough to run on a laptop, so you can see what each part does.
 
 In this chapter you count which word follows which in the product names, turn the counts into probabilities, and put them to work. The model you build here has a serious flaw, and the chapter ends by measuring it.
 
@@ -35,7 +35,7 @@ The store's text, which every example in this book learns from, is real. It come
 
 Before counting anything, look at the text: the size of each split, and a few names:
 
-Example `store-text` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `store-text` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Counts the store's products in each split and the words in its training names, then prints one ordinary training name
@@ -85,7 +85,7 @@ Two details make the counts complete. A name's first word follows nothing, and i
 
 Start with a word whose next word matters to the search box, `coffee`. The example counts every pair in the training names, then lists what followed it:
 
-Example `count-next-words` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `count-next-words` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Counts every word pair in the training names, padded with start and end markers, and lists the words that most often
@@ -137,7 +137,7 @@ Read it as "the probability of `v`, given `w`". Estimating a probability from th
 
 Apply the formula to `coffee` and four words that might follow it, printing each probability beside the counts behind it, and then the sum over every word that followed `coffee`:
 
-Example `next-word-probabilities` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `next-word-probabilities` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Divides how often each of four words followed coffee by how often coffee was followed by anything, then prints the sum of the
@@ -172,9 +172,9 @@ A bigram model's prediction is a whole distribution over the next word, and its 
 
 *Figure 1.1. The share of probability held by the likeliest words after coffee and after the start of a name, one more word at a time.*
 
-![After coffee one word takes most of the probability, while the start of a name spreads it across many words](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/next-word-distribution.svg)
+![After coffee one word takes most of the probability, while the start of a name spreads it across many words](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.3/figures/next-word-distribution.svg)
 
-Example `figure-next-word-distribution` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `figure-next-word-distribution` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Draws how much of the probability after coffee and after the start marker the likeliest words hold, one more word at a time.
@@ -241,7 +241,7 @@ Autocomplete, the store's first need, wants the likeliest next words, and a prob
 
 Five typed prefixes, from one word to two, show where the suggestions help and where they go wrong. Three suggestions come back for each:
 
-Example `autocomplete` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `autocomplete` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Asks the bigram model for its three likeliest next words after five typed prefixes, then counts the training names that
@@ -285,7 +285,7 @@ The same probability table can write text as well as complete it. **Generation**
 
 Six names, drawn from those probabilities by a seeded random generator, come out the same on every run, so the names in this book match what the code produces:
 
-Example `generate-names` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `generate-names` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Draws six product names from the bigram model, one word at a time, with a fixed seed so the same six come out on every
@@ -338,7 +338,7 @@ Generated names make a model's limits visible in a way a number can't, which mak
 
 A language model is good when it gives high probability to the text that actually occurs. That suggests a score: run the model over real text, and see how much probability it gave to each word that came next. The standard way to summarize this is perplexity, and this book uses it to compare every model it builds.
 
-Start from one pair. If the model gave the actual next word probability p, its **surprise** at that word is −log p: zero when it was certain (p = 1) and larger the less it expected the word.
+Start from one pair. **Surprise**, for a language model, measures how unexpected a word was to it: the negative logarithm of the probability that it gave the word. It's zero when the model was certain of the word, and grows as that probability falls. If the model gave the actual next word probability p, its surprise at that word is −log p, which is 0 when p = 1.
 
 Surprise scores one word, and a whole text needs an average. **Cross-entropy** is a measure of how badly a model predicts a text: the average, over the words or pieces of words in it, of the negative logarithm of the probability the model gave each one. Lower is better, and language models are trained to reduce it. It is the average surprise, written with N as the number of predicted words:
 
@@ -348,7 +348,7 @@ That average is in units of logarithms, which are hard to read, so it's turned b
 
 Score one training name, `sled coffee table`, pair by pair to see where its surprise sits, and then every training name at once:
 
-Example `perplexity-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `perplexity-by-hand` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Scores the training name sled coffee table pair by pair, to show where its surprise sits, then scores every training name
@@ -395,7 +395,7 @@ That number flatters the model, because it's measured on the text the counts cam
 
 A model trained by counting knows only the pairs it has counted, and the validation names were kept apart from the training names for exactly this reason: they show what happens when the model meets text it never saw. The model scored 16.9 on the training names, in [score a model with perplexity](#score-with-perplexity). Before you run the next example, guess its perplexity on the 4,282 validation names.
 
-Example `perplexity-on-new-names` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `perplexity-on-new-names` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Scores the bigram model on the validation names, which it never learned from, then counts the pairs in them that never
@@ -435,7 +435,7 @@ The validation perplexity is infinite: the example prints inf. One pair the mode
 
 This is the flaw the [probabilities section](#counts-to-probabilities) warned about. Maximum likelihood gives every unseen pair probability zero, and in real text most new documents contain something unseen: a new product line, an unusual size, a familiar word in an unfamiliar place, such as `half-circle` after `wood`. More training text helps a little, but it can't solve the problem. Language keeps producing new combinations, so a model that calls every unseen combination impossible will always fail on new text.
 
-The fix is **smoothing**, which gives unseen pairs some probability by taking a little away from the pairs the model has seen.
+The fix is to leave no pair at zero. **Smoothing**, in a language model built from word counts, takes a little probability away from the word sequences seen in training and gives it to those that weren't. Without it, a single new combination of words gives a whole text a probability of zero. Here the sequences are pairs, and the pairs the model has seen give up a little for those it hasn't.
 
 **Working rule:** Never trust a language model that gives zero probability to anything; check for infinite or undefined perplexity on validation text before you compare models. When you see one, count the unseen pairs, as above, to know how much of the text the model can't handle.
 
@@ -445,11 +445,11 @@ The model in [unseen word pairs break the model](#unseen-pairs-break-the-model) 
 
 P(v | w) = (count(w v) + 1) / (count(w) + V)
 
-where V is the size of the [vocabulary](#words-leave-gaps), every word the model can predict. A word the training text doesn't contain at all is counted as one more vocabulary entry, `<unk>`, for unknown, so the probabilities still sum to one. No pair now has probability zero, so perplexity on new text is finite. The question is what it costs.
+where V is the size of the [vocabulary](#words-leave-gaps), every word the model can predict. One of its entries is for words the training text doesn't contain at all. `<unk>`, the unknown token, is a placeholder in a language model's vocabulary for every word or character that the vocabulary lacks. It lets the model give a new word some probability, but all new words look the same to it. Counting it in V keeps the probabilities summing to one. No pair now has probability zero, so perplexity on new text is finite. The question is what it costs.
 
 Two numbers show the cost, the probability of `table` after `coffee` and perplexity, under each model:
 
-Example `add-one-smoothing` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `add-one-smoothing` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Compares the counted and add-one bigram models on one probability and on perplexity, to show what add-one smoothing

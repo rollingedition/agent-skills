@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Rank next month's calls"
 chapter_id: rank-next-months-calls
 book: machine-learning-with-tabular-data
-edition: 2026.12.10
-verified: 2026-12-31
-edition_code: AC01-9J72
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: QJTE-BQA5
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/rank-next-months-calls
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Rank next month's calls,” chapter 1 of Machine Learning with Tabular Data, Edition 2026.12.10, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/rank-next-months-calls. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Rank next month's calls,” chapter 1 of Machine Learning with Tabular Data, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/rank-next-months-calls. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Rank next month's calls
 
@@ -31,7 +31,7 @@ Can a model trained on the 2008 calls rank the calls of the following months wel
 
 Start with the file, before any model. Each row is one call, and each column is a fact the team holds about that call: the client's age and job, the channel and the calendar month, the history of earlier campaigns, the economic indicators for the period, and the outcome. The shipped file has 41,188 rows and 25 columns. Those columns are the 20 inputs and the label, a month column the book adds for splitting, `call_month`, and three synthetic columns that the book planted for [chapter 4's leak checks](#planted-leaks), which are not in the source file.
 
-Example `load-calls` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `load-calls` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Load the campaign's calls and count them by split, to show what the file holds.
@@ -106,13 +106,15 @@ Every example starts with `from lib import settings`, which fixes threads and se
 
 The printed row is the first call in the file, column by column. The planted columns are left out of it. Its `pdays` value is `999`, and its `duration` value is there too, which [the section on dropping it](#drop-duration) deals with.
 
-A row holds what the team knew, what it did and what happened, in one place. A **feature** is a column the model may read when it makes a prediction. Of the 25 columns, 19 are features. The **label** is the outcome the model learns to predict; here, whether the client subscribed. The rest are the label, `duration`, the month used for splitting, and the three planted columns.
+A row holds what the team knew, what it did and what happened, in one place. A **feature** is an input value a model reads to make a prediction, such as a customer's age, the hour of the day or a product's price. In a table, each feature is usually one column. Of the 25 columns here, 19 are features that the model may read. One more is the label. A **label**, or target, is the value that a model learns to predict, known for each row of its training data. The model predicts it from other columns, the features. Here it is whether the client subscribed. The rest are `duration`, the month used for splitting, and the three planted columns.
 
-Predicting a label from features is supervised learning. **Supervised learning** fits a model to rows whose outcome is known, so that it can predict the outcome of rows where it is not. Here the label has two values, so the task is **classification**: a kind of supervised learning whose label is one of a fixed set of classes. Some features are numbers, such as the client's age. Others are categorical. A **categorical column** holds labels from a fixed set, such as a job title, rather than quantities. Two values in the file are codes rather than facts: `unknown`, a level of several categorical columns, and `999` in `pdays`. [Chapter 5](#unknown-and-the-sentinel) measures how to treat them, and for now the model reads them as they are written.
+Predicting a label from features is supervised learning. **Supervised learning** fits a model to rows whose outcome is known, so that it can predict the outcome of rows where it is not. **Classification**, in machine learning, is predicting which of a fixed set of classes a case belongs to, such as whether an email is spam. It is a kind of supervised learning, because the model learns from cases whose class is known. Here there are two classes: the client subscribed, or did not.
+
+Some features are numbers, such as the client's age. Others are categorical. A **categorical column** holds names from a fixed set, such as a job title, rather than quantities. Two values in the file are codes rather than facts: `unknown`, a level of several categorical columns, and `999` in `pdays`. [Chapter 5](#unknown-and-the-sentinel) measures how to treat them, and for now the model reads them as they are written.
 
 The calls fall into two periods, and the example checks that they add up to the file. The development calls run from May 2008 to June 2009, and there are 36,939 of them. The later calls run from July 2009 to November 2010, and there are 4,249.
 
-The **base rate** is the share of calls in a named set whose client subscribed. Over every call it is 0.113, and over the development calls it is 0.073. Over the later calls it is 0.458, far higher.
+The **base rate** is the share of all cases in which an outcome happens, before any model is used. It is the mark for a model's picks to beat: if 5% of customers buy, a list picked at random is about 5% buyers. Here the outcome is a subscription, and each base rate belongs to a named set of calls. Over every call it is 0.113, and over the development calls it is 0.073. Over the later calls it is 0.458, far higher.
 
 The later calls are held back. No model in this chapter is trained on them or scored on them, and they appear here only to describe them.
 
@@ -124,7 +126,7 @@ The rule is short. Start at 2008. Walk the rows in file order. Whenever a row's 
 
 A rule like this always produces months, even when it is wrong, so the chapter checks it. Four of the five economic indicators change only once a quarter or once a month, so each month should carry one combination of their values, and no two months should share one. The fifth, the daily three-month rate, is left out, because it moves from day to day.
 
-Example `rebuild-months` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `rebuild-months` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Rebuild each call's year from the row order, then check the rebuilt months against the economic columns.
@@ -190,9 +192,11 @@ The team ranks its clients before it calls them, so the length of a call is not 
 
 ## Score the next months {#score-the-next-months}
 
-To learn whether a ranking is any good, score it on calls that the model never saw while it was being fitted. The book's first look is a single split. The model trains on the 2008 calls, which number 27,690, and it is scored on the test calls, from March to June 2009, which number 9,249. The split runs in time order on purpose. The team never has next month's calls when it picks this month's, so the test calls come after the training calls rather than being drawn at random from all of them. A shuffled split would let the model train on calls from the same months it is tested on. The test calls are a **held-out set**. A held-out set is kept out of every choice and scored only to report a result, a use of the term that [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications/intervals-and-sample-size#held-out-once) also makes. Of the test calls, 1,356 subscribed, and that gives the **base rate** on the test calls, 0.147.
+To learn whether a ranking is any good, score it on calls that the model never saw while it was being fitted. The book's first look is a single split. The model trains on the 2008 calls, which number 27,690, and it is scored on the test calls, from March to June 2009, which number 9,249. The split runs in time order on purpose. The team never has next month's calls when it picks this month's, so the test calls come after the training calls rather than being drawn at random from all of them. A shuffled split would let the model train on calls from the same months it is tested on.
 
-Example `first-model-next-months` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+The test calls are a **held-out set**. A held-out set, also called a test split, is the part of a dataset kept out of training and every tuning decision, then scored once at the end. Because nothing was chosen on it, its score fairly estimates performance on new data like it. [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications/intervals-and-sample-size#held-out-once) uses the term in the same way. Nothing in this chapter is chosen on the test calls. Later chapters do make choices on these months, and from [chapter 3](#choose-on-folds-score-once) on the held-out set is the later calls, which also show how far new data can differ. Of the test calls, 1,356 subscribed, and that gives the **base rate** on the test calls, 0.147.
+
+Example `first-model-next-months` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Train one model on the 2008 calls and score it on the calls of March to June 2009, beside a constant score.
@@ -266,9 +270,9 @@ On these calls the model ranks above the constant score. Its ROC AUC is 0.584, a
 
 A team can make only so many calls, so a list is judged by its top. The list here is [the model's ranking of the test calls](#score-the-next-months). This chapter fixes that budget at a tenth of the test calls, which the book calls the top tenth. A tenth is an informal budget. It is not a rule, but it is a convenient share to count with. The ranking sorts the test calls by the model's probability, and the top tenth is the first tenth of that order.
 
-In this section, **precision** is the share of the calls made whose client subscribed. It depends on the budget: a different budget gives a different precision from the same ranking.
+**Precision** is the share of a model's positive predictions that are correct: of everything it flagged, how much was what it said. High precision means few false alarms; it says nothing about the cases the model missed, which [recall](#count-outcomes-by-hand) measures. Here the model flags the calls in the top tenth, and one of them is correct when its client subscribed, so precision is the share of the calls made whose client subscribed. It depends on the budget: a different budget gives a different precision from the same ranking.
 
-Example `top-tenth-calls` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `top-tenth-calls` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Rank the next-months test calls by the model's probability and count what the top tenth finds.
@@ -325,9 +329,9 @@ Several calls can share a score, and the ranking breaks each tie by row order, s
 
 ## Gains against random {#gains-against-random}
 
-A gains curve plots, against the share of the list called from the top, the share of all subscriptions found by that point, and it shows [the top tenth](#call-the-top-tenth) as one point on a whole curve. Random calling gives a diagonal line, because a tenth of the calls picked at random finds about a tenth of the subscriptions. A ranking that works bends above that line, and the more it bends, the more the team gains by calling from the top.
+A gains curve shows how well a model ranks cases: working down the list from the highest score, it plots the share of all positive cases found against the share of the list covered. On average, a random order gives a straight diagonal line. Here the positive cases are the subscriptions, and [the top tenth](#call-the-top-tenth) is one point on the curve. Random calling follows the diagonal because a tenth of the calls picked at random finds about a tenth of the subscriptions. A ranking that works bends above that line, and the more it bends, the more the team gains by calling from the top.
 
-Example `rough-gains-curve` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `rough-gains-curve` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Draw the cumulative gains curve of the next-months model against random calling, and print the top-tenth point.
@@ -388,7 +392,7 @@ Figure 1.1 draws the model's curve as a solid line and random calling as a dashe
 
 *Figure 1.1. Cumulative gains on the test calls: the model against random calling, with the top tenth marked.*
 
-![The model's cumulative gains curve sits above the diagonal for random calling, and the top tenth of the calls holds more than a tenth of the subscriptions.](https://rollingedition.ai/books/machine-learning-with-tabular-data/2026.12.10/figures/rough-gains.svg)
+![The model's cumulative gains curve sits above the diagonal for random calling, and the top tenth of the calls holds more than a tenth of the subscriptions.](https://rollingedition.ai/books/machine-learning-with-tabular-data/2027.01.1/figures/rough-gains.svg)
 
 To read the chart, find the point a tenth of the way along the horizontal axis, and measure how far the curve stands above the diagonal there. That gap is what the ranking adds. The ranking finds more than its share of the subscriptions, but on these calls the margin is modest. The curve is drawn on one split, so it does not show that the margin would hold on a later month.
 
@@ -396,7 +400,7 @@ To read the chart, find the point a tenth of the way along the horizontal axis, 
 
 A ranking says which client comes first, and a probability says how likely that client is to subscribe. The team's decision needs the second as well as the first. This example puts the average predicted probability of [the model](#score-the-next-months) on the test calls beside the rate observed on those calls. Before you run it, guess whether the model's average probability will land near the 0.147 that subscribed.
 
-Example `predicted-against-observed` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `predicted-against-observed` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Compare the mean predicted probability of the next-months model with the rate observed on the same calls.

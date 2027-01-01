@@ -3,29 +3,33 @@ title: "Language Models from the Ground Up"
 chapter: "Words as vectors"
 chapter_id: words-as-vectors
 book: language-models-from-the-ground-up
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: 2DC7-1M05
+edition_code: JSJ0-5FNK
 canonical: https://rollingedition.com/language-models-from-the-ground-up/words-as-vectors
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Words as vectors,” chapter 4 of Language Models from the Ground Up, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/words-as-vectors. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Words as vectors,” chapter 4 of Language Models from the Ground Up, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/language-models-from-the-ground-up/words-as-vectors. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Words as vectors
 
 By the end of this chapter you can turn every token of the store's text into a short vector of numbers, so that tokens used in similar ways get similar vectors, by two methods: compressing counts of which tokens appear together, and training a small model to predict each token's neighbours. You'll measure what those vectors know, where they fail, and how they let a model relate text it has never seen to text it has.
 
-[Chapter 3](#counting-further-back) ended on a limit that counting can't get past. Its 4-gram model had seen `patio bar stool` many times, and suggested `stool` after `patio bar`. After `outdoor bar`, which no training name contains, it fell back to generic suggestions, because a count of one context tells it nothing about another. A shopper, or any reader, knows that `outdoor` and `patio` mean nearly the same thing to the store, and a model needs some way to know it too. This chapter gives every token a vector, a list of numbers, and arranges the vectors so that tokens used alike sit close together.
+[Chapter 3](#counting-further-back) ended on a limit that counting can't get past. Its 4-gram model had seen `patio bar stool` many times, and suggested `stool` after `patio bar`. After `outdoor bar`, which no training name contains, it fell back to generic suggestions, because a count of one context tells it nothing about another. A shopper, or any reader, knows that `outdoor` and `patio` mean nearly the same thing to the store, and a model needs some way to know it too.
+
+Vectors give it one. A vector is a list of numbers, which can be pictured as a point in space: two vectors with similar numbers sit close together. When each word's vector is worked out from how the word is used, closeness between vectors shows how alike two words are. This chapter gives one to every token, and arranges them so that tokens used alike sit close together.
 
 Vectors need text that shows how words get used, and the store, an online seller of furniture and home goods, has plenty of it in its catalog's names and descriptions. Its training split, the 80% of products that models learn from, holds 2,744,320 tokens of that text, and every vector in this chapter comes from it alone, through the store's tokenizer from [chapter 2](#tokens).
 
 ## One-hot vectors know nothing {#one-hot-vectors-know-nothing}
 
-Every model so far has treated tokens as names: `patio` is one entry in a table and `outdoor` another, with nothing linking them. Written as vectors, that's a **one-hot** encoding, in which each token gets a vector as long as the vocabulary, with a 1 in its own position and 0 everywhere else. To measure how alike two vectors are, this book uses **cosine similarity**: the cosine of the angle between them, 1 when they point the same way, 0 when they're at right angles. It ignores how long the vectors are and compares only their directions.
+Every model so far has treated tokens as names: `patio` is one entry in a table and `outdoor` another, with nothing linking them. Vectors can say the same thing. **One-hot** encoding turns a category into numbers: each possible value gets its own position, which holds 1 for the value present and 0 for all the others. A model can then use the category without treating it as an amount. Here the categories are tokens, so each token gets a vector as long as the vocabulary, with a 1 in its own position and 0 everywhere else.
+
+Comparing two such vectors shows how little they know. **Cosine similarity** measures how alike two vectors are by the cosine of the angle between them: 1 when they point the same way, 0 at right angles and −1 when they point in opposite directions. It's often used to compare texts that have been turned into vectors. This book uses it to compare tokens. It ignores how long the vectors are and compares only their directions.
 
 Give the 2,000 most frequent tokens of the training text one-hot vectors, and compare `patio` with `outdoor`, with `sofa` and with itself. Those 2,000 are about half of the store tokenizer's vocabulary, which keeps every matrix in this chapter small enough to compute in seconds:
 
-Example `one-hot-vectors` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `one-hot-vectors` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """One-hot vectors for the 2,000 most frequent tokens, and the cosine similarity of patio with outdoor, with sofa and with
@@ -77,7 +81,7 @@ The way out is to describe a word by the company it keeps. Two words that appear
 
 Count co-occurrences in the training split's names and descriptions, and list what sits most often near `patio`:
 
-Example `cooccurrence-counts` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `cooccurrence-counts` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Counts how often each of the 2,000 kept tokens appears within two tokens of another, and lists the six tokens seen most
@@ -119,11 +123,11 @@ So raw counts make poor vectors. Two tokens that both appear often will look ali
 
 ## Weigh co-occurrence by surprise {#weigh-by-surprise}
 
-The fix compares each count with what chance would predict. If `patio` and `furniture` appeared independently of each other, they'd co-occur about as often as their separate frequencies imply. **Pointwise mutual information**, or PMI, measures how far the real count departs from chance: the log of the ratio between how often two tokens co-occur and how often they would by chance ([Church and Hanks, 1990](https://aclanthology.org/J90-1003/)). In symbols, for tokens a and b:
+The fix compares each count with what chance would predict. If `patio` and `furniture` appeared independently of each other, they'd co-occur about as often as their separate frequencies imply. **Pointwise mutual information**, or PMI, compares how often two words appear together with how often they would by chance: it's the logarithm of the ratio between the two. It's positive for words that appear together more than chance predicts, and negative for those that do so less. In symbols, for tokens a and b ([Church and Hanks, 1990](https://aclanthology.org/J90-1003/)):
 
 PMI(a, b) = log [ P(a, b) / (P(a) · P(b)) ]
 
-where P(a, b) is the share of all co-occurrence counts that are of a and b together, and P(a) and P(b) are each token's share. PMI is positive when two tokens appear together more than chance predicts, and negative when less. **Positive PMI** (PPMI, from pointwise mutual information) is a score of how much more often two words appear together than chance would predict, with every negative score set to zero. Negative scores are dropped because a pair that scores below chance has usually been seen too rarely to trust. The book's shared module `lib.vectors` computes it from the co-occurrence counts of the [previous section](#describe-by-neighbours), in three lines: the count chance would predict for each pair, the log of the real count over it, and zero wherever that's negative or the pair never occurs:
+where P(a, b) is the share of all co-occurrence counts that are of a and b together, and P(a) and P(b) are each token's share. This chapter keeps only the scores above zero. **Positive PMI** (PPMI, from pointwise mutual information) is a score of how much more often two words appear together than chance would predict, with every negative score set to zero. Negative scores are dropped because a pair that scores below chance has usually been seen too rarely to trust. The book's shared module `lib.vectors` computes it from the co-occurrence counts of the [previous section](#describe-by-neighbours), in three lines: the count chance would predict for each pair, the log of the real count over it, and zero wherever that's negative or the pair never occurs:
 
 ```python
 expected = counts.sum(1, keepdims=True) * counts.sum(0, keepdims=True) / total
@@ -133,7 +137,7 @@ return np.where(counts > 0, np.maximum(pmi, 0), 0.0)
 
 Reweighting is meant to stop frequent neighbours dominating, so swap the raw counts for PPMI and list `patio`'s strongest neighbours again:
 
-Example `ppmi-neighbours` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `ppmi-neighbours` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Reweights the co-occurrence counts with positive PMI, and lists the six tokens with the strongest weight beside patio.
@@ -171,11 +175,13 @@ PPMI vectors are already useful: two tokens with similar PPMI rows have similar 
 
 ## Compress counts into dense vectors {#compress-into-dense-vectors}
 
-A [PPMI vector](#weigh-by-surprise) of 2,000 numbers, mostly zeros, has a lot of room and little information. Compressing it into a short, dense vector keeps the strongest patterns of co-occurrence, drops the noise, and puts tokens with related neighbours close together even when they share few exact neighbours. The tool for that comes from linear algebra. **Singular value decomposition** (SVD) is a way to break a table of numbers into a set of directions, ordered by how much of the data each explains. Keeping only the first few gives a smaller table that loses as little as possible. Applied to the PPMI rows, it finds the directions that reconstruct them best, so that the first 64 together reconstruct them best of any 64, and weights each by how much of the rows it explains. A token's 64 weighted coordinates along those directions are its new vector: an **embedding**, a dense vector that stands for a token. The method `lib.vectors.svd_vectors` computes them, scales each to unit length, and `lib.vectors.nearest` finds the tokens with the highest cosine similarity to any vector.
+A [PPMI vector](#weigh-by-surprise) of 2,000 numbers, mostly zeros, has a lot of room and little information. Compressing it into a short, dense vector keeps the strongest patterns of co-occurrence, drops the noise, and puts tokens with related neighbours close together even when they share few exact neighbours. The tool for that comes from linear algebra. **Singular value decomposition** (SVD) is a way to break a table of numbers into a set of directions, ordered by how much of the data each explains. Keeping only the first few gives a smaller table that loses as little as possible. Applied to the PPMI rows, it finds the directions that reconstruct them best, so that the first 64 together reconstruct them best of any 64, and weights each by how much of the rows it explains. A token's 64 weighted coordinates along those directions are its new vector.
+
+Vectors like these have a name. An **embedding**, in language processing, is a vector, a list of numbers, that stands for a word, a piece of a word or a longer text. It's worked out from text, so that words used in similar ways get similar vectors. Where a PPMI row is mostly zeros, an embedding is dense, with few or none. The method `lib.vectors.svd_vectors` computes the embeddings, scales each to unit length, and `lib.vectors.nearest` finds the tokens with the highest cosine similarity to any vector.
 
 Six tokens' four nearest neighbours show what the 64 numbers keep:
 
-Example `svd-neighbours` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `svd-neighbours` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Compresses the PPMI matrix into 64 numbers per token, and lists the four nearest neighbours of six tokens. The prose's
@@ -211,9 +217,9 @@ Figure 4.1 draws a handful of these tokens from each of several kinds of word, c
 
 *Figure 4.1. Each token's vector as a point, on the two directions along which the vectors spread most. Markers show each group.*
 
-![The centres of the seating and outdoor groups fall on one side of the figure's first direction, those of materials and colours on the other](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.2/figures/token-map.svg)
+![The centres of the seating and outdoor groups fall on one side of the figure's first direction, those of materials and colours on the other](https://rollingedition.ai/books/language-models-from-the-ground-up/2027.01.3/figures/token-map.svg)
 
-Example `figure-token-map` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `figure-token-map` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Draws the SVD vectors of tokens from four kinds of word on the two directions along which they spread most. It prints
@@ -295,11 +301,13 @@ None of that was taught. The method never saw a definition of `sofa`, a list of 
 
 ## Learn vectors by predicting neighbours {#learn-by-predicting-neighbours}
 
-The other way to get embeddings is to learn them by prediction, which is how every neural language model in this book gets its own. **Skip-gram with negative sampling**, the method behind word2vec, gives each token two vectors, one for when it's the centre token and one for when it's a neighbour, and trains them on one task: given a token, tell its real neighbours apart from random tokens ([Mikolov et al., 2013a](https://arxiv.org/abs/1301.3781); [Mikolov et al., 2013b](https://arxiv.org/abs/1310.4546)). For a token and one of its real neighbours, the model scores the pair by the dot product of their vectors, turns the score into a probability with the logistic function, and nudges the vectors so the probability rises.
+The other way to get embeddings is to learn them by prediction, which is how every neural language model in this book gets its own. **Skip-gram with negative sampling**, used in word2vec, is a way to learn a vector for each word from text. It trains a small model to tell a word's real neighbours from words drawn at random, so that words with similar neighbours end up with similar vectors. Here the words are tokens, and each gets two vectors, one for when it's the centre token and one for when it's a neighbour ([Mikolov et al., 2013a](https://arxiv.org/abs/1301.3781); [Mikolov et al., 2013b](https://arxiv.org/abs/1310.4546)).
 
-Real pairs alone aren't enough, because the model also needs pairs to score low. A **noise token** is a token drawn at random from the vocabulary and used as a wrong answer when training word embeddings. The model learns to score real neighbours high and noise tokens low, a method called negative sampling. Each real pair comes with a few noise tokens, whose probability the model nudges down. Repeated over millions of pairs, tokens with the same neighbours end up with similar vectors. That's no coincidence: Levy and Goldberg showed that skip-gram with negative sampling, trained this way, in effect factorizes a PMI matrix, shifted down by the log of the number of noise tokens, much as the [SVD](#compress-into-dense-vectors) factorizes PPMI ([Levy and Goldberg, 2014](https://papers.nips.cc/paper_files/paper/2014/hash/b78666971ceae55a8e87efb7cbfd9ad4-Abstract.html)).
+For a token and one of its real neighbours, the model scores the pair by the dot product of their vectors, and the score then has to become a probability. The logistic function, or sigmoid, turns any number into one between 0 and 1, so that a score can be read as a probability: 0 gives one half, large positive numbers give nearly 1 and large negative ones nearly 0. In symbols, σ(s) = 1 / (1 + e⁻ˢ). The model then nudges the vectors so that this probability rises.
 
-Both nudges lower a single number. The skip-gram loss is the error that training lowers when word embeddings are learned by predicting each word's neighbours. With negative sampling, it's low when the model rates real neighbours as likely and randomly drawn words as unlikely. For one pair, it's the surprise at the real neighbour plus the surprise at each noise token's not being one. Write v for the centre token's vector, u for the real neighbour's, and uₙ for each noise token's, and σ for the logistic function, σ(s) = 1 / (1 + e⁻ˢ), which turns a score into a probability:
+Real pairs alone aren't enough, because the model also needs pairs to score low. A **noise token** is a token drawn at random from the vocabulary and used as a wrong answer when training word embeddings. The model learns to score real neighbours high and noise tokens low, a method called negative sampling. Each real pair comes with a few noise tokens, whose probability the model nudges down. Repeated over millions of pairs, these nudges bring tokens with the same neighbours together. That's no coincidence: Levy and Goldberg showed that skip-gram with negative sampling, trained this way, in effect factorizes a PMI matrix, shifted down by the log of the number of noise tokens, much as the [SVD](#compress-into-dense-vectors) factorizes PPMI ([Levy and Goldberg, 2014](https://papers.nips.cc/paper_files/paper/2014/hash/b78666971ceae55a8e87efb7cbfd9ad4-Abstract.html)).
+
+Both nudges lower a single number. The skip-gram loss is the error that training lowers when word embeddings are learned by predicting each word's neighbours. With negative sampling, it's low when the model rates real neighbours as likely and randomly drawn words as unlikely. For one pair, it's the surprise at the real neighbour plus the surprise at each noise token's not being one. Write v for the centre token's vector, u for the real neighbour's, and uₙ for each noise token's, with σ the logistic function:
 
 L = −log σ(v·u) − Σₙ log σ(−v·uₙ)
 
@@ -313,7 +321,7 @@ np.add.at(outputs, noise, -rate * fake[:, :, None] * v[:, None, :])     # move e
 
 Run three updates on one real pair, `patio` and `umbrella`, with `sofa` and `48` as noise tokens. The centre vectors start small and random and the neighbour vectors at zero, as `lib.skipgram.train` starts them:
 
-Example `skipgram-step` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `skipgram-step` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Three updates of skip-gram with negative sampling on one real pair, patio and umbrella, with sofa and 48 as noise tokens,
@@ -367,7 +375,7 @@ Training skip-gram on all the store's training text runs millions of updates, an
 
 Ask the recorded skip-gram vectors for the same six tokens' neighbours, and compare them with the [SVD's](#compress-into-dense-vectors):
 
-Example `skipgram-neighbours` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `skipgram-neighbours` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Reads the skip-gram vectors and training losses that recordings/skipgram.py saved, and lists the same six tokens' four
@@ -416,7 +424,7 @@ Embeddings famously support analogies by arithmetic: if the difference between `
 
 Three analogies on the [skip-gram vectors](#compare-learned-and-counted) show where the arithmetic holds and where it breaks, and the nearest neighbours of three tokens they raise show why:
 
-Example `analogies` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `analogies` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Three analogies on the skip-gram vectors, each answered by the tokens nearest b minus a plus c; whether lamps and light
@@ -467,7 +475,7 @@ Embeddings for tokens give, with one more step, embeddings for whole texts: aver
 
 Averaging every training name's skip-gram vectors turns each name into one vector. Rare words, most often a product line's name, print as `[name]`, as [chapter 1](#load-the-store-text) explained. Two queries show what that buys: `outdoor bar`, the prefix that stumped [chapter 3](#counting-further-back)'s 4-gram model, and `patio umbrella`:
 
-Example `name-vectors` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.2:
+Example `name-vectors` (Python 3.12.15 · numpy 2.6.0 · pandas 3.1.2), passing in Edition 2027.01.3:
 
 ```python
 """Averages each training name's skip-gram token vectors into one unit-length vector, and prints the four training names

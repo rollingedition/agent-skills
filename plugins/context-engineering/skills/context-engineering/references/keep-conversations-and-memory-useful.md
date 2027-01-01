@@ -3,19 +3,19 @@ title: "Context Engineering"
 chapter: "Keep long conversations and memories useful"
 chapter_id: keep-conversations-and-memory-useful
 book: context-engineering
-edition: 2027.01.1
+edition: 2027.01.2
 verified: 2027-01-01
-edition_code: 14XC-CDZK
+edition_code: NR0K-0FV7
 canonical: https://rollingedition.com/context-engineering/keep-conversations-and-memory-useful
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Keep long conversations and memories useful,” chapter 7 of Context Engineering, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/context-engineering/keep-conversations-and-memory-useful. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Keep long conversations and memories useful,” chapter 7 of Context Engineering, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/context-engineering/keep-conversations-and-memory-useful. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Keep long conversations and memories useful
 
-A fact a traveller changes mid-conversation has to reach the model at its current value, and you can measure whether a model still gives it. You can compare three history policies, which are rules for what each prompt sends of the conversation so far: the whole transcript, a running summary and a structured trip state. You can compare them on recall and on prompt size. And you can decide how a memory store should handle a value that changes.
+A fact a traveller changes mid-conversation has to reach the model at its current value, and you can measure whether a model still gives it. You can compare three history policies, on recall and on prompt size: the whole transcript, a running summary and a structured trip state. And you can decide how a memory store should handle a value that changes.
 
-[Chapter 1](#where-the-first-version-breaks) sent the whole conversation with every prompt, and that choice has two costs. A conversation grows, so every prompt grows with it. And a fact the traveller changed has to be the one the model reads, among everything said after the change. The assistant must answer with the value the traveller holds now, and a long conversation puts that value among its own history.
+In this book, a history policy is a rule for how much of a conversation goes into each new prompt, such as all of it, a summary or a few facts. A language model sees only its prompt, so it can't use what the policy leaves out. [Chapter 1](#where-the-first-version-breaks) left nothing out. It sent the whole conversation with every prompt, and that choice has two costs. A conversation grows, so every prompt grows with it. And a fact the traveller changed has to be the one the model reads, among everything said after the change. The assistant must answer with the value the traveller holds now, and a long conversation puts that value among its own history.
 
 This chapter uses one model, the recorded 4B (Qwen3-4B-Instruct-2507). Every prompt in it is at or under 4,096 tokens, the ceiling this book sets for the 4B.
 
@@ -31,7 +31,7 @@ The rest of the chapter takes the question in order of cost. The first test look
 
 The first test checks whether the 4B loses an early change as the conversation grows, and it keeps every prompt under the 4,096-token ceiling. The probe builds five dev conversations at two lengths, 2,048 and 4,096 tokens of full prompt. The traveller changes a fact in the second turn, so every later turn sits between the change and the question.
 
-Example `history-probe` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
+Example `history-probe` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.2:
 
 ```python
 """Whether the recorded 4B still recalls a changed travel detail in five dev conversations, at 2,048 and at 4,096 tokens.
@@ -105,7 +105,9 @@ The same item was missed at both lengths: early-04 (railcard). The largest promp
 
 The first wording of the date question was ambiguous: the 4B read "now" as today's date and declined to give the travel date. The question was reworded once, before the measured run, and the chapter reports only that run.
 
-Five conversations are a probe, not a measurement. The chapter reports the counts only, as n = 5, and it claims nothing about a rate. Context rot is the fall in a model's accuracy as its input grows, on a task it otherwise does. Within the 4,096-token ceiling this book sets for the 4B, this case showed no context rot: no more items were missed at 4,096 than at 2,048. Longer histories were not tested on the 4B here. Chroma's *Context Rot* report, from Jul 2025, is a vendor study of 18 models that found performance varies with input length, even on simple tasks ([Chroma's Context Rot report](https://www.trychroma.com/research/context-rot)). That is what the report found. This book did not measure it.
+Five conversations are a probe, not a measurement. The chapter reports the counts only, as n = 5, and it claims nothing about a rate.
+
+The effect that the probe looked for has been measured elsewhere. Context rot is the drop in a language model's accuracy as its input gets longer, even when the task stays the same and the input fits the context window. A long prompt can get a worse answer than a short one with the same facts. Within the 4,096-token ceiling this book sets for the 4B, this case showed no context rot: no more items were missed at 4,096 than at 2,048. Longer histories were not tested on the 4B here. Chroma's *Context Rot* report, from Jul 2025, is a vendor study of 18 models that found performance varies with input length, even on simple tasks ([Chroma's Context Rot report](https://www.trychroma.com/research/context-rot)). That is what the report found. This book did not measure it.
 
 ## How the policies compare {#how-the-policies-compare}
 
@@ -119,7 +121,7 @@ The trip state policy drops the transcript too, and keeps named fields instead o
 
 The traveller changes the fact after the checkpoint, and one chat exchange follows the change, before the question. All three policies answer the same 20 late dev conversations, and each difference is paired with the full policy.
 
-Example `history-policies` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
+Example `history-policies` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.2:
 
 ```python
 """Three history policies on the same 20 dev conversations, in which the traveller changes a fact late, after a
@@ -241,7 +243,7 @@ Memory, in an AI assistant, is information kept outside the model and carried fr
 
 The store keeps one value for each key, the value written last, and the prompt holds one line per key. Each traveller's question names one key.
 
-Example `memory-across-sessions` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
+Example `memory-across-sessions` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.2:
 
 ```python
 """A memory store written across sessions, read by key by the recorded 4B. The store keeps the value written last for
@@ -278,7 +280,7 @@ This is one arm and a rate on ten changed keys. Nothing here compares it with a 
 
 A store that keeps one value per key is not the only design. Some stores keep every statement a traveller made, and then the question is which statement to read. Ranking every statement against the question with BM25, and no model, shows where the statement that states the current value lands.
 
-Example `retrieve-memories` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.1:
+Example `retrieve-memories` (Python 3.13.16 · bm25s 0.3.18 · jinja2 3.1.6 · numpy 2.6.0 · pytest 9.2.0 · tokenizers 0.23.3), passing in Edition 2027.01.2:
 
 ```python
 """BM25 over every statement a traveller made across sessions, with no model. The statement that states the current value

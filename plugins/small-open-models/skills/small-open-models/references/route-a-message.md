@@ -3,34 +3,43 @@ title: "Small Open Models"
 chapter: "Build a router for the bank's inbox that hands off when unsure"
 chapter_id: route-a-message
 book: small-open-models
-edition: 2026.12.22
-verified: 2026-12-29
-edition_code: GPSR-HBYV
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: YY4R-EXV1
 canonical: https://rollingedition.com/small-open-models/route-a-message
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build a router for the bank's inbox that hands off when unsure,” chapter 1 of Small Open Models, Edition 2026.12.22, examples passed Dec 29, 2026. By Rolling Edition, https://rollingedition.com/small-open-models/route-a-message. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build a router for the bank's inbox that hands off when unsure,” chapter 1 of Small Open Models, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/small-open-models/route-a-message. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build a router for the bank's inbox that hands off when unsure
 
 By the end of this chapter, you can build a router that returns a team, a confidence and a hand-off flag for one message, score it on a fixed sample by three measures, and see why an untrained small model, prompted as it stands, can't be the router's first version.
 
-Customer messages to a bank land in one support queue, which this book calls the inbox. A router sends each message in the inbox to one of 77 teams. A router that picks a team for every message will sometimes pick the wrong one. A wrong team costs the customer time, and it costs support staff a step to pass the message on. This chapter builds a router that says when it is unsure.
+In this book, the inbox is the single support queue where all of a bank's customer messages arrive before they're sent to the right team. Sending them on is a router's job. A router is the part of a system that looks at each input, such as a message or a document, and sends it to one of several handlers: a model, a processing pipeline, a team or a person. This book's router sends each message in the inbox to one of 77 teams. It is the whole system: a model, a prompt, a threshold and the code that sends a message on.
 
-A team is a label the router can return, such as `card_arrival`, and it names where a message is sent, not the people who read it. The people who read messages are the bank's support staff, and a message the router cannot send on goes to one of them.
+A router that picks a team for every message will sometimes pick the wrong one. A wrong team costs the customer time, and it costs support staff a step to pass the message on. This chapter builds a router that says when it is unsure.
 
-The messages and their teams come from BANKING77, a public dataset of customer messages to a bank, published under [CC BY 4.0](https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/57ec275d8078af65b7731c2a98be812d844a6d6b/LICENSE). BANKING77 calls each label an intent. This book calls it a team from here on, and the labels are written as they appear in the dataset.
+In this book, a team is one of the fixed labels that a customer's message can be given, such as `card_arrival`. It names where the message is sent, not the people who read it. Support staff, in this book, are the people at the bank who read customer messages: those sent to a team, and those the router passes to a person because it can't send them on.
 
-The router is the whole system: a model, a prompt, a threshold and the code that sends a message on. This chapter builds a rough router. A router is rough when its threshold is a placeholder or its model is a stand-in, and this one is a working router because it returns an answer for every message and can be scored on every output.
+The messages and their teams come from a dataset that anyone can download. BANKING77 is a public dataset of about 13,000 customer questions to a bank, each labelled with one of 77 intents, such as reporting a lost card. It's used to train and test models that work out what a message is about. It is published under [CC BY 4.0](https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/57ec275d8078af65b7731c2a98be812d844a6d6b/LICENSE). What BANKING77 calls an intent, this book calls a team from here on, and the labels are written as they appear in the dataset.
+
+This chapter builds a rough first version. In this book, a rough router is an early version of the program that sends each message to a team, one whose confidence cut-off is a placeholder or whose model is a stand-in. Both are true of this one. It is still a working router, because it returns an answer for every message and can be scored on every output.
+
 You need Python and one call to a hosted model's API, which you may already have written. This chapter does not ask you to know how a transformer works inside. Where an internal matters, it gets one sentence.
 
 Two shared pieces come first. The first is a recording of a stand-in model's answers to the test messages, which [the section on asking a model](#ask-a-model-for-one-team) introduces. Most examples read those answers offline, and one runs a small model live, in [the section that shows its failure](#show-what-a-small-model-does-first). The second is `router_lib`, a shared module in the book's `examples` folder. It holds the team labels, the router prompt, the hand-off rule and the measures. Every example imports it, so a function means the same thing in every chapter.
 
 ## What the router returns {#what-the-router-returns}
 
-For one message, the router returns three things. The team is one of the labels, written as the label itself. The confidence is a number from zero to one that says how sure the router is of that team. The hand-off flag is true when the confidence is too low to send the message on, and a person takes the message instead.
+For one message, the router returns three things: a team, a confidence and a hand-off flag. The team is one of the labels, written as the label itself.
 
-In this chapter, the confidence has a narrow meaning. It is the probability llama-cpp-python returns for the constrained answer, and the recording keeps it as a log-probability. In plain terms, it is how much probability the model gives the team it wrote. In formula form, confidence = exp(sum of log p(token)), the product of the probabilities of the answer's tokens. A token is a piece of text the model reads and writes. This is not a [softmax](#a-head-that-scores-the-teams) over the teams, which chapter 5 uses. It is a score, not a calibrated probability, and nothing in this chapter shows that a confidence of a given size matches how often the team is right. Chapter 5 checks calibration on the dev split, the training messages held back for choosing settings ([chapter 2](measure-the-routing-task#dev-test-and-fixed-samples)): it groups the messages into confidence bands and prints each band's count and accuracy.
+The confidence goes with the team. Confidence is a number from zero to one that says how sure a model is of its answer, often the probability it gives to that answer. It isn't always the real chance of being right, which has to be checked on labelled examples. The router's answer is the team, so its confidence says how sure it is of that team.
+
+The flag then settles who takes the message. A hand-off flag is a yes-or-no value that an automated system returns with each answer. It is true when the system's confidence is too low to act alone, and the case then goes to a person instead. Acting alone, here, means sending the message on to its team.
+
+In this chapter, the confidence has a narrow meaning. It is the probability llama-cpp-python returns for the constrained answer, and the recording keeps it as a log-probability. In plain terms, it is how much probability the model gives the team it wrote, and the model writes a team's name in tokens. A token is the unit of text a language model reads and writes: a word, part of a word or a punctuation mark, as cut by the model's [tokenizer](#measure-what-one-message-costs). Model limits and prices are counted in tokens. In formula form, confidence = exp(sum of log p(token)), the product of the probabilities of the answer's tokens.
+
+This confidence is not a [softmax](#a-head-that-scores-the-teams) over the teams, which chapter 5 uses. It is a score, not a calibrated probability, and nothing in this chapter shows that a confidence of a given size matches how often the team is right. Chapter 5 checks that on the dev split. A dev split, or validation split, is the part of a dataset used to compare versions and choose settings while a system is being built. It's kept apart from the training data and from the test split, which gives the final score. Here it is a set of messages held back from the training file ([chapter 2](measure-the-routing-task#dev-test-and-fixed-samples)). The calibration check groups those messages into confidence bands and prints each band's count and accuracy.
 
 | Output | What it is | What uses it |
 | --- | --- | --- |
@@ -38,9 +47,9 @@ In this chapter, the confidence has a narrow meaning. It is the probability llam
 | Confidence | The probability llama-cpp-python returns for the constrained answer, as a score | The hand-off rule |
 | Hand-off flag | True when the confidence is below the threshold | The person who takes the message |
 
-The flag matters most, and the reason is operational. A router that always returns a team sends every message somewhere, including the messages it has no basis to route. A hand-off gives the message to a person who can route it, and a router that says when it is unsure makes that person's work visible. We recommend that every router return the flag in every answer, true or false, so that each measure in the sections below can be computed from the output alone.
+The flag matters most, and the reason is operational. A router that always returns a team sends every message somewhere, including the messages it has no basis to route. A hand-off is the point where an automated system passes a case to a person instead of deciding it, usually because its confidence is low or the case is outside its scope. The person can route the message, and a router that says when it is unsure makes that person's work visible. We recommend that every router return the flag in every answer, true or false, so that each measure in the sections below can be computed from the output alone.
 
-Letting a router say when it is unsure has a name in the research literature: selective classification, or the reject option. [Geifman and El-Yaniv's 2017 preprint on deep networks](https://arxiv.org/abs/1705.08500) describes the trade. A classifier that declines some inputs covers fewer of them, and the techniques can potentially and significantly improve a deep network's predictions on the inputs it keeps, by giving up coverage. Their method also lets a user set a target level of risk. The hand-off rule in this book does not do that. It picks a threshold on held-out data, and it gives no guarantee about the risk that remains.
+The research literature has a name for letting a router say when it is unsure. Selective classification, also called the reject option, is classification in which the model may decline to answer when it isn't confident, so that those cases can go to a person or a stronger model. It answers fewer cases, with the aim of making fewer mistakes on the ones it does answer. [Geifman and El-Yaniv's 2017 preprint on deep networks](https://arxiv.org/abs/1705.08500) describes the trade: the techniques can potentially and significantly improve a deep network's predictions on the inputs it keeps, by giving up coverage, the share of inputs that get an answer. Their method also lets a user set a target level of risk. The hand-off rule in this book does not do that. It picks a threshold on held-out data, and it gives no guarantee about the risk that remains.
 
 The measurements in this chapter return teams only to be scored. The one-message example, in [the hand-off section](#hand-off-the-unsure-messages), returns a team only when the flag is false.
 
@@ -56,11 +65,13 @@ The bank is the only name this book uses for the organisation. The bank's own ro
 
 We chose the stand-in because anyone can reproduce its answers. Its licence is Apache-2.0, as [the model card of the GGUF repository](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/raw/a06e946bb6b655725eafa393f4a9745d460374c9/README.md) declares for the file at the revision this book pins. The file is `Qwen3-4B-Instruct-2507-Q4_K_M.gguf`, a quantized build that the llama-cpp-python library runs on a CPU. Its recording manifest names the file's SHA-256, so a reader who downloads the file can check it before anything runs.
 
-The stand-in answered every message of `test_1001`, a fixed sample of 1,001 test messages, once, and `test_40` is its first 40 messages. The recording used greedy decoding, which takes the most likely token at each step, and a fixed seed. It also used a grammar that allowed only the team names, so every recorded answer is one of the 77 labels. That grammar is why the recorded answers are always team names. Chapter 4 explains it, since it is the same idea that fixes the failure in [the section on a small model](#show-what-a-small-model-does-first).
+The messages that the stand-in answers are fixed too. In this book, `test_1001` is a fixed sample of 1,001 messages from the test set, the same ones each time it is used. The stand-in answered every message in it once, and `test_40` is its first 40 messages.
 
-A reader who has a model of their own can record its answers the same way. You write one function, `call_model`. It takes one message and returns the team and the log-probability of the answer, which is the sum of the answer's token log-probabilities, as the stand-in's recording stores it. The function `record_answers` calls it for every message in the sample, writes one line per message in the stand-in's format, and raises an error if the function returns a name that is not one of the teams. Everything else is the same for every model, so two recordings on the same sample can be compared line by line.
+The recording used greedy decoding and a fixed seed. Greedy decoding is a way of generating text from a language model: at each step it takes the single most likely next token instead of sampling. On one machine, the same prompt then nearly always gives the same output, at the cost of variety. [Chapter 4](prompt-and-constrain#ties-and-determinism) says how far that repeatability goes. The recording also used a grammar that allowed only the team names, so every recorded answer is one of the 77 labels. That grammar is why the recorded answers are always team names. Chapter 4 explains it, since it is the same idea that fixes the failure in [the section on a small model](#show-what-a-small-model-does-first).
 
-Example `record-your-own-answers` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+A reader who has a model of their own can record its answers the same way. You write one function, `call_model`. It takes one message and returns the team and the answer log-probability, the same two things that the stand-in's recording stores. An answer log-probability is the logarithm of the probability that a language model gives its whole answer: the sum of the log-probabilities of the answer's tokens. It is never above zero, and the closer to zero, the more probable the model found the answer. The function `record_answers` calls `call_model` for every message in the sample, writes one line per message in the stand-in's format, and raises an error if the function returns a name that is not one of the teams. Everything else is the same for every model, so two recordings on the same sample can be compared line by line.
+
+Example `record-your-own-answers` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Write a model's team answers in the stand-in's JSONL shape, then check record_answers against the stand-in's recording.
@@ -137,15 +148,15 @@ Before you trust your own recording, check `record_answers` on the stand-in's an
 
 [The stand-in](#ask-a-model-for-one-team)'s answers give each message a confidence, and this section turns that confidence into the hand-off flag.
 
-The hand-off rule is one comparison. `handoff(confidence, threshold)` returns true when the confidence is below the threshold, and false when it is equal to the threshold or above it. A message that is handed off goes to a person. A message that is not handed off goes to the team the router named. Every route in this book that returns a team to a caller uses this function, so no caller can receive a team without the decision having been made.
+A hand-off rule is a condition for passing a case from an automated system to a person, for example that the model's confidence is below a set threshold. This book's rule is that one comparison. `handoff(confidence, threshold)` returns true when the confidence is below the threshold, and false when it is equal to the threshold or above it. A message that is handed off goes to a person. A message that is not handed off goes to the team the router named. Every route in this book that returns a team to a caller uses this function, so no caller can receive a team without the decision having been made.
 
-The rule is simple to read, and the work is in choosing the number. This chapter uses a placeholder threshold, 0.5, and every output that uses it says so. A placeholder threshold has no rule behind it: it is a number that lets the rule run.
+The rule is simple to read, and the work is in choosing the number. In this book, a placeholder threshold is a confidence cut-off picked only so that the code can run, before data is used to choose a proper one. This chapter's is 0.5. No rule is behind that number, and every output that uses it says so.
 
 Chapter 5 chooses the threshold on the dev split, by a rule stated there. It records the chosen value in the [adapter](#adapters-train-a-small-part-of-the-model)'s manifest, so a reader can see which threshold a result used and what it was chosen on. The test sample is never used to choose it. Until then, the placeholder is the only threshold this chapter has, and its results are for teaching the measures, not for judging the router.
 
 The hand-off rate is the share of messages that go to a person, and it moves with the threshold. Raise the threshold and more messages go to people; lower it and more go straight to a team. The trade-off is the reason the choice is a measured one. Chapter 5 shows the trade-off on the dev split, at more than one setting, before it picks one.
 
-Example `route-one-message` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+Example `route-one-message` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Route the first message of test_40 from the stand-in's recorded answer, at the placeholder threshold.
@@ -203,17 +214,17 @@ Follow one message through the whole route, from the recorded answer to a printe
 
 ## Score the router on a fixed sample {#score-the-router-on-a-fixed-sample}
 
-A router is scored on messages whose team is already known. This chapter uses `test_40`, a fixed sample of 40 test messages, so that every reader scores the same messages in the same order. [Chapter 2](measure-the-routing-task#dev-test-and-fixed-samples) explains how the samples were drawn, which split is used to choose settings, and why the test sample is kept out of that choice. The numbers below describe this sample only.
+A router is scored on messages whose team is already known. In this book, `test_40` is a small fixed sample of messages from the test set, used for quick checks. It holds 40 messages. This chapter scores the router on it, so that every reader scores the same messages in the same order. [Chapter 2](measure-the-routing-task#dev-test-and-fixed-samples) explains how the samples were drawn, which split is used to choose settings, and why the test sample is kept out of that choice. The numbers below describe this sample only.
 
 The router is measured by three numbers, and each one has its count beside it.
 
-- **Accuracy** is the messages whose team equals the gold label, divided by all the messages in the sample. A message that is handed off counts in the denominator, and it is wrong if its team is wrong.
-- **Hand-off rate** is the messages whose confidence is below the threshold, divided by all the messages.
-- **Accuracy on messages not handed off** is the correct messages among those the router keeps, divided by the messages it keeps. It is reported as not defined when the router keeps none.
+- **Accuracy** is the share of predictions that match the correct label: the number right divided by the number made. It can mislead when one class is much more common, because always predicting that class scores well. Here it is the messages whose team equals the gold label, divided by all the messages in the sample. A message that is handed off counts in the denominator, and it is wrong if its team is wrong.
+- **Hand-off rate** is the share of cases that an automated system passes to a person instead of deciding itself, usually because its confidence is below a set threshold. Here it is the messages whose confidence is below the threshold, divided by all the messages.
+- **Accuracy on messages not handed off** is the share that an automated system gets right among the messages it handles itself, leaving out those it passes to a person. It's also called selective accuracy. [Jones et al. (2021)](https://arxiv.org/abs/2010.14134) use that name in a study of [selective classification](#what-the-router-returns). Here it is the correct messages among those the router keeps, divided by the messages it keeps. It is reported as not defined when the router keeps none.
 
 Each measure answers a different question. Accuracy asks how often the router is right overall. The hand-off rate asks how much of the work goes to people. The accuracy on kept messages asks whether the messages the router keeps can go straight to a team. Accuracy alone does not separate the two kinds of error. A wrong team that was handed off counts against accuracy, and so does a wrong team that reached a team unchecked. Only the third measure isolates the second kind, and that is the kind support staff feel directly.
 
-Example `route-recorded-answers` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+Example `route-recorded-answers` (Python 3.12.15 · torch 2.16.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Score the stand-in's recorded answers on test_40, with a placeholder hand-off threshold.
@@ -290,11 +301,11 @@ A sample this small can show that a router fails, and it can show how the measur
 
 ## Show what a small model does first {#show-what-a-small-model-does-first}
 
-The obvious shortcut is to drop [the stand-in](#ask-a-model-for-one-team) and ask a small model directly. SmolLM2-135M-Instruct is the smallest model in the family that this book keeps, and it is the core model for the rest of the book. It runs on a CPU and loads offline from its pinned revision. If it answered with a team name, the router would need no recording at all, so the shortcut is worth testing before anything else is built on it.
+The obvious shortcut is to drop [the stand-in](#ask-a-model-for-one-team) and ask a small model directly. SmolLM2-135M-Instruct is a small open language model from Hugging Face with about 135 million parameters, trained to follow instructions. It's small enough to run and fine-tune on an ordinary computer, without a GPU. It is the smallest model in the family that this book keeps, and the core model for the rest of the book. It loads offline from its pinned revision. If it answered with a team name, the router would need no recording at all, so the shortcut is worth testing before anything else is built on it.
 
 The test asks the model the same question the router would ask. The model gets the router prompt for the first 20 messages of the sample, with no constraint on its answer and a cap of a few tokens. Make a guess first: how many of those answers will be team names, with nothing holding the model to the list? Then count them.
 
-Example `unconstrained-first-try` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2026.12.22:
+Example `unconstrained-first-try` (Python 3.12.15 · torch 2.16.0+cpu · torchao 0.18.0+cpu · transformers 5.27.1), passing in Edition 2027.01.1:
 
 ```python
 """Ask the 135M model for a team with the raw router prompt and no constraint, on the first 20 messages of test_40.

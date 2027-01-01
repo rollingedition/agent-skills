@@ -3,13 +3,13 @@ title: "Machine Learning with Tabular Data"
 chapter: "Find leaks before they ship"
 chapter_id: find-leaks-before-ship
 book: machine-learning-with-tabular-data
-edition: 2026.12.10
-verified: 2026-12-31
-edition_code: AC01-9J72
+edition: 2027.01.1
+verified: 2027-01-01
+edition_code: QJTE-BQA5
 canonical: https://rollingedition.com/machine-learning-with-tabular-data/find-leaks-before-ship
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Find leaks before they ship,” chapter 4 of Machine Learning with Tabular Data, Edition 2026.12.10, examples passed Dec 31, 2026. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/find-leaks-before-ship. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Find leaks before they ship,” chapter 4 of Machine Learning with Tabular Data, Edition 2027.01.1, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/machine-learning-with-tabular-data/find-leaks-before-ship. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Find leaks before they ship
 
@@ -19,13 +19,13 @@ A model for next month's calls scored well in the notebook, and nobody on the te
 
 ## Ask when each column is known {#ask-when-each-column-is-known}
 
-A model may read a column only if the team had its value when it picked the client to call, which is the moment that [chapter 2](#frame-the-prediction) called prediction time. A column written during the call, or after it, breaks that rule, and the score that reads it leaks. Two terms name the danger. **Leakage** is information in the training rows that would not be there at the moment of prediction, so the score promises more than use will give. **Target leakage** is leakage through a column recorded after, or because of, the outcome. Kaufman and colleagues (2011) described the same problem as information about the target that should not be "legitimately available to mine from".
+A model may read a column only if the team had its value when it picked the client to call, which is the moment that [chapter 2](#frame-the-prediction) called prediction time. A column written during the call, or after it, breaks that rule, and the score that reads it leaks. Two terms name the danger. **Leakage** is the use, in training or testing a model, of information that would not be available at the moment of prediction, such as readings from after a forecast was made. It can make a test score look better than the model will do in use. **Target leakage** is a kind of leakage: a model learns from a column recorded after the outcome or because of it, such as a cancellation date in a model that predicts cancellations. The column gives the answer away in training and is missing when the prediction is made. Kaufman and colleagues (2011) described the same problem as information about the target that should not be "legitimately available to mine from".
 
 The clearest case in the file is `duration`, the length of the call in seconds. The dataset's notes say it is not known before a call is performed, and [chapter 1](#drop-duration) dropped it on that ground. This section measures what keeping it would have done. Decide before the output how far one column written after the call could move the forward score.
 
 The check runs on two schemes, because the two schemes can disagree about a leak. The random folds shuffle the development calls into five folds, and their score is pooled over the out-of-fold predictions. The forward folds score each month from March to June 2009 with a model trained only on earlier months, and each month is scored alone, and the months are combined as the [within-month ROC AUC](#forward-folds-by-month) of chapter 3. The honest features are the 19 columns known before or at the call, and `duration` is added to them in the second version.
 
-Example `duration-leak` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `duration-leak` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Measure how much the call's `duration` adds to the forward score, and to the score on random folds.
@@ -117,13 +117,13 @@ The economic columns raise the same kind of question. The notes give how often e
 
 ## Fit on training rows only {#fit-on-training-rows-only}
 
-A leak can also come from preparation, when a step learns from the whole table before the table is split. A **pipeline** chains preparation steps and a model, so that every step is fitted on each split's training rows only. In scikit-learn, `make_pipeline` builds one, and scikit-learn's guide to [common pitfalls](https://scikit-learn.org/1.10/common_pitfalls.html) gives the same rule: fit only on training data, never on the test data. Later chapters use pipelines for the same reason.
+A leak can also come from preparation, when a step learns from the whole table before the table is split. A **pipeline**, in machine learning, is a chain of data preparation steps and a model, fitted together as one. When it's fitted on the training rows alone, nothing about the rows held back for testing reaches the model through its preparation. In scikit-learn, `make_pipeline` builds one, and scikit-learn's guide to [common pitfalls](https://scikit-learn.org/1.10/common_pitfalls.html) gives the same rule: fit only on training data, never on the test data. Later chapters use pipelines for the same reason.
 
 Two preparations show the leak, and a team might fit either on the whole table without noticing. The first is a per-level mean of the label. For each level of a categorical column, it takes the share of subscribed calls among the training rows that have that level, and gives every call its level's share as a number. The level here is the combination of `job` and `education`, which is known before the call because both columns are. This is the per-level mean that [chapter 5](#cross-fitted-target-encoding) calls target encoding, and the chapter 5 version is built so that a call's own label never reaches its own number. The second is a median imputer and a scaler. The [scaler](#regularisation-and-scaling) puts the numeric columns on one size, and the imputer fills their missing cells with the median. The honest features have no empty cells, so the example sets the value 999, which the file uses for a client never contacted before, to missing, to give the imputer something to fill.
 
 For each preparation, the example makes two versions. In the first, the preparation is fitted on all development calls before any split. For the per-level mean, that puts each validation call's own label, and the labels of later months, into the numbers. The imputer and scaler read no label, so what they take from the validation rows is their median, mean and spread. In the second, each fold fits the preparation on its training rows only. Within each preparation both versions feed the same model: the per-level mean feeds a boosted model that reads that one encoded column and nothing else, and the imputer and scaler feed a [logistic regression](#a-linear-model-you-can-read) on the nine numeric columns. The gap between the two versions' scores is the leak.
 
-Example `fit-before-split` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `fit-before-split` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Measure what fitting preparation on all development rows, before the folds, adds to a forward or random score.
@@ -197,7 +197,7 @@ Why put preparation inside the pipeline when the per-level gap is this small? Th
 
 The duplicates check is simpler. A duplicate is a call with the same values as an earlier call in every column that is compared, and a model that has seen an identical row has seen the same inputs and the same label, though it may come from a different call. Whether a copy exists depends on which columns count, so the first question is which columns the team means by "the same call".
 
-Example `duplicates-across-folds` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `duplicates-across-folds` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Count the exact duplicate calls, and the validation calls that have an exact copy in their training rows.
@@ -281,7 +281,7 @@ Some leaks sit in a single column, and the quickest way to find one is to score 
 
 A score below 0.5 means the column ranks calls the wrong way round. A column that does that reliably is informative in the other direction, so each score is printed twice: raw, and turned round, which is the larger of the score and one minus it. The raw score is never dropped.
 
-Example `one-column-models` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `one-column-models` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Score each honest column alone on the forward folds, and list the columns a flag rule would call leaks.
@@ -457,11 +457,11 @@ The planted columns give the checks an answer key, which a real table never supp
 
 ## Train a classifier to tell the later calls apart {#train-rows-against-later-rows}
 
-The [one-column rule](#one-column-at-a-time) measures a column's own strength. A different check looks at the period. **Adversarial validation** trains a classifier to tell training rows from later rows; if it can, the two differ, and its strongest columns say where. An early public description of the method, and of its name, is a 2016 blog post, [Adversarial validation, part one](http://fastml.com/adversarial-validation-part-one/), and the method is short enough to run on any table.
+The [one-column rule](#one-column-at-a-time) measures a column's own strength. A different check looks at the period. **Adversarial validation** is a way to check whether two sets of rows differ, such as training data and the data that a model will be used on. A classifier is trained to tell them apart. If it beats guessing on rows it wasn't trained on, they differ, and the columns that it relies on show where. An early public description of the method, and of its name, is a 2016 blog post, [Adversarial validation, part one](http://fastml.com/adversarial-validation-part-one/), and the method is short enough to run on any table.
 
-Here the training rows are the development calls and the later rows are the later calls, which the book holds back from every choice and scores once per chapter. The 19 honest features carry no outcome, so on them this check describes the calls and does not score them. The classifier is trained to say whether a call is a later one, from its features, and it is scored on calls it did not see.
+Here one set is the development calls, which are the training rows, and the other is the later calls, which the book holds back from every choice and scores once per chapter. The 19 honest features carry no outcome, so on them this check describes the calls and does not score them. The classifier is trained to say whether a call is a later one, from its features, and it is scored on calls it did not see.
 
-Example `tell-train-from-later` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `tell-train-from-later` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Measure how well the honest features tell the later calls from the development calls, with no outcome used.
@@ -530,7 +530,7 @@ The planted columns from the section before appear in the same ranking, and the 
 
 The last example runs the one-column rule and the adversarial rule on all 22 candidate columns: the 19 honest features and the 3 planted ones. The flags are computed from the scores alone, and the planted names come up only in the printed lists. It also adds each planted column to the honest features, one at a time, and reads the forward score with and without it.
 
-Example `find-the-planted-leak` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2026.12.10:
+Example `find-the-planted-leak` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · scikit-learn 1.10.0 · scipy 1.18.1 · threadpoolctl 3.8.0), passing in Edition 2027.01.1:
 
 ```python
 """Run two checks on all 22 candidate columns, and show which planted columns they flag and what they add.
