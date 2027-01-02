@@ -3,13 +3,13 @@ title: "Agent Harnesses"
 chapter: "Give a model tools and a loop"
 chapter_id: tools-and-a-loop
 book: agent-harnesses
-edition: 2027.01.2
+edition: 2027.01.3
 verified: 2027-01-01
-edition_code: B4HJ-HMQT
+edition_code: YSJ7-HSHK
 canonical: https://rollingedition.com/agent-harnesses/tools-and-a-loop
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Give a model tools and a loop,” chapter 1 of Agent Harnesses, Edition 2027.01.2, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/tools-and-a-loop. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Give a model tools and a loop,” chapter 1 of Agent Harnesses, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/agent-harnesses/tools-and-a-loop. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Give a model tools and a loop
 
@@ -33,7 +33,7 @@ The rule also closes one shortcut a model can take. It can edit the visible test
 
 Loading T-01 from the task file and listing the case's files takes one short example.
 
-Example `read-the-issue` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.2:
+Example `read-the-issue` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
 
 ```python
 """The issue the agent starts from, task T-01, and the case's files in sorted order. The model reads only the
@@ -92,7 +92,7 @@ A model produces text, and the harness turns some of that text into actions, one
 
 A tool call is a language model's request to run a named tool, such as a search or a database query, with arguments it has filled in. The program around the model runs the tool and sends back the result. The model never runs anything itself. Anthropic's documentation for tool use states the contract in those terms: the model emits a structured request, the application runs the operation, and the result goes back into the conversation ([*How tool use works*](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works)).
 
-The loop is `_loop` in [`examples/lib/loop.py`](https://github.com/rollingedition/book-agent-harnesses/blob/e01d15642f360d6f1ed53b244ca7746e2e6f028f/examples/lib/loop.py), about seventy lines. The file also holds rules for later chapters: the optional stops in `Stops` are off by default, and a reply cut off at the token limit is refused whatever the settings. None of this chapter's runs reach either. A reply can hold more than one tool call. The loop acts on the first request and answers each other one with an error that says it was not run. Each request gets an ID from a counter, and the ID goes on the tool-result message that answers it. The assistant message that holds the reply carries no ID, and the trace keeps none. The [trace](#traces-and-cost), in `lib/trace.py`, holds one line per step: the step's number, the tool it called and what came back. Every reply stays in the messages too, which is why the model sees its own earlier steps on the next call, and why the request grows with each step.
+The loop is `_loop` in [`examples/lib/loop.py`](https://github.com/rollingedition/book-agent-harnesses/blob/b80028f574594d65d0d6613317c4638b5fa0c439/examples/lib/loop.py), about seventy lines. The file also holds rules for later chapters: the optional stops in `Stops` are off by default, and a reply cut off at the token limit is refused whatever the settings. None of this chapter's runs reach either. A reply can hold more than one tool call. The loop acts on the first request and answers each other one with an error that says it was not run. Each request gets an ID from a counter, and the ID goes on the tool-result message that answers it. The assistant message that holds the reply carries no ID, and the trace keeps none. The [trace](#traces-and-cost), in `lib/trace.py`, holds one line per step: the step's number, the tool it called and what came back. Every reply stays in the messages too, which is why the model sees its own earlier steps on the next call, and why the request grows with each step.
 
 The model's reply is plain text, and its tool call has a fixed shape: JSON inside `<tool_call>` tags. The chat template in the model file asks for that shape, a JSON object with a function name and arguments inside the tags ([the model file at its pinned revision](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf)). The recorded replies use this shape, and the harness reads only what is inside the tags:
 
@@ -126,7 +126,7 @@ In this chapter the tools run inside the harness's own process, on the copy. [Ch
 
 A tool that reads files has to decide which paths it will read. Calling `read_file` with two paths outside the case shows what the model gets back when it asks for one.
 
-Example `tool-refusal` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
+Example `tool-refusal` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.3:
 
 ```python
 """The read tool refuses a path outside the case, and the refusal comes back as text the model can read. Only reads
@@ -167,7 +167,7 @@ A call to a tool that doesn't exist comes back as an error result, and the run g
 
 With [the loop](#the-loop), its tools and its budget in place, the first run uses a model whose replies you write yourself. A scripted model is a stand-in for a language model: it returns prepared replies, in order, and nothing else. It lets the code around the model be tested quickly, at no cost and with the same result every time. It's also a clean test of the loop: any fault in the run is the loop's and not the model's, and the run shows what the loop does with correct replies, not what a model would choose. Four scripted replies for [T-01](#one-task) read the implementation, read its test, run the visible suite, and finish with a corrected file.
 
-Example `scripted-loop` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
+Example `scripted-loop` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.3:
 
 ```python
 """Four scripted replies solve T-01 through the step loop: read the file, read its test, run the visible suite,
@@ -214,7 +214,7 @@ The example replays that recording. Replay is running a program on saved model r
 
 A request, in an agent, is what is sent to the model in one call: the conversation so far, the descriptions of the tools it may use, and any settings. Each step usually sends all of it again, with the last reply and its tool result added. Replay here compares two parts of it, the messages and the tool schemas, with the request recorded at the same step, and it stops with an error when they differ.
 
-Example `recorded-run` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.2:
+Example `recorded-run` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4), passing in Edition 2027.01.3:
 
 ```python
 """The recorded run of T-01, replayed step by step: each request must match the one recorded, and the replies are
