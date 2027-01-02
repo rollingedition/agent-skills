@@ -3,13 +3,13 @@ title: "Vector Search"
 chapter: "Choose an index, and prove it before you switch"
 chapter_id: choose-and-prove
 book: vector-search
-edition: 2027.01.3
+edition: 2027.01.4
 verified: 2027-01-01
-edition_code: Z7TE-BMW3
+edition_code: 8EY5-35ZH
 canonical: https://rollingedition.com/vector-search/choose-and-prove
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Choose an index, and prove it before you switch,” chapter 10 of Vector Search, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/choose-and-prove. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Choose an index, and prove it before you switch,” chapter 10 of Vector Search, Edition 2027.01.4, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/choose-and-prove. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Choose an index, and prove it before you switch
 
@@ -31,7 +31,7 @@ Exact search spends two things. It compares the query with every paper, which is
 
 Growth is what changes the answer. Bytes grow in step with the papers, so you can work them out before you build anything.
 
-Example `bytes-at-scale` (Python 3.13.16), passing in Edition 2027.01.3:
+Example `bytes-at-scale` (Python 3.13.16), passing in Edition 2027.01.4:
 
 ```python
 """Memory and disk for each design at one, 10 and 100 million papers, by arithmetic: no index is built here. Each constant
@@ -122,7 +122,7 @@ The pick is made on the even-numbered queries, [as before](#nprobe-dial), and th
 
 A held-out set is the part of a dataset kept out of training and every tuning decision, then scored once at the end. Because nothing was chosen on it, its score is a fair estimate of how the system will do on data it has not seen. The judging half plays that part for every setting here.
 
-Example `tuned-and-held-out` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `tuned-and-held-out` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """The clusters and the graph, tuned on the even-numbered queries and read on the odd-numbered. Each takes the smallest
@@ -195,7 +195,7 @@ At 100,000 papers every setting had to rise, and titles set how far. The planned
 
 Codes need some thought before the same rule is let loose on them. Their setting is the rescoring depth, the number of candidates whose full vectors are read. When the codes hand over ten candidates for a page of ten, rescoring only sorts those ten into exact order. Recall counts which papers are there, not where they stand, so it can't change. So the sweep for codes starts at 20, twice the page.
 
-Example `tuned-codes` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `tuned-codes` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """The codes, tuned by the same rule on the same halves. The setting is the rescoring depth, and the sweep starts at 20,
@@ -285,7 +285,7 @@ The last row is where a collection of many millions ends up, because memory and 
 
 Every design below was measured on the judging half, at the setting that tuning gave it for 100,000 papers. Take the design with you to another size, and leave the setting behind.
 
-Example `the-decision-table` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `the-decision-table` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """Each design at the setting that tuning chose, on the judging half: what it finds, what it compares for each query, and
@@ -402,7 +402,7 @@ Averages also hide the slowest question. The costliest abstract compares 13,759 
 
 None of these settings was tuned for a filter. That's how a filter usually arrives: somebody adds a box to the page, and the index behind it stays as it was. The next table shows what each design does on that day, when only math papers may be returned, for titles [from inside math and from outside it](#related-questions). Beside that it sets the other two needs, deleting a paper and living in PostgreSQL.
 
-Example `the-decision-table-filtered` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `the-decision-table-filtered` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """The same designs under a filter that nobody tuned them for: only math papers may be returned, and each design keeps the
@@ -478,7 +478,7 @@ This isn't the last word on clusters or graphs. [Chapter 5](#a-routing-rule) has
 
 Deleting from codes needs one precaution. Every code is scored in every search, so taking one away breaks no path to another. What can go wrong is the name that a paper answers to.
 
-Example `delete-from-codes` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `delete-from-codes` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """A tenth of the papers withdrawn from four faiss indexes of codes. Two find a paper by its position, and two keep a
@@ -568,7 +568,7 @@ A margin, in full a non-inferiority margin, is how much worse a change may make 
 
 A gate is an automatic check that stops a change from shipping unless its measurements meet rules fixed in advance. It puts the decision in the rules, before anyone has seen the results. This one has three clauses, one for each margin. A clause passes when the whole interval lies above minus its margin, and the change ships only if all three pass. Statisticians call each clause a non-inferiority test.
 
-Example `upgrade-gate` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `upgrade-gate` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """Two changes from the graph that the university runs, through a gate of three clauses: clusters at nprobe 24, which was
@@ -653,7 +653,7 @@ Figure 10.1 puts two changes from the university's graph through it: the cluster
 
 *Figure 10.1. The gate's three intervals for two changes from the graph; a dashed line marks minus each margin.*
 
-![Two changes from the graph at width 64, each with an interval for recall on titles, titles found and recall on abstracts. At nprobe 24 the interval for titles found reaches past its dashed margin. At nprobe 32 all three intervals stay to the right of their margins.](https://rollingedition.ai/books/vector-search/2027.01.3/figures/upgrade-gate.svg)
+![Two changes from the graph at width 64, each with an interval for recall on titles, titles found and recall on abstracts. At nprobe 24 the interval for titles found reaches past its dashed margin. At nprobe 32 all three intervals stay to the right of their margins.](https://rollingedition.ai/books/vector-search/2027.01.4/figures/upgrade-gate.svg)
 
 The plan fails. Its average change in titles found is -0.0090, which is inside the margin, so a gate that read only averages would have let it through. But 25 titles were lost and 16 gained, and with that many changing hands the interval reaches down to -0.0220. A loss of twenty people in a thousand can't be ruled out.
 
@@ -667,7 +667,7 @@ A failed clause means that your questions can't rule out a loss larger than the 
 
 Ask first whether the gate could have passed at all. Suppose that a change is harmless: as many titles change hands as at `nprobe` 24, which is 41 in a thousand, and in the long run as many are gained as lost. How often would it pass the clause for titles found?
 
-Example `how-many-titles` (Python 3.13.16 · numpy 2.6.0), passing in Edition 2027.01.3:
+Example `how-many-titles` (Python 3.13.16 · numpy 2.6.0), passing in Edition 2027.01.4:
 
 ```python
 """How often a harmless change passes the titles clause, by the number of title queries. Harmless means that it loses as
@@ -729,7 +729,7 @@ With 1,000 titles the interval reaches further than the margin on either side, s
 
 The gate compares a change with the index in service. Put the codes through it from two starting points, and its answer depends on which one is yours.
 
-Example `gate-the-codes` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `gate-the-codes` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """The codes through the same gate, from two starting points: the university's graph and exact search. Only the old design
@@ -848,7 +848,7 @@ Be careful with an interval from zero to zero. Redrawing a thousand zeros gives 
 
 The gate describes one collection on one day. Papers arrive, questions change and libraries are upgraded, and whoever has to notice may not be the person who ran the gate. Leave them a record that a script wrote, so that no number in it is typed.
 
-Example `index-record` (Python 3.13.16 · faiss-cpu 1.16.1 · huggingface-hub 2.8.0 · matplotlib 3.11.2 · numpy 2.6.0 · onnxruntime 1.32.0 · pandas 3.1.2 · pyarrow 27.0.0 · tokenizers 0.23.3), passing in Edition 2027.01.3:
+Example `index-record` (Python 3.13.16 · faiss-cpu 1.16.1 · huggingface-hub 2.8.0 · matplotlib 3.11.2 · numpy 2.6.0 · onnxruntime 1.32.0 · pandas 3.1.2 · pyarrow 27.0.0 · tokenizers 1.0.1), passing in Edition 2027.01.4:
 
 ```python
 """The record to keep beside an index, for one-byte codes rescored at 20: what was indexed, with what, at which setting, and
@@ -925,7 +925,7 @@ The natural alarm is a day that falls below the record. Work it through for the 
 
 Two changes quieten it: pool the week, and allow a fall that you fixed in advance. A week holds 3,500 places, of which about 65 go wrong. With chapter 8's limit, a fall of 0.02, it rings at 135. Chance alone would have to double the losses for a whole week.
 
-Example `weekly-check` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `weekly-check` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """Ordinary days and weeks for a check on live searches, drawn from the judging half's titles for the clusters at nprobe

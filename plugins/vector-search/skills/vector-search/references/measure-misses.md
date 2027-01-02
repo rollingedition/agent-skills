@@ -3,13 +3,13 @@ title: "Vector Search"
 chapter: "Measure what a search misses"
 chapter_id: measure-misses
 book: vector-search
-edition: 2027.01.3
+edition: 2027.01.4
 verified: 2027-01-01
-edition_code: Z7TE-BMW3
+edition_code: 8EY5-35ZH
 canonical: https://rollingedition.com/vector-search/measure-misses
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Measure what a search misses,” chapter 2 of Vector Search, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/measure-misses. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Measure what a search misses,” chapter 2 of Vector Search, Edition 2027.01.4, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/measure-misses. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Measure what a search misses
 
@@ -29,7 +29,7 @@ So the book fixes the choice: on a tie, the paper in the lower row comes first, 
 
 You can see how often the rule matters by running exact search twice. NumPy follows the rule. faiss's flat index, which also compares every paper, breaks ties in an order of its own.
 
-Example `exact-ground-truth` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `exact-ground-truth` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """The ground truth: exact search in NumPy gives each title's ten best papers, ties broken by row. faiss's flat index,
@@ -91,7 +91,7 @@ Ties are rare, and they can still change a list. The two searches agree on every
 
 Count one title by hand before you read any average. This is chapter 1's opening title again, with its [true ten](#ground-truth) beside the ten that the default graph returned. A star marks each paper that is in both lists.
 
-Example `recall-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `recall-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """Recall at ten, counted by hand for one title and then for all 2,000: the true ten beside the ten that the default graph
@@ -178,7 +178,7 @@ Every query so far has been a title, and [recall on titles](#recall-at-ten) says
 
 What does the default graph score on each?
 
-Example `titles-against-abstracts` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `titles-against-abstracts` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """The same default graph on both query sets: recall at ten for each query, from the titles and from the abstracts. The
@@ -244,7 +244,7 @@ The gap is widest among the worst queries. 374 titles get fewer than nine of the
 
 *Figure 2.1. Recall at ten for 2,000 title queries and 2,000 abstract queries, sorted from the worst.*
 
-![Two lines of recall at ten, one for titles and one for abstracts, each sorted from its worst query: both climb from 0 to 1, and the titles line climbs later](https://rollingedition.ai/books/vector-search/2027.01.3/figures/titles-against-abstracts.svg)
+![Two lines of recall at ten, one for titles and one for abstracts, each sorted from its worst query: both climb from 0 to 1, and the titles line climbs later](https://rollingedition.ai/books/vector-search/2027.01.4/figures/titles-against-abstracts.svg)
 
 A recall without its query set is half a figure, so this book names the set each time. [Chapter 3](#nprobe-dial) shows what happens to a setting that was chosen on one set and used on the other.
 
@@ -256,7 +256,7 @@ Squared distance takes the difference between two vectors at each position, squa
 
 The collection's vectors are far closer in length than those two. To the nearest whole number, the shortest is 1,999 long and the longest 2,001, a difference that comes from [rounding their numbers](#the-collection). To see whether so little can matter, run exact search by squared distance and score its lists against the truth. It skips no paper, so whatever it misses is the measure's doing.
 
-Example `wrong-metric-by-default` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `wrong-metric-by-default` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """Exact search by squared L2 distance, scored against the dot-product truth. Every vector is about the same length, so the
@@ -324,7 +324,7 @@ A reference also has to give the same answer every time, and with ordinary decim
 
 The example tests that claim directly. It scores one title against all 100,000 papers twice, adding the 384 products from first to last and then from last to first. It does so with the whole numbers, and again with the same vectors divided by 2,000, which makes them decimals. It also runs faiss's flat index on one, two and four threads.
 
-Example `same-answer-any-thread-count` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.3:
+Example `same-answer-any-thread-count` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0 · threadpoolctl 3.8.0), passing in Edition 2027.01.4:
 
 ```python
 """Two ways to change the order of the work, and what each does to exact search: more threads, and the 384 products of a dot
@@ -405,7 +405,7 @@ Write each title's recall on a card, and put the 2,000 cards in a hat. Draw one,
 
 To see what the number of queries buys, suppose that we had stopped after 50 titles, or after 200:
 
-Example `how-many-queries` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `how-many-queries` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """How far a recall figure can be trusted at three query counts: the default graph's mean recall on the first 50, 200 and

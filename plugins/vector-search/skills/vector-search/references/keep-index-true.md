@@ -3,13 +3,13 @@ title: "Vector Search"
 chapter: "Keep the index true as papers arrive, change and leave"
 chapter_id: keep-index-true
 book: vector-search
-edition: 2027.01.3
+edition: 2027.01.4
 verified: 2027-01-01
-edition_code: Z7TE-BMW3
+edition_code: 8EY5-35ZH
 canonical: https://rollingedition.com/vector-search/keep-index-true
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Keep the index true as papers arrive, change and leave,” chapter 8 of Vector Search, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/keep-index-true. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Keep the index true as papers arrive, change and leave,” chapter 8 of Vector Search, Edition 2027.01.4, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/keep-index-true. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Keep the index true as papers arrive, change and leave
 
@@ -27,7 +27,7 @@ So where it can be, a changed index is set beside a **fresh build**, which is a 
 
 Start with the change that leaves no old index to blame. In this run each size of the collection gets a graph of its own, built from nothing with M 16 and efConstruction 80, the settings from [chapter 4](#links-and-layers), and searched at width 64.
 
-Example `same-settings-more-papers` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `same-settings-more-papers` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """Does a graph with the same settings keep its recall as the collection grows, and what does it cost to win the loss back?
@@ -121,7 +121,7 @@ Imagine that the finder had opened for computer science alone, with clusters who
 
 The trouble is how many papers share one. Picture three centres among the computer-science papers, and a thousand math papers arriving together, all off to one side. Whichever centre is nearest to that side is the nearest for all of them, so its list takes the whole thousand and the other two take none. A math question then has to compare a thousand papers to open a single list. Centres learned from all the papers would have put several among the math papers, and split them.
 
-Example `a-new-mix-of-fields` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0 · usearch 2.26.6), passing in Edition 2027.01.3:
+Example `a-new-mix-of-fields` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0 · usearch 2.26.6), passing in Edition 2027.01.4:
 
 ```python
 """Do cluster centres learned from one field still serve the collection once other fields join? The old centres are learned
@@ -234,7 +234,7 @@ The walk scored B, opened it and followed its link to D, all for a paper that it
 
 usearch's source follows the same steps. A removal marks the slot that holds the paper as free and erases its key, and leaves the vector and its links alone ([index_dense.hpp, lines 1666 to 1674](https://github.com/unum-cloud/USearch/blob/v2.26.6/include/usearch/index_dense.hpp#L1666-L1674)). The search queues each new neighbour that scores well enough, and only then checks whether it may enter the answer list ([index.hpp, lines 4776 to 4782](https://github.com/unum-cloud/USearch/blob/v2.26.6/include/usearch/index.hpp#L4776-L4782)). [FreshDiskANN](https://arxiv.org/abs/2105.09613), a design for graphs that change, treats deleted points in the same way in its section 4.2. A filter in faiss does the reverse: the papers that it rejects still fill the walk's list, so in [chapter 5](#inside-the-index) a filter couldn't make a walk longer. In usearch it can.
 
-Example `delete-and-search` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0 · usearch 2.26.6), passing in Edition 2027.01.3:
+Example `delete-and-search` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0 · usearch 2.26.6), passing in Edition 2027.01.4:
 
 ```python
 """What does a delete cost each search afterwards? A graph of 20,000 papers loses 10%, 30% and then 60% of them at random. At
@@ -349,7 +349,7 @@ Clusters owe nothing here. With the same 60% taken out of their lists, the old c
 
 A revision is a delete and an add together. The paper is the same, so it keeps its row number, but its text has changed and so has its vector. What could go wrong is that the finder shows the paper twice, or goes on matching it by words that its authors have taken out. The collection has no revisions' vectors, so in this run the paper's own title query stands in for the new one.
 
-Example `replace-a-revised-paper` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0 · usearch 2.26.6), passing in Edition 2027.01.3:
+Example `replace-a-revised-paper` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0 · usearch 2.26.6), passing in Edition 2027.01.4:
 
 ```python
 """What happens to a paper's old vector when it is deleted, and when its revision is added? One paper is removed and added
@@ -436,7 +436,7 @@ A finder of recent papers never stops changing: every week some papers arrive an
 
 In this run the finder keeps a window of 20,000 papers. Each turn removes the oldest 5,000 and adds the next 5,000 to the same graph, and after four turns not one of the first papers is left. That's 20,000 removals, more than in the delete. What would you expect the graph to look like? If removals are what cost, the work should have climbed, and recall should be as good as ever.
 
-Example `turn-over-the-collection` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0 · usearch 2.26.6), passing in Edition 2027.01.3:
+Example `turn-over-the-collection` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0 · usearch 2.26.6), passing in Edition 2027.01.4:
 
 ```python
 """What does a moving window of papers do to a graph that is updated and never rebuilt? The window holds 20,000 papers, and
@@ -553,7 +553,7 @@ Figure 8.1 follows the churned graph turn by turn. The dashed line is the fresh 
 
 *Figure 8.1. Recall at ten on titles and work per query over four quarter-turnovers, for the churned graph and a fresh build of the same papers.*
 
-![The churned graph's recall at ten on titles falls over four quarter-turnovers, below a dashed line for a fresh build of the same papers, while its work per query rises slightly.](https://rollingedition.ai/books/vector-search/2027.01.3/figures/churn-recall-and-work.svg)
+![The churned graph's recall at ten on titles falls over four quarter-turnovers, below a dashed line for a fresh build of the same papers, while its work per query rises slightly.](https://rollingedition.ai/books/vector-search/2027.01.4/figures/churn-recall-and-work.svg)
 
 **Working rule:** Where papers arrive as others leave, count the papers replaced since the last build as well as the share removed. The share goes back to zero each time the slots are filled, and the count doesn't. Watch recall for the first and work for the second.
 

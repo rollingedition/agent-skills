@@ -3,13 +3,13 @@ title: "Vector Search"
 chapter: "Build a paper finder that misses nothing"
 chapter_id: build-a-finder
 book: vector-search
-edition: 2027.01.3
+edition: 2027.01.4
 verified: 2027-01-01
-edition_code: Z7TE-BMW3
+edition_code: 8EY5-35ZH
 canonical: https://rollingedition.com/vector-search/build-a-finder
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Build a paper finder that misses nothing,” chapter 1 of Vector Search, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/build-a-finder. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Build a paper finder that misses nothing,” chapter 1 of Vector Search, Edition 2027.01.4, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/build-a-finder. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Build a paper finder that misses nothing
 
@@ -29,7 +29,7 @@ Each vector is an embedding. An embedding is a list of numbers, a vector, that a
 
 Before you choose how to search a collection, find out what it takes to hold it in memory:
 
-Example `load-the-papers` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `load-the-papers` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """Load the table of papers and their vectors, and size them up. The prose's point rests on the last two lines: what one
@@ -82,7 +82,7 @@ Length pushes it up too. Double every number in `b` and its score against `a` do
 
 How high does a pair of unrelated papers score? The code checks the sums above, then takes the first two mathematics papers in the collection: one is about colouring graphs, and the other about finite elements, a way to solve equations numerically.
 
-Example `near-by-hand` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `near-by-hand` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """Nearness as a dot product, worked by hand: three short vectors, then two real papers in the same field. The
@@ -149,7 +149,7 @@ What remains is to sort the scores and keep ten. This is exact search. Exact sea
 
 Here is a question that a researcher might ask: "What methods can detect fraud in financial transactions?"
 
-Example `ask-a-question` (Python 3.13.16 · huggingface-hub 2.8.0 · numpy 2.6.0 · onnxruntime 1.32.0 · pandas 3.1.2 · pyarrow 27.0.0 · tokenizers 0.23.3), passing in Edition 2027.01.3:
+Example `ask-a-question` (Python 3.13.16 · huggingface-hub 2.8.0 · numpy 2.6.0 · onnxruntime 1.32.0 · pandas 3.1.2 · pyarrow 27.0.0 · tokenizers 1.0.1), passing in Edition 2027.01.4:
 
 ```python
 """A typed question, embedded live with the pinned model, then its ten nearest papers by exact search. The live vector is
@@ -221,7 +221,7 @@ To count how often that happens, ask for papers whose right answer is known. A t
 
 Make a guess before you read on. How many of the 2,000 titles will the graph lose?
 
-Example `find-by-title` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `find-by-title` (Python 3.13.16 · faiss-cpu 1.16.1 · matplotlib 3.11.2 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """Exact search and faiss's graph at its defaults, over the same 100,000 papers, each asked for the ten best papers of the
@@ -300,7 +300,7 @@ It loses 115 titles that exact search finds, more than one in twenty. **Titles f
 
 *Figure 1.1. Titles found, of 2,000, by exact search and by the default graph.*
 
-![Two dots on a line from 1,800 to 2,040 titles found: the default graph at 1,882 and exact search at 1,997, with 115 titles lost between them.](https://rollingedition.ai/books/vector-search/2027.01.3/figures/titles-found-by-default-graph.svg)
+![Two dots on a line from 1,800 to 2,040 titles found: the default graph at 1,882 and exact search at 1,997, with 115 titles lost between them.](https://rollingedition.ai/books/vector-search/2027.01.4/figures/titles-found-by-default-graph.svg)
 
 The first of the lost is the title that opened this chapter, and what the graph returned for it shows how a loss happens. Its top result is `2611.12295 [cs] Be My Eye: Learning to See Beyond a Robot's Own Perspective`, which exact search ranks second. So the walk reached the right neighbourhood and stopped one paper short. It never compared the title with the paper that it names, because that paper's score, the highest in the collection, would have put it first. Most of the losses are like this one: for 113 of the 115, exact search ranks the paper first and the graph never met it. The walk compares each title with about 588 papers out of 100,000, and any one of the papers it skips can be the best of all.
 
@@ -318,7 +318,7 @@ The trouble is in that order. A score measures how near a paper's subject is and
 
 This time exact search answers the 2,000 title queries, so whatever goes missing is the filter's doing:
 
-Example `filter-afterwards` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `filter-afterwards` (Python 3.13.16 · numpy 2.6.0 · pandas 3.1.2 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """Search first, then filter: the ten best papers over all 100,000, and only then the ones under CC BY 4.0. The prose's

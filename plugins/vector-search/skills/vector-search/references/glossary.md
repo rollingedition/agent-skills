@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Vector Search"
-edition: "2027.01.3"
+edition: "2027.01.4"
 canonical: "https://rollingedition.com/vector-search/glossary"
 ---
 
 # Glossary of *Vector Search*
 
-The 41 terms this book defines, as Edition 2027.01.3 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/vector-search/glossary
+The 41 terms this book defines, as Edition 2027.01.4 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/vector-search/glossary
 
 ## binary quantization
 

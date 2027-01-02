@@ -1,7 +1,7 @@
 {
   "name": "vector-search",
   "displayName": "Vector Search",
-  "version": "2027.01.3",
+  "version": "2027.01.4",
   "description": "How to measure what a vector index misses, choose one and change it safely: recall against exact search, clusters, graphs, filtered search, scalar, product and one-bit codes, updates and deletes, and PostgreSQL, on a paper finder's arXiv papers.",
   "author": {
     "name": "Rolling Edition",

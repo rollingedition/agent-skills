@@ -29,7 +29,7 @@ This repository is generated from the books, so changes made here are overwritte
 | [Small Open Models](https://rollingedition.com/small-open-models) | `small-open-models` | 2027.01.2 | 42 of 42 examples pass |
 | [Time Series Forecasting](https://rollingedition.com/time-series-forecasting) | `time-series-forecasting` | 2027.01.1 | 57 of 57 examples pass |
 | [Upgrading Python Dependencies](https://rollingedition.com/upgrading-python-dependencies) | `upgrading-python-dependencies` | 2027.01.3 | 63 of 63 examples pass |
-| [Vector Search](https://rollingedition.com/vector-search) | `vector-search` | 2027.01.3 | 63 of 63 examples pass |
+| [Vector Search](https://rollingedition.com/vector-search) | `vector-search` | 2027.01.4 | 63 of 63 examples pass |
 
 ## Install
 

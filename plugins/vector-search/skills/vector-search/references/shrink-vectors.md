@@ -3,13 +3,13 @@ title: "Vector Search"
 chapter: "Shrink vectors with scalar and product codes"
 chapter_id: shrink-vectors
 book: vector-search
-edition: 2027.01.3
+edition: 2027.01.4
 verified: 2027-01-01
-edition_code: Z7TE-BMW3
+edition_code: 8EY5-35ZH
 canonical: https://rollingedition.com/vector-search/shrink-vectors
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Shrink vectors with scalar and product codes,” chapter 6 of Vector Search, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/shrink-vectors. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Shrink vectors with scalar and product codes,” chapter 6 of Vector Search, Edition 2027.01.4, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/vector-search/shrink-vectors. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Shrink vectors with scalar and product codes
 
@@ -55,7 +55,7 @@ To score a paper, turn each of its cells back into the cell's middle, and take t
 
 Each of those middles is a little wrong, some too high and some too low, and 384 small errors partly cancel. Whether enough of them cancel to keep the ten nearest papers is a thing to measure. The codes below match those of faiss's 8-bit scalar quantizer exactly, and the recall printed after them is what the ranking kept.
 
-Example `one-byte-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `one-byte-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """One byte a number, worked by hand: each number's cell is floor((x - lowest) / span x 255), so a paper keeps 384 bytes, not
@@ -133,7 +133,7 @@ Centre 1 of part 2 scores higher, 0.65, and it's tempting to store that one. But
 
 For the collection we cut the 384 numbers into 48 parts of eight, with 256 centres for each part. The codebooks are trained with ten rounds of [k-means](#k-means-by-hand) on 10,000 papers drawn at random, and then all 100,000 papers are encoded.
 
-Example `product-codes-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `product-codes-by-hand` (Python 3.13.16 · faiss-cpu 1.16.1 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """Product codes worked by hand: each 8-number part of a paper is stored as the number of its nearest centre in that part's
@@ -219,7 +219,7 @@ On a page of three, the codes would show A, B and C, by their estimates. By full
 
 So the depth, the number of candidates rescored, sets how much comes back. At depth 10 nothing can, because the ten are only put in order. From there each step lets in papers that the error had pushed down.
 
-Example `rescore-depth` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `rescore-depth` (Python 3.13.16 · matplotlib 3.11.2 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """Why a code keeps a title's own paper and loses its neighbours, and how deep a rescoring must go to bring them back. The
@@ -326,7 +326,7 @@ Most of the loss was only disorder. Two hundred candidates are one paper in 500 
 
 *Figure 6.1. Recall at ten on title queries against papers rescored with the full vectors, for one-byte codes and product codes.*
 
-![Recall at ten for title queries rises with the rescoring depth for product codes, and the one-byte codes sit above them at depths 10 and 20.](https://rollingedition.ai/books/vector-search/2027.01.3/figures/recall-against-rescoring-depth.svg)
+![Recall at ten for title queries rises with the rescoring depth for product codes, and the one-byte codes sit above them at depths 10 and 20.](https://rollingedition.ai/books/vector-search/2027.01.4/figures/recall-against-rescoring-depth.svg)
 
 Figure 6.1 draws the titles column and adds the one-byte codes, which need almost no help: 0.988 at depth 10 and 1.000 at 20. The product line climbs steeply at first and then flattens, so each further gain costs more candidates than the last.
 
@@ -342,7 +342,7 @@ Ask also how many papers it was measured on. Codes are for collections too large
 
 The next example finds the depth that reaches the book's target in a quarter of the collection, in half of it, and in all of it, in steps of 50. Each size gets codebooks and codes of its own.
 
-Example `deeper-for-more-papers` (Python 3.13.16 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `deeper-for-more-papers` (Python 3.13.16 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """How the rescoring depth grows with the collection. At three sizes, product codes are trained and made afresh, and the
@@ -425,7 +425,7 @@ The rows that keep the full vector in memory hold fewer papers than having no co
 
 A memory-mapped file lets the program treat the file as an array, and the operating system fetches the parts that are touched. Here the candidates are the first 20 by one-byte code for each title, and only those rows are read from the array.
 
-Example `rescore-from-disk` (Python 3.13.16 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `rescore-from-disk` (Python 3.13.16 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """The full vectors on disk, read only for the candidates: one-byte codes pick the twenty best papers for each title, and only
@@ -502,7 +502,7 @@ Go back to the code (1, 2) from [the worked case](#product-codes). Its second nu
 
 To see how bad it gets, train a second set of codebooks on a different random 10,000 papers. Search once with the old codes left in place, and once after encoding every paper again.
 
-Example `retrain-the-codebooks` (Python 3.13.16 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.3:
+Example `retrain-the-codebooks` (Python 3.13.16 · numpy 2.6.0 · pyarrow 27.0.0), passing in Edition 2027.01.4:
 
 ```python
 """What happens when codebooks are trained again and the papers keep their old codes. A code is a list of entry numbers, so

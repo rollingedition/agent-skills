@@ -5,7 +5,7 @@ pixeltable-pgserver==0.7.2
 pg8000==1.31.8
 sqlite-vec==0.1.9
 onnxruntime==1.32.0
-tokenizers==0.23.3
+tokenizers==1.0.1
 pandas==3.1.2
 pyarrow==27.0.0
 matplotlib==3.11.2
