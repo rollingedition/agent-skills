@@ -1,13 +1,13 @@
 ---
 title: "Glossary"
 book: "Small Open Models"
-edition: "2027.01.2"
+edition: "2027.01.3"
 canonical: "https://rollingedition.com/small-open-models/glossary"
 ---
 
 # Glossary of *Small Open Models*
 
-The 100 terms this book defines, as Edition 2027.01.2 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/small-open-models/glossary
+The 100 terms this book defines, as Edition 2027.01.3 has them, each in the book's own sentence. When a task this skill covers uses one, it means what it says here: read its section before you rely on it, and cite the section. Where a definition depends on a package, it says the version this edition pins and runs its examples on. On the web: https://rollingedition.com/small-open-models/glossary
 
 ## accuracy
 
@@ -680,7 +680,7 @@ In this book, a rough router is an early version of the program that sends each 
 A route, in a web application, is the rule that ties an HTTP method and path, such as POST /route, to the function that answers it. The web framework matches each request to a route, runs its function and sends back the result.
 
 - Part of: router
-- Implemented by: fastapi 0.170.3
+- Implemented by: fastapi 0.170.4
 - Defined in: [One route that returns the hand-off](serve-the-router-on-a-cpu.md#one-route-that-returns-the-hand-off)
 - Address: https://rollingedition.com/concepts/model-serving/route
 
