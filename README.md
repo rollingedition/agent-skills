@@ -16,13 +16,13 @@ This repository is generated from the books, so changes made here are overwritte
 | [Context Engineering](https://rollingedition.com/context-engineering) | `context-engineering` | 2027.01.2 | 57 of 57 examples pass |
 | [Data Governance as Code](https://rollingedition.com/data-governance-as-code) | `data-governance-as-code` | 2027.01.1 | 112 of 112 examples pass |
 | [Data Pipelines](https://rollingedition.com/data-pipelines) | `data-pipelines` | 2027.01.2 | 56 of 56 examples pass |
-| [Document Parsing and Extraction](https://rollingedition.com/document-parsing-and-extraction) | `document-parsing-and-extraction` | 2027.01.2 | 58 of 58 examples pass |
+| [Document Parsing and Extraction](https://rollingedition.com/document-parsing-and-extraction) | `document-parsing-and-extraction` | 2027.01.3 | 58 of 58 examples pass |
 | [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications) | `evaluating-llm-applications` | 2027.01.4 | 58 of 58 examples pass |
 | [Experimentation and A/B Testing](https://rollingedition.com/experimentation-and-ab-testing) | `experimentation-and-ab-testing` | 2027.01.4 | 55 of 55 examples pass |
 | [Language Models from the Ground Up](https://rollingedition.com/language-models-from-the-ground-up) | `language-models-from-the-ground-up` | 2027.01.4 | 100 of 100 examples pass |
 | [Machine Learning with Tabular Data](https://rollingedition.com/machine-learning-with-tabular-data) | `machine-learning-with-tabular-data` | 2027.01.1 | 65 of 65 examples pass |
 | [Model Context Protocol in Practice](https://rollingedition.com/model-context-protocol-in-practice) | `model-context-protocol-in-practice` | 2027.01.3 | 72 of 72 examples pass |
-| [Observability for LLM Applications](https://rollingedition.com/observability-for-llm-applications) | `observability-for-llm-applications` | 2027.01.2 | 80 of 80 examples pass |
+| [Observability for LLM Applications](https://rollingedition.com/observability-for-llm-applications) | `observability-for-llm-applications` | 2027.01.3 | 80 of 80 examples pass |
 | [Open Table Formats](https://rollingedition.com/open-table-formats) | `open-table-formats` | 2027.01.1 | 45 of 45 examples pass |
 | [A Primer on Search Relevance](https://rollingedition.com/primer-on-search-relevance) | `primer-on-search-relevance` | 2027.01.3 | 141 of 141 examples pass |
 | [Securing LLM Applications and Agents](https://rollingedition.com/securing-llm-applications-and-agents) | `securing-llm-applications-and-agents` | 2027.01.1 | 60 of 60 examples pass |
