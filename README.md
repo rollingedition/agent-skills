@@ -17,8 +17,8 @@ This repository is generated from the books, so changes made here are overwritte
 | [Data Governance as Code](https://rollingedition.com/data-governance-as-code) | `data-governance-as-code` | 2027.01.1 | 112 of 112 examples pass |
 | [Data Pipelines](https://rollingedition.com/data-pipelines) | `data-pipelines` | 2027.01.2 | 56 of 56 examples pass |
 | [Document Parsing and Extraction](https://rollingedition.com/document-parsing-and-extraction) | `document-parsing-and-extraction` | 2027.01.2 | 58 of 58 examples pass |
-| [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications) | `evaluating-llm-applications` | 2027.01.3 | 58 of 58 examples pass |
-| [Experimentation and A/B Testing](https://rollingedition.com/experimentation-and-ab-testing) | `experimentation-and-ab-testing` | 2027.01.3 | 55 of 55 examples pass |
+| [Evaluating LLM Applications](https://rollingedition.com/evaluating-llm-applications) | `evaluating-llm-applications` | 2027.01.4 | 58 of 58 examples pass |
+| [Experimentation and A/B Testing](https://rollingedition.com/experimentation-and-ab-testing) | `experimentation-and-ab-testing` | 2027.01.4 | 55 of 55 examples pass |
 | [Language Models from the Ground Up](https://rollingedition.com/language-models-from-the-ground-up) | `language-models-from-the-ground-up` | 2027.01.3 | 100 of 100 examples pass |
 | [Machine Learning with Tabular Data](https://rollingedition.com/machine-learning-with-tabular-data) | `machine-learning-with-tabular-data` | 2027.01.1 | 65 of 65 examples pass |
 | [Model Context Protocol in Practice](https://rollingedition.com/model-context-protocol-in-practice) | `model-context-protocol-in-practice` | 2027.01.3 | 72 of 72 examples pass |

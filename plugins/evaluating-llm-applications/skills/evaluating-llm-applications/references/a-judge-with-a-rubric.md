@@ -3,13 +3,13 @@ title: "Evaluating LLM Applications"
 chapter: "Write a rubric a judge can apply"
 chapter_id: a-judge-with-a-rubric
 book: evaluating-llm-applications
-edition: 2027.01.3
+edition: 2027.01.4
 verified: 2027-01-01
-edition_code: 0NJG-WC4N
+edition_code: BDYN-75AK
 canonical: https://rollingedition.com/evaluating-llm-applications/a-judge-with-a-rubric
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Write a rubric a judge can apply,” chapter 5 of Evaluating LLM Applications, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/a-judge-with-a-rubric. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Write a rubric a judge can apply,” chapter 5 of Evaluating LLM Applications, Edition 2027.01.4, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/a-judge-with-a-rubric. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Write a rubric a judge can apply
 
@@ -35,7 +35,7 @@ Two more rubrics are there to check the judge itself. In this book, the calibrat
 
 The last two are for other judgments. The pairwise rubric chooses the better of two replies. The faithfulness rubric checks whether an answer is supported by the sections it was given. Each rubric is written as text and carries a hash, and the first example prints the name and the hash of all five.
 
-Example `rubric-text` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
+Example `rubric-text` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.4:
 
 ```python
 """The five rubrics the book's judges use, each with the sha256 its recording's manifest holds, and how many lines its system
@@ -130,7 +130,7 @@ The pairwise example uses human preference pairs from HelpSteer2. Each pair is j
 
 That sorts the pairs into four kinds. A consistent pair is two responses for which a judge picks the same winner whichever one it's shown first. Its verdict can be read as a choice between the responses, not as an effect of their order. An order-changed pair is a pair of answers for which a judge's preference changes when the two are shown in the opposite order. The verdict followed position, not quality, so it says nothing about which answer is better. In the recordings it is a pair where the same letter wins in both orders, which the example's output calls flipped. Tie and unreadable are the two other kinds.
 
-Example `pairwise-both-orders` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
+Example `pairwise-both-orders` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.4:
 
 ```python
 """How the pairwise judge's verdict on each HelpSteer2 preference pair depends on which response is shown as A. Each pair is
@@ -203,7 +203,7 @@ An unreadable verdict is a reply from an AI judge that the evaluation code can't
 
 Fixed replies go through the parser, one line of output each, which prints the verdict, or the label `refused` for a reply with no readable verdict.
 
-Example `parse-verdicts` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
+Example `parse-verdicts` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.4:
 
 ```python
 """What lib.contract.parse_verdict accepts and refuses: the verdict on a reply's first non-empty line, PASS or FAIL in capitals,

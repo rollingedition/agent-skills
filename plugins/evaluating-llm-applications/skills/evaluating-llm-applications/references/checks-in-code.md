@@ -3,13 +3,13 @@ title: "Evaluating LLM Applications"
 chapter: "Write checks in code for the failures you found"
 chapter_id: checks-in-code
 book: evaluating-llm-applications
-edition: 2027.01.3
+edition: 2027.01.4
 verified: 2027-01-01
-edition_code: 0NJG-WC4N
+edition_code: BDYN-75AK
 canonical: https://rollingedition.com/evaluating-llm-applications/checks-in-code
 license: CC BY-NC 4.0
 more_permissions: https://rollingedition.com/policies/reuse
-attribution: "“Write checks in code for the failures you found,” chapter 4 of Evaluating LLM Applications, Edition 2027.01.3, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/checks-in-code. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
+attribution: "“Write checks in code for the failures you found,” chapter 4 of Evaluating LLM Applications, Edition 2027.01.4, examples passed Jan 1, 2027. By Rolling Edition, https://rollingedition.com/evaluating-llm-applications/checks-in-code. Text CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), with added permissions (https://rollingedition.com/policies/reuse). Code MIT, copyright Rolling Edition and contributors. Written with AI. Verified by people."
 ---
 # Write checks in code for the failures you found
 
@@ -53,7 +53,7 @@ The format check reads the reply, the list of sections the prompt gave, and whet
 
 Run the format check on the baseline's reply to each item, and count each name, with the dev items and the held-out items kept apart.
 
-Example `format-problems-baseline` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.3:
+Example `format-problems-baseline` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.4:
 
 ```python
 """Runs format_problems over the baseline replies to every item, and counts each problem by its fixed name.
@@ -112,7 +112,7 @@ held-out problem unknown-section: 0
 
 The baseline has no format problem on the dev items, 0.0% (0 of 80), or on the held-out items, 0.0% (0 of 40). A zero counts only if the check could have fired, and the next example shows that these checks do fire, on other recordings.
 
-Example `format-problems-variants` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.3:
+Example `format-problems-variants` (Python 3.12.15 · bm25s 0.3.18 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.4:
 
 ```python
 """Runs the format check and the order check over the unfiltered and second-model replies to the dev items. The baseline
@@ -213,7 +213,7 @@ Two rules apply to all four. A reply carries IDs and not versions, so an ID that
 
 The check runs over the dev items for three recordings: the baseline; the unfiltered variant, which uses the same prompt but retrieves from every version and shows the versions to the model; and prompt-b, chapter 1's quote-first prompt P2 ([two prompts](measure-before-you-change#two-prompts)), which asks the model to quote first the sentence its answer relies on and cites on each line. Its 117 citations come from the same items, so its shares are per citation. Each recording's citations are sorted the same way.
 
-Example `check-citation-support` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.3:
+Example `check-citation-support` (Python 3.12.15 · numpy 2.6.0 · pydantic 2.14.4 · typing-extensions 4.16.0), passing in Edition 2027.01.4:
 
 ```python
 """Sorts each section ID that a reply cites into one outcome, for three recordings, over the dev items.
@@ -307,7 +307,7 @@ A fuzzy match scores how alike two pieces of text are, where an exact match says
 - It counts matches, not meaning. A one-letter typo in a flag scores 0.933 against the right flag, although the flag is wrong. A reply can keep a high score while its one wrong fact changes.
 - It can skip parts of long strings. `autojunk` is a setting of Python's `difflib.SequenceMatcher`, which compares two sequences. It's on by default. When the second sequence has 200 items or more, it ignores any item whose repeats make up over 1 per cent of that sequence, which is faster but can hide real matches. For strings, the items are characters, and the second sequence is the reply when the reference goes first, so a reply of 200 characters or more can be affected. On the long pair, the default score is 0.480, and with `autojunk=False` it is 0.861.
 
-Example `fuzzy-match` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
+Example `fuzzy-match` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.4:
 
 ```python
 """Compares three pairs of sablefile answers with an exact match and with difflib's ratio(), a score from 0 to 1.
@@ -373,7 +373,7 @@ Three questions about sablefile 2.0 show the problem most plainly. Each has a wr
 
 For ROUGE, the example reports an F1 and not the recall that Lin defined. F1 is a single score that combines precision, the share of what a system returned that is right, with recall, the share of what is right that it returned. It's their harmonic mean, so it's high only when both are. ROUGE-1 F1 is a score for generated text, such as a summary, based on the single words it shares with a reference text. It balances the share of the reference's words found against the share of the output's words that match. The example's code writes out the formulas for this score and for the BLEU-style one, and no BLEU or ROUGE package is pinned in this book.
 
-Example `overlap-misleads` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.3:
+Example `overlap-misleads` (Python 3.12.15 · numpy 2.6.0), passing in Edition 2027.01.4:
 
 ```python
 """Scores a wrong answer that shares most of its words with the reference above a right answer that shares few.
@@ -467,9 +467,9 @@ Figure 4.1 draws each pair as a row of ROUGE-1 F1 scores, one marker for the wro
 
 *Figure 4.1. Each pair's wrong and right answer, scored by ROUGE-1 F1.*
 
-![In every pair the wrong answer scores a higher ROUGE-1 F1 than the right answer](https://rollingedition.ai/books/evaluating-llm-applications/2027.01.3/figures/overlap-wrong-right.svg)
+![In every pair the wrong answer scores a higher ROUGE-1 F1 than the right answer](https://rollingedition.ai/books/evaluating-llm-applications/2027.01.4/figures/overlap-wrong-right.svg)
 
-Example `figure-overlap-wrong-right` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.3:
+Example `figure-overlap-wrong-right` (Python 3.12.15 · matplotlib 3.11.2 · numpy 2.6.0), passing in Edition 2027.01.4:
 
 ```python
 """Draws each pair's wrong answer and right answer by ROUGE-1 F1, one row per pair.
